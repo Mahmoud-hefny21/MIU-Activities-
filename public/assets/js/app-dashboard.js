@@ -999,10 +999,11 @@ function loadMyAttendance() {
   return myAttendanceLoading ||= (async () => {
     const list = document.getElementById('studentMyAttendanceList'), history = document.getElementById('studentAttendanceHistory');
     if (!list || !history) return;
+    const historyTitle = history.previousElementSibling;
     try {
       const response = await fetch('/api/reverse-attendance/my-attendance', { cache: 'no-store', credentials: 'same-origin' });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || 'Your attendance could not be loaded.');
+      if (!response.ok) throw Object.assign(new Error(data.message || 'Your attendance could not be loaded.'), { status: response.status });
       const count = document.getElementById('studentSidebarVerifiedCount');
       if (count) count.textContent = String(data.verifiedCount || 0);
       const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
@@ -1028,11 +1029,16 @@ function loadMyAttendance() {
       const past = Array.isArray(data.history) ? data.history : [];
       list.innerHTML = registered.length ? registered.map((item) => card(item, true)).join('')
         : '<p class="member-assignment-empty">No registered events yet. Register from an event page, then your QR appears here.</p>';
+      if (historyTitle) historyTitle.hidden = false;
       history.innerHTML = past.length ? past.map((item) => card(item, false)).join('')
         : '<p class="member-assignment-empty">No other verified check-ins yet.</p>';
     } catch (error) {
-      list.innerHTML = `<p class="member-assignment-empty is-error">${escapeHtml(error.message || 'Your attendance could not be loaded.')}</p>`;
+      const signedOut = error.status === 401 || error.status === 403 || /sign in/i.test(error.message || '');
+      list.innerHTML = signedOut
+        ? `<div class="student-attendance-signin"><span class="student-attendance-signin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/></svg></span><div><strong>Sign in to see your events</strong><p>Use your verified MIU account to see the events you registered for and open your check-in QR.</p></div><a class="primary-btn" href="/pages/applicant-login.html">Sign in</a></div>`
+        : `<p class="member-assignment-empty is-error">${escapeHtml(error.message || 'Your attendance could not be loaded.')}</p>`;
       history.replaceChildren();
+      if (historyTitle) historyTitle.hidden = true;
     } finally { myAttendanceLoading = null; }
   })();
 }
