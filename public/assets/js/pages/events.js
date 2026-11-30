@@ -150,6 +150,34 @@
     }));
   }
 
+
+  // Upcoming Events slide like the home page timeline: arrows, dots, autoplay.
+  let upcomingTimer = null;
+  function setupUpcomingTimeline() {
+    clearInterval(upcomingTimer);
+    const dots = document.getElementById('upcomingDots');
+    const cards = [...upcomingEl.querySelectorAll('.ev-feat-card')];
+    const pages = () => { const perView = Math.max(1, Math.round(upcomingEl.clientWidth / (cards[0]?.offsetWidth || 1))); return Math.max(1, Math.ceil(cards.length / perView)); };
+    const go = (page) => { const n = pages(); const p = ((page % n) + n) % n; upcomingEl.scrollTo({ left: p * upcomingEl.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+    const current = () => Math.round(upcomingEl.scrollLeft / Math.max(1, upcomingEl.clientWidth));
+    const sync = () => {
+      if (!dots) return;
+      const n = pages();
+      if (dots.childElementCount !== n) dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button type="button" aria-label="Show page ${i + 1} of ${n}"></button>`).join('') : '';
+      [...dots.children].forEach((dot, i) => { dot.setAttribute('aria-current', String(i === current())); dot.onclick = () => go(i); });
+      document.querySelectorAll('[data-upcoming-step]').forEach(b => { b.hidden = n < 2; });
+    };
+    document.querySelectorAll('[data-upcoming-step]').forEach(b => { b.onclick = () => go(current() + Number(b.dataset.upcomingStep)); });
+    upcomingEl.onscroll = sync;
+    sync();
+    let paused = false;
+    upcomingEl.onpointerenter = () => { paused = true; }; upcomingEl.onpointerleave = () => { paused = false; };
+    if (cards.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      upcomingTimer = setInterval(() => { if (!paused && !document.hidden) go(current() + 1); }, 2500);
+    }
+  }
+  addEventListener('resize', () => setupUpcomingTimeline());
+
   function renderList() {
     const events = eventItems;
     const searching = Boolean(search?.value.trim());
@@ -162,11 +190,12 @@
     }
 
     // Upcoming cards are hidden while searching, so the results appear in one list.
-    const upcoming = searching ? [] : upcomingOf(events).slice(0, 3);
+    const upcoming = searching ? [] : upcomingOf(events).slice(0, 12);
     if (upcomingHeadEl) upcomingHeadEl.hidden = !upcoming.length;
     if (upcomingEl) {
       upcomingEl.hidden = !upcoming.length;
       upcomingEl.innerHTML = upcoming.map(upcomingCard).join('');
+      setupUpcomingTimeline();
       bindOpeners(upcomingEl, events);
     }
 
