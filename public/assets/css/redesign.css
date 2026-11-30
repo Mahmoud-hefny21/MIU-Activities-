@@ -4372,3 +4372,42 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline,
 :root[data-theme="dark"] #communityFeedList .feed-carousel-dots i { background: #344760; }
 :root[data-theme="dark"] #communityFeedList .feed-carousel-dots i.is-on { background: #ff8d99; }
 #communityFeedList .feed-author-label { color: #a8202f; font-size: .74rem; font-weight: 700; }
+
+/* ===========================================================================
+   Clubs page, matched to the rest of the site: hero like the other pages,
+   one burgundy family for every club card (like Featured Clubs), white logo
+   tiles, 2-line descriptions, filter chips that wrap instead of being cut.
+   =========================================================================== */
+html.clubs-page #browseClubs .clubs-page-hero .miu-ref-hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
+html.clubs-page #browseClubs .clubs-page-hero .admin-eyebrow { display: block; margin-bottom: 6px; padding-inline-start: 0; }
+html.clubs-page #browseClubs .clubs-page-hero h1 { display: block; margin: 0; padding-inline-start: 0; }
+html.clubs-page #browseClubs .clubs-page-hero h1::before { content: none; }
+
+html.clubs-page #clubGrid .clubs-banner-card {
+  --banner-tint: #722237;
+  border: 1px solid rgb(143 65 82 / .42) !important;
+  background: linear-gradient(110deg, #341824, #722237) !important;
+}
+html.clubs-page #clubGrid .clubs-banner-card:nth-child(3n+2) { background: linear-gradient(110deg, #401a28, #81313b) !important; }
+html.clubs-page #clubGrid .clubs-banner-card:nth-child(3n) { background: linear-gradient(110deg, #4a2028, #864038) !important; }
+html.clubs-page #clubGrid .clubs-banner-media {
+  border: 1px solid rgb(255 255 255 / .29) !important;
+  background: #fff !important;
+  box-shadow: 0 4px 15px rgb(28 11 18 / .21);
+}
+html.clubs-page #clubGrid .clubs-banner-media .club-image { padding: 6px; box-sizing: border-box; object-fit: contain !important; }
+html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
+  display: -webkit-box !important;
+  min-height: 2.7em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2 !important;
+  color: #f7e3e6 !important;
+}
+html.clubs-page #clubGrid .clubs-banner-status { border: 1px solid #f2d7d8 !important; background: #f9edeb !important; color: #671f31 !important; }
+html.clubs-page #clubGrid .clubs-banner-status.status-open { border-color: #d6e8d6 !important; background: #edf6eb !important; color: #285638 !important; }
+html.clubs-page #clubGrid .clubs-banner-apply-btn { background: #fff4f2 !important; color: #781724 !important; }
+
+/* Filter chips: one scrolling row that fades at the edge instead of a hard cut. */
+html.clubs-page #browseClubs #categoryChips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); padding-right: 40px; }
+html.clubs-page #browseClubs .clubs-page-hero h1 em { font-size: inherit !important; font-style: normal; }
