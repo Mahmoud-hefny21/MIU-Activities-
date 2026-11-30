@@ -4590,3 +4590,41 @@ html.clubs-page .clubs-chips-scroller:has(.is-next:not([hidden]))::after { right
   #clubDetail .club-detail-actions .club-rate-button svg { color: #fff !important; stroke: currentColor; }
   :root[data-theme="dark"] #clubDetail .detail-logo-frame { background: #fff !important; border-color: rgb(255 255 255 / .85) !important; }
 }
+
+/* Category row: back to a scrollable row with a slim slider underneath (no arrows,
+   no fades covering the chips). */
+html.clubs-page .clubs-chips-arrow { display: none !important; }
+html.clubs-page .clubs-chips-scroller::before,
+html.clubs-page .clubs-chips-scroller::after { content: none !important; }
+html.clubs-page #browseClubs #categoryChips {
+  padding-bottom: 8px !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: #d9a7ad transparent;
+}
+html.clubs-page #browseClubs #categoryChips::-webkit-scrollbar { display: block !important; height: 6px; }
+html.clubs-page #browseClubs #categoryChips::-webkit-scrollbar-track { background: transparent; }
+html.clubs-page #browseClubs #categoryChips::-webkit-scrollbar-thumb { border-radius: 999px; background: #d9a7ad; }
+html.clubs-page #browseClubs #categoryChips::-webkit-scrollbar-thumb:hover { background: #a8202f; }
+:root[data-theme="dark"].clubs-page #browseClubs #categoryChips { scrollbar-color: #344760 transparent; }
+
+/* Club page (computer): tidy sizes and alignment. */
+@media (min-width: 641px) {
+  /* Tabs line up with the cards below them. */
+  .club-profile-tabs { max-width: 1320px; margin: 18px auto 10px; padding-inline: 0; }
+  #clubDetail .club-profile-tabs + .club-profile-overview { margin-top: 0; }
+  /* Event rows: small square club logo instead of a huge banner. */
+  #clubDetail .club-ref-event-thumb { flex: 0 0 64px !important; width: 64px !important; height: 64px !important; padding: 4px; box-sizing: border-box; border: 1px solid #efcdd0; border-radius: 14px !important; background: #fff; }
+  #clubDetail .club-ref-event-thumb img { object-fit: contain !important; }
+  /* Feed: cards scroll inside their box instead of spilling past it. */
+  #clubDetail [data-club-content-type="feed"] .detail-club-cards { overflow-x: auto !important; scrollbar-width: none; }
+  #clubDetail [data-club-content-type="feed"] .detail-club-cards::-webkit-scrollbar { display: none; }
+  #clubDetail [data-club-content-type] { overflow: hidden; }
+  /* Sponsor/booth names wrap to two lines instead of cutting off. */
+  #clubDetail .club-ref-mini-copy .club-name { white-space: normal !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
+/* "Rate this Club" on one line. */
+#clubDetail .club-detail-actions .club-rate-button { white-space: nowrap; gap: 6px; }
+#clubDetail .club-detail-actions .club-rate-button .detail-label-extra { display: inline !important; margin-left: 0; }
+@media (max-width: 640px) { #clubDetail .club-detail-actions .club-rate-button .detail-label-extra { display: none !important; } }
