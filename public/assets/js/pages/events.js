@@ -199,9 +199,9 @@
       bindOpeners(upcomingEl, events);
     }
 
-    // All Events: everything not already shown above.
+    // All Events: every event (the timeline above only highlights the next ones).
     const shown = new Set(upcoming.map(entry => entry.index));
-    const rest = sortAll(events.map((event, index) => ({ event, index })).filter(entry => !shown.has(entry.index)));
+    const rest = sortAll(events.map((event, index) => ({ event, index })));
     if (allHeadEl) {
       allHeadEl.hidden = !rest.length && !searching;
       allHeadEl.querySelector('h2').textContent = searching ? 'Search results' : 'All Events';
