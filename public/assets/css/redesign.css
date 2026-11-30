@@ -4954,3 +4954,6 @@ html body #eventModal .booth-sheet-status[hidden] { display: none !important; }
 html body #eventModal .booth-sheet-logo img.university-brand-image { object-fit: contain; }
 html body #eventModal .booth-sheet-cta[hidden] { display: none !important; }
 :root[data-theme="dark"] body #eventModal .booth-sheet-body form { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
+/* Student profile heading: never clip the first letters */
+html body #myFormsView .portal-profile .portal-heading { overflow: visible !important; padding: 0 4px !important; margin-inline: 0 !important; }
+html body #myFormsView .portal-profile .portal-heading > div { min-width: 0; margin: 0 !important; }

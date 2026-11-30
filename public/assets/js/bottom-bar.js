@@ -68,6 +68,8 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     'club members': 'Members', 'student feedback': 'Feedback', 'event attendance': 'Check-ins', 'attendance sheets': 'Sheets',
     'open event attendance': 'Open events', 'miu event attendance': 'MIU events', 'event reports': 'Reports', 'activity reports': 'Activity',
     'create speaker link': 'Speaker link', 'my clubs': 'My clubs', 'explore clubs': 'Explore', 'all attendance history': 'History', 'miu events & posts': 'Posts', 'take miu event attendance': 'Check-in', 'registrations': 'Sign-ups', 'external speaker requests': 'Speakers', 'content studio': 'Studio', 'applications': 'Applicants' };
+  // Student dashboard sections get their own short names ("Applications" there means the student's own forms).
+  const STUDENT_SHORT = { profile: 'Profile', clubs: 'Clubs', applications: 'Applied', attendance: 'Attendance', qr: 'My QR' };
   const shortLabel = (text) => { const clean = text.replace(/\s+\d+$/, '').trim(); return SHORT[clean.toLowerCase()] || clean.split(' ')[0]; };
   // A clear icon for each kind of section, so no two buttons look alike.
   const iconFor = (link, isOverview) => {
@@ -111,7 +113,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       overview.classList.add('menu-first');
     };
     const fromLink = (link) => makeItem({
-      label: shortLabel(labelOf(link)),
+      label: STUDENT_SHORT[link.dataset.studentSection] || shortLabel(labelOf(link)),
       icon: iconFor(link, link === overview),
       badgeFrom: link.querySelector('[data-unread-badge], .badge, .sidebar-badge'),
       onClick: () => { link.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
