@@ -4413,3 +4413,25 @@ html.clubs-page #browseClubs #categoryChips { -webkit-mask-image: linear-gradien
 html.clubs-page #browseClubs .clubs-page-hero h1 em { font-size: inherit !important; font-style: normal; }
 html.clubs-page #browseClubs #categoryChips { scrollbar-width: none; padding-bottom: 0; }
 html.clubs-page #browseClubs #categoryChips::-webkit-scrollbar { display: none; }
+
+/* Club page events list on phones: date + text + arrow (no thumbnail), so the
+   title and place get the full width instead of one letter per line. Same
+   template for every club. */
+#clubDetail [data-club-content-type="event"] .club-ref-event-row { display: flex !important; align-items: center; gap: 12px; }
+#clubDetail .club-ref-event-info { flex: 1 1 auto; min-width: 0; }
+#clubDetail .club-ref-event-info .club-name {
+  display: -webkit-box !important;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere;
+}
+#clubDetail .club-ref-event-info :is(p, span, li) { word-break: normal !important; }
+@media (max-width: 640px) {
+  #clubDetail .club-ref-event-thumb { display: none !important; }
+  #clubDetail .club-ref-event-info .club-name { font-size: .95rem !important; line-height: 1.25; }
+  #clubDetail .club-ref-event-info :is(p, .portal-meta, .club-ref-event-meta) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
+  #clubDetail .club-ref-row-arrow { flex: none; }
+}
