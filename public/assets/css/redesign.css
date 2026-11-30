@@ -4152,3 +4152,18 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline,
   #calendarModal .calendar-day .calendar-more { left: auto !important; width: auto !important; max-width: none !important; top: -5px; right: -4px; box-shadow: 0 0 0 2px #fdf5f5; }
   #calendarModal .calendar-day { overflow: visible; }
 }
+/* Phones: the photo fades in from the left, no hard edge (both themes). */
+@media (max-width: 740px) {
+  .miu-ref-hero:not(.miu-hero-wide)::before {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+  }
+}
+/* Dark calendar: readable month, plain empty days, tinted event days. */
+:root[data-theme="dark"] #calendarModal .calendar-month-filter > strong { color: var(--text-main) !important; }
+@media (max-width: 740px) {
+  :root[data-theme="dark"] #calendarModal .calendar-day:not(:has(.calendar-event, .calendar-more)) { border-color: transparent !important; background: transparent !important; }
+  :root[data-theme="dark"] #calendarModal .calendar-day:has(.calendar-event) { border-color: rgb(255 146 153 / .35) !important; background: rgb(168 32 47 / .18) !important; }
+  :root[data-theme="dark"] #calendarModal .calendar-day .calendar-more { background: #a8202f !important; border: 0 !important; box-shadow: 0 0 0 2px #111b2b; }
+  :root[data-theme="dark"] #calendarModal .calendar-day .calendar-event img { border-color: #344760; }
+}
