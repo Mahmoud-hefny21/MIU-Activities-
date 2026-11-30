@@ -1166,6 +1166,29 @@ function renderCategoryChips() {
     });
   });
 
+  // Arrows (and the mouse wheel) move the category row on wide screens.
+  const scroller = container.closest('.clubs-chips-scroller');
+  if (scroller && !scroller.dataset.ready) {
+    scroller.dataset.ready = 'true';
+    const prev = scroller.querySelector('.is-prev'), next = scroller.querySelector('.is-next');
+    const sync = () => {
+      prev.hidden = container.scrollLeft <= 2;
+      next.hidden = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+    };
+    scroller.querySelectorAll('[data-chips-step]').forEach(button => button.addEventListener('click', () => {
+      container.scrollBy({ left: Number(button.dataset.chipsStep) * container.clientWidth * 0.7, behavior: 'smooth' });
+    }));
+    container.addEventListener('scroll', sync, { passive: true });
+    container.addEventListener('wheel', event => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || container.scrollWidth <= container.clientWidth) return;
+      event.preventDefault();
+      container.scrollLeft += event.deltaY;
+    }, { passive: false });
+    window.addEventListener('resize', sync);
+    requestAnimationFrame?.(sync);
+  }
+  if (scroller) requestAnimationFrame?.(() => scroller.querySelector('.is-next').hidden = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2);
+
   const filterBtn = document.getElementById('clubFilterToggleBtn');
   if (filterBtn) {
     const isFiltering = state.activeCategory !== 'All';

@@ -4435,3 +4435,158 @@ html.clubs-page #browseClubs #categoryChips::-webkit-scrollbar { display: none; 
   #clubDetail .club-ref-event-info :is(p, .portal-meta, .club-ref-event-meta) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
   #clubDetail .club-ref-row-arrow { flex: none; }
 }
+
+/* Category row with arrows (wide screens) and touch scrolling (phones). */
+html.clubs-page .clubs-chips-scroller { position: relative; display: flex; align-items: center; min-width: 0; }
+html.clubs-page .clubs-chips-scroller #categoryChips { flex: 1; min-width: 0; padding-right: 0; -webkit-mask-image: none; mask-image: none; }
+html.clubs-page .clubs-chips-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #efcdd0;
+  border-radius: 50%;
+  background: #fff;
+  color: #8a1d2c;
+  font-size: 1.35rem;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgb(110 18 34 / .18);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+html.clubs-page .clubs-chips-arrow.is-prev { left: -4px; }
+html.clubs-page .clubs-chips-arrow.is-next { right: -4px; }
+html.clubs-page .clubs-chips-arrow[hidden] { display: none; }
+html.clubs-page .clubs-chips-arrow:hover { background: #a8202f; border-color: #a8202f; color: #fff; }
+html.clubs-page .clubs-chips-scroller::before,
+html.clubs-page .clubs-chips-scroller::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: 40px; pointer-events: none; }
+html.clubs-page .clubs-chips-scroller:has(.is-prev:not([hidden]))::before { left: 0; background: linear-gradient(90deg, var(--bg-main, #fdf4f4), transparent); }
+html.clubs-page .clubs-chips-scroller:has(.is-next:not([hidden]))::after { right: 0; background: linear-gradient(270deg, var(--bg-main, #fdf4f4), transparent); }
+@media (hover: none) { html.clubs-page .clubs-chips-arrow { display: none; } }
+:root[data-theme="dark"] html.clubs-page .clubs-chips-arrow,
+:root[data-theme="dark"].clubs-page .clubs-chips-arrow { border-color: #344760; background: var(--bg-panel); color: #ffadb5; }
+
+/* ===========================================================================
+   Club page header (phones), reference style: burgundy cover with the club
+   photo, round back button, logo tile, white name, status pill, members line,
+   Apply + Calendar + Rate, then section tabs. One template for every club.
+   =========================================================================== */
+.club-profile-tabs { display: flex; gap: 8px; margin: 14px 0 4px; overflow-x: auto; scrollbar-width: none; }
+.club-profile-tabs::-webkit-scrollbar { display: none; }
+.club-profile-tabs a {
+  flex: none;
+  padding: 8px 16px;
+  border: 1px solid #efcdd0;
+  border-radius: 999px;
+  background: #fff;
+  color: #2b2f45;
+  font-size: .86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.club-profile-tabs a.is-active { border-color: transparent; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff; }
+#clubDetail [data-club-content-type], #clubDetail .club-profile-overview { scroll-margin-top: calc(var(--sticky-site-header-height, 64px) + 12px); }
+:root[data-theme="dark"] .club-profile-tabs a { border-color: var(--border-color); background: var(--bg-soft); color: var(--text-main); }
+:root[data-theme="dark"] .club-profile-tabs a.is-active { background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff; }
+.detail-members-line { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: .86rem; font-weight: 650; }
+
+@media (max-width: 640px) {
+  #clubDetail .club-profile-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 0 -16px;
+    padding: 64px 16px 18px !important;
+    border-radius: 0 0 26px 26px;
+    background: #3a1226 !important;
+  }
+  #clubDetail .club-profile-banner .club-profile-cover {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(10px) saturate(1.1);
+    transform: scale(1.15);
+    opacity: .55;
+  }
+  #clubDetail .club-profile-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(20 12 24 / .35) 0%, rgb(60 14 30 / .82) 55%, #5e1424 100%);
+  }
+  #clubDetail .club-profile-back {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0 !important;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 50%;
+    background: rgb(255 255 255 / .92) !important;
+    color: #1b2340 !important;
+    font-size: 0 !important;
+    box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+  }
+  #clubDetail .club-profile-back > span { font-size: 1.2rem; }
+  #clubDetail .club-detail-hero { display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+  #clubDetail .detail-logo-frame { width: 92px !important; height: 92px !important; padding: 6px; border: 2px solid rgb(255 255 255 / .85); border-radius: 18px !important; background: #fff !important; box-shadow: 0 8px 20px rgb(0 0 0 / .3); }
+  #clubDetail .detail-title { color: #fff !important; font-size: 1.5rem !important; }
+  #clubDetail .detail-status-dot { padding: 3px 10px; border-radius: 999px; background: #edf6eb; color: #285638 !important; font-size: .76rem; }
+  #clubDetail .detail-status-dot:not(.status-open) { background: #f9edeb; color: #671f31 !important; }
+  #clubDetail .detail-meta { display: none; }
+  #clubDetail .detail-tagline { color: #f7e3e6 !important; font-size: .84rem; }
+  #clubDetail .detail-members-line { color: #fff; }
+  #clubDetail .club-detail-actions {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  #clubDetail .club-detail-actions .club-detail-apply { grid-column: 1 / -1; min-height: 46px; border-radius: 14px !important; background: linear-gradient(135deg, #c42a3a, #8e1b2c) !important; font-size: .95rem; }
+  #clubDetail .club-detail-actions .club-rate-button { min-height: 42px; border: 1.5px solid rgb(255 255 255 / .8) !important; border-radius: 14px !important; background: rgb(255 255 255 / .1) !important; color: #fff !important; }
+  .club-profile-tabs { margin: 16px 0 6px; }
+}
+@media (max-width: 640px) {
+  #clubDetail .club-detail-hero > .detail-logo-frame { grid-column: 1 !important; grid-row: 1 !important; margin: 0 !important; }
+  #clubDetail .club-detail-hero > .detail-hero-copy {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  #clubDetail .club-detail-hero > .club-detail-actions { grid-row: 2 !important; }
+  #clubDetail .detail-title-row { display: flex; align-items: center; gap: 8px; margin: 0; }
+  #clubDetail .detail-chip-row { display: flex; margin: 0; }
+  #clubDetail .detail-status-dot { display: inline-flex !important; align-items: center; gap: 5px; }
+  #clubDetail .detail-status-dot > span { width: 6px; height: 6px; border-radius: 50%; background: currentColor !important; }
+  #clubDetail .detail-tagline { margin: 2px 0 0 !important; text-align: left !important; }
+  #clubDetail .club-profile-back { height: 40px !important; min-height: 0 !important; line-height: 1; }
+  #clubDetail .club-detail-actions .club-rate-button:not(.club-calendar-button) .detail-label-extra { display: none; }
+}
+@media (max-width: 640px) {
+  #clubDetail .club-profile-banner .club-profile-back { width: 40px !important; min-width: 40px !important; max-width: 40px !important; height: 40px !important; border-radius: 50% !important; color: #1b2340 !important; }
+  #clubDetail .club-profile-banner .detail-status-dot { padding: 3px 10px !important; border-radius: 999px !important; background: #edf6eb !important; color: #285638 !important; }
+  #clubDetail .club-profile-banner .detail-status-dot:not(.status-open) { background: #f9edeb !important; color: #671f31 !important; }
+  #clubDetail .club-detail-actions .club-rate-button svg { color: #fff !important; stroke: currentColor; }
+  :root[data-theme="dark"] #clubDetail .detail-logo-frame { background: #fff !important; border-color: rgb(255 255 255 / .85) !important; }
+}

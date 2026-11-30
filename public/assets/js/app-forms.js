@@ -689,6 +689,7 @@ function openClubDetail(clubId) {
           <span class="detail-status-dot status-${escapeHtml(club.status)}"><span aria-hidden="true"></span>${escapeHtml(getClubStatusLabel(club.status))}</span>
           <span class="detail-meta">${[club.category, club.committee && club.committee !== club.category ? club.committee : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span>
         </div>
+        <span class="detail-members-line"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8.5" r="2.3"/><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z"/></svg>${Number(club.members) || 0} ${Number(club.members) === 1 ? 'Member' : 'Members'}</span>
         ${club.tagline && club.tagline !== club.category ? `<p class="detail-tagline">${escapeHtml(club.tagline)}</p>` : ''}
       </div>
         <div class="club-detail-actions">
@@ -698,7 +699,11 @@ function openClubDetail(clubId) {
         </div>
     </div>
     </div>
-    <div class="club-profile-overview">
+    <nav class="club-profile-tabs" aria-label="${escapeHtml(club.name)} sections">
+      <a href="#clubOverview" class="is-active" data-club-tab>Overview</a>
+      ${['event', 'feed', 'sponsor', 'booth'].map((type) => `<a href="#" data-club-tab="${type}">${{ event: 'Events', feed: 'Feed', sponsor: 'Sponsors', booth: 'Booths' }[type]}</a>`).join('')}
+    </nav>
+    <div class="club-profile-overview" id="clubOverview">
     <section class="detail-section">
       <h3>About the Club</h3>
       <p class="detail-description">${escapeHtml(club.description)}</p>
@@ -721,6 +726,17 @@ function openClubDetail(clubId) {
   `;
 
   clubDetail.querySelector('[data-action="apply-club"]').addEventListener('click', () => openApplicationForm(normalizedClubId));
+  // Section tabs: jump to Overview / Events / Feed / Sponsors / Booths; hide tabs for empty sections.
+  clubDetail.querySelectorAll('[data-club-tab]').forEach((tab) => {
+    const type = tab.dataset.clubTab;
+    const target = type ? clubDetail.querySelector(`[data-club-content-type="${type}"]`) : clubDetail.querySelector('.club-profile-overview');
+    if (!target) { tab.remove(); return; }
+    tab.addEventListener('click', (event) => {
+      event.preventDefault();
+      clubDetail.querySelectorAll('[data-club-tab]').forEach((item) => item.classList.toggle('is-active', item === tab));
+      target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
   // Long descriptions show three lines first; "Read more" opens the rest.
   const description = clubDetail.querySelector('.detail-description');
   const readMore = clubDetail.querySelector('[data-action="read-more"]');
