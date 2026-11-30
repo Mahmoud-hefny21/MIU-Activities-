@@ -169,3 +169,8 @@
   .miu-hub-toolbar { flex-direction: column; align-items: stretch; }
   .miu-hub-filters button { padding-inline: 10px; }
 }
+
+/* Event cards open their details popup when clicked anywhere. */
+.miu-hub-event { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.miu-hub-event:hover { transform: translateY(-2px); box-shadow: var(--miu-card-shadow-hover); }
+@media (prefers-reduced-motion: reduce) { .miu-hub-event:hover { transform: none; } }

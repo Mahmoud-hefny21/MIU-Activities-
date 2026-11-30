@@ -180,9 +180,17 @@
     }
   }
 
+  // The whole event card opens the details popup; links, buttons and form fields
+  // inside the card keep their own behaviour.
   list.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-hub-event]');
-    if (!button) return;
+    let button = event.target.closest('[data-hub-event]');
+    if (!button) {
+      const eventCard = event.target.closest('.miu-hub-event');
+      if (!eventCard || event.target.closest('a, button, input, select, textarea, label, video, form, summary')) return;
+      if (window.getSelection?.().toString()) return;
+      button = eventCard.querySelector('[data-hub-event]');
+    }
+    if (!button || button.disabled) return;
     const item = items.find(entry => String(entry.id) === button.dataset.hubEvent);
     if (!item) return;
     const publisher = publisherOf(item);
