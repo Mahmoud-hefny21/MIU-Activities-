@@ -152,7 +152,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
         const home = document.createElement('a'); home.className = 'bottom-bar-menu-item'; home.setAttribute('role', 'menuitem'); home.href = '/';
         home.innerHTML = `${svg('home')}<span>Home</span>`;
         entries.push(siteHeading, home, ...siteMenuEntries());
-        siteMenu.replaceChildren(...entries.filter((el, i) => !el.matches('.bottom-bar-menu-heading') || (entries[i + 1] && !entries[i + 1].matches('.bottom-bar-menu-heading'))));
+        siteMenu.replaceChildren(menuHeader(), ...entries.filter((el, i) => !el.matches('.bottom-bar-menu-heading') || (entries[i + 1] && !entries[i + 1].matches('.bottom-bar-menu-heading'))));
         if (!siteMenu.isConnected) document.body.append(siteMenu);
         siteMenu.hidden = false; event.currentTarget.setAttribute('aria-expanded', 'true'); event.currentTarget.dataset.siteMenu = ''; announceMenuOpen();
         siteMenu.querySelector('button')?.focus({ preventScroll: true });
@@ -182,6 +182,13 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
   const siteMenu = document.createElement('div');
   siteMenu.className = 'bottom-bar-menu'; siteMenu.hidden = true; siteMenu.id = 'bottomBarMenu';
   siteMenu.setAttribute('role', 'menu'); siteMenu.setAttribute('aria-label', 'More pages');
+  // Title row at the top of every pop-up menu, with its own close button.
+  const menuHeader = () => {
+    const head = document.createElement('div'); head.className = 'bottom-bar-menu-head';
+    head.innerHTML = '<strong>Menu</strong><button type="button" class="bottom-bar-menu-close" aria-label="Close menu">&times;</button>';
+    head.querySelector('button').addEventListener('click', () => closeSiteMenu());
+    return head;
+  };
   const closeSiteMenu = () => { siteMenu.hidden = true; bar.querySelector('[data-site-menu]')?.setAttribute('aria-expanded', 'false'); bar.querySelector('[data-site-menu]')?.classList.remove('is-active'); };
   // Only one menu open at a time (see layout.js): close this one when another opens, and announce when it opens.
   const announceMenuOpen = () => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'bottom-bar' }));
@@ -216,7 +223,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     const onHome = homeRoute && Boolean(document.querySelector('#homeView.active'));
     const menuButton = makeItem({ label: 'Menu', icon: 'menu', onClick: () => {
       if (!siteMenu.hidden) { closeSiteMenu(); return; }
-      siteMenu.replaceChildren(...siteMenuEntries());
+      siteMenu.replaceChildren(menuHeader(), ...siteMenuEntries());
       siteMenu.hidden = false; menuButton.setAttribute('aria-expanded', 'true'); menuButton.classList.add('is-active'); announceMenuOpen();
       siteMenu.querySelector('a, button')?.focus({ preventScroll: true });
     } });
