@@ -1072,3 +1072,6 @@
   .ev-card-btn { min-height: 40px; padding: 8px 14px; font-size: .8rem; gap: 5px; }
 }
 @media (max-width: 640px) { .ev-card-chips { min-height: 116px; } }
+/* Logos always sit on a white tile, so transparent ones (MIU) stay readable. */
+.ev-card-cover-logo { box-sizing: border-box; width: 112px; max-width: none; height: 112px; padding: 8px; background: #fff; border-radius: 12px; object-fit: contain; }
+@media (max-width: 640px) { .ev-card-cover-logo { width: 100px; height: 100px; } }
