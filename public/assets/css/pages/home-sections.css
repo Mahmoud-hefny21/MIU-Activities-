@@ -786,3 +786,42 @@
       rgb(var(--campus-wash)) !important;
   }
 }
+
+/* Banner on phones: title on a light wash at the top, three equal buttons in one row. */
+@media (max-width: 740px) {
+  #homeView .miu-campus-banner {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 10px;
+    min-height: 210px;
+    padding: 14px !important;
+    background:
+      linear-gradient(180deg, rgb(var(--campus-wash) / .96) 0%, rgb(var(--campus-wash) / .78) 30%, rgb(var(--campus-wash) / 0) 62%),
+      url("/assets/img/brand/miu-campus.webp") center 52% / cover no-repeat,
+      rgb(var(--campus-wash)) !important;
+  }
+  #homeView .miu-campus-banner .miu-banner-heading b { display: none; }
+  #homeView .miu-banner-heading span { font-size: 1.5rem; }
+  #homeView .miu-banner-links {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #homeView .miu-banner-links a {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 7px 4px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / .94);
+    font-size: .7rem;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
+  #homeView .miu-banner-links svg { width: 18px; height: 18px; }
+}
+:root[data-theme="dark"] #homeView .miu-banner-links a { background: rgb(23 36 56 / .94); }
