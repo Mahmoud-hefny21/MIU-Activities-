@@ -112,7 +112,7 @@
     status.textContent = activeFilter === 'all' ? 'No club updates have been published yet.' : 'No posts match this filter yet.';
     void engagement.refresh();
     // Show "more" only on captions that are actually cut off.
-    requestAnimationFrame(() => list.querySelectorAll('[data-feed-caption]').forEach(caption => {
+    (window.requestAnimationFrame || (callback => callback()))(() => list.querySelectorAll?.('[data-feed-caption]').forEach(caption => {
       const more = caption.nextElementSibling;
       if (more?.matches('[data-feed-more]')) more.hidden = caption.scrollHeight <= caption.clientHeight + 2;
     }));
