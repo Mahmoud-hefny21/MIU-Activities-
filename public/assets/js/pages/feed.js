@@ -21,8 +21,14 @@
     heart: '<path d="M20.7 4.8a5.3 5.3 0 0 0-7.5 0L12 6l-1.2-1.2a5.3 5.3 0 0 0-7.5 7.5l1.2 1.2L12 21l7.5-7.5 1.2-1.2a5.3 5.3 0 0 0 0-7.5Z"/>',
     comments: '<path d="M20 11a8 8 0 0 1-8 8H4l2.1-3.2A8 8 0 1 1 20 11Z"/><path d="M8.5 11h7"/>',
     share: '<path d="M13 4v4c-5.4.5-8.2 3.3-9 9 2.8-2.9 5.7-4 9-4v4l7-6.5L13 4Z"/>',
-    menu: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
+    menu: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+    send: '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4 18-7Z"/>',
+    bookmark: '<path d="M6 3h12v18l-6-4-6 4V3Z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'
   };
+  // Saved posts are kept on this device only.
+  const SAVED_KEY = 'miu-saved-posts';
+  const savedPosts = () => { try { const v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
   const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
   const parseDate = (value) => {
     if (!value) return null;
@@ -87,25 +93,31 @@
     const meta = isEvent ? [eventDate, item.time && (window.formatSiteTime?.(item.time) || item.time), item.location].filter(Boolean).join(' · ') : '';
     const menu = feedKey ? '<details class="feed-post-menu"><summary aria-label="Post options">' + icon('menu') +
       '</summary><button type="button" data-feed-action="copy">Copy post link</button></details>' : '';
-    const actions = feedKey ? '<footer class="feed-social-actions">' +
-      '<button class="feed-like" type="button" aria-label="Like post" aria-pressed="false" data-feed-action="like">' + icon('heart') + '<span>—</span></button>' +
-      '<button type="button" data-feed-action="comments" aria-haspopup="dialog">' + icon('comments') + '<span data-comment-count>Comments</span></button>' +
-      '<button class="feed-share" type="button" data-feed-action="share" aria-label="Share post">' + icon('share') + '</button>' +
-      '</footer><p class="feed-interaction-status" role="status"></p>' : '';
+    const saveKey = feedKey || ('u' + item.id);
+    const saved = savedPosts().includes(saveKey);
+    const actions = feedKey ? '<div class="feed-social-actions">' +
+      '<button class="feed-like" type="button" aria-label="Like post" aria-pressed="false" data-feed-action="like">' + icon('heart') + '<span>0</span></button>' +
+      '<button type="button" data-feed-action="comments" aria-haspopup="dialog" aria-label="Comments">' + icon('comments') + '<span data-comment-count>0</span></button>' +
+      '<button class="feed-share" type="button" data-feed-action="share" aria-label="Share post">' + icon('send') + '</button>' +
+      '<button class="feed-save" type="button" data-feed-save="' + escapeHtml(saveKey) + '" aria-pressed="' + saved + '" aria-label="Save post">' + icon('bookmark') + '</button>' +
+      '</div><p class="feed-interaction-status" role="status"></p>' : '';
     const interaction = entry.university && window.studentFeedbackForm ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
+    const postDate = publishedAt ? '<span class="feed-author-date">' + icon('calendar') + '<time datetime="' + publishedAt.toISOString() + '">' +
+      escapeHtml(publishedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</time></span>' : '';
+    const heading = title || (entry.label || club.name || 'MIU');
     return '<article class="feed-post-card feed-social-card" data-feed-index="' + index + '"' +
       (feedKey ? ' data-feed-key="' + escapeHtml(feedKey) + '"' : '') +
       (entry.university ? ' data-university-content-id="' + escapeHtml(item.id) + '"' : '') + '>' +
       '<header class="feed-author">' + avatar + '<div class="feed-author-copy"><strong>' + escapeHtml(club.name || 'MIU') + '</strong>' +
-      '<span>' + date + (entry.label ? (date ? ' · ' : '') + escapeHtml(entry.label) : '') + '</span></div>' + menu + '</header>' +
-      // Instagram order: picture first, then the caption (club name + text) with "more".
-      '<div class="feed-social-body">' +
-      renderMedia(entry, title || 'Club post') +
-      ((title || message) ? '<p class="feed-caption" data-feed-caption><strong>' + escapeHtml(club.name || 'MIU') + '</strong> ' +
-        (title ? '<span class="feed-caption-title">' + escapeHtml(title) + '</span>' : '') +
-        (message && message !== title ? (title ? ' — ' : '') + escapeHtml(message) : '') + '</p>' +
-        '<button class="feed-read-more" type="button" data-feed-more hidden>more</button>' : '') +
-      interaction + '</div>' + actions + '</article>';
+      postDate + (entry.label ? '<span class="feed-author-label">' + escapeHtml(entry.label) + '</span>' : '') + '</div>' + menu + '</header>' +
+      // Card order: photos, actions row, then the title, a 2-line description and "Read more".
+      '<div class="feed-social-body">' + renderMedia(entry, title || 'Club post') + '</div>' +
+      actions +
+      '<div class="feed-post-text">' +
+      '<h2 class="feed-timeline-title">' + escapeHtml(heading) + '</h2>' +
+      (message && message !== title ? '<p class="feed-caption" data-feed-caption>' + escapeHtml(message) + '</p>' +
+        '<button class="feed-read-more" type="button" data-feed-more hidden>Read more <span aria-hidden="true">→</span></button>' : '') +
+      interaction + '</div></article>';
   }
 
   function render() {
@@ -142,6 +154,15 @@
     const card = event.target.closest('[data-feed-index]');
     const entry = displayed[Number(card?.dataset.feedIndex)];
     if (!entry) return;
+    const save = event.target.closest('[data-feed-save]');
+    if (save) {
+      const key = save.dataset.feedSave;
+      const list = savedPosts();
+      const next = list.includes(key) ? list.filter(value => value !== key) : [...list, key];
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch {}
+      save.setAttribute('aria-pressed', String(next.includes(key)));
+      return;
+    }
     const step = event.target.closest('[data-carousel-step]');
     if (step) {
       const track = step.closest('[data-feed-carousel]').querySelector('.feed-carousel-track');

@@ -44,7 +44,8 @@
       like.setAttribute('aria-pressed', String(summary.liked));
       like.setAttribute('aria-label', `Like post, ${summary.likes} ${summary.likes === 1 ? 'like' : 'likes'}`);
       like.querySelector('span').textContent = String(summary.likes);
-      card.querySelector('[data-comment-count]').textContent = `${summary.comments} ${summary.comments === 1 ? 'comment' : 'comments'}`;
+      card.querySelector('[data-comment-count]').textContent = String(summary.comments);
+      card.querySelector('[data-feed-action="comments"]')?.setAttribute('aria-label', `${summary.comments} ${summary.comments === 1 ? 'comment' : 'comments'}`);
     }
   }
 

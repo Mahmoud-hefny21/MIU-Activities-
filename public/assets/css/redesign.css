@@ -4329,3 +4329,46 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline,
 #communityFeedList .feed-carousel-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / .55); }
 #communityFeedList .feed-carousel-dots i.is-on { background: #fff; }
 @media (hover: none) { #communityFeedList .feed-carousel-arrow { display: none; } }
+
+/* Feed card, reference style: header with date, photos, actions row with
+   bookmark, divider, bold title, 2-line description, Read more. */
+#communityFeedList .feed-social-card { border-radius: 22px !important; }
+#communityFeedList .feed-author { padding: 16px 16px 12px; gap: 12px; }
+#communityFeedList .feed-author-image { flex-basis: 52px; width: 52px; height: 52px; border-width: 2.5px; }
+#communityFeedList .feed-author-copy strong { font-size: 1.08rem; }
+#communityFeedList .feed-author-date { display: inline-flex; align-items: center; gap: 6px; color: #6b6f86; font-size: .86rem; }
+#communityFeedList .feed-author-date svg { width: 16px; height: 16px; }
+#communityFeedList .feed-social-body { padding: 0 12px; }
+/* Photos: rounded, counter top-right, white round arrows, dots under the photo. */
+#communityFeedList .feed-carousel { margin: 0; overflow: visible; border-radius: 0; background: none; }
+#communityFeedList .feed-carousel-track { border-radius: 16px; background: #111; }
+#communityFeedList .feed-carousel .feed-photo { aspect-ratio: 16 / 11; max-height: none; }
+#communityFeedList .feed-carousel-arrow { width: 34px; height: 34px; background: #fff; font-size: 1.4rem; }
+#communityFeedList .feed-carousel-dots { position: static; justify-content: center; margin: 10px 0 0; transform: none; }
+#communityFeedList .feed-carousel-dots i { width: 7px; height: 7px; background: #dcdde3; }
+#communityFeedList .feed-carousel-dots i.is-on { background: #a8202f; }
+#communityFeedList .feed-brand-media { margin: 0; aspect-ratio: 16 / 11; border-radius: 16px; }
+/* Actions: heart + count, comment + count, send, bookmark on the right. */
+#communityFeedList .feed-social-actions { gap: 22px; margin: 6px 16px 0; padding: 12px 0 14px; border-top: 0; border-bottom: 1px solid #f0e4e6; }
+#communityFeedList .feed-social-actions button { gap: 8px; font-size: 1rem; font-weight: 600; color: #2b2f45; }
+#communityFeedList .feed-social-actions svg { width: 26px; height: 26px; }
+#communityFeedList .feed-social-actions .feed-like svg { color: #a8202f; }
+#communityFeedList .feed-social-actions .feed-share { margin-left: 0; }
+#communityFeedList .feed-social-actions .feed-save { margin-left: auto; color: #a8202f; }
+#communityFeedList .feed-social-actions .feed-save[aria-pressed="true"] svg { fill: currentColor; }
+/* Text block */
+#communityFeedList .feed-post-text { display: grid; gap: 6px; padding: 14px 16px 18px; }
+#communityFeedList .feed-post-text .feed-timeline-title { margin: 0; color: #141a33; font-size: 1.22rem; font-weight: 850; line-height: 1.25; }
+#communityFeedList .feed-post-text .feed-caption { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #555a70; font-size: .95rem; line-height: 1.5; }
+#communityFeedList .feed-post-text .feed-caption.is-expanded { display: block; }
+#communityFeedList .feed-read-more { display: inline-flex; gap: 6px; justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; color: #a8202f; font: inherit; font-size: .95rem; font-weight: 800; cursor: pointer; }
+#communityFeedList .feed-read-more[hidden] { display: none; }
+#communityFeedList .feed-interaction-status { margin: 0 16px; }
+:root[data-theme="dark"] #communityFeedList .feed-author-date { color: var(--text-muted); }
+:root[data-theme="dark"] #communityFeedList .feed-social-actions { border-bottom-color: var(--border-color); }
+:root[data-theme="dark"] #communityFeedList .feed-post-text .feed-timeline-title { color: var(--text-main); }
+:root[data-theme="dark"] #communityFeedList .feed-post-text .feed-caption { color: #c9d1de; }
+:root[data-theme="dark"] #communityFeedList :is(.feed-read-more, .feed-save, .feed-like svg) { color: #ff8d99; }
+:root[data-theme="dark"] #communityFeedList .feed-carousel-dots i { background: #344760; }
+:root[data-theme="dark"] #communityFeedList .feed-carousel-dots i.is-on { background: #ff8d99; }
+#communityFeedList .feed-author-label { color: #a8202f; font-size: .74rem; font-weight: 700; }
