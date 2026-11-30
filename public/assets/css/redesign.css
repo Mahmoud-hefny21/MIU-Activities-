@@ -5147,3 +5147,19 @@ html body .approval-checkpoint-history-heading { margin: 6px 0 0 !important; }
   html body .bottom-bar-menu-badge { position: static !important; margin-left: auto !important; }
   html body .bottom-bar-menu-heading { padding: 8px 4px 0 !important; }
 }
+/* Menu colours match the account menu: burgundy title bar, white rows, pink icon tiles, pink current item */
+@media (max-width: 760px) {
+  html body .bottom-bar-menu:not([hidden]) { padding: 0 8px 8px !important; border-radius: 20px !important; }
+  html body .bottom-bar-menu-head { margin: 0 -8px 4px !important; padding: 14px 14px !important; border: 0 !important; border-radius: 20px 20px 0 0; background: linear-gradient(110deg, #341824, #722237) !important; }
+  html body .bottom-bar-menu-head strong { color: #fff !important; }
+  html body .bottom-bar-menu-close { border: 1px solid rgba(255,255,255,.3) !important; background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: none !important; }
+  html body .bottom-bar-menu-item { border: 0 !important; background: transparent !important; color: var(--text-main) !important; font-weight: 700 !important; }
+  html body .bottom-bar-menu-item:hover { background: #fdf3f2 !important; color: #781724 !important; }
+  html body .bottom-bar-menu-item[aria-current="page"] { background: #fdf3f2 !important; color: #781724 !important; }
+  html body .bottom-bar-menu-item svg { background: #f9edeb !important; color: #8e1b2c !important; }
+  html body .bottom-bar-menu-heading { color: #64748b !important; }
+  :root[data-theme="dark"] body .bottom-bar-menu-item { color: #eef1f7 !important; }
+  :root[data-theme="dark"] body .bottom-bar-menu-item:is(:hover, [aria-current="page"]) { background: rgba(180,42,58,.18) !important; color: #ffd6dc !important; }
+  :root[data-theme="dark"] body .bottom-bar-menu-item svg { background: rgba(255,255,255,.92) !important; color: #8e1b2c !important; }
+}
+@media (max-width: 760px) { html:root body #bottomBarMenu.bottom-bar-menu .bottom-bar-menu-head button.bottom-bar-menu-close { width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; border: 1px solid rgba(255,255,255,.3) !important; border-radius: 50% !important; background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: none !important; } }
