@@ -4792,3 +4792,14 @@ html body #sponsorsList .miu-ref-sponsor-card:hover .miu-ref-sponsor-cta { backg
   html body #sponsorsList .miu-ref-sponsor-meta > * + *::before { display: none !important; }
   html body #sponsorsList .miu-ref-sponsor-cta { min-height: 34px !important; font-size: .74rem !important; }
 }
+/* Sponsors on phones: stronger selectors (older rules use id + class) */
+html body main.miu-sponsors-page .miu-ref-sponsor-logo { flex: none !important; width: 60px !important; height: 60px !important; aspect-ratio: 1 !important; padding: 5px !important; box-sizing: border-box; overflow: hidden; border-radius: 50% !important; background: #fff !important; }
+html body main.miu-sponsors-page .miu-ref-sponsor-logo img { width: 100% !important; height: 100% !important; object-fit: contain !important; border-radius: 50% !important; }
+@media (max-width: 640px) {
+  html body main.miu-sponsors-page #sponsorsList.miu-ref-sponsors-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  html body main.miu-sponsors-page #sponsorsList .miu-ref-sponsor-card { min-width: 0; padding: 12px !important; }
+  html body main.miu-sponsors-page .miu-ref-sponsor-logo { width: 46px !important; height: 46px !important; padding: 3px !important; }
+  html body main.miu-sponsors-page .miu-ref-pills { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+  html body main.miu-sponsors-page .miu-ref-pills::-webkit-scrollbar { display: none; }
+  html body main.miu-sponsors-page .miu-ref-pill { flex: none !important; white-space: nowrap; }
+}
