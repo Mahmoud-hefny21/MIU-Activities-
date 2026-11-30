@@ -281,3 +281,128 @@
     height: 36px;
   }
 }
+
+/* ===========================================================================
+   Events page redesign pass: same card language as the home page, equal sizes,
+   aligned rows, phone layout, dark mode.
+   =========================================================================== */
+/* Toolbar: one tidy row; on phones the pills scroll sideways instead of wrapping. */
+.miu-events-ref .miu-ref-toolbar { align-items: center; }
+@media (max-width: 640px) {
+  .miu-events-ref .miu-ref-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .miu-events-ref .miu-ref-toolbar > * { flex: none !important; height: auto; min-height: 0; }
+  .miu-events-ref .miu-ref-pills {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-inline: -2px;
+    padding: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .miu-events-ref .miu-ref-pills::-webkit-scrollbar { display: none; }
+  .miu-events-ref .miu-ref-pill { flex: none; white-space: nowrap; }
+}
+
+/* Upcoming cards: burgundy header with date + white logo tile (photos stay full). */
+.miu-events-ref .miu-up-grid { align-items: stretch; }
+.miu-events-ref .miu-up-card { border-color: #efcdd0; border-radius: 18px; }
+.miu-events-ref .miu-up-media:not(.has-photo) {
+  aspect-ratio: auto;
+  height: 128px;
+  background: linear-gradient(110deg, #341824 0%, #722237 100%);
+}
+.miu-events-ref .miu-up-card:nth-child(4n+2) .miu-up-media:not(.has-photo) { background: linear-gradient(110deg, #401a28 0%, #81313b 100%); }
+.miu-events-ref .miu-up-card:nth-child(4n+3) .miu-up-media:not(.has-photo) { background: linear-gradient(110deg, #4a2028 0%, #864038 100%); }
+.miu-events-ref .miu-up-media.has-photo { aspect-ratio: auto; height: 128px; }
+.miu-events-ref .miu-up-media:not(.has-photo) img {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  box-sizing: border-box;
+  width: 84px;
+  height: 84px;
+  padding: 7px;
+  border: 1px solid rgb(255 255 255 / .29);
+  border-radius: 14px;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 4px 15px rgb(28 11 18 / .25);
+  transform: translateY(-50%);
+}
+.miu-events-ref .miu-up-date {
+  top: 50%;
+  left: 16px;
+  min-width: 54px;
+  padding: 8px 6px;
+  border: 1px solid rgb(255 255 255 / .22);
+  background: rgb(255 244 241 / .12);
+  box-shadow: none;
+  transform: translateY(-50%);
+}
+.miu-events-ref .miu-up-media.has-photo .miu-up-date { top: 10px; transform: none; background: linear-gradient(160deg, #a8202f, #6e1222); }
+.miu-events-ref .miu-up-featured { top: 10px; right: auto; left: 50%; border: 1px solid #f2d7d8; background: #f9edeb; color: #671f31; box-shadow: none; transform: translateX(-50%); }
+.miu-events-ref .miu-up-body { gap: 7px; padding: 14px 14px 14px; }
+.miu-events-ref .miu-up-body h3 {
+  display: -webkit-box;
+  min-height: 2.5em;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.miu-events-ref .miu-up-row { flex-wrap: nowrap; }
+.miu-events-ref .miu-up-inline { flex: 0 1 auto; overflow: hidden; }
+.miu-events-ref .miu-up-inline > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.miu-events-ref .miu-up-cta { min-height: 40px; margin-top: 6px; }
+
+/* All Events: aligned rows, square logo tiles, 2-line titles, green pill. */
+.miu-events-ref #eventsList.miu-all-grid { align-items: stretch; }
+.miu-events-ref .miu-all-card { align-items: center; min-height: 96px; padding: 12px; border-color: #efcdd0; }
+.miu-events-ref .miu-all-date { flex: 0 0 54px; min-height: 62px; }
+.miu-events-ref .miu-all-thumb {
+  box-sizing: border-box;
+  flex: 0 0 62px;
+  width: 62px;
+  height: 62px;
+  border: 1px solid #efcdd0;
+  border-radius: 14px;
+  background: #fff;
+}
+.miu-events-ref .miu-all-copy { gap: 5px; }
+.miu-events-ref .miu-all-copy > strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.miu-events-ref .miu-all-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid #d6e8d6;
+  background: #edf6eb;
+  color: #285638;
+}
+.miu-events-ref .miu-all-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+@media (max-width: 640px) {
+  .miu-events-ref .miu-up-media:not(.has-photo),
+  .miu-events-ref .miu-up-media.has-photo { height: 112px; }
+  .miu-events-ref .miu-up-media:not(.has-photo) img { width: 72px; height: 72px; }
+  .miu-events-ref .miu-all-card { gap: 10px; padding: 10px; }
+  .miu-events-ref .miu-all-date { flex-basis: 48px; min-height: 56px; }
+  .miu-events-ref .miu-all-thumb { flex-basis: 54px; width: 54px; height: 54px; }
+  .miu-events-ref .miu-all-copy > strong { font-size: .88rem; }
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .miu-events-ref :is(.miu-up-card, .miu-all-card) { border-color: var(--border-color); }
+:root[data-theme="dark"] .miu-events-ref .miu-all-thumb { border-color: #344760; }
+:root[data-theme="dark"] .miu-events-ref .miu-up-featured { border-color: transparent; }
+:root[data-theme="dark"] body .miu-events-ref .miu-all-pill { border-color: #d6e8d6 !important; background: #edf6eb !important; color: #285638 !important; }

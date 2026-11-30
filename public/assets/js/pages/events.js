@@ -82,7 +82,7 @@
         </div>
         <div class="miu-up-body">
           <h3>${escapeHtml(event.title || 'Event')}</h3>
-          ${event.clubName ? `<p class="miu-up-row">${icons.org}<span>${position === 0 ? 'Organized by' : 'By'} ${escapeHtml(event.clubName)}</span></p>` : ''}
+          ${event.clubName ? `<p class="miu-up-row">${icons.org}<span>By ${escapeHtml(event.clubName)}</span></p>` : ''}
           <p class="miu-up-row">
             ${event.location ? `<span class="miu-up-inline">${icons.place}<span>${escapeHtml(event.location)}</span></span>` : ''}
             ${time ? `<span class="miu-up-inline">${icons.time}<span>${escapeHtml(time)}</span></span>` : ''}
