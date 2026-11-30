@@ -1050,3 +1050,25 @@
 .ev-card-chip { width: fit-content; max-width: 100%; box-sizing: border-box; }
 .ev-card-chips .ev-pill { margin-top: 2px; }
 .ev-card-footer { margin-top: auto; }
+
+/* Panel runs the full card width (no side gaps), chips share a row,
+   footer keeps the club name readable. */
+.ev-card-body { margin: -46px 0 0; border-radius: 22px 22px 0 0; box-shadow: none; }
+.ev-card-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 84px; }
+.ev-card-chips .ev-pill { flex-basis: 100%; width: fit-content; flex-grow: 0; }
+.ev-card-chips .ev-pill { max-width: max-content; }
+.ev-card-club { flex: 1; min-width: 0; }
+.ev-card-club small { white-space: nowrap; }
+@media (max-width: 640px) {
+  .ev-card-body { gap: 10px; padding: 18px 16px 16px; }
+  .ev-card-body h3 { font-size: 1.15rem; }
+  .ev-card-desc { font-size: .86rem; }
+  .ev-card-chip { padding: 7px 11px; font-size: .8rem; gap: 6px; }
+  .ev-card-chip svg { width: 16px; height: 16px; }
+  .ev-card-club { gap: 10px; }
+  .ev-card-club img { flex-basis: 44px; width: 44px; height: 44px; }
+  .ev-card-club strong { font-size: .92rem; }
+  .ev-card-club small { font-size: .76rem; }
+  .ev-card-btn { min-height: 40px; padding: 8px 14px; font-size: .8rem; gap: 5px; }
+}
+@media (max-width: 640px) { .ev-card-chips { min-height: 116px; } }
