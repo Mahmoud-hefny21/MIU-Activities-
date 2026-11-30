@@ -95,13 +95,13 @@
       (entry.university ? ' data-university-content-id="' + escapeHtml(item.id) + '"' : '') + '>' +
       '<header class="feed-author">' + avatar + '<div class="feed-author-copy"><strong>' + escapeHtml(club.name || 'MIU') + '</strong>' +
       '<span>' + date + (entry.label ? (date ? ' · ' : '') + escapeHtml(entry.label) : '') + '</span></div>' + menu + '</header>' +
+      // Instagram order: picture first, then the caption (club name + text) with "more".
       '<div class="feed-social-body">' +
-      (title ? '<h2 class="feed-timeline-title">' + escapeHtml(title) + '</h2>' : '') +
-      (message && message !== title ? '<p class="feed-social-text">' + escapeHtml(message) + '</p>' : '') +
-      (meta ? '<p class="feed-social-event-meta">' + escapeHtml(meta) + '</p>' : '') +
-      (item.attendanceEnabled === true ? '<p class="event-attendance-status">Attendance taken</p>' : '') +
       renderMedia(entry, title || 'Club post') +
-      (isEvent ? '<button class="secondary-btn feed-open-event" type="button" data-feed-event aria-haspopup="dialog">View event details <span aria-hidden="true">→</span></button>' : '') +
+      ((title || message) ? '<p class="feed-caption" data-feed-caption><strong>' + escapeHtml(club.name || 'MIU') + '</strong> ' +
+        (title ? '<span class="feed-caption-title">' + escapeHtml(title) + '</span>' : '') +
+        (message && message !== title ? (title ? ' — ' : '') + escapeHtml(message) : '') + '</p>' +
+        '<button class="feed-read-more" type="button" data-feed-more hidden>more</button>' : '') +
       interaction + '</div>' + actions + '</article>';
   }
 
@@ -111,6 +111,11 @@
     status.hidden = displayed.length > 0;
     status.textContent = activeFilter === 'all' ? 'No club updates have been published yet.' : 'No posts match this filter yet.';
     void engagement.refresh();
+    // Show "more" only on captions that are actually cut off.
+    requestAnimationFrame(() => list.querySelectorAll('[data-feed-caption]').forEach(caption => {
+      const more = caption.nextElementSibling;
+      if (more?.matches('[data-feed-more]')) more.hidden = caption.scrollHeight <= caption.clientHeight + 2;
+    }));
     if (focusedSharedPost) return;
     const requested = sharedKey ? [...list.children].find(card => card.dataset.feedKey === sharedKey)
       : Number.isSafeInteger(requestedPost) && requestedPost > 0 ? list.querySelector(`[data-university-content-id="${requestedPost}"]`) : null;
@@ -134,6 +139,12 @@
     const card = event.target.closest('[data-feed-index]');
     const entry = displayed[Number(card?.dataset.feedIndex)];
     if (!entry) return;
+    const more = event.target.closest('[data-feed-more]');
+    if (more) {
+      more.previousElementSibling?.classList.add('is-expanded');
+      more.hidden = true;
+      return;
+    }
     const photo = event.target.closest('[data-feed-photo]');
     if (photo) {
       photos = entry.media;

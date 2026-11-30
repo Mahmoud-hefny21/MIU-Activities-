@@ -4290,3 +4290,26 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline,
 :root[data-theme="dark"] #communityFeedList .feed-social-actions .feed-like svg { color: #ff7a87; }
 :root[data-theme="dark"] #communityFeedList .feed-post-menu summary { color: var(--text-main); }
 :root[data-theme="dark"] #communityFeedList .feed-post-menu summary:hover { background: var(--bg-soft); }
+
+/* Feed caption, Instagram style: "club name text…" clamped to 2 lines + "more". */
+#communityFeedList .feed-social-body { padding: 0 14px 4px; gap: 8px; }
+#communityFeedList .feed-social-body > :first-child { margin-top: 0; }
+#communityFeedList .feed-caption {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #2b2f45;
+  font-size: .92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#communityFeedList .feed-caption.is-expanded { display: block; -webkit-line-clamp: unset; }
+#communityFeedList .feed-caption strong { color: #1b2340; font-weight: 800; }
+#communityFeedList .feed-caption-title { font-weight: 650; }
+#communityFeedList .feed-read-more { justify-self: start; margin-top: -4px; padding: 0; border: 0; background: none; color: #7a7f93; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; }
+#communityFeedList .feed-read-more[hidden] { display: none; }
+#communityFeedList .feed-social-actions { border-top: 0; padding-top: 4px; }
+:root[data-theme="dark"] #communityFeedList .feed-caption { color: #c9d1de; }
+:root[data-theme="dark"] #communityFeedList .feed-caption strong { color: var(--text-main); }
