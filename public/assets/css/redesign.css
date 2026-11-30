@@ -4957,3 +4957,4 @@ html body #eventModal .booth-sheet-cta[hidden] { display: none !important; }
 /* Student profile heading: never clip the first letters */
 html body #myFormsView .portal-profile .portal-heading { overflow: visible !important; padding: 0 4px !important; margin-inline: 0 !important; }
 html body #myFormsView .portal-profile .portal-heading > div { min-width: 0; margin: 0 !important; }
+@media (max-width: 760px) { html body #headerNotificationShortcut { display: none !important; } }
