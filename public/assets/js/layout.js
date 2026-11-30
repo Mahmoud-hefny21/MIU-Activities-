@@ -578,7 +578,9 @@ document.addEventListener('DOMContentLoaded', () => {
           const personalQrLink = document.getElementById('headerPersonalAttendanceLink');
           if (personalQrLink) personalQrLink.hidden = !hasStudentDashboard;
           const scannerLink = document.getElementById('headerAttendanceScannerLink');
-          const scannerRoles = [...(session.dashboards || []), { role: session.type === 'admin' ? 'admin' : session.role, committee: session.committee }];
+          // Only the account in use counts (not other dashboards it could switch to): a student sees the scanner
+          // only after accepting an attendance task (checked below), staff only in a role that takes attendance.
+          const scannerRoles = [{ role: session.type === 'admin' ? 'admin' : session.type === 'student' ? 'student' : session.role, committee: session.committee }];
           if (scannerLink) scannerLink.hidden = !isAuthenticated || !scannerRoles.some(choice => ['admin','software_development','president','supervisor','pr','sso','dean','miu_events'].includes(choice.role) || choice.role === 'head' && /(^|[^a-z])it([^a-z]|$)|information technology/i.test(choice.committee || ''));
           const studentDashboardHref = '/?myForms=1';
           if (studentProfileLink) studentProfileLink.href = hasStudentDashboard ? studentDashboardHref + '&section=profile' : account?.href || '/pages/applicant-login.html';
