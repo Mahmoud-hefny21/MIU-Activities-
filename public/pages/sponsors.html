@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261116closeunify2">
   <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261019pagination1">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201clubpg20" />
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201clubpg21" />
 </head>
   <body>
     <div class="page-shell">
@@ -66,13 +66,23 @@
           <div id="sponsorsList" class="events-timeline miu-ref-sponsors-grid"></div>
 
           <div id="sponsorDetail" class="event-modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-            <article class="event-modal-panel">
-              <button id="sponsorBack" class="calendar-close-btn event-modal-close" type="button" aria-label="Close sponsor details">&times;</button>
-              <img id="detailImg" class="event-modal-image" alt="sponsor" />
-              <div class="event-modal-copy">
-                <span class="event-modal-club" id="detailClub"></span>
-                <h2 id="detailTitle"></h2>
-                <p id="detailDesc" class="event-modal-description"></p>
+            <article class="event-modal-panel booth-sheet">
+              <header class="booth-sheet-head">
+                <span class="booth-sheet-logo"><img id="detailImg" alt="" /></span>
+                <div class="booth-sheet-heading">
+                  <span class="booth-sheet-club" id="detailClub"></span>
+                  <h2 id="detailTitle"></h2>
+                  <span class="booth-sheet-status">Sponsor</span>
+                </div>
+                <button id="sponsorBack" class="booth-sheet-close" type="button" aria-label="Close sponsor details">&times;</button>
+              </header>
+              <div class="booth-sheet-body">
+                <dl id="detailFacts" class="booth-sheet-facts"></dl>
+                <section class="booth-sheet-about" id="detailAbout">
+                  <h3>About this sponsor</h3>
+                  <p id="detailDesc"></p>
+                </section>
+                <a id="detailClubLink" class="booth-sheet-cta" href="/clubs">View club <span aria-hidden="true">→</span></a>
               </div>
             </article>
           </div>
@@ -84,7 +94,7 @@
 
     <script src="/assets/js/public-data-cache.js?v=20261014persistent1"></script>
     <script src="/assets/js/content-pagination.js?v=20261130nomyclubs1"></script>
-    <script src="/assets/js/pages/sponsors.js?v=20261130spons1"></script>
+    <script src="/assets/js/pages/sponsors.js?v=20261201sheet1"></script>
     <script src="/assets/js/layout.js?v=20261201slide1" defer></script>
     <script src="/assets/js/theme.js?v=20261120done1" defer></script>
   </body>

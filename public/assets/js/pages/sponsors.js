@@ -69,7 +69,15 @@
     detailImg.src = sponsor.sponsorLogo || club.image || '';
     detailClub.textContent = club.name || '';
     detailTitle.textContent = sponsor.title || sponsor.sponsorName || 'Sponsor';
+    const icons = {
+      Company: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18"/>',
+      'Supported club': '<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>'
+    };
+    const facts = [['Company', sponsor.sponsorCompany], ['Supported club', club.name]].filter(([, value]) => String(value || '').trim());
+    document.getElementById('detailFacts').innerHTML = facts.map(([label, value]) => `<div><span class="booth-sheet-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[label]}</svg></span><span><dt>${label}</dt><dd>${escapeHtml(value)}</dd></span></div>`).join('');
+    document.getElementById('detailClubLink').href = `/?club=${encodeURIComponent(sponsor.clubId)}`;
     detailDesc.textContent = sponsorDescription(sponsor);
+    document.getElementById('detailAbout').hidden = !detailDesc.textContent;
     detailEl.classList.remove('hidden');
     detailEl.querySelector('.event-modal-panel').scrollTop = 0;
     document.body.classList.add('modal-open');
