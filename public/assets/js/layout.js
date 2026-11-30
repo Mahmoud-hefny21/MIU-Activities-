@@ -782,3 +782,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.readyState === 'complete') warmQuiz(); else addEventListener('load', warmQuiz, { once: true });
   }
 });
+
+// Calendar opens as a popup over the current page instead of leaving for Home.
+// The home page keeps its own built-in calendar.
+(() => {
+  const onHome = () => location.pathname === '/' || location.pathname === '/index.html';
+  let loader = null;
+  const loadCalendar = () => loader || (loader = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = '/assets/js/calendar-popup.js?v=20261130cal2';
+    script.onload = resolve;
+    script.onerror = () => { loader = null; reject(new Error('Calendar could not load.')); };
+    document.body.append(script);
+  }));
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href="/#calendar"]');
+    if (!link || onHome() || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    loadCalendar().then(() => window.openSiteCalendar()).catch(() => { location.href = '/#calendar'; });
+  });
+})();
