@@ -881,3 +881,102 @@
     radial-gradient(70% 60% at 18% 100%, transparent 58%, rgb(196 42 58 / .9) 59% 66%, transparent 67%),
     radial-gradient(80% 70% at 88% 105%, transparent 52%, rgb(142 27 44 / .95) 53% 63%, transparent 64%);
 }
+
+/* All Events card, matched to the reference design. */
+.ev-card {
+  padding: 0;
+  border: 1px solid #f1d9dc;
+  border-radius: 26px;
+  background: #fbf1f2;
+  box-shadow: 0 18px 36px -22px rgb(110 18 34 / .5);
+}
+.ev-card-cover {
+  height: 250px;
+  border-radius: 26px 26px 0 0;
+  background: radial-gradient(120% 100% at 50% 15%, #1f2850 0%, #111735 60%, #0c1129 100%);
+}
+.ev-card-cover-bg { opacity: .22; filter: blur(30px) saturate(1.1); }
+/* burgundy wave band across the bottom of the cover */
+.ev-card-cover::after {
+  inset: auto 0 0;
+  height: 120px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 46C90 92 190 18 290 40c50 11 85 30 110 22v58H0z' fill='%23c0283a'/%3E%3Cpath d='M0 70c100 34 200-10 300 8 40 7 70 18 100 10v32H0z' fill='%237d1426'/%3E%3Cpath d='M0 52C90 98 190 24 290 46c50 11 85 30 110 22' fill='none' stroke='%23ff8a95' stroke-opacity='.35' stroke-width='1.5'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+  opacity: 1;
+}
+.ev-card-cover-logo {
+  height: 150px;
+  max-width: 64%;
+  border-radius: 14px;
+  transform: translate(-50%, -64%);
+}
+.ev-card-type { top: 18px; left: 18px; padding: 8px 15px; background: #fbe9eb; font-size: .86rem; }
+.ev-card-type svg { width: 17px; height: 17px; }
+.ev-card-save {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1.5px solid rgb(255 255 255 / .55);
+  border-radius: 12px;
+  background: rgb(255 255 255 / .08);
+  color: #fff;
+  cursor: pointer;
+}
+.ev-card-save svg { width: 20px; height: 20px; }
+.ev-card-save:hover { background: rgb(255 255 255 / .18); }
+.ev-card-save[aria-pressed="true"] { border-color: #fff; background: #fff; color: #a8202f; }
+.ev-card-save[aria-pressed="true"] svg { fill: currentColor; }
+.ev-card-save:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* white panel set inside the card, overlapping the wave */
+.ev-card-body {
+  gap: 12px;
+  margin: -46px 10px 10px;
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 10px 24px -16px rgb(60 10 20 / .35);
+}
+.ev-card-body h3 {
+  padding-left: 14px;
+  border-left: 0;
+  font-size: 1.45rem;
+  position: relative;
+}
+.ev-card-body h3::before {
+  content: "";
+  position: absolute;
+  top: .12em;
+  bottom: .12em;
+  left: 0;
+  width: 6px;
+  border-radius: 999px;
+  background: #a8202f;
+}
+.ev-card-desc { font-size: .95rem; }
+.ev-card-chips { gap: 10px; }
+.ev-card-chip { padding: 9px 14px; border-radius: 14px; font-size: .88rem; }
+.ev-card-chip svg { width: 18px; height: 18px; }
+.ev-card-footer { padding-top: 16px; }
+.ev-card-club { gap: 12px; }
+.ev-card-club img { flex-basis: 58px; width: 58px; height: 58px; padding: 0; border-radius: 14px; object-fit: cover; }
+.ev-card-club strong { font-size: 1rem; }
+.ev-card-club small { font-size: .84rem; }
+.ev-card-btn { min-height: 46px; padding: 10px 20px; font-size: .92rem; }
+
+@media (max-width: 640px) {
+  .ev-card-cover { height: 220px; }
+  .ev-card-cover-logo { height: 128px; }
+  .ev-card-body h3 { font-size: 1.25rem; }
+  .ev-card-club img { flex-basis: 48px; width: 48px; height: 48px; }
+  .ev-card-btn { min-height: 42px; padding: 8px 15px; font-size: .84rem; }
+}
+:root[data-theme="dark"] .ev-card { border-color: var(--border-color); background: #0e1626; }
+:root[data-theme="dark"] .ev-card-body { background: var(--bg-panel); box-shadow: none; }
+.ev-card-cover-logo { height: 122px; max-width: 46%; transform: translate(-50%, -48%); }
+.ev-card-club img { padding: 3px; background: #fff; object-fit: contain; }
+@media (max-width: 640px) { .ev-card-cover-logo { height: 110px; max-width: 44%; } }

@@ -91,6 +91,11 @@
       </article>`;
   }
 
+  // Bookmarks are kept on this device only.
+  const SAVED_KEY = 'miu-saved-events';
+  const saveKey = event => event.university ? `u${event.universityContentId || event.id}` : `${event.clubId}-${event.eventIndex}`;
+  const savedEvents = () => { try { const v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+
   // All Events: navy cover with the club logo, white details panel, View Details button.
   function allCard({ event, index }) {
     const photo = eventPhoto(event);
@@ -107,6 +112,7 @@
           <img class="ev-card-cover-bg" src="${escapeHtml(cover)}" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <img class="ev-card-cover-logo" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" />
           <span class="ev-card-type">${calendarIcon}${kind}</span>
+          <button type="button" class="ev-card-save" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${savedEvents().includes(saveKey(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
         </div>
         <div class="ev-card-body">
           <h3>${escapeHtml(event.title || 'Event')}</h3>
@@ -126,6 +132,14 @@
 
   function bindOpeners(host, events) {
     host.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+    host.querySelectorAll('[data-event-save]').forEach(button => button.addEventListener('click', (clickEvent) => {
+      clickEvent.stopPropagation();
+      const key = button.dataset.eventSave;
+      const list = savedEvents();
+      const next = list.includes(key) ? list.filter(item => item !== key) : [...list, key];
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch {}
+      button.setAttribute('aria-pressed', String(next.includes(key)));
+    }));
     host.querySelectorAll('[data-event-open]').forEach(button => button.addEventListener('click', (clickEvent) => {
       clickEvent.stopPropagation();
       window.openEventModal(events[Number(button.dataset.eventOpen)]);
