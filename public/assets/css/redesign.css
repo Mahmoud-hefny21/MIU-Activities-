@@ -5140,3 +5140,10 @@ html body .approval-checkpoint-history-heading { margin: 6px 0 0 !important; }
   :root[data-theme="dark"] body .bottom-bar-menu-close { background: rgba(180,42,58,.22); color: #ffd6dc; }
   :root[data-theme="dark"] body .bottom-bar-menu-item { border-color: rgba(255,255,255,.08) !important; background: rgba(255,255,255,.03) !important; }
 }
+/* Menu tiles v3: icon beside the name, compact */
+@media (max-width: 760px) {
+  html body .bottom-bar-menu-item { flex-direction: row !important; align-items: center !important; gap: 8px !important; min-height: 50px !important; padding: 8px !important; font-size: .8rem !important; }
+  html body .bottom-bar-menu-item svg { flex: none; padding: 6px !important; }
+  html body .bottom-bar-menu-badge { position: static !important; margin-left: auto !important; }
+  html body .bottom-bar-menu-heading { padding: 8px 4px 0 !important; }
+}
