@@ -91,34 +91,34 @@
       </article>`;
   }
 
-  // All Events: same card as the MIU Hub page (cover, details, publisher footer).
+  // All Events: navy cover with the club logo, white details panel, View Details button.
   function allCard({ event, index }) {
     const photo = eventPhoto(event);
     const time = timeOf(event);
     const date = parseDate(event.date);
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const upcoming = date && date >= today;
-    const kind = event.university ? (event.organization?.type === 'faculty' || /faculty/i.test(event.clubName || '') ? 'Faculty Event' : 'MIU Event') : 'Club Event';
-    const when = [formatDateForTimeline(event.date) || 'Date to be announced', time].filter(Boolean).join(' · ');
-    const logo = image(event.clubImage || '/assets/img/pics/logo.svg.png', 160);
+    const kind = event.university ? (/faculty/i.test(event.clubName || '') ? 'Faculty Event' : 'MIU Event') : 'Club Event';
+    const dateText = date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Date to be announced';
+    const logo = image(event.clubImage || '/assets/img/pics/logo.svg.png', 200);
+    const cover = image(photo || event.clubImage || '/assets/img/pics/logo.svg.png', 480);
+    const calendarIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
     return `
-      <article class="ev-hub-card" data-event-card="${index}">
-        <div class="ev-hub-cover${photo ? '' : ' is-campus'}">
-          ${photo ? `<img class="ev-hub-cover-bg" src="${escapeHtml(image(photo, 640))}" alt="" aria-hidden="true" loading="lazy" decoding="async" /><img class="ev-hub-cover-img" src="${escapeHtml(image(photo, 640))}" alt="" loading="lazy" decoding="async" />` : ''}
-          <span class="ev-hub-type">${kind}</span>
-          ${upcoming ? '<span class="ev-hub-upcoming">Upcoming</span>' : ''}
+      <article class="ev-card" data-event-card="${index}">
+        <div class="ev-card-cover">
+          <img class="ev-card-cover-bg" src="${escapeHtml(cover)}" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <img class="ev-card-cover-logo" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" />
+          <span class="ev-card-type">${calendarIcon}${kind}</span>
         </div>
-        <div class="ev-hub-body">
+        <div class="ev-card-body">
           <h3>${escapeHtml(event.title || 'Event')}</h3>
-          <div class="ev-hub-meta">
-            <p>${icons.time}<span>${escapeHtml(when)}</span></p>
-            <p>${icons.place}<span>${escapeHtml(event.location || event.clubName || 'MIU Campus')}</span></p>
+          <p class="ev-card-desc">${escapeHtml(event.description || '')}</p>
+          <div class="ev-card-chips">
+            <span class="ev-card-chip">${calendarIcon}<span>${escapeHtml([dateText, time].filter(Boolean).join(' · '))}</span></span>
+            <span class="ev-card-chip">${icons.place}<span>${escapeHtml(event.location || 'MIU Campus')}</span></span>
+            ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : ''}
           </div>
-          <p class="ev-hub-desc">${escapeHtml(event.description || '')}</p>
-          ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : '<span class="ev-pill is-empty" aria-hidden="true"></span>'}
-          <div class="ev-hub-footer">
-            <span class="ev-hub-publisher"><img src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async" /><span><strong>${escapeHtml(event.clubName || 'Misr International University')}</strong><small>${kind}</small></span></span>
-            <button type="button" class="ev-hub-btn" data-event-open="${index}" aria-haspopup="dialog" aria-label="View ${escapeHtml(event.title || 'event')}"><span aria-hidden="true">→</span></button>
+          <div class="ev-card-footer">
+            <span class="ev-card-club"><img src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async" /><span><strong>${escapeHtml(event.clubName || 'Misr International University')}</strong><small>${kind}</small></span></span>
+            <button type="button" class="ev-card-btn" data-event-open="${index}" aria-haspopup="dialog">View Details <span aria-hidden="true">→</span></button>
           </div>
         </div>
       </article>`;
