@@ -125,7 +125,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
         if (!siteMenu.hidden) { closeSiteMenu(); return; }
         // Mirror the sidebar: its group headings (Club, Recruitment, Events…) and each link's own icon.
         const entries = [];
-        const headingSelector = '.president-sidebar-group-title, .sidebar-label, .student-sidebar-label';
+        const headingSelector = '.president-sidebar-group-title, .student-sidebar-label, h2, h3';
         for (const node of sidebar.querySelectorAll(`${headingSelector}, a, button`)) {
           // A label inside a link is that link's text, not a section heading.
           if (node.matches(headingSelector) && node.closest('a, button')) continue;
