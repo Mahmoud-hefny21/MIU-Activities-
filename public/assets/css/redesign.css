@@ -4053,3 +4053,102 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline,
     background: linear-gradient(90deg, #0b1220 0%, rgb(11 18 32 / .94) 40%, rgb(11 18 32 / .5) 55%, rgb(11 18 32 / 0) 70%) !important;
   }
 }
+
+/* Page hero: exactly the same frame on every page, phones included
+   (pages have different side padding, so phones use the viewport width). */
+@media (max-width: 740px) {
+  .miu-ref-hero:not(.miu-hero-wide) {
+    box-sizing: border-box;
+    width: calc(100vw - 24px);
+    max-width: none;
+    height: 170px;
+    min-height: 0;
+    margin-inline: calc(50% - 50vw + 12px);
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+}
+@media (min-width: 741px) {
+  .miu-ref-hero:not(.miu-hero-wide) { height: clamp(190px, 16vw, 240px); }
+}
+
+/* Events calendar on phones: clean header, equal day cells, logo dots and a
+   "+N" badge instead of cut-off titles. */
+@media (max-width: 740px) {
+  #calendarModal .calendar-panel { padding: 16px 12px 14px !important; }
+  #calendarModal .calendar-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 10px !important;
+    padding: 0 2px 10px !important;
+    border-bottom: 1px solid var(--miu-line, #efcdd0);
+    background: transparent !important;
+  }
+  #calendarModal .calendar-head-title h2 { margin: 0; font-size: 1.15rem !important; }
+  #calendarModal #calendarClose { position: static !important; flex: none; width: 36px !important; height: 36px !important; min-height: 36px !important; }
+  #calendarModal .calendar-month-filter { margin-bottom: 8px; padding: 4px; }
+  #calendarModal .calendar-month-filter > button { width: 34px; height: 34px; min-height: 34px; }
+  #calendarModal .calendar-days { gap: 4px; }
+  #calendarModal .calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    box-sizing: border-box;
+    height: 50px;
+    min-height: 50px;
+    padding: 3px 1px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+  #calendarModal .calendar-day > strong { width: 22px; height: 22px; font-size: .78rem; }
+  #calendarModal .calendar-day:has(.calendar-event) { border: 1px solid #efcdd0; background: #fdf5f5; }
+  #calendarModal .calendar-day .calendar-event {
+    display: inline-flex;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 0;
+    line-height: 0;
+  }
+  #calendarModal .calendar-day .calendar-event img { width: 18px; height: 18px; margin: 0; border-radius: 50%; border: 1px solid #efcdd0; background: #fff; object-fit: contain; }
+  #calendarModal .calendar-day .calendar-event.extra { display: none; }
+  #calendarModal .calendar-day:has(.calendar-more) { flex-flow: row wrap; align-content: flex-start; justify-content: center; }
+  #calendarModal .calendar-day:has(.calendar-more) > strong { flex-basis: 100%; }
+  #calendarModal .calendar-day .calendar-more {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    min-height: 18px;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 999px;
+    background: #a8202f;
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+  }
+  #calendarModal .calendar-day .calendar-more::after { content: "+" attr(data-more); color: #fff; font-size: .6rem; font-weight: 800; line-height: 1; }
+  #calendarModal .calendar-day.is-selected { border-color: #a8202f; }
+  :root[data-theme="dark"] #calendarModal .calendar-day:has(.calendar-event) { border-color: #344760; background: #172438; }
+}
+@media (max-width: 740px) {
+  #calendarModal .calendar-day { position: relative; }
+  #calendarModal .calendar-day:has(.calendar-more) { flex-flow: column nowrap; justify-content: flex-start; }
+  #calendarModal .calendar-day:has(.calendar-more) > strong { flex-basis: auto; }
+  #calendarModal .calendar-day .calendar-more { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; min-height: 16px; padding: 0 3px; }
+  #calendarModal .calendar-day .calendar-more::after { font-size: .55rem; }
+}
+@media (max-width: 740px) {
+  #calendarModal .calendar-day .calendar-more { left: auto !important; width: auto !important; max-width: none !important; top: -5px; right: -4px; box-shadow: 0 0 0 2px #fdf5f5; }
+  #calendarModal .calendar-day { overflow: visible; }
+}

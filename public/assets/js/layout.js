@@ -790,7 +790,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let loader = null;
   const loadCalendar = () => loader || (loader = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = '/assets/js/calendar-popup.js?v=20261130cal2';
+    script.src = '/assets/js/calendar-popup.js?v=20261130cal3';
     script.onload = resolve;
     script.onerror = () => { loader = null; reject(new Error('Calendar could not load.')); };
     document.body.append(script);
