@@ -123,13 +123,31 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       // Every dashboard lists its sections in the same pop-up menu (the slide-out drawer did not open reliably).
       if (sidebar) {
         if (!siteMenu.hidden) { closeSiteMenu(); return; }
-        siteMenu.replaceChildren(...links.map((link) => {
+        // Mirror the sidebar: its group headings (Club, Recruitment, Events…) and each link's own icon.
+        const entries = [];
+        const headingSelector = '.president-sidebar-group-title, .sidebar-label, .student-sidebar-label';
+        for (const node of sidebar.querySelectorAll(`${headingSelector}, a, button`)) {
+          if (node.matches(headingSelector)) {
+            if (!node.hidden && node.textContent.trim()) {
+              const heading = document.createElement('span'); heading.className = 'bottom-bar-menu-heading'; heading.textContent = node.textContent.trim();
+              entries.push(heading);
+            }
+            continue;
+          }
+          if (!links.includes(node) || node.hidden || node.closest('[hidden]')) continue;
           const el = document.createElement('button'); el.type = 'button'; el.className = 'bottom-bar-menu-item'; el.setAttribute('role', 'menuitem');
-          el.innerHTML = `${svg(iconFor(link, link === overview))}<span></span>`; el.querySelector('span').textContent = labelOf(link).replace(/\s*\d+$/, '');
-          if (link.matches('.is-active, [aria-pressed="true"]')) el.setAttribute('aria-current', 'page');
-          el.addEventListener('click', () => { closeSiteMenu(); link.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-          return el;
-        }));
+          const ownIcon = node.querySelector('svg');
+          el.innerHTML = `${ownIcon ? ownIcon.outerHTML : svg(iconFor(node, node === overview))}<span></span>`;
+          el.querySelector('span').textContent = labelOf(node).replace(/\s*\d+$/, '');
+          const badge = node.querySelector('[data-unread-badge], .badge, .sidebar-badge');
+          const count = badge && !badge.hidden ? badge.textContent.replace(/[^0-9]/g, '') : '';
+          if (count && Number(count) > 0) { const b = document.createElement('b'); b.className = 'bottom-bar-menu-badge'; b.textContent = count; el.append(b); }
+          if (node.matches('.is-active, [aria-pressed="true"], [aria-current="page"]')) el.setAttribute('aria-current', 'page');
+          el.addEventListener('click', () => { closeSiteMenu(); node.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          entries.push(el);
+        }
+        // Drop headings that ended up with no items under them.
+        siteMenu.replaceChildren(...entries.filter((el, i) => !el.matches('.bottom-bar-menu-heading') || (entries[i + 1] && !entries[i + 1].matches('.bottom-bar-menu-heading'))));
         if (!siteMenu.isConnected) document.body.append(siteMenu);
         siteMenu.hidden = false; event.currentTarget.setAttribute('aria-expanded', 'true'); event.currentTarget.dataset.siteMenu = ''; announceMenuOpen();
         siteMenu.querySelector('button')?.focus({ preventScroll: true });

@@ -5101,3 +5101,11 @@ html body #myFormsView .student-dashboard-sidebar::after { max-height: 120px !im
   html body #headDashboardView .committee-top .top-actions > :is(a, button) { justify-content: center; width: 100% !important; min-height: 38px !important; margin: 0 !important; padding: 6px 8px !important; font-size: .76rem !important; text-align: center; white-space: nowrap; }
   html body #headDashboardView .committee-top .top-actions > :only-child { grid-column: 1 / -1; }
 }
+/* Dashboard menu: section headings + count badges; header hamburger hidden where the bottom bar has Menu */
+@media (max-width: 760px) {
+  html body .bottom-bar-menu-heading { display: block; padding: 10px 12px 4px; color: var(--text-muted); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  html body .bottom-bar-menu-heading:first-child { padding-top: 4px; }
+  html body .bottom-bar-menu-item svg { fill: none; stroke: currentColor; }
+  html body .bottom-bar-menu-badge { margin-left: auto; min-width: 20px; padding: 2px 6px; border-radius: 999px; background: #b3222f; color: #fff; font-size: .68rem; font-weight: 800; text-align: center; }
+  html body.has-bottom-bar .mobile-menu-toggle { display: none !important; }
+}
