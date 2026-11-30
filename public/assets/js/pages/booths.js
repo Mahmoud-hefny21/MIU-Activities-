@@ -8,46 +8,75 @@
   const detailTitle = document.getElementById('detailTitle');
   const detailMeta = document.getElementById('detailMeta');
   const detailDesc = document.getElementById('detailDesc');
+  const searchEl = document.getElementById('miuBoothSearch');
+  const filterBtns = [...document.querySelectorAll('[data-booth-filter]')];
 
-  const parseDate = (value) => {
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  const parseDay = (value) => {
+    if (!value) return null;
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
+    if (Number.isNaN(d.getTime())) return null;
+    d.setHours(0, 0, 0, 0);
+    return d;
   };
 
   const escapeHtml = window.MiuUI.escapeHtml;
 
   let items = [];
+  let activeFilter = 'all';
+
   const nice = (value) => { const d = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? new Date(`${value}T00:00:00`) : null; return d ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : (value || ''); };
   const time = (value) => (value ? (window.formatSiteTime?.(value) || value) : '');
   const opens = (booth) => { const date = booth.boothOpenDate || booth.date; return date ? `Opens ${nice(date)}${booth.boothOpenTime ? ` · ${time(booth.boothOpenTime)}` : ''}` : ''; };
 
+  function boothStatus(booth) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = parseDay(booth.boothOpenDate || booth.date);
+    const end = parseDay(booth.boothCloseDate) || start;
+    if (start && today >= start && (!end || today <= end)) return { key: 'open', label: 'Open Now' };
+    if (start && start > today) return { key: 'upcoming', label: 'Upcoming' };
+    return { key: 'scheduled', label: 'Campus Booth' };
+  }
+
+  function filteredBooths() {
+    if (activeFilter === 'open') return items.filter(b => boothStatus(b).key === 'open');
+    if (activeFilter === 'upcoming') return items.filter(b => boothStatus(b).key === 'upcoming');
+    return items;
+  }
+
   function renderList() {
-    const booths = items;
+    const booths = filteredBooths();
     if (!booths.length) {
-      listEl.innerHTML = '<p class="events-empty">No approved booths right now.</p>';
+      listEl.innerHTML = `<p class="events-empty">${searchEl?.value.trim() || activeFilter !== 'all' ? 'No booths match your filter.' : 'No approved booths right now.'}</p>`;
       return;
     }
-    listEl.innerHTML = booths.map((booth) => `
-      <button type="button" class="event-timeline-item sponsor-timeline-item booth-timeline-item" data-club="${booth.clubId}" data-idx="${booth.index}">
-        <span class="event-timeline-marker" aria-hidden="true"></span>
-        <span class="event-timeline-content">
-          <span class="event-timeline-header">
-            <img src="${escapeHtml((window.miuImage || String)(booth.clubImage, 160))}" alt="" class="feed-timeline-avatar" loading="lazy" decoding="async" />
-            <span class="event-timeline-meta">
-              <span class="event-tile-club">${escapeHtml(booth.clubName || '')}</span>
-              <span class="feed-timeline-date">Campus booth</span>
-            </span>
+    listEl.innerHTML = booths.map((booth) => {
+      const status = boothStatus(booth);
+      const clubImg = (window.miuImage || String)(booth.clubImage || '/assets/img/brand/miu-logo.webp', 160);
+      const previewImg = booth.image && booth.image !== booth.clubImage
+        ? (window.miuImage || String)(booth.image, 900)
+        : '/assets/img/brand/miu-campus.webp';
+      return `
+      <button type="button" class="miu-ref-booth-card booth-timeline-item" data-club="${booth.clubId}" data-idx="${booth.index}" aria-haspopup="dialog">
+        <span class="miu-ref-booth-top">
+          <span class="miu-ref-booth-club">
+            <img src="${escapeHtml(clubImg)}" alt="" loading="lazy" decoding="async" />
+            <span>${escapeHtml(booth.clubName || 'MIU Club')}</span>
           </span>
-          <span class="event-timeline-body">
-            <strong class="feed-timeline-title">${escapeHtml(booth.title || booth.boothName || 'Booth')}</strong>
-            <span class="booth-chips">
-              ${opens(booth) ? `<span class="booth-chip">${escapeHtml(opens(booth))}</span>` : ''}
-              ${booth.boothLocation ? `<span class="booth-chip">${escapeHtml(booth.boothLocation)}</span>` : ''}
-            </span>
-            <span class="event-timeline-link">View booth details &rarr;</span>
-          </span>
+          <span class="miu-ref-booth-status is-${status.key}">${escapeHtml(status.label)}</span>
         </span>
-      </button>`).join('');
+        <span class="miu-ref-booth-info">
+          <strong class="miu-ref-booth-title">${escapeHtml(booth.title || booth.boothName || 'Booth')}</strong>
+          ${opens(booth) ? `<span class="miu-ref-booth-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>${escapeHtml(opens(booth))}</span>` : ''}
+          ${booth.boothLocation ? `<span class="miu-ref-booth-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>${escapeHtml(booth.boothLocation)}</span>` : ''}
+        </span>
+        <span class="miu-ref-booth-visual">
+          <img src="${escapeHtml(previewImg)}" alt="" loading="lazy" decoding="async" />
+          <span class="miu-ref-booth-visual-label">${escapeHtml(booth.clubName || booth.title || 'MIU Booth')}</span>
+        </span>
+        <span class="miu-ref-booth-cta">View booth details <span aria-hidden="true">→</span></span>
+      </button>`;
+    }).join('');
     listEl.querySelectorAll('.booth-timeline-item').forEach((tile) => {
       tile.addEventListener('click', () => openDetail(Number(tile.dataset.club), Number(tile.dataset.idx)));
     });
@@ -74,6 +103,16 @@
     document.body.classList.remove('modal-open');
   }
 
+  filterBtns.forEach(btn => btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.boothFilter || 'all';
+    filterBtns.forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    renderList();
+  }));
+
   if (backBtn) backBtn.addEventListener('click', showList);
   if (detailEl) {
     detailEl.addEventListener('click', (event) => { if (event.target === detailEl) showList(); });
@@ -82,8 +121,11 @@
     });
   }
 
-  const pager = window.MiuPagination.create({ section: 'booths', list: listEl,
-    render(rows) { items = rows.map(row => ({ ...row.item, clubId: row.club.id, clubName: row.club.name, clubImage: row.club.image, index: row.index })); renderList(); },
+  const pager = window.MiuPagination.create({ section: 'booths', list: listEl, search: searchEl,
+    render(rows, meta) {
+      items = rows.map(row => ({ ...row.item, clubId: row.club.id, clubName: row.club.name, clubImage: row.club.image, index: row.index }));
+      renderList();
+    },
     onError(error) { if (!items.length) listEl.textContent = error.message; }
   });
   void pager.load();

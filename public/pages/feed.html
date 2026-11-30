@@ -26,25 +26,27 @@
     <meta name="apple-mobile-web-app-title" content="MIU Activities">
     <meta name="application-name" content="MIU Activities">
   <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
-      <script defer src="/assets/js/pwa-register.js?v=20261122reset1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
     <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261116closeunify2">
   <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
   <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261019pagination1">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130foot3" />
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130darkfoot1" />
 </head>
   <body>
     <div class="page-shell">
       <div id="site-header"></div>
       <main class="app-container catalog-page community-feed-page social-feed-page">
-        <section class="miu-page-intro">
-          <h1>Feed</h1>
-          <p>Updates from MIU clubs and activities.</p>
+        <section class="miu-ref-hero">
+          <div class="miu-ref-hero-copy">
+            <span class="admin-eyebrow">MIU Hub · Community feed</span>
+            <h1 class="miu-ref-hero-title">Feed</h1>
+            <p class="miu-ref-hero-sub">Updates from MIU clubs and activities.</p>
+          </div>
         </section>
         <section class="community-feed-panel" aria-label="Club community posts">
           <div class="community-feed-toolbar" role="group" aria-label="Filter community feed">
             <button class="feed-filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
-            <button class="feed-filter" type="button" data-filter="my-clubs" aria-pressed="false">My Clubs</button>
             <button class="feed-filter" type="button" data-filter="announcements" aria-pressed="false">Announcements</button>
             <details class="feed-filter-menu">
               <summary aria-label="More feed filters">
@@ -90,10 +92,10 @@
     </dialog>
     <script src="/assets/js/public-data-cache.js?v=20261014persistent1" defer></script>
     <script src="/assets/js/event-popup-loader.js?v=20261122reconcile1" defer></script>
-    <script src="/assets/js/content-pagination.js?v=20261130social1" defer></script>
+    <script src="/assets/js/content-pagination.js?v=20261130nomyclubs1" defer></script>
     <script src="/assets/js/pages/feed-engagement.js?v=20261130social1" defer></script>
-    <script src="/assets/js/pages/feed.js?v=20261130social1" defer></script>
-    <script src="/assets/js/layout.js?v=20261130foot2" defer></script>
+    <script src="/assets/js/pages/feed.js?v=20261130nomyclubs1" defer></script>
+    <script src="/assets/js/layout.js?v=20261130noapply1" defer></script>
     <script src="/assets/js/theme.js?v=20261120done1" defer></script>
   </body>
 </html>

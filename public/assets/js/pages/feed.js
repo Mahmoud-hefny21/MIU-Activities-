@@ -161,18 +161,8 @@
     section: 'feed', list, post: requestedPost,
     render(rows) { entries = rows.map(describe); render(); },
     onError(error) {
-      if (error.status === 401 && activeFilter === 'my-clubs') {
-        entries = [];
-        render();
-        const url = new URL(location.href);
-        url.searchParams.set('feedFilter', 'my-clubs');
-        url.searchParams.delete('feedPage');
-        history.replaceState(null, '', url);
-        engagement.notice(status, 'Sign in to see updates from your clubs.', true);
-      } else {
-        status.hidden = false;
-        status.textContent = error.message;
-      }
+      status.hidden = false;
+      status.textContent = error.message;
     }
   });
   let activeFilter = pager.filter;

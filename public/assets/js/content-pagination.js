@@ -21,7 +21,6 @@
     if (search) search.value = searchText;
     let page = Number(params.get(param)) || 1;
     const validFilters = ['all', 'events', 'announcements', 'activities'];
-    if (section === 'feed') validFilters.push('my-clubs');
     filter = validFilters.includes(params.get(filterParam)) ? params.get(filterParam) : filter;
     let meta = { page, totalPages: 0 }, busy = false, generation = 0, pending, pendingKey, controller, signature, clearPost = false;
     const nav = document.createElement('nav');

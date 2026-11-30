@@ -375,3 +375,24 @@ body:has(#clubView.active, #myFormsView.active .portal-profile:not([hidden])) .q
   .miu-events-listing .miu-event-cover.has-photo::after { background: linear-gradient(90deg, var(--event-wash) 3%, rgb(var(--event-wash-rgb) / .87) 28%, rgb(var(--event-wash-rgb) / .2)); }
   #clubDetail [data-club-content-type="feed"] .detail-club-cards { grid-auto-columns: minmax(195px, 84%); }
 }
+
+/* Event detail page a little smaller on desktop */
+@media (min-width: 761px) {
+  .dedicated-event-page {
+    --detail-max: 880px;
+  }
+  .dedicated-event-page > :is(#eventPageContent, #eventPageStatus, #eventCompletion) {
+    max-width: var(--detail-max);
+    margin-inline: auto;
+  }
+  .dedicated-event-page > #eventBackLink {
+    width: fit-content;
+    margin-inline-start: max(0px, calc((100% - var(--detail-max)) / 2));
+  }
+  .dedicated-event-page .event-page-content { grid-template-columns: minmax(220px, .85fr) minmax(0, 1.15fr); }
+  .dedicated-event-page .event-page-image { min-height: 230px; max-height: 400px; }
+  .dedicated-event-page .event-page-copy { padding: clamp(14px, 2.2vw, 22px); }
+  .portal-event-heading h1 { font-size: clamp(1.25rem, 2.5vw, 1.95rem); }
+  .dedicated-event-page #regForm { max-width: 400px; }
+
+}

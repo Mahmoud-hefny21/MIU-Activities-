@@ -27,13 +27,15 @@
     <meta name="application-name" content="MIU Activities">
     <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261120pres2" />
     <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261120dead1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261122reset1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
     <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261116closeunify2">
   <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261120btn1">
   <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130foot3" />
-  <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261130portal1">
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130darkfoot1" />
+  <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261130clubref1">
+  <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261130home16">
+  <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261130cd6">
 </head>
   <body class="home-page">
     <div class="page-shell">
@@ -48,11 +50,10 @@
               <p id="homePageSubtitle">More than a university. Explore clubs, discover opportunities, and make your MIU journey unforgettable.</p>
               <div class="miu-hero-actions">
                 <a class="primary-btn miu-explore" href="/clubs">Explore Clubs <span aria-hidden="true">→</span></a>
-                <a class="secondary-btn miu-explore miu-explore-campus" href="/pages/miu-hub.html">Discover Campus Life</a>
               </div>
             </div>
-            <div id="todayEvents" class="today-events hidden"></div>
           </div>
+          <div id="todayEvents" class="today-events hidden"></div>
 
           <div class="miu-home-stats" aria-label="MIU activities at a glance">
             <div class="miu-home-stat">
@@ -67,17 +68,17 @@
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.3 7 .9-5.1 5 1.2 7-6.1-3.3L5.9 21l1.2-6.8L2 9.2l7-.9z"/></svg>
               <strong id="upcomingEventsStat">—</strong><span>Upcoming Events</span>
             </div>
-            <a class="miu-home-stat" href="/clubs">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 12c-2-2.8-3.4-4-5.4-4a4 4 0 1 0 0 8c2 0 3.4-1.2 5.4-4s3.4-4 5.4-4a4 4 0 1 1 0 8c-2 0-3.4-1.2-5.4-4Z"/></svg>
-              <strong>Ways</strong><span>to Get Involved</span>
-            </a>
           </div>
 
           <div class="miu-home-spotlights">
             <section id="featuredClubs" class="miu-featured-section" aria-labelledby="featuredClubsTitle" hidden>
               <header class="miu-section-heading">
                 <h2 id="featuredClubsTitle">Featured Clubs</h2>
-                <a href="/clubs">View All Clubs <span aria-hidden="true">→</span></a>
+                <div class="miu-upcoming-actions">
+                  <button class="slide-arrow slide-prev" id="featuredPrev" type="button" aria-label="Previous club" hidden>&lsaquo;</button>
+                  <button class="slide-arrow slide-next" id="featuredNext" type="button" aria-label="Next club" hidden>&rsaquo;</button>
+                  <a href="/clubs">View All Clubs <span aria-hidden="true">→</span></a>
+                </div>
               </header>
               <div class="miu-featured-track" id="featuredClubsTrack"></div>
               <div class="miu-featured-dots" id="featuredClubsDots" aria-label="Featured club slides"></div>
@@ -107,23 +108,31 @@
           </div>
 
           <section id="browseClubs" aria-labelledby="clubsPageTitle">
-            <div class="welcome-box hero-panel clubs-page-hero">
-              <span class="admin-eyebrow">MIU Hub · Club Directory</span>
-              <h1 id="clubsPageTitle">Explore Clubs</h1>
-              <p>Find your people. Browse every MIU club, see who is recruiting, and apply in a few taps.</p>
+            <div class="miu-ref-hero clubs-page-hero">
+              <div class="miu-ref-hero-copy">
+                <span class="admin-eyebrow">MIU Hub · Club Directory</span>
+                <h1 id="clubsPageTitle" class="miu-ref-hero-title">Explore <em>Clubs</em></h1>
+                <p class="miu-ref-hero-sub">Explore MIU clubs &amp; activities, see who is recruiting, and apply in a few taps.</p>
+              </div>
             </div>
-            <header class="miu-section-heading">
+            <header class="miu-section-heading clubs-ref-heading">
               <h2 id="browseClubsTitle">All Clubs</h2>
               <p class="miu-club-availability"><strong id="fullClubsStat">—</strong> Full <span aria-hidden="true">·</span> <strong id="openingSoonClubsStat">—</strong> Opening soon</p>
             </header>
-            <div class="search-filter-section" id="searchFilterSection">
-              <label class="miu-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-                <input id="clubSearchInput" type="search" aria-label="Search clubs" placeholder="Search clubs…" />
-              </label>
-              <div id="categoryChips" class="category-chips" role="group" aria-label="Filter clubs by category"></div>
+            <div class="search-filter-section clubs-ref-controls" id="searchFilterSection">
+              <div class="clubs-ref-search-row">
+                <label class="miu-search">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                  <input id="clubSearchInput" type="search" aria-label="Search clubs" placeholder="Search clubs, events, or activities…" />
+                </label>
+                <button id="clubFilterToggleBtn" class="clubs-ref-filter-btn" type="button" aria-label="Filter recruiting clubs" aria-pressed="false" title="Toggle recruiting clubs only">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+                  <span class="clubs-ref-filter-dot" aria-hidden="true"></span>
+                </button>
+              </div>
+              <div id="categoryChips" class="category-chips clubs-ref-chips" role="group" aria-label="Filter clubs by category"></div>
             </div>
-            <div id="clubGrid" class="club-grid"></div>
+            <div id="clubGrid" class="club-grid clubs-ref-grid"></div>
             <div id="emptyClubsState" class="empty-state hidden">
               <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg>
               <h3>No matching clubs found</h3>
@@ -167,13 +176,14 @@
         </section>
 
         <section id="myFormsView" class="view">
+          <button id="myFormsBackHomeBtn" class="secondary-btn dashboard-page-back" type="button">Back</button>
           <div class="admin-panel my-forms-panel">
             <div class="admin-header">
               <div><h2 id="studentDashboardWelcome">Welcome back</h2><p>Explore your clubs, manage applications, and track your attendance.</p></div>
-              <button id="myFormsBackHomeBtn" class="secondary-btn" type="button">Back</button>
             </div>
             <div class="student-dashboard-layout">
               <aside class="student-dashboard-sidebar" aria-label="Student dashboard navigation">
+                <div class="student-sidebar-brand" aria-hidden="true"><img src="/assets/img/brand/miu-logo.webp" alt="" /><span><strong>My Dashboard</strong><small>MIU Activities</small></span></div>
                 <span class="student-sidebar-label">YOUR ACCOUNT</span>
                 <nav class="student-dashboard-nav" aria-label="Dashboard sections">
                   <button class="student-dashboard-nav-item is-active" type="button" data-student-section="profile" aria-current="page"><svg class="student-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>My Profile</span></button>
@@ -392,6 +402,7 @@
         </section>
 
         <section id="headDashboardView" class="view">
+          <button id="backHomeBtn" class="secondary-btn club-dashboard-back" type="button">Back</button>
           <div class="committee-card">
             <div class="committee-top">
               <div class="club-dashboard-identity">
@@ -399,11 +410,11 @@
                 <div>
                   <div id="clubDashboardRoleLabel" class="committee-label">CLUB APPLICATIONS</div>
                   <h2 id="clubDashboardName">Club dashboard</h2>
+                  <p class="club-dashboard-subtitle">Manage your club, members, events, and requests.</p>
                 </div>
               </div>
               <div class="top-actions">
                 <a id="openContentStudioBtn" class="secondary-btn" href="/pages/club-content.html">Open Content Studio</a>
-                <button id="backHomeBtn" class="secondary-btn" type="button">Back</button>
               </div>
             </div>
 
@@ -436,6 +447,7 @@
 
             <div id="presidentDashboardLayout" class="president-dashboard-layout">
               <nav id="presidentSidebar" class="president-sidebar hidden" data-unread-scope="club-president" aria-label="Club dashboard sections">
+                <div class="president-sidebar-brand" aria-hidden="true"><img id="presidentSidebarLogo" alt="" /><span><strong id="presidentSidebarName">Club</strong><small id="presidentSidebarRole">Club Dashboard</small></span></div>
                 <span class="president-sidebar-title">Club dashboard</span>
                 <a href="#presidentOverviewPanel" data-dashboard-section="presidentOverviewPanel"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/></svg><span class="sidebar-label">Overview</span></a>
                 <span class="president-sidebar-group-title">Club</span>
@@ -993,22 +1005,22 @@
     <script src="/assets/js/event-modal.js?v=20261130portal1" defer></script>
     <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
     <script src="/assets/js/member-dashboard.js?v=20261123task2" defer></script>
-    <script src="/assets/js/app-home.js?v=20261130apply1" defer></script>
+    <script src="/assets/js/app-home.js?v=20261130home7" defer></script>
     <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
     <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/event-info-popup.js?v=20261119pub1" defer></script>
     <script src="/assets/js/president-interview-slots.js?v=20261120slots1" defer></script>
     <script src="/assets/js/club-qr.js?v=20261120clubqr1" defer></script>
-    <script src="/assets/js/app-forms.js?v=20261130portal1" defer></script>
+    <script src="/assets/js/app-forms.js?v=20261130noreq2" defer></script>
     <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
-    <script src="/assets/js/app-dashboard.js?v=20261130profile1" defer></script>
+    <script src="/assets/js/app-dashboard.js?v=20261130noapply1" defer></script>
     <script src="/assets/js/student-checkin-auto.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/president-overview.js?v=20261119todo1" defer></script>
     <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
     <script src="/assets/js/attendance-dashboard.js?v=20261019radialqr1" defer></script>
     <script src="/assets/js/entry-permit-dashboard.js?v=20261014permitmobilecards1" defer></script>
     <script src="/assets/js/member-directory.js?v=20261013stagedload3" defer></script>
-    <script src="/assets/js/layout.js?v=20261130foot2" defer></script>
+    <script src="/assets/js/layout.js?v=20261130noapply1" defer></script>
     <script src="/assets/js/theme.js?v=20261120done1" defer></script>
     <script src="/assets/js/pages/report-downloads.js?v=20261122empty1" defer></script>
   <script src="/assets/js/report-dashboard-panels.js?v=20261119icons1" defer></script>

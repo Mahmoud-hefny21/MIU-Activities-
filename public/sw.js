@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miu-clubs-static-v47';
+const CACHE_NAME = 'miu-clubs-static-v50';
 const OFFLINE_URL = '/offline.html';
 const MAIN_PAGES = ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html'];
 const PRECACHE_URLS = [
@@ -88,8 +88,9 @@ async function reuseAndRefresh(request, event, page = false) {
     } else await cache.delete(request);
     return response;
   })();
-  // Explicit browser reloads bypass the saved copy.
-  if (cached && request.cache !== 'reload' && request.cache !== 'no-cache') {
+  // Pages always come from the network first so design updates show on the next visit;
+  // the saved copy is only the offline fallback. Explicit browser reloads bypass the saved copy.
+  if (!page && cached && request.cache !== 'reload' && request.cache !== 'no-cache') {
     event.waitUntil(refresh.catch(() => {}));
     return cached;
   }

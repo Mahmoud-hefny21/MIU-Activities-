@@ -59,6 +59,8 @@
     if (typeof value !== 'string' || !value.trim()) return '';
     try {
       const url = new URL(value, location.origin);
+      // Never send Back to a link that reopens the application form.
+      url.searchParams.delete('apply');
       if (url.origin !== location.origin || url.href === location.href || /(?:login|sign-in|reset-password|forgot-password)/i.test(url.pathname)) return '';
       return url.pathname + url.search + url.hash;
     } catch { return ''; }

@@ -1,0 +1,630 @@
+/* Club (president / head) dashboard: reference design.
+   Burgundy full-height sidebar with the club logo, header card with campus photo,
+   request timeline card, coloured overview tiles, burgundy quick actions, latest activity list.
+   Everything is scoped to #headDashboardView; layout changes apply on desktop only. */
+
+#headDashboardView {
+  --cd-burgundy: #8e1b2c;
+  --cd-burgundy-dark: #6e1222;
+  --cd-blush: #fbe9eb;
+  --cd-navy: #1b2340;
+  --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45);
+}
+.president-sidebar-brand img:not([src]) { visibility: hidden; }
+.club-dashboard-subtitle { margin: 4px 0 0; color: var(--text-muted); font-size: .86rem; }
+
+/* ---------- Desktop layout: sidebar beside everything (header, timeline, content) ---------- */
+@media (min-width: 1025px) {
+  #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 0;
+    align-items: start;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > * { grid-column: 2; min-width: 0; }
+  #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .president-dashboard-layout { display: contents; }
+  #headDashboardView .president-dashboard-layout.is-president > .president-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: calc(var(--sticky-site-header-height, 72px) + 12px);
+    align-self: start;
+    min-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px);
+    max-height: none;
+  }
+  #headDashboardView .president-dashboard-layout.is-president > .president-dashboard-main { grid-column: 2; margin-top: 18px; }
+
+  /* Burgundy sidebar with the campus photo fading in at the bottom */
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar:not(.hidden) {
+    padding: 18px 12px 150px !important;
+    border: 0 !important;
+    border-radius: 22px !important;
+    background:
+      linear-gradient(180deg, #8e1b2c 0%, #761627 58%, rgba(118, 22, 39, .9) 70%, rgba(110, 20, 36, .45) 84%, rgba(90, 14, 28, .75) 100%),
+      url("/assets/img/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
+      #6e1222 !important;
+    box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
+    color: #fff;
+  }
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(.president-sidebar-title, .president-sidebar-group-title) { color: rgba(255, 255, 255, .7); }
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar .president-sidebar-group-title { border-top: 1px solid rgba(255, 255, 255, .14); }
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(a, .president-sidebar-action) { color: rgba(255, 255, 255, .92) !important; background: transparent !important; box-shadow: none !important; }
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar .sidebar-icon { color: rgba(255, 255, 255, .85) !important; }
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]):hover { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(a, .president-sidebar-action):is(.is-active, [aria-current="page"]) {
+    background: #fff !important;
+    color: var(--cd-burgundy) !important;
+    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .45) !important;
+  }
+  :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(a, .president-sidebar-action):is(.is-active, [aria-current="page"]) .sidebar-icon { color: var(--cd-burgundy) !important; }
+  #headDashboardView .president-sidebar :is(a, .president-sidebar-action):is(.is-active, [aria-current="page"])::before { content: none !important; }
+}
+
+/* Sidebar header: club logo + name */
+.president-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
+.president-sidebar-brand img {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border: 2px solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  background: #fff;
+  object-fit: cover;
+}
+.president-sidebar-brand span { display: grid; gap: 2px; min-width: 0; }
+.president-sidebar-brand strong { overflow: hidden; font-size: .98rem; font-weight: 850; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.president-sidebar-brand small { font-size: .76rem; opacity: .85; }
+#headDashboardView .president-sidebar:has(.president-sidebar-brand) .president-sidebar-title { display: none; }
+@media (max-width: 1024px) { .president-sidebar-brand { display: none; } #headDashboardView .president-sidebar .president-sidebar-title { display: block; } }
+
+/* ---------- Header card with campus photo ---------- */
+#headDashboardView .committee-top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 150px;
+  margin: 0 0 14px !important;
+  padding: 22px 24px !important;
+  border: 1px solid rgba(142, 27, 44, .08);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff 0%, #fff7f6 100%);
+  box-shadow: var(--cd-shadow);
+}
+:root[data-theme="dark"] #headDashboardView .committee-top { background: var(--bg-panel); border-color: var(--border-color); }
+@media (min-width: 1025px) {
+  #headDashboardView .committee-top::before,
+  #headDashboardView .committee-top::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 52%;
+    z-index: -1;
+    clip-path: ellipse(100% 150% at 100% 100%);
+  }
+  /* pink ribbon edge */
+  #headDashboardView .committee-top::before {
+    left: calc(52% - 22px);
+    z-index: -2;
+    background: linear-gradient(165deg, #f7dadf, #d9808e);
+  }
+  /* campus photo */
+  #headDashboardView .committee-top::after {
+    /* the club logo as a waving flag: soft light/dark folds blended over the logo */
+    background:
+      linear-gradient(100deg, rgba(0, 0, 0, .3) 0%, rgba(255, 255, 255, .18) 14%, rgba(0, 0, 0, .32) 30%, rgba(255, 255, 255, .16) 47%, rgba(0, 0, 0, .28) 63%, rgba(255, 255, 255, .14) 79%, rgba(0, 0, 0, .36) 100%),
+      var(--club-flag, url("/assets/img/brand/miu-campus-wide.webp")) center / cover no-repeat,
+      #1b2340;
+    background-blend-mode: soft-light, normal, normal;
+  }
+  #headDashboardView .club-dashboard-identity { max-width: 52%; }
+  #headDashboardView .committee-top .top-actions { position: relative; z-index: 1; align-self: flex-end; }
+}
+#headDashboardView .club-dashboard-logo {
+  width: 76px !important;
+  height: 76px !important;
+  border: 3px solid #fff;
+  border-radius: 50% !important;
+  box-shadow: 0 8px 20px -10px rgba(27, 35, 64, .45);
+  object-fit: cover;
+}
+#headDashboardView .committee-label { color: var(--cd-burgundy); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
+:root[data-theme="dark"] #headDashboardView .committee-label { color: #ffadb5; }
+#headDashboardView #clubDashboardName { color: var(--cd-navy); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 850; letter-spacing: -.02em; }
+:root[data-theme="dark"] #headDashboardView #clubDashboardName { color: var(--text-main); }
+#headDashboardView .committee-top .top-actions > :is(a, button) {
+  min-height: 38px;
+  padding: 7px 16px;
+  border: 1px solid rgba(142, 27, 44, .18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  color: var(--cd-burgundy);
+  font-size: .8rem;
+  font-weight: 750;
+  box-shadow: 0 6px 16px -10px rgba(27, 16, 20, .45);
+  backdrop-filter: blur(6px);
+}
+:root[data-theme="dark"] #headDashboardView .committee-top .top-actions > :is(a, button) { background: var(--bg-soft); color: #ffadb5; }
+
+/* ---------- Request timeline card ---------- */
+#headDashboardView .approval-checkpoints {
+  margin: 0 0 4px;
+  padding: 14px 18px;
+  border: 1px solid rgba(142, 27, 44, .08);
+  border-left-width: 1px;
+  border-radius: 20px;
+  background: var(--bg-panel);
+  box-shadow: var(--cd-shadow);
+}
+#headDashboardView .approval-request-checkpoint { border: 0; background: transparent; padding-inline: 0; }
+#headDashboardView .approval-checkpoint-more {
+  border-radius: 999px;
+  border-color: rgba(142, 27, 44, .25);
+  background: var(--cd-blush);
+  color: var(--cd-burgundy);
+  font-weight: 750;
+}
+#headDashboardView .approval-checkpoint-status { border-radius: 999px; }
+
+/* ---------- Overview card ---------- */
+#headDashboardView #presidentOverviewPanel {
+  padding: 18px 20px;
+  border: 1px solid rgba(142, 27, 44, .08);
+  border-radius: 22px;
+  background: var(--bg-panel);
+  box-shadow: var(--cd-shadow);
+}
+#headDashboardView .president-overview-heading h3,
+#headDashboardView .president-quick-title { color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; }
+:root[data-theme="dark"] #headDashboardView :is(.president-overview-heading h3, .president-quick-title) { color: var(--text-main); }
+
+/* Coloured stat tiles: icon on the left, number above the label */
+#headDashboardView .president-dashboard-section .stats-row { gap: 12px; }
+#headDashboardView .president-dashboard-section .stats-row .stat-box {
+  --tile-bg: var(--cd-blush);
+  --tile-fg: var(--cd-burgundy);
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6'/%3E%3C/svg%3E");
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 0;
+  padding: 14px 16px !important;
+  border: 1px solid color-mix(in srgb, var(--tile-fg) 14%, transparent) !important;
+  border-radius: 16px !important;
+  background: var(--tile-bg) !important;
+  box-shadow: none !important;
+}
+#headDashboardView .president-dashboard-section .stats-row .stat-box::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 34px;
+  height: 34px;
+  background: var(--tile-fg);
+  -webkit-mask: var(--tile-icon) center / contain no-repeat;
+  mask: var(--tile-icon) center / contain no-repeat;
+}
+#headDashboardView .president-dashboard-section .stats-row .stat-box strong { grid-column: 2; grid-row: 1; color: var(--cd-navy) !important; font-size: clamp(1.4rem, 2vw, 1.8rem) !important; line-height: 1.05; }
+#headDashboardView .president-dashboard-section .stats-row .stat-box span { grid-column: 2; grid-row: 2; color: var(--text-main); font-size: .8rem !important; font-weight: 600; letter-spacing: 0 !important; text-transform: none; }
+#headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(2) {
+  --tile-bg: #e9f6ee; --tile-fg: #16794c;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
+}
+#headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(3) {
+  --tile-bg: #fdecee; --tile-fg: #c0283c;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E");
+}
+#headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(4) {
+  --tile-bg: #fdf4e3; --tile-fg: #c27a12;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box { --tile-bg: var(--bg-soft) !important; }
+:root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box strong { color: var(--text-main) !important; }
+
+/* Quick actions: burgundy cards with a glass icon tile */
+#headDashboardView .president-quick-actions .president-quick-card {
+  min-height: 92px;
+  padding: 14px !important;
+  border-radius: 16px !important;
+  background: linear-gradient(135deg, #9b1c2c 0%, #7d1426 60%, #6a1020 100%) !important;
+  box-shadow: 0 12px 22px -16px rgba(110, 18, 34, .9);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+#headDashboardView .president-quick-actions .president-quick-card:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -16px rgba(110, 18, 34, .95); }
+#headDashboardView .president-quick-actions .president-quick-icon {
+  flex: 0 0 44px;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .14) !important;
+  color: #fff !important;
+}
+#headDashboardView .president-quick-actions .president-quick-text > strong { font-size: .9rem; font-weight: 800; }
+#headDashboardView .president-quick-actions .president-quick-text > span { font-size: .74rem; line-height: 1.35; }
+
+/* ---------- Latest activity ---------- */
+#headDashboardView .president-recent-applicants {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(142, 27, 44, .08);
+  border-radius: 18px;
+  background: var(--bg-panel);
+}
+#headDashboardView .president-recent-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#headDashboardView .president-recent-heading h4 { margin: 2px 0 0; color: var(--cd-navy); font-size: 1.05rem; font-weight: 850; }
+:root[data-theme="dark"] #headDashboardView .president-recent-heading h4 { color: var(--text-main); }
+#headDashboardView #presidentOverviewApplicantsBtn {
+  border-radius: 999px;
+  border-color: rgba(142, 27, 44, .25);
+  color: var(--cd-burgundy);
+  font-weight: 750;
+}
+#headDashboardView #presidentOverviewApplicantsBtn::after { content: " →"; }
+#headDashboardView .president-recent-applicant {
+  display: grid !important;
+  grid-template-columns: 38px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-panel);
+}
+#headDashboardView .president-recent-applicant::before {
+  content: "";
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M5 20v-1a7 7 0 0 1 14 0v1'/%3E%3C/svg%3E") center / 18px no-repeat,
+    var(--cd-blush);
+}
+#headDashboardView .president-recent-applicant > div { display: grid; gap: 2px; min-width: 0; }
+#headDashboardView .president-recent-applicant > div > strong { color: var(--text-main); font-size: .9rem; }
+#headDashboardView .president-recent-applicant > div > span { color: var(--text-muted); font-size: .76rem; }
+#headDashboardView .president-recent-applicant .badge { border-radius: 999px; padding: 4px 12px; font-size: .72rem; font-weight: 750; text-transform: capitalize; }
+#headDashboardView .president-recent-applicant .badge.pending { background: #fdf1d8; color: #9a5b00; }
+#headDashboardView .president-recent-applicant .badge.pending.processing { background: #ece9fb; color: #4b3fa8; }
+#headDashboardView .president-recent-applicant .badge.accepted { background: #e6f7ed; color: #16794c; }
+#headDashboardView .president-recent-applicant .badge.rejected { background: #fdecee; color: #b3222f; }
+#headDashboardView .president-recent-applicant .secondary-btn {
+  min-height: 32px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border-color: rgba(142, 27, 44, .25);
+  color: var(--cd-burgundy);
+  font-size: .78rem;
+  font-weight: 750;
+}
+@media (max-width: 640px) {
+  #headDashboardView .president-recent-applicant { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  #headDashboardView .president-recent-applicant::before { width: 34px; height: 34px; }
+  #headDashboardView .president-recent-applicant .secondary-btn { grid-column: 2 / -1; justify-self: start; }
+  #headDashboardView .committee-top { padding: 16px !important; }
+  #headDashboardView .club-dashboard-logo { width: 60px !important; height: 60px !important; }
+}
+
+/* Back: alone at the top-left, above the whole dashboard (it only goes back one page) */
+#headDashboardView > .club-dashboard-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 34px;
+  margin: 0 0 12px;
+  padding: 5px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: .8rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+#headDashboardView > .club-dashboard-back::before { content: "←"; color: var(--cd-burgundy); }
+#headDashboardView > .club-dashboard-back:hover { border-color: var(--cd-burgundy); color: var(--cd-burgundy); }
+
+/* Approval requests + Open Content Studio: small, quiet, side by side under the club name */
+#headDashboardView .committee-top {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px !important;
+}
+#headDashboardView .committee-top .top-actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+  align-self: start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding-inline-start: 90px; /* lines up with the club name, after the logo */
+}
+#headDashboardView .committee-top .top-actions > :is(a, button) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-height: 28px !important;
+  padding: 3px 12px !important;
+  border: 1px solid rgba(142, 27, 44, .18) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, .7) !important;
+  color: var(--cd-burgundy) !important;
+  font-size: .72rem !important;
+  font-weight: 650 !important;
+  box-shadow: none !important;
+}
+#headDashboardView .committee-top .top-actions > :is(a, button):hover { background: var(--cd-blush) !important; }
+#headDashboardView .committee-top .top-actions > #workflowDashboardShortcut { order: 1; }
+#headDashboardView .committee-top .top-actions > #openContentStudioBtn { order: 2; }
+:root[data-theme="dark"] #headDashboardView .committee-top .top-actions > :is(a, button) { background: var(--bg-soft) !important; color: #ffadb5 !important; }
+@media (min-width: 1025px) {
+  #headDashboardView .committee-top .top-actions { max-width: 52%; }
+}
+@media (max-width: 640px) {
+  #headDashboardView .committee-top .top-actions { padding-inline-start: 0; }
+}
+
+/* ==========================================================================
+   Student "My Profile" dashboard (#myFormsView): same look as the club dashboard
+   ========================================================================== */
+#myFormsView {
+  --cd-burgundy: #8e1b2c;
+  --cd-blush: #fbe9eb;
+  --cd-navy: #1b2340;
+  --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45);
+}
+/* Back: alone at the top-left, above the whole dashboard */
+#myFormsView > .dashboard-page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 34px;
+  margin: 0 0 12px;
+  padding: 5px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: .8rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+#myFormsView > .dashboard-page-back::before { content: "←"; color: var(--cd-burgundy); }
+#myFormsView > .dashboard-page-back:hover { border-color: var(--cd-burgundy); color: var(--cd-burgundy); }
+
+/* Container: no outer box, the pieces are cards of their own */
+#myFormsView .my-forms-panel {
+  max-width: none;
+  margin: 0 0 32px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Header card: welcome text on the left, campus photo with a pink curved edge on the right */
+#myFormsView .my-forms-panel > .admin-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 130px;
+  margin: 0 0 14px !important;
+  padding: 24px !important;
+  border: 1px solid rgba(142, 27, 44, .08) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #fff 0%, #fff7f6 100%) !important;
+  box-shadow: var(--cd-shadow);
+}
+:root[data-theme="dark"] #myFormsView .my-forms-panel > .admin-header { background: var(--bg-panel) !important; border-color: var(--border-color) !important; }
+#myFormsView .my-forms-panel > .admin-header > div { position: relative; z-index: 1; max-width: 52%; }
+#myFormsView .my-forms-panel > .admin-header h2 { color: var(--cd-navy); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 850; }
+:root[data-theme="dark"] #myFormsView .my-forms-panel > .admin-header h2 { color: var(--text-main); }
+#myFormsView .my-forms-panel > .admin-header::before,
+#myFormsView .my-forms-panel > .admin-header::after {
+  content: "" !important;
+  position: absolute;
+  inset: 0 0 0 52%;
+  clip-path: ellipse(100% 150% at 100% 100%);
+}
+#myFormsView .my-forms-panel > .admin-header::before {
+  left: calc(52% - 22px);
+  z-index: -2;
+  background: linear-gradient(165deg, #f7dadf, #d9808e) !important;
+}
+#myFormsView .my-forms-panel > .admin-header::after {
+  z-index: -1;
+  background: url("/assets/img/brand/miu-campus-wide.webp") 100% 30% / cover no-repeat !important;
+}
+@media (max-width: 640px) {
+  #myFormsView .my-forms-panel > .admin-header { padding: 18px !important; }
+  #myFormsView .my-forms-panel > .admin-header > div { max-width: 100%; }
+  #myFormsView .my-forms-panel > .admin-header::before,
+  #myFormsView .my-forms-panel > .admin-header::after { display: none; }
+}
+
+/* Sidebar brand (desktop) */
+.student-sidebar-brand { display: none; align-items: center; gap: 10px; padding: 2px 4px 8px; }
+.student-sidebar-brand img { flex: 0 0 auto; width: 58px; height: 34px; padding: 3px 5px; border-radius: 9px; background: #fff; object-fit: contain; }
+.student-sidebar-brand span { display: grid; gap: 1px; }
+.student-sidebar-brand strong { font-size: .96rem; font-weight: 850; }
+.student-sidebar-brand small { font-size: .74rem; opacity: .85; }
+
+@media (min-width: 1025px) {
+  /* Sidebar beside the header and the content, like the club dashboard */
+  #myFormsView .my-forms-panel {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    column-gap: 22px;
+    row-gap: 0;
+    align-items: start;
+  }
+  #myFormsView .my-forms-panel > * { grid-column: 2; min-width: 0; }
+  #myFormsView .my-forms-panel > .student-dashboard-layout { display: contents; }
+  #myFormsView .student-dashboard-layout > .student-dashboard-sidebar {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    position: sticky;
+    top: calc(var(--sticky-site-header-height, 72px) + 12px);
+    min-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px);
+  }
+  #myFormsView .student-dashboard-layout > .student-dashboard-main { grid-column: 2; margin-top: 4px; }
+  .student-sidebar-brand { display: flex; }
+
+  :root:not([data-theme="dark"]) #myFormsView .student-dashboard-sidebar {
+    align-content: start;
+    padding: 18px 12px 150px !important;
+    border: 0 !important;
+    border-radius: 22px !important;
+    background:
+      linear-gradient(180deg, #8e1b2c 0%, #761627 58%, rgba(118, 22, 39, .9) 70%, rgba(110, 20, 36, .45) 84%, rgba(90, 14, 28, .75) 100%),
+      url("/assets/img/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
+      #6e1222 !important;
+    box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
+    color: #fff;
+  }
+  :root:not([data-theme="dark"]) #myFormsView .student-sidebar-label { color: rgba(255, 255, 255, .7); }
+  :root:not([data-theme="dark"]) #myFormsView .student-dashboard-nav-item { border-color: transparent !important; color: rgba(255, 255, 255, .92) !important; background: transparent !important; box-shadow: none !important; }
+  :root:not([data-theme="dark"]) #myFormsView .student-dashboard-nav-item:not(.is-active):hover { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+  :root:not([data-theme="dark"]) #myFormsView .student-dashboard-nav-item.is-active {
+    background: #fff !important;
+    color: var(--cd-burgundy) !important;
+    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .45) !important;
+  }
+  :root:not([data-theme="dark"]) #myFormsView .student-nav-count { background: rgba(255, 255, 255, .18); color: #fff; }
+  :root:not([data-theme="dark"]) #myFormsView .student-dashboard-nav-item.is-active .student-nav-count { background: var(--cd-blush); color: var(--cd-burgundy); }
+  :root:not([data-theme="dark"]) #myFormsView .student-dashboard-explore { border-top-color: rgba(255, 255, 255, .16); color: #fff; }
+}
+
+/* Content sections become white cards */
+#myFormsView .student-dashboard-section:not([hidden]) {
+  padding: 18px 20px;
+  border: 1px solid rgba(142, 27, 44, .08);
+  border-radius: 22px;
+  background: var(--bg-panel);
+  box-shadow: var(--cd-shadow);
+}
+
+/* My Profile card */
+#myFormsView .portal-profile { max-width: none; }
+#myFormsView .portal-profile .portal-heading {
+  min-height: 0;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#myFormsView .portal-profile .portal-heading::before,
+#myFormsView .portal-profile .portal-heading::after { content: none !important; }
+#myFormsView .portal-profile .portal-heading h2 { color: var(--cd-navy); font-size: 1.15rem; font-weight: 850; }
+:root[data-theme="dark"] #myFormsView .portal-profile .portal-heading h2 { color: var(--text-main); }
+#myFormsView .portal-avatar { width: 92px; height: 92px; border: 3px solid #fff; box-shadow: 0 10px 22px -12px rgba(110, 18, 34, .6); }
+/* Stat tiles: pink, green, amber, like the club overview */
+#myFormsView .portal-profile-stats { gap: 12px; margin-bottom: 16px; }
+#myFormsView .portal-profile-stats button {
+  --tile-bg: var(--cd-blush);
+  --tile-fg: var(--cd-burgundy);
+  min-height: 78px;
+  gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--tile-fg) 14%, transparent);
+  border-radius: 16px;
+  background: var(--tile-bg);
+  color: var(--text-main);
+  font-size: .8rem;
+  font-weight: 600;
+  transition: transform .2s ease;
+}
+#myFormsView .portal-profile-stats button:hover { transform: translateY(-2px); background: var(--tile-bg); }
+#myFormsView .portal-profile-stats button:nth-child(2) { --tile-bg: #e9f6ee; --tile-fg: #16794c; }
+#myFormsView .portal-profile-stats button:nth-child(3) { --tile-bg: #fdf4e3; --tile-fg: #c27a12; }
+#myFormsView .portal-profile-stats strong { color: var(--tile-fg); font-size: 1.6rem; font-weight: 850; }
+:root[data-theme="dark"] #myFormsView .portal-profile-stats button { --tile-bg: var(--bg-soft); }
+/* Action list: rows with a blush icon tile */
+#myFormsView .portal-profile-actions { border-color: rgba(142, 27, 44, .1); border-radius: 18px; box-shadow: none; }
+#myFormsView .portal-profile-actions button { min-height: 54px; padding: 10px 14px; background: var(--bg-panel); font-size: .9rem; }
+#myFormsView .portal-profile-actions button:hover { background: var(--cd-blush); }
+#myFormsView .portal-profile-actions svg {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--cd-blush);
+  color: var(--cd-burgundy);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:root[data-theme="dark"] #myFormsView .portal-profile-actions button { background: var(--bg-soft); }
+
+/* ==========================================================================
+   Phones: dashboards (club, student) — clean one-column layouts
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* Recent applicants: icon | name + details, status under the name, full-width Review button */
+  #headDashboardView .president-recent-heading {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+  }
+  #headDashboardView .president-recent-heading > div { text-align: left; }
+  #headDashboardView #presidentOverviewApplicantsBtn { width: 100%; justify-content: center; }
+  #headDashboardView .president-recent-applicant {
+    grid-template-columns: 38px minmax(0, 1fr) !important;
+    grid-template-areas:
+      "icon who"
+      "icon badge"
+      "action action" !important;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 12px !important;
+  }
+  #headDashboardView .president-recent-applicant::before { grid-area: icon; width: 38px; height: 38px; align-self: start; }
+  #headDashboardView .president-recent-applicant > div { grid-area: who; }
+  #headDashboardView .president-recent-applicant > div > :is(strong, span) {
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal;
+  }
+  #headDashboardView .president-recent-applicant > .badge { grid-area: badge; justify-self: start; }
+  #headDashboardView .president-recent-applicant > button {
+    grid-area: action;
+    grid-column: 1 / -1 !important;
+    justify-self: stretch !important;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  /* Club dashboard cards: a little less padding, nothing wider than the screen */
+  #headDashboardView #presidentOverviewPanel { padding: 14px; border-radius: 18px; }
+  #headDashboardView .president-recent-applicants { padding: 12px; }
+  #headDashboardView .president-dashboard-section .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  #headDashboardView .president-dashboard-section .stats-row .stat-box { grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; padding: 10px 12px !important; }
+  #headDashboardView .president-dashboard-section .stats-row .stat-box::before { width: 26px; height: 26px; }
+  #headDashboardView .president-dashboard-section .stats-row .stat-box span { font-size: .72rem !important; }
+  #headDashboardView .president-quick-actions .president-quick-card { min-height: 0; }
+  #headDashboardView .approval-checkpoints { padding: 12px; border-radius: 16px; }
+  #headDashboardView .committee-top { min-height: 0; border-radius: 18px; }
+  #headDashboardView .club-dashboard-identity { max-width: 100%; }
+
+  /* Student dashboard */
+  #myFormsView .student-dashboard-section:not([hidden]) { padding: 14px; border-radius: 18px; }
+  #myFormsView .portal-profile-stats { gap: 8px; }
+  #myFormsView .portal-profile-stats button { min-height: 66px; padding: 6px 4px; font-size: .72rem; }
+  #myFormsView .portal-profile-stats strong { font-size: 1.3rem; }
+
+  /* Leave room for the bottom navigation bar */
+  :is(#headDashboardView, #myFormsView) { padding-bottom: 84px; }
+}

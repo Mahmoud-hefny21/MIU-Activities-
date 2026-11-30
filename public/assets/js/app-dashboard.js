@@ -1048,6 +1048,13 @@ document.getElementById('applicationBackHomeBtn').addEventListener('click', () =
     : 'home';
   showView(returnView);
 });
+// Coming back to this page with the browser's Back/Forward button should never land on the
+// application form again: if the page is restored from the back/forward cache with the form open, close it.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && views.application?.classList.contains('active')) {
+    document.getElementById('applicationBackHomeBtn')?.click();
+  }
+});
 document.getElementById('acceptReviewBtn').addEventListener('click', async () => {
   await saveInterviewReview('accepted');
 });
@@ -1310,6 +1317,13 @@ async function init() {
       return;
     }
     const requestedApplicationClubId = Number(query.get('apply'));
+    if (query.has('apply')) {
+      // Opening the form is a one-time action: drop ?apply= from the address so Back and reload
+      // do not keep reopening the application.
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('apply');
+      window.history.replaceState(window.history.state, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
     if (requestedApplicationClubId && state.clubs.some((club) => club.id === requestedApplicationClubId)) {
       await openApplicationForm(requestedApplicationClubId);
       return;

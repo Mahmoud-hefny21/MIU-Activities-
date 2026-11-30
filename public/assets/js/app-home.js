@@ -413,6 +413,50 @@ function getClubCardImageUrl(imageUrl) {
   }
 }
 
+// Cloudinary serves CORS headers, so its images can be read back from a canvas.
+function getClubCardImageCrossOrigin(imageUrl) {
+  try {
+    return new URL(imageUrl, window.location.origin).hostname === 'res.cloudinary.com' ? ' crossorigin="anonymous"' : '';
+  } catch {
+    return '';
+  }
+}
+
+// Paints the card background with the average colour of the image's left edge,
+// so the fade blends into the picture. Very bright colours are darkened so the
+// white text stays readable. Falls back to the CSS default if the image can't be read.
+function applyClubCardTintFromImage(image) {
+  const card = image.closest('.clubs-banner-card, .miu-featured-card');
+  if (!card || !image.naturalWidth || !image.naturalHeight) return;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 4;
+    canvas.height = 16;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const stripWidth = Math.max(1, Math.round(image.naturalWidth * 0.15));
+    ctx.drawImage(image, 0, 0, stripWidth, image.naturalHeight, 0, 0, canvas.width, canvas.height);
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let r = 0; let g = 0; let b = 0; let n = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue;
+      r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
+    }
+    if (!n) return;
+    r /= n; g /= n; b /= n;
+    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    const maxLuminance = 0.3;
+    if (luminance > maxLuminance) {
+      const scale = maxLuminance / luminance;
+      r *= scale; g *= scale; b *= scale;
+    }
+    const rgb = `${Math.round(r)} ${Math.round(g)} ${Math.round(b)}`;
+    card.style.setProperty('--banner-tint', `rgb(${rgb})`);
+    card.style.setProperty('--banner-tint-rgb', rgb);
+  } catch {
+    // Cross-origin image without CORS: keep the default tint.
+  }
+}
+
 async function loadApplications() {
   const response = await fetch('/api/club/applications', { credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) {
@@ -913,6 +957,19 @@ async function openClubPortal(initialSession = null) {
     const isPresident = club.role === 'president';
     const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);
     if (club.role === 'vice_president') document.getElementById('clubDashboardRoleLabel').textContent = 'VICE PRESIDENT DASHBOARD';
+    // Header picture: the club's logo shown as a flag (set through the CSSOM, no inline style attribute).
+    const dashboardHeader = document.querySelector('#headDashboardView .committee-top');
+    if (dashboardHeader) {
+      if (club.image) dashboardHeader.style.setProperty('--club-flag', `url("${new URL(club.image, location.href).href.replace(/["\\\n]/g, '')}")`);
+      else dashboardHeader.style.removeProperty('--club-flag');
+    }
+    // Sidebar header: the club's logo, name and dashboard type.
+    const sidebarLogo = document.getElementById('presidentSidebarLogo');
+    if (sidebarLogo) { sidebarLogo.src = club.image || '/assets/img/brand/miu-logo.webp'; sidebarLogo.alt = `${club.name} logo`; }
+    const sidebarName = document.getElementById('presidentSidebarName');
+    if (sidebarName) sidebarName.textContent = club.name;
+    const sidebarRole = document.getElementById('presidentSidebarRole');
+    if (sidebarRole) sidebarRole.textContent = { president: 'President Dashboard', vice_president: 'Vice President Dashboard' }[club.role] || 'Head Dashboard';
     document.getElementById('presidentClubStatusPanel')?.classList.toggle('hidden', !isPresident);
     const presidentStatusSelect = document.getElementById('presidentClubStatusSelect');
     if (presidentStatusSelect) presidentStatusSelect.value = ['open', 'opening-soon', 'full', 'closed'].includes(club.status) ? club.status : 'open';
@@ -1090,10 +1147,15 @@ presidentSidebar?.querySelectorAll('[data-dashboard-section]').forEach((link) =>
 function renderCategoryChips() {
   const container = document.getElementById('categoryChips');
   if (!container) return;
-  const categories = ['All', ...new Set(state.clubs.map((c) => c.category).filter(Boolean))];
-  container.innerHTML = categories
+  const rawCats = [...new Set(state.clubs.map((c) => c.category).filter(Boolean))];
+  const chips = [
+    { value: 'All', label: 'All Clubs' },
+    { value: '__recruiting__', label: 'Recruiting' },
+    ...rawCats.map((cat) => ({ value: cat, label: cat }))
+  ];
+  container.innerHTML = chips
     .map(
-      (cat) => `<button type="button" class="category-chip${state.activeCategory === cat ? ' active' : ''}" data-cat="${escapeHtml(cat)}" aria-pressed="${state.activeCategory === cat}">${escapeHtml(cat)}</button>`
+      (chip) => `<button type="button" class="category-chip${state.activeCategory === chip.value ? ' active' : ''}" data-cat="${escapeHtml(chip.value)}" aria-pressed="${state.activeCategory === chip.value}">${escapeHtml(chip.label)}</button>`
     )
     .join('');
 
@@ -1103,16 +1165,32 @@ function renderCategoryChips() {
       renderClubGrid();
     });
   });
+
+  const filterBtn = document.getElementById('clubFilterToggleBtn');
+  if (filterBtn) {
+    const isFiltering = state.activeCategory !== 'All';
+    filterBtn.classList.toggle('is-active', isFiltering);
+    filterBtn.setAttribute('aria-pressed', String(state.activeCategory === '__recruiting__'));
+  }
 }
 
 function initSearchAndFilterControls() {
   const searchInput = document.getElementById('clubSearchInput');
   const clearBtn = document.getElementById('clearFiltersBtn');
+  const filterBtn = document.getElementById('clubFilterToggleBtn');
 
   if (searchInput && !searchInput.dataset.initialized) {
     searchInput.dataset.initialized = 'true';
     searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value.toLowerCase().trim();
+      renderClubGrid();
+    });
+  }
+
+  if (filterBtn && !filterBtn.dataset.initialized) {
+    filterBtn.dataset.initialized = 'true';
+    filterBtn.addEventListener('click', () => {
+      state.activeCategory = state.activeCategory === '__recruiting__' ? 'All' : '__recruiting__';
       renderClubGrid();
     });
   }
@@ -1128,46 +1206,110 @@ function initSearchAndFilterControls() {
   }
 }
 
+// Featured Clubs rotates through the clubs that are open for recruitment, the same way
+// "What's Happening at MIU?" rotates events: arrows on wide screens, autoplay on phones.
 let featuredClubsSource;
+let featuredClubsList = [];
+let featuredIndex = 0;
+let featuredTimer = null;
+const featuredWide = window.matchMedia('(min-width: 741px)');
+const featuredReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 function renderFeaturedClubs(clubs) {
   const section = document.getElementById('featuredClubs');
+  if (!section || featuredClubsSource === clubs) return;
+  featuredClubsSource = clubs;
+  const ordered = getOrderedClubs(clubs);
+  const open = ordered.filter((club) => club.status === 'open');
+  featuredClubsList = open.length ? open : ordered.slice(0, 3);
+  if (featuredIndex >= featuredClubsList.length) featuredIndex = 0;
+  section.hidden = featuredClubsList.length === 0;
+  drawFeaturedClubs();
+}
+
+function moveFeaturedClubs(step) {
+  if (featuredClubsList.length < 2) return;
+  featuredIndex = (featuredIndex + step + featuredClubsList.length) % featuredClubsList.length;
+  drawFeaturedClubs();
+}
+
+function syncFeaturedTimer() {
+  if (featuredTimer) clearInterval(featuredTimer);
+  featuredTimer = null;
+  if (!featuredWide.matches && featuredClubsList.length > 1 && document.visibilityState === 'visible' && !featuredReducedMotion.matches) {
+    featuredTimer = setInterval(() => {
+      if (document.activeElement?.closest('#featuredClubs')) return;
+      moveFeaturedClubs(1);
+    }, 2500);
+  }
+}
+
+function drawFeaturedClubs() {
   const track = document.getElementById('featuredClubsTrack');
   const dots = document.getElementById('featuredClubsDots');
-  if (!section || !track || !dots || featuredClubsSource === clubs) return;
-  featuredClubsSource = clubs;
-  const featured = getOrderedClubs(clubs).slice(0, 3);
-  section.hidden = clubs.length === 0;
-  track.innerHTML = featured.map((club) => `
+  if (!track || !dots) return;
+  const total = featuredClubsList.length;
+  const shown = Math.min(featuredWide.matches ? 3 : 1, total);
+  const featured = Array.from({ length: shown }, (_, offset) => featuredClubsList[(featuredIndex + offset) % total]);
+  track.innerHTML = featured.map((club) => {
+    const hasMembers = Number.isFinite(club.members) && club.members > 0;
+    const count = hasMembers ? club.members : Number(club.applicants) || 0;
+    const label = hasMembers ? (count === 1 ? 'Member' : 'Members') : (count === 1 ? 'Applicant' : 'Applicants');
+    const id = Number(club.id);
+    return `
     <article class="miu-featured-card">
-      ${club.image ? `<img class="${club.imageFit === 'contain' ? 'miu-featured-logo' : ''}" src="${escapeHtml(getClubCardImageUrl(club.image))}" alt="" loading="lazy" decoding="async" />` : ''}
+      ${club.image ? `<img class="miu-featured-image" src="${escapeHtml(getClubCardImageUrl(club.image))}" alt="" loading="lazy" decoding="async" />` : ''}
       <span class="miu-featured-status status-pill status-${escapeHtml(club.status)}">${club.status === 'open' ? 'Recruiting' : escapeHtml(getClubStatusLabel(club.status))}</span>
       <div class="miu-featured-copy">
-        <a class="miu-featured-details" href="/?club=${Number(club.id)}">
-          <strong>${escapeHtml(club.name)}</strong>
-          <span class="miu-featured-arrow" aria-hidden="true">›</span>
-        </a>
+        <a class="miu-featured-details" href="/?club=${id}"><strong>${escapeHtml(club.name)}</strong></a>
         <span>${escapeHtml(club.tagline || club.category || '')}</span>
-        ${Number.isFinite(club.members) ? `<span>${club.members} members</span>` : ''}
-        ${club.status === 'open' ? `<a class="miu-featured-apply" href="/?apply=${Number(club.id)}" aria-label="Apply now to ${escapeHtml(club.name)}">Apply Now</a>` : ''}
       </div>
-    </article>`).join('');
+      <div class="miu-featured-footer">
+        <span class="miu-featured-count">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8.5" r="2.3"/><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z"/></svg>
+          <strong>${count}</strong> ${label}
+        </span>
+        ${club.status === 'open' ? `<a class="miu-featured-apply" href="/?apply=${id}" aria-label="Apply now to ${escapeHtml(club.name)}">Apply Now <span aria-hidden="true">→</span></a>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+  track.querySelectorAll('.miu-featured-image').forEach((image) => {
+    image.addEventListener('error', () => image.remove(), { once: true });
+  });
   track.scrollLeft = 0;
-  dots.hidden = featured.length < 2;
-  dots.innerHTML = featured.map((club, index) => `
-    <button type="button" aria-label="Show ${escapeHtml(club.name)}" aria-current="${index === 0}"></button>
-  `).join('');
-  const cards = [...track.children];
-  const buttons = [...dots.children];
-  buttons.forEach((button, index) => button.addEventListener('click', () => {
-    const left = cards[index].offsetLeft - cards[0].offsetLeft;
-    track.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  track.onscroll = null;
+  dots.hidden = total < 2;
+  dots.innerHTML = total > 1 ? featuredClubsList.map((club, index) => `
+    <button type="button" data-featured="${index}" aria-label="Show ${escapeHtml(club.name)}" aria-current="${index === featuredIndex}"></button>
+  `).join('') : '';
+  dots.querySelectorAll('button').forEach((button) => button.addEventListener('click', () => {
+    const hadFocus = document.activeElement === button;
+    featuredIndex = Number(button.dataset.featured);
+    drawFeaturedClubs();
+    if (hadFocus) dots.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
   }));
-  track.onscroll = () => {
-    if (cards.length < 2) return;
-    const active = Math.round(track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
-    buttons.forEach((button, index) => button.setAttribute('aria-current', String(index === active)));
-  };
+  const prev = document.getElementById('featuredPrev');
+  const next = document.getElementById('featuredNext');
+  if (prev) { prev.hidden = total <= shown; prev.onclick = () => moveFeaturedClubs(-1); }
+  if (next) { next.hidden = total <= shown; next.onclick = () => moveFeaturedClubs(1); }
+  if (!track.dataset.swipeReady) {
+    track.dataset.swipeReady = 'true';
+    let startX = null;
+    track.addEventListener('pointerdown', (event) => { startX = event.clientX; });
+    track.addEventListener('pointerup', (event) => {
+      if (startX === null) return;
+      const delta = event.clientX - startX;
+      startX = null;
+      if (Math.abs(delta) > 40) moveFeaturedClubs(delta < 0 ? 1 : -1);
+    });
+    track.addEventListener('pointercancel', () => { startX = null; });
+  }
+  syncFeaturedTimer();
 }
+
+document.addEventListener('visibilitychange', syncFeaturedTimer);
+featuredWide.addEventListener('change', drawFeaturedClubs);
+featuredReducedMotion.addEventListener('change', syncFeaturedTimer);
 
 function renderClubGrid() {
   if (!clubGrid) return;
@@ -1184,7 +1326,8 @@ function renderClubGrid() {
   renderFeaturedClubs(state.clubs);
 
   const filteredClubs = state.clubs.filter((club) => {
-    const matchesCat = state.activeCategory === 'All' || club.category === state.activeCategory;
+    const matchesCat = state.activeCategory === 'All'
+      || (state.activeCategory === '__recruiting__' ? club.status === 'open' : club.category === state.activeCategory);
     const q = state.searchQuery;
     const matchesSearch = !q || [
       club.name, club.tagline, club.category, club.committee, club.description
@@ -1198,40 +1341,48 @@ function renderClubGrid() {
   }
 
   clubGrid.innerHTML = getOrderedClubs(filteredClubs)
-    .map(
-      (club) => `
-        <article class="club-card is-clickable${club.pinned ? ' is-pinned' : ''}" data-club-id="${club.id}">
-          <div class="club-image-wrap">
-            <img class="club-image${club.imageFit === 'contain' ? ' club-image-contain' : ''}" src="${escapeHtml(getClubCardImageUrl(club.image))}" alt="${escapeHtml(club.name)} activities" loading="lazy" decoding="async" />
-            ${club.pinned ? '<span class="club-pin-badge">PINNED</span>' : ''}
+    .map((club) => {
+      const hasMembers = Number.isFinite(club.members) && club.members > 0;
+      const statCount = hasMembers ? club.members : (Number(club.applicants) || 0);
+      const statLabel = hasMembers ? 'Members' : 'Applicants';
+      const statusText = club.status === 'open' ? 'Recruiting' : getClubStatusLabel(club.status);
+      return `
+        <article class="club-card clubs-banner-card is-clickable${club.pinned ? ' is-pinned' : ''}" data-club-id="${club.id}">
+          <div class="club-image-wrap clubs-banner-media">
+            <img class="club-image${club.imageFit === 'contain' ? ' club-image-contain' : ''}" src="${escapeHtml(getClubCardImageUrl(club.image))}"${getClubCardImageCrossOrigin(getClubCardImageUrl(club.image))} alt="${escapeHtml(club.name)} activities" loading="lazy" decoding="async" />
           </div>
 
-          <div class="club-card-content">
-            <div class="club-card-header">
-              <div class="club-name">${escapeHtml(club.name)}${club.pinned ? ' <span class="club-pin-label">Pinned</span>' : ''}</div>
-              <span class="status-pill status-${escapeHtml(club.status)}">${escapeHtml(getClubStatusLabel(club.status))}</span>
-            </div>
-            <div class="club-tagline">${escapeHtml(club.tagline || club.category)}</div>
-
-            <div class="club-metrics">
-              <div class="club-rating-summary" role="img" aria-label="Average rating ${Number(club.ratingAverage || 0).toFixed(1)} out of 5 from ${Number(club.ratingCount) || 0} student ratings" title="${Number(club.ratingCount) ? `${Number(club.ratingAverage).toFixed(1)} out of 5 · ${Number(club.ratingCount)} ratings` : 'No student ratings yet'}">
-                <span class="club-rating-stars" aria-hidden="true">${[1, 2, 3, 4, 5].map((star) => `<span class="club-rating-star${Number(club.ratingAverage || 0) >= star ? ' is-filled' : Number(club.ratingAverage || 0) >= star - 0.5 ? ' is-half' : ''}">★</span>`).join('')}</span>
+          <div class="club-card-content clubs-banner-body">
+            <div class="club-card-header clubs-banner-top">
+              <div class="clubs-banner-heading">
+                <div class="club-name">${escapeHtml(club.name)}${club.pinned ? ' <span class="club-pin-label">Pinned</span>' : ''}</div>
+                <div class="club-tagline">${escapeHtml(club.tagline || club.category || '')}</div>
               </div>
-              <div><strong>${Number(club.applicants) || 0}</strong> Applicants</div>
+              <span class="status-pill clubs-banner-status status-${escapeHtml(club.status)}">${escapeHtml(statusText)}</span>
             </div>
 
-            <div class="club-actions">
-              <button class="primary-btn" data-action="view-club" data-id="${club.id}">View</button>
-              <button class="secondary-btn" data-action="apply-club" data-id="${club.id}" ${club.status === 'open' ? '' : 'disabled'}>${club.status === 'open' ? 'Apply' : escapeHtml(getClubActionLabel(club.status))}</button>
+            <div class="clubs-banner-footer">
+              <div class="clubs-banner-count">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8.5" r="2.3"/><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z"/></svg>
+                <strong>${statCount}</strong> <span>${statLabel}</span>
+              </div>
+              <div class="club-actions clubs-banner-actions">
+                <button class="clubs-banner-view-btn" type="button" data-action="view-club" data-id="${club.id}">Details</button>
+                ${club.status === 'open'
+                  ? `<button class="clubs-banner-apply-btn" type="button" data-action="apply-club" data-id="${club.id}">Apply <span aria-hidden="true">→</span></button>`
+                  : ''}
+              </div>
             </div>
           </div>
         </article>
-      `
-    )
+      `;
+    })
     .join('');
 
   clubGrid.querySelectorAll('.club-image').forEach((image) => {
     image.addEventListener('error', () => image.remove());
+    if (image.complete && image.naturalWidth) applyClubCardTintFromImage(image);
+    else image.addEventListener('load', () => applyClubCardTintFromImage(image), { once: true });
   });
 
   clubGrid.querySelectorAll('[data-action="view-club"]').forEach((btn) => {
@@ -1303,6 +1454,16 @@ function startOfLocalDay(value) {
   return day;
 }
 
+// layout.js (which defines window.formatSiteTime) loads after this file, so the first
+// render formats 24-hour times itself.
+function formatHomeTime(value) {
+  if (!value) return '';
+  const formatted = window.formatSiteTime?.(value);
+  if (formatted) return formatted;
+  const clock = String(value).match(/^(\d{1,2}):(\d{2})/);
+  return clock ? `${Number(clock[1]) % 12 || 12}:${clock[2]} ${Number(clock[1]) < 12 ? 'AM' : 'PM'}` : String(value);
+}
+
 function renderTodayEvents() {
   const strip = document.getElementById('todayEvents');
   if (!strip) return;
@@ -1321,14 +1482,21 @@ function renderTodayEvents() {
     strip.classList.add('hidden');
     return;
   }
-  strip.innerHTML = `<span class="today-events-label" id="todayEventsLabel">Happening today</span><div class="today-events-viewport" tabindex="0" role="region" aria-labelledby="todayEventsLabel" aria-roledescription="carousel">${events.map((event) => {
+  strip.innerHTML = `<div class="today-events-head">
+      <span class="today-events-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v5m8-5v5M3 10h18m-12 5h2m4 0h2m-8 3h2"/></svg></span>
+      <span class="today-events-heading"><span class="today-events-label" id="todayEventsLabel">Happening Today</span><span class="today-events-sub">Don’t miss today’s events and activities at MIU.</span></span>
+      <a class="today-events-all" href="/pages/events.html">View All <span aria-hidden="true">→</span></a>
+    </div><div class="today-events-viewport" tabindex="0" role="region" aria-labelledby="todayEventsLabel" aria-roledescription="carousel">${events.map((event) => {
+    const image = event.image || event.clubImage || '/assets/img/pics/logo.svg.png';
+    const time = event.time ? formatHomeTime(event.time) : 'Today';
     return `
       <a class="today-event-chip" href="${event.university ? `/pages/event.html?university=${event.id}` : `/pages/event.html?club=${event.clubId}&event=${event.eventIndex}`}" data-club="${event.clubId}" data-idx="${event.eventIndex}">
-        <span class="today-event-badge">Today · New</span>
-        <img class="${event.university && (event.image || '/assets/img/pics/logo.svg.png') === '/assets/img/pics/logo.svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(event.image || event.clubImage)}" alt="" loading="lazy" decoding="async" />
+        <img class="${image === '/assets/img/pics/logo.svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async" />
         <span class="today-event-title">${escapeHtml(event.title || 'Event')}</span>
+        <span class="today-event-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${escapeHtml(time)}</span>
+        <span class="today-event-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m10 6 6 6-6 6"/></svg></span>
       </a>`;
-  }).join('')}</div><div class="today-events-controls"><button class="today-events-arrow" type="button" data-today-direction="-1" aria-label="Previous events" aria-controls="todayEventsTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><button class="today-events-arrow" type="button" data-today-direction="1" aria-label="Next events" aria-controls="todayEventsTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>`;
+  }).join('')}</div><div class="today-events-dots" role="group" aria-label="Today’s events pages"></div><div class="today-events-controls"><button class="today-events-arrow" type="button" data-today-direction="-1" aria-label="Previous events" aria-controls="todayEventsTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><button class="today-events-arrow" type="button" data-today-direction="1" aria-label="Next events" aria-controls="todayEventsTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>`;
   strip.classList.remove('hidden');
   const viewport = strip.querySelector('.today-events-viewport');
   viewport.id = 'todayEventsTrack';
@@ -1361,6 +1529,21 @@ function renderTodayEvents() {
     const left = viewport.getBoundingClientRect().left;
     const current = chips.find(chip => chip.getBoundingClientRect().left >= left - 3) || chips[chips.length - 1];
     chips.forEach(chip => chip.classList.toggle('is-current', chip === current));
+    const pages = stops();
+    const dots = strip.querySelector('.today-events-dots');
+    if (dots) {
+      if (dots.childElementCount !== (pages.length > 1 ? pages.length : 0)) {
+        dots.replaceChildren(...(pages.length > 1 ? pages : []).map((_, index) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', `Show page ${index + 1} of ${pages.length}`);
+          dot.addEventListener('click', () => viewport.scrollTo({ left: stops()[index] ?? 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' }));
+          return dot;
+        }));
+      }
+      const active = pages.reduce((found, position, index) => (position <= viewport.scrollLeft + 3 ? index : found), 0);
+      [...dots.children].forEach((dot, index) => dot.setAttribute('aria-current', String(index === active)));
+    }
   };
   const move = (direction, loop = false) => {
     const positions = stops();
@@ -1379,7 +1562,7 @@ function renderTodayEvents() {
   strip.addEventListener('pointercancel', () => { interacting = false; }, { signal: controller.signal });
   const timer = setInterval(() => {
     if (!document.hidden && !autoplayPaused && !interacting && !reducedMotion.matches && !strip.contains(document.activeElement) && viewport.scrollWidth > viewport.clientWidth + 2) move(1, true);
-  }, 2000);
+  }, 2500);
   strip.todayEventsCleanup = () => { clearInterval(timer); controller.abort(); };
   reducedMotion.addEventListener('change', syncPause, { signal: controller.signal });
   syncPause();
@@ -1546,7 +1729,11 @@ function renderEventsSlideshow() {
   if (upcomingEventsStat) upcomingEventsStat.textContent = items.filter((item) => item.contentType === 'event').length;
   if (!items.length) {
     slideItemCount = 0;
-    track.innerHTML = '<p class="events-empty">No events or MIU updates yet.</p>';
+    track.innerHTML = `<div class="events-empty miu-home-event-empty">
+      <span class="miu-home-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v5m8-5v5M3 10h18m-12 5h6"/></svg></span>
+      <p>No upcoming events right now.</p>
+      <a href="/pages/miu-hub.html">Visit MIU Hub <span aria-hidden="true">→</span></a>
+    </div>`;
     dots.innerHTML = '';
     dots.hidden = true;
     document.getElementById('slidePrev')?.setAttribute('hidden', '');
@@ -1563,12 +1750,13 @@ function renderEventsSlideshow() {
     const isEvent = item.contentType === 'event';
     const badge = { poll: 'MIU POLL', evaluation: 'MIU EVALUATION' }[item.interaction]
       || (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
-    const metaLine = [item.location, item.time && (window.formatSiteTime?.(item.time) || item.time)].filter(Boolean).join(' · ');
+    const metaLine = [item.location, item.time && formatHomeTime(item.time)].filter(Boolean).join(' · ');
     const date = item.parsedDate;
-    const image = item.image || item.clubImage;
+    const image = item.image || item.clubImage || (item.university ? '/assets/img/pics/logo.svg.png' : '');
+    const isBrandLogo = image === '/assets/img/pics/logo.svg.png';
     return `
     <div class="event-slide${isActive ? ' active' : ''}" data-club="${item.clubId}" data-idx="${item.index}" data-type="${item.contentType}">
-      ${image && image !== '/assets/img/pics/logo.svg.png' ? `<img class="miu-slide-image" src="${escapeHtml(image)}" alt="" loading="${isActive ? 'eager' : 'lazy'}" decoding="async" />` : ''}
+      ${image ? `<img class="miu-slide-image${isBrandLogo ? ' university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="${isActive ? 'eager' : 'lazy'}" decoding="async" />` : ''}
       ${isEvent && date ? `<time class="miu-slide-date" datetime="${escapeHtml(item.date)}" aria-label="${date.toLocaleDateString('en-US', { dateStyle: 'long' })}">
         <span>${date.toLocaleDateString('en-US', { month: 'short' })}</span>
         <strong>${String(date.getDate()).padStart(2, '0')}</strong>

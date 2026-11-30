@@ -55,26 +55,28 @@
     const time = item.time && (window.formatSiteTime?.(item.time) || item.time);
     const media = mediaFor(item, publisher);
     const kind = publisher.type === 'faculty' ? 'Faculty Event' : 'MIU Event';
+    const formattedDate = date
+      ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Date to be announced';
+    const whenText = [formattedDate, time].filter(Boolean).join(' · ');
+    const whereText = item.location || publisher.name || 'MIU Campus';
     return `<article class="miu-hub-card miu-hub-event" id="post-${escapeHtml(item.id)}">
       <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
         ${media}
+        <span class="miu-hub-type-pill is-event">${escapeHtml(kind)}</span>
         ${item.upcoming ? '<span class="miu-hub-upcoming">Upcoming</span>' : ''}
       </div>
       <div class="miu-hub-card-body">
-        ${publisherLine(publisher, kind)}
-        <div class="miu-hub-event-summary">
-          ${date ? `<time class="miu-hub-date" datetime="${escapeHtml(item.date)}" aria-label="${date.toLocaleDateString('en-US', { dateStyle: 'full' })}">
-            <span>${date.toLocaleDateString('en-US', { month: 'short' })}</span>
-            <strong>${date.getDate()}</strong><span>${date.getFullYear()}</span>
-          </time>` : ''}
-          <div class="miu-hub-event-copy">
-            <h3>${escapeHtml(item.title || 'University event')}</h3>
-            ${time || !date ? `<p class="miu-hub-meta">${escapeHtml([!date && 'Date to be announced', time].filter(Boolean).join(' · '))}</p>` : ''}
-            ${item.location ? `<p class="miu-hub-meta">${escapeHtml(item.location)}</p>` : ''}
-          </div>
+        <h3 class="miu-hub-title">${escapeHtml(item.title || 'University event')}</h3>
+        <div class="miu-hub-meta-list">
+          <p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>${escapeHtml(whenText)}</span></p>
+          <p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(whereText)}</span></p>
         </div>
         ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
-        <button class="primary-btn miu-hub-event-action" type="button" data-hub-event="${escapeHtml(item.id)}" aria-haspopup="dialog">View event details <span aria-hidden="true">→</span></button>
+        <div class="miu-hub-card-footer">
+          ${publisherLine(publisher, kind)}
+          <button class="miu-hub-circle-btn" type="button" data-hub-event="${escapeHtml(item.id)}" aria-haspopup="dialog" aria-label="View event details for ${escapeHtml(item.title || 'University event')}"><span aria-hidden="true">→</span></button>
+        </div>
         <p class="miu-hub-event-error" data-hub-event-error role="status" hidden></p>
       </div>
     </article>`;
@@ -88,11 +90,16 @@
     const interaction = canRespond && window.studentFeedbackForm
       ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
     return `<article class="miu-hub-card miu-hub-announcement" id="post-${escapeHtml(item.id)}">
+      <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
+        ${media}
+        <span class="miu-hub-type-pill is-announcement">${escapeHtml(label)}</span>
+      </div>
       <div class="miu-hub-card-body">
-        ${publisherLine(publisher, [label, stamp].filter(Boolean).join(' · '))}
-        <h3>${escapeHtml(item.title || label)}</h3>
+        <h3 class="miu-hub-title">${escapeHtml(item.title || label)}</h3>
+        <div class="miu-hub-meta-list">
+          <p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v9M19 10v9M3 21h18"/></svg><span>${escapeHtml([publisher.name, stamp].filter(Boolean).join(' · '))}</span></p>
+        </div>
         ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
-        ${media ? `<div class="miu-hub-announcement-media">${media}</div>` : ''}
         ${interaction}
       </div>
     </article>`;
@@ -179,15 +186,17 @@
     const item = items.find(entry => String(entry.id) === button.dataset.hubEvent);
     if (!item) return;
     const publisher = publisherOf(item);
-    const errorStatus = button.parentElement.querySelector('[data-hub-event-error]');
-    errorStatus.hidden = true;
+    const errorStatus = button.closest('.miu-hub-card-body')?.querySelector('[data-hub-event-error]');
+    if (errorStatus) errorStatus.hidden = true;
     button.disabled = true;
     try {
       await window.openEventModal({ ...item, clubId: 0, clubName: publisher.name, clubImage: publisher.image,
         eventIndex: item.id, university: true, universityContentId: item.id });
     } catch (error) {
-      errorStatus.textContent = error.message;
-      errorStatus.hidden = false;
+      if (errorStatus) {
+        errorStatus.textContent = error.message;
+        errorStatus.hidden = false;
+      }
     } finally {
       button.disabled = false;
     }

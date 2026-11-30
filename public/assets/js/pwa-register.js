@@ -222,15 +222,26 @@
       // A new deployment installs a new worker; reload once so the app shows it without reinstalling.
       const hadController = !!navigator.serviceWorker.controller;
       let reloaded = false;
+      // Never throw away a half-filled form: wait until the person leaves the screen, then reload.
+      const reloadWhenSafe = () => {
+        if (reloaded) return;
+        if (!document.querySelector('form[data-miu-dirty="true"]') || document.visibilityState === 'hidden') {
+          reloaded = true;
+          location.reload();
+          return;
+        }
+        document.addEventListener('visibilitychange', reloadWhenSafe, { once: true });
+      };
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || reloaded) return;
-        reloaded = true;
-        location.reload();
+        if (!hadController) return;
+        reloadWhenSafe();
       });
       navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).then((registration) => {
         const check = () => registration.update().catch(() => {});
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
-        setInterval(check, 30 * 60 * 1000);
+        window.addEventListener('online', check);
+        check();
+        setInterval(check, 5 * 60 * 1000);
       }).catch((error) => {
         console.warn('PWA service worker registration failed:', error);
       });

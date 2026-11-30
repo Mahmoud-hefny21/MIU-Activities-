@@ -25,7 +25,7 @@ test('club application fields have programmatically associated labels', () => {
 
 test('club category controls expose group name and selected state', () => {
   assert.match(markup, /id="categoryChips"[^>]*role="group"[^>]*aria-label="Filter clubs by category"/);
-  assert.match(homeScript, /class="category-chip[^`]*aria-pressed="\$\{state\.activeCategory === cat\}"/);
+  assert.match(homeScript, /class="category-chip[^`]*aria-pressed="\$\{state\.activeCategory === (?:cat|chip\.value)\}"/);
 });
 
 test('interactive controls receive a visible keyboard focus ring in both themes', () => {

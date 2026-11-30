@@ -174,22 +174,134 @@
     homepage: '/api/admin/homepage', archives: '/api/admin/clubs/archived', members: '/api/admin/club-members',
     analytics: '/api/admin/visitor-analytics', 'quiz-points': '/api/admin/quiz-points', data: '/api/admin/system/data-status' };
 
+  // Plain-words name for an activity-log entry (shared by the overview and the activity log tools).
+  const actionName = (value, changes = []) => {
+    const match = String(value || '').match(/^(GET|POST|PUT|PATCH|DELETE)\s+(.+)$/);
+    if (!match) return changes.length ? `Updated ${changes.slice(0, 3).map(change => escape(change.field)).join(', ')}` : 'Earlier change (details unavailable)';
+    const route = match[2].toLowerCase();
+    if (/\/clubs(?:\/|$)/.test(route)) {
+      if (/\/archive(?:\/|$)/.test(route)) return 'Archived a club';
+      if (/\/restore(?:\/|$)/.test(route)) return 'Restored a club';
+      if (/\/order(?:\/|$)/.test(route)) return 'Changed club display order';
+      return match[1] === 'POST' ? 'Added a club' : 'Edited club information';
+    }
+    const topics = [
+      [/club-heads|staff-accounts|supervisors/, 'staff roles and access'], [/applications/, 'an application'],
+      [/homepage/, 'the homepage'], [/university-content/, 'university events or announcements'],
+      [/club\/content|content-requests/, 'club content'], [/speaker-requests|speaker-invites/, 'speaker request details'],
+      [/members/, 'club member details'], [/attendance/, 'event attendance settings'], [/committee-availability/, 'committee availability'],
+      [/password-reset|accounts\/password/, 'account access settings']
+    ];
+    const subject = topics.find(([pattern]) => pattern.test(route))?.[1];
+    if (subject) {
+      if (match[1] === 'DELETE') return `Removed ${subject}`;
+      if (match[1] === 'POST' && /^(?:\/api\/admin\/club-heads|\/api\/admin\/university-content|\/api\/admin\/clubs)$/.test(route)) return `Added ${subject}`;
+      return `Edited ${subject}`;
+    }
+    const fields = changes.slice(0, 3).map(change => String(change.field || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase()).filter(Boolean);
+    return fields.length ? `Updated ${fields.join(', ')}` : 'Earlier change (details unavailable)';
+  };
+
+  // Event dates are stored as YYYY-MM-DD; read them at local noon so time zones never shift the day.
+  const eventDay = value => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+    return match ? new Date(+match[1], +match[2] - 1, +match[3], 12) : null;
+  };
+  const allEventDays = clubs => (clubs || []).flatMap(club => Array.isArray(club.events) ? club.events : []).map(event => eventDay(event?.date)).filter(Boolean);
+  const shortDate = value => {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  };
+  const timeAgo = value => {
+    const date = value ? new Date(value) : null;
+    if (!date || Number.isNaN(date.getTime())) return '';
+    const minutes = Math.round((Date.now() - date.getTime()) / 60000);
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+    const days = Math.round(hours / 24);
+    return days < 7 ? `${days} day${days === 1 ? '' : 's'} ago` : shortDate(value);
+  };
+
+  // Events per month: two months back, this month, and two months ahead.
+  function renderEventsChart(clubs) {
+    const host = $('overviewEventsChart');
+    if (!clubs) { host.innerHTML = '<p>Events could not be loaded.</p>'; return; }
+    const days = allEventDays(clubs);
+    const now = new Date();
+    const months = [-2, -1, 0, 1, 2].map(offset => new Date(now.getFullYear(), now.getMonth() + offset, 1));
+    const counts = months.map(month => days.filter(day => day.getFullYear() === month.getFullYear() && day.getMonth() === month.getMonth()).length);
+    const max = Math.max(1, ...counts);
+    host.setAttribute('aria-label', 'Events per month: ' + months.map((month, index) => `${month.toLocaleDateString('en-US', { month: 'long' })} ${counts[index]}`).join(', '));
+    host.innerHTML = `<div class="v2-bars">${months.map((month, index) => `
+      <div class="v2-bar${index === 2 ? ' is-current' : ''}"><span class="v2-bar-value">${counts[index]}</span><span class="v2-bar-fill"></span><span class="v2-bar-label">${month.toLocaleDateString('en-US', { month: 'short' })}</span></div>`).join('')}</div>`;
+    // Heights are set through the CSSOM (no inline style attributes, so the CSP can stay strict).
+    host.querySelectorAll('.v2-bar-fill').forEach((fill, index) => fill.style.setProperty('--v2-bar', `${Math.max(4, Math.round(100 * counts[index] / max))}%`));
+  }
+
+  // Recent Activity: the latest few changes from the activity log (sign-ins and page switches left out).
+  let activityVersion = 0;
+  async function renderRecentActivity() {
+    const host = $('overviewRecentActivity');
+    if (!host) return;
+    const version = ++activityVersion;
+    try {
+      const security = await request('/api/admin/security/audit?limit=25', { siteStartupNonBlocking: true });
+      if (version !== activityVersion) return;
+      const logs = (Array.isArray(security.logs) ? security.logs : [])
+        .filter(entry => !/(?:switch-dashboard|\/login(?:\/|$)|\/logout(?:\/|$)|\/session(?:\/|$))/.test(String(entry.action || '')))
+        .slice(0, 4);
+      const iconFor = action => /clubs?/i.test(action) ? 'clubs' : /applications?/i.test(action) ? 'clipboard' : /attendance|event/i.test(action) ? 'calendarCheck' : /DELETE/.test(action) ? 'archive' : 'history';
+      host.innerHTML = logs.length ? logs.map(entry => {
+        let changes = [];
+        try { const details = JSON.parse(entry.details || '{}'); if (Array.isArray(details.changes)) changes = details.changes; } catch { /* older entries */ }
+        return `<article><span class="v2-overview-icon">${icon(iconFor(String(entry.action || '')))}</span><div>
+          <strong>${escape(actionName(entry.action, changes))}</strong>
+          <span>${escape([entry.actorEmail, timeAgo(entry.timestamp)].filter(Boolean).join(' · '))}</span>
+        </div></article>`;
+      }).join('') : '<p>No recent changes yet.</p>';
+    } catch {
+      if (version === activityVersion) host.innerHTML = '<p>Recent activity is unavailable right now.</p>';
+    }
+  }
+
+  // Proposed Approvals tabs: club applications, or the blocked approval requests.
+  function selectApprovalTab(tab) {
+    const blocked = tab === 'blocked';
+    $('approvalTabApplications').setAttribute('aria-selected', String(!blocked));
+    $('approvalTabBlocked').setAttribute('aria-selected', String(blocked));
+    $('overviewPendingReviews').hidden = blocked;
+    $('overviewBlockedPanel').hidden = !blocked;
+    $('overviewApprovalsLink').href = blocked ? '/admin/blocked-requests' : '/admin/applications?status=pending';
+  }
+  if ($('approvalTabApplications')) {
+    $('approvalTabApplications').addEventListener('click', () => selectApprovalTab('applications'));
+    $('approvalTabBlocked').addEventListener('click', () => selectApprovalTab('blocked'));
+  }
+
   function renderOverviewPanels(clubs, applications) {
     const statusLabels = { open: 'Recruiting', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' };
     const pending = applications?.filter(app => app.status === 'pending');
+    $('overviewPendingCount').textContent = pending ? `(${pending.length.toLocaleString()})` : '(—)';
     $('overviewPendingReviews').innerHTML = pending?.length ? pending.slice(0, 3).map(app => `
       <article><span class="v2-overview-icon">${icon('clipboard')}</span><div>
-        <strong>${escape(app.name || app.fullName || 'Club application')}</strong>
-        <span>${escape(app.clubName || app.committee || 'Pending application')}</span>
-      </div><a class="v2-review-link" href="/admin/applications?status=pending">Review</a></article>
+        <strong>${escape(app.clubName || app.committee || 'Club application')}</strong>
+        <span>${escape(app.studentName || app.name || app.fullName || 'Applicant')}${app.committee && app.clubName ? ' · ' + escape(app.committee) : ''}</span>
+        ${shortDate(app.createdAt) ? `<small>Submitted ${escape(shortDate(app.createdAt))}</small>` : ''}
+      </div><a class="v2-review-link" href="/admin/applications?status=pending">Review</a><span class="v2-row-chevron" aria-hidden="true">›</span></article>
     `).join('') : `<p>${pending ? 'No applications waiting for review.' : 'Applications could not be loaded.'}</p>`;
 
     $('overviewClubManagement').innerHTML = clubs?.length ? clubs.slice(0, 3).map(club => `
-      <article><span class="v2-overview-icon">${icon('clubs')}</span><div>
+      <article>${club.image
+        ? `<img class="v2-club-thumb" src="${escape((window.miuImage || String)(club.image, 96))}" alt="" loading="lazy" decoding="async">`
+        : `<span class="v2-overview-icon">${icon('clubs')}</span>`}<div>
         <strong>${escape(club.name)}</strong>
-        <span>${Number(club.members || 0).toLocaleString()} members</span>
-      </div><span class="v2-club-status-pill">${escape(statusLabels[club.status] || 'Status unavailable')}</span></article>
+        <span>${Number(club.members || 0).toLocaleString()} Members · <em class="v2-club-state is-${escape(club.status || 'unknown')}">${escape(statusLabels[club.status] || 'Status unavailable')}</em></span>
+      </div><a class="v2-club-edit" href="/admin/clubs?club=${encodeURIComponent(club.id)}" aria-label="Edit ${escape(club.name)}">${icon('edit')}</a></article>
     `).join('') : `<p>${clubs ? 'No clubs to display.' : 'Clubs could not be loaded.'}</p>`;
+
+    renderEventsChart(clubs);
 
     const chart = $('overviewClubStatus');
     chart.hidden = !clubs?.length;
@@ -214,7 +326,10 @@
     number(0, 'totalClubs'); number(1, 'totalApplications'); number(2, 'totalHeads');
     number(0, 'openClubs', clubs => clubs.filter(club => club.status === 'open').length);
     number(1, 'pendingApplications', apps => apps.filter(app => app.status === 'pending').length);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    number(0, 'upcomingEvents', clubs => allEventDays(clubs).filter(day => day >= today).length);
     renderOverviewPanels(results[0].value, results[1].value);
+    void renderRecentActivity();
     $('blockedCount').textContent = blockedSnapshot.total.toLocaleString();
     // Attendance numbers load after the main counts so the overview never waits on them.
     request('/api/report-downloads/student-attendance', { siteStartupNonBlocking: true }).then(report => {
@@ -327,32 +442,6 @@
         const date = value => {
           const parsed = value ? new Date(value) : null;
           return parsed && !Number.isNaN(parsed.getTime()) ? parsed.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Time unavailable';
-        };
-        const actionName = (value, changes = []) => {
-          const match = String(value || '').match(/^(GET|POST|PUT|PATCH|DELETE)\s+(.+)$/);
-          if (!match) return changes.length ? `Updated ${changes.slice(0, 3).map(change => escape(change.field)).join(', ')}` : 'Earlier change (details unavailable)';
-          const route = match[2].toLowerCase();
-          if (/\/clubs(?:\/|$)/.test(route)) {
-            if (/\/archive(?:\/|$)/.test(route)) return 'Archived a club';
-            if (/\/restore(?:\/|$)/.test(route)) return 'Restored a club';
-            if (/\/order(?:\/|$)/.test(route)) return 'Changed club display order';
-            return match[1] === 'POST' ? 'Added a club' : 'Edited club information';
-          }
-          const topics = [
-            [/club-heads|staff-accounts|supervisors/, 'staff roles and access'], [/applications/, 'an application'],
-            [/homepage/, 'the homepage'], [/university-content/, 'university events or announcements'],
-            [/club\/content|content-requests/, 'club content'], [/speaker-requests|speaker-invites/, 'speaker request details'],
-            [/members/, 'club member details'], [/attendance/, 'event attendance settings'], [/committee-availability/, 'committee availability'],
-            [/password-reset|accounts\/password/, 'account access settings']
-          ];
-          const subject = topics.find(([pattern]) => pattern.test(route))?.[1];
-          if (subject) {
-            if (match[1] === 'DELETE') return `Removed ${subject}`;
-            if (match[1] === 'POST' && /^(?:\/api\/admin\/club-heads|\/api\/admin\/university-content|\/api\/admin\/clubs)$/.test(route)) return `Added ${subject}`;
-            return `Edited ${subject}`;
-          }
-          const fields = changes.slice(0, 3).map(change => String(change.field || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase()).filter(Boolean);
-          return fields.length ? `Updated ${fields.join(', ')}` : 'Earlier change (details unavailable)';
         };
         const entries = logs.map(entry => {
           let outcome = '';

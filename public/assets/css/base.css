@@ -259,6 +259,7 @@ html.site-startup-pending::after {
   left: 50%;
   pointer-events: none;
 }
+html.site-startup-pending { scrollbar-gutter: auto; }
 html.site-startup-pending,
 html.site-startup-pending body {
   overflow: hidden !important;
@@ -290,7 +291,7 @@ html.site-startup-pending::after {
   background-image: url("/assets/img/pics/logo.svg.png");
   background-repeat: no-repeat;
   background-position: center 53px;
-  background-size: 136px auto;
+  background-size: 96px auto;
   box-shadow: var(--shadow-lg);
   color: var(--text-main);
   content: "MIU Activities\A Loading your page...";

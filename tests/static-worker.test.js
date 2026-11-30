@@ -70,17 +70,23 @@ test('revalidated code assets load the network and refresh their offline copy', 
   assert.equal((await app.send('/assets/css/base.css?v=new').response).value, 'new-version');
   assert.equal(app.writes.length, 1);
 });
-test('main public pages return their saved shell before a slow network finishes', async () => {
-  let resolve;
-  const network = new Promise(done => resolve = done);
+// Pages are network-first so a new deployment's design shows on the next visit;
+// the saved copy is only the offline fallback.
+test('main public pages load the latest network copy and save it for offline use', async () => {
+  const headers = { get: name => name === 'Content-Type' ? 'text/html' : 'public, max-age=0' };
+  const cached = { ...assetResponse('cached page'), headers };
+  const latest = { ...assetResponse('updated page'), headers };
+  const app = worker(async () => latest, cached);
+  const event = app.send('/pages/events.html', { mode: 'navigate' });
+  assert.equal((await event.response).value, 'updated page');
+  assert.equal(app.writes[0][1].value, 'updated page');
+});
+
+test('main public pages fall back to the saved copy when the network fails', async () => {
   const cached = { ...assetResponse('cached page'), headers: { get: name => name === 'Content-Type' ? 'text/html' : 'public, max-age=0' } };
-  const app = worker(() => network, cached);
+  const app = worker(async () => { throw new TypeError('offline'); }, cached);
   const event = app.send('/pages/events.html', { mode: 'navigate' });
   assert.equal(await event.response, cached);
-  const latest = { ...assetResponse('updated page'), headers: cached.headers };
-  resolve(latest);
-  await Promise.all(event.background);
-  assert.equal(app.writes[0][1].value, 'updated page');
 });
 test('private or no-store dashboard HTML is never written to the page cache', async () => {
   const privatePage = { ...assetResponse('private dashboard'), headers: { get: name => name === 'Content-Type' ? 'text/html' : 'private, no-store' } };
