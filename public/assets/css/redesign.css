@@ -4812,7 +4812,7 @@ html body main.miu-sponsors-page .miu-ref-sponsor-logo img { width: 100% !import
 }
 
 /* 38. Booth details popup (2026-12-01) */
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet {
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet {
   display: flex !important; flex-direction: column;
   width: min(560px, calc(100vw - 32px)) !important; max-width: none !important;
   max-height: calc(100dvh - 48px); padding: 0 !important; overflow: hidden auto;
@@ -4820,56 +4820,56 @@ html body :is(#boothDetail, #sponsorDetail) .booth-sheet {
   box-shadow: 0 30px 80px -30px rgba(27, 16, 20, .6) !important;
   grid-template-columns: none !important;
 }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-head {
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
   position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) 36px; align-items: center; gap: 16px;
   padding: 22px; color: #fff;
   background: radial-gradient(120% 140% at 100% 0%, rgba(255,255,255,.12), transparent 55%), linear-gradient(110deg, #341824, #722237);
 }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-logo { width: 76px; height: 76px; padding: 6px; box-sizing: border-box; border-radius: 18px; background: #fff; box-shadow: 0 10px 22px -10px rgba(0,0,0,.55); }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-logo img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-heading { display: grid; gap: 4px; min-width: 0; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-club { color: rgba(255,240,242,.82); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-heading h2 { margin: 0; color: #fff !important; font-size: 1.5rem; line-height: 1.15; overflow-wrap: anywhere; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-status { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 10px 3px 8px; border-radius: 999px; background: #f9edeb; color: #671f31; font-size: .72rem; font-weight: 750; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-status.is-open { background: #edf6eb; color: #285638; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-close { align-self: start; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-close:hover { background: rgba(255,255,255,.26); }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-body { display: grid; gap: 16px; padding: 20px 22px 22px; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts > div { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid #f1dcdc; border-radius: 16px; background: #fdf7f6; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #f9edeb; color: #8e1b2c; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-icon svg { width: 18px; height: 18px; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts dt { margin: 0; color: var(--text-muted); font-size: .68rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts dd { margin: 2px 0 0; color: var(--text-main); font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-about h3 { margin: 0 0 6px; font-size: .95rem; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-about p { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.6; white-space: pre-line; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-cta { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 46px; border-radius: 999px; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff; font-weight: 750; text-decoration: none; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-cta:hover { filter: brightness(1.08); }
-:root[data-theme="dark"] body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts > div { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
-:root[data-theme="dark"] body :is(#boothDetail, #sponsorDetail) .booth-sheet-icon { background: rgba(180,42,58,.22); color: #ffb3bd; }
-:root[data-theme="dark"] body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts dd { color: #f1f3f8; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo { width: 76px; height: 76px; padding: 6px; box-sizing: border-box; border-radius: 18px; background: #fff; box-shadow: 0 10px 22px -10px rgba(0,0,0,.55); }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading { display: grid; gap: 4px; min-width: 0; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-club { color: rgba(255,240,242,.82); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading h2 { margin: 0; color: #fff !important; font-size: 1.5rem; line-height: 1.15; overflow-wrap: anywhere; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-status { justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 10px 3px 8px; border-radius: 999px; background: #f9edeb; color: #671f31; font-size: .72rem; font-weight: 750; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-status.is-open { background: #edf6eb; color: #285638; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-close { align-self: start; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-close:hover { background: rgba(255,255,255,.26); }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-body { display: grid; gap: 16px; padding: 20px 22px 22px; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid #f1dcdc; border-radius: 16px; background: #fdf7f6; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #f9edeb; color: #8e1b2c; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-icon svg { width: 18px; height: 18px; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dt { margin: 0; color: var(--text-muted); font-size: .68rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dd { margin: 2px 0 0; color: var(--text-main); font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-about h3 { margin: 0 0 6px; font-size: .95rem; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-about p { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.6; white-space: pre-line; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-cta { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 46px; border-radius: 999px; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff; font-weight: 750; text-decoration: none; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-cta:hover { filter: brightness(1.08); }
+:root[data-theme="dark"] body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
+:root[data-theme="dark"] body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-icon { background: rgba(180,42,58,.22); color: #ffb3bd; }
+:root[data-theme="dark"] body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dd { color: #f1f3f8; }
 @media (max-width: 640px) {
-  html body :is(#boothDetail, #sponsorDetail).event-modal { align-items: flex-end !important; padding: 0 !important; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet { width: 100% !important; max-height: 88dvh; border-radius: 24px 24px 0 0 !important; padding-bottom: env(safe-area-inset-bottom) !important; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-head { grid-template-columns: 60px minmax(0, 1fr) 34px; gap: 12px; padding: 18px 16px; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-logo { width: 60px; height: 60px; border-radius: 14px; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-heading h2 { font-size: 1.2rem; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-body { padding: 16px; gap: 14px; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts { gap: 8px; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-facts > div { padding: 10px; gap: 8px; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-icon { width: 30px; height: 30px; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal).event-modal { align-items: flex-end !important; padding: 0 !important; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet { width: 100% !important; max-height: 88dvh; border-radius: 24px 24px 0 0 !important; padding-bottom: env(safe-area-inset-bottom) !important; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head { grid-template-columns: 60px minmax(0, 1fr) 34px; gap: 12px; padding: 18px 16px; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo { width: 60px; height: 60px; border-radius: 14px; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading h2 { font-size: 1.2rem; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-body { padding: 16px; gap: 14px; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts { gap: 8px; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div { padding: 10px; gap: 8px; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-icon { width: 30px; height: 30px; }
 }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet > * { width: 100% !important; max-width: none !important; box-sizing: border-box; margin: 0 !important; grid-column: auto !important; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet-head { grid-template-columns: 76px minmax(0, 1fr) !important; padding-right: 64px !important; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet .booth-sheet-close { position: absolute !important; top: 16px !important; right: 16px !important; left: auto !important; display: grid !important; place-items: center; width: 36px !important; height: 36px !important; margin: 0 !important; padding: 0 !important; border: 1px solid rgba(255,255,255,.3) !important; background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: none !important; }
-@media (max-width: 640px) { html body :is(#boothDetail, #sponsorDetail) .booth-sheet-head { grid-template-columns: 60px minmax(0, 1fr) !important; padding-right: 58px !important; } html body :is(#boothDetail, #sponsorDetail) .booth-sheet .booth-sheet-close { top: 14px !important; right: 14px !important; width: 34px !important; height: 34px !important; } }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet::before, html body :is(#boothDetail, #sponsorDetail) .booth-sheet::after { content: none !important; display: none !important; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet.event-modal-panel { padding: 0 !important; padding-top: 0 !important; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet .booth-sheet-close { transform: none !important; font-size: 1.3rem !important; line-height: 1 !important; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet > .modal-close-rail { position: sticky !important; top: 0 !important; z-index: 3; height: 0 !important; min-height: 0 !important; padding: 0 !important; overflow: visible !important; background: none !important; border: 0 !important; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet > .modal-close-rail .booth-sheet-close { top: 16px !important; right: 16px !important; }
-html body :is(#boothDetail, #sponsorDetail) .booth-sheet.event-modal-panel { gap: 0 !important; row-gap: 0 !important; } html body :is(#boothDetail, #sponsorDetail) .booth-sheet > .modal-close-rail { margin: 0 !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet > * { width: 100% !important; max-width: none !important; box-sizing: border-box; margin: 0 !important; grid-column: auto !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head { grid-template-columns: 76px minmax(0, 1fr) !important; padding-right: 64px !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close { position: absolute !important; top: 16px !important; right: 16px !important; left: auto !important; display: grid !important; place-items: center; width: 36px !important; height: 36px !important; margin: 0 !important; padding: 0 !important; border: 1px solid rgba(255,255,255,.3) !important; background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: none !important; }
+@media (max-width: 640px) { html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head { grid-template-columns: 60px minmax(0, 1fr) !important; padding-right: 58px !important; } html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close { top: 14px !important; right: 14px !important; width: 34px !important; height: 34px !important; } }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet::before, html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet::after { content: none !important; display: none !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet.event-modal-panel { padding: 0 !important; padding-top: 0 !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close { transform: none !important; font-size: 1.3rem !important; line-height: 1 !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet > .modal-close-rail { position: sticky !important; top: 0 !important; z-index: 3; height: 0 !important; min-height: 0 !important; padding: 0 !important; overflow: visible !important; background: none !important; border: 0 !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet > .modal-close-rail .booth-sheet-close { top: 16px !important; right: 16px !important; }
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet.event-modal-panel { gap: 0 !important; row-gap: 0 !important; } html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet > .modal-close-rail { margin: 0 !important; }
 /* Filter pills: one swipeable line on phones (Events, MIU Hub, Sponsors, Booths) */
 @media (max-width: 640px) {
   html body .miu-ref-pills { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; max-width: 100%; padding-bottom: 2px; }
@@ -4880,8 +4880,8 @@ html body :is(#boothDetail, #sponsorDetail) .booth-sheet.event-modal-panel { gap
 html body :is(.miu-ref-sponsor-card, .miu-ref-booth-card) { cursor: pointer; }
 /* Booth popup stays a centred popup on phones too */
 @media (max-width: 640px) {
-  html body :is(#boothDetail, #sponsorDetail).event-modal { align-items: center !important; padding: 12px !important; }
-  html body :is(#boothDetail, #sponsorDetail) .booth-sheet { width: 100% !important; max-height: calc(100dvh - 24px) !important; border-radius: 22px !important; padding-bottom: 0 !important; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal).event-modal { align-items: center !important; padding: 12px !important; }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet { width: 100% !important; max-height: calc(100dvh - 24px) !important; border-radius: 22px !important; padding-bottom: 0 !important; }
 }
 
 /* 39. Account menu (2026-12-01): icons, groups, red Logout */
@@ -4945,3 +4945,12 @@ html body .nav-profile-dropdown #headerStudentSignoutBtn::before { background-co
 :root[data-theme="dark"] body .nav-profile-dropdown :is(.nav-profile-dashboard-choices, #headerStudentSignoutBtn) { border-color: rgba(255,255,255,.1) !important; }
 :root[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn { color: #ff8f9c !important; }
 #sponsorsList .miu-ref-booth-row { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; }
+/* Event popup on the booth-sheet layout: registration form + status */
+html body #eventModal .booth-sheet-body form:not([hidden]) { display: grid; gap: 10px; margin: 0; padding: 14px; border: 1px solid #f1dcdc; border-radius: 16px; background: #fdf7f6; }
+html body #eventModal .booth-sheet-body form[hidden] { display: none !important; }
+html body #eventModal .booth-sheet-body form .primary-btn { width: 100%; min-height: 44px; border-radius: 999px !important; }
+html body #eventModal .booth-sheet-body #eventModalFeedback:empty { display: none; }
+html body #eventModal .booth-sheet-status[hidden] { display: none !important; }
+html body #eventModal .booth-sheet-logo img.university-brand-image { object-fit: contain; }
+html body #eventModal .booth-sheet-cta[hidden] { display: none !important; }
+:root[data-theme="dark"] body #eventModal .booth-sheet-body form { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }

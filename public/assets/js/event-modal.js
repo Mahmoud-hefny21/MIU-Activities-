@@ -21,6 +21,54 @@
   eventPageLink.textContent = 'Full event page →';
   feedback.after(eventPageLink);
 
+  // Same layout as the Sponsors / Booths popup (.booth-sheet), so every popup on the site matches.
+  const panel = modal.querySelector('.event-modal-panel');
+  const head = document.createElement('header');
+  head.className = 'booth-sheet-head';
+  const logo = document.createElement('span');
+  logo.className = 'booth-sheet-logo';
+  image.className = '';
+  logo.append(image);
+  const heading = document.createElement('div');
+  heading.className = 'booth-sheet-heading';
+  club.className = 'booth-sheet-club';
+  attendance.className = 'booth-sheet-status is-open';
+  heading.append(club, title, attendance);
+  closeButton.className = 'booth-sheet-close';
+  head.append(logo, heading, closeButton);
+  const facts = document.createElement('dl');
+  facts.className = 'booth-sheet-facts';
+  const about = document.createElement('section');
+  about.className = 'booth-sheet-about';
+  const aboutTitle = document.createElement('h3');
+  aboutTitle.textContent = 'About this event';
+  about.append(aboutTitle, description);
+  meta.hidden = true;
+  eventPageLink.className = 'booth-sheet-cta';
+  const body = document.createElement('div');
+  body.className = 'booth-sheet-body';
+  body.append(meta, facts, about, form, feedback, eventPageLink);
+  panel.classList.add('booth-sheet');
+  panel.replaceChildren(head, body);
+  const factIcons = {
+    Date: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+    Time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    Location: '<path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>'
+  };
+  function renderFacts(event) {
+    const shortDate = (value) => { const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value || '') : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+    const rows = [['Date', event.date ? shortDate(event.date) : 'To be announced'],
+      ['Time', window.formatSiteTime ? window.formatSiteTime(event.time) : event.time], ['Location', event.location]]
+      .filter(([, value]) => String(value || '').trim());
+    facts.replaceChildren(...rows.map(([label, value]) => {
+      const row = document.createElement('div');
+      row.innerHTML = `<span class="booth-sheet-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${factIcons[label]}</svg></span><span><dt></dt><dd></dd></span>`;
+      row.querySelector('dt').textContent = label;
+      row.querySelector('dd').textContent = value;
+      return row;
+    }));
+  }
+
   function formatDate(value) {
     const date = new Date(value);
     return Number.isNaN(date.getTime())
@@ -50,6 +98,7 @@
     club.textContent = event.university ? (event.organization?.name || 'Misr International University') : event.clubName || '';
     title.textContent = event.title || 'Event';
     meta.textContent = [event.date ? formatDate(event.date) : 'Date to be announced', window.formatSiteTime ? window.formatSiteTime(event.time) : event.time, event.location].filter(Boolean).join(' · ');
+    renderFacts(event);
     attendance.hidden = event.attendanceEnabled !== true;
     attendance.textContent = 'Attendance taken';
     description.textContent = event.description || '';
@@ -58,6 +107,7 @@
         ? event.university ? 'MIU club members only.' : 'Club members only.'
         : 'Open to all university students, including non-members.'}`;
     }
+    about.hidden = !description.textContent.trim();
   }
 
   window.openEventModal = function (event) {
