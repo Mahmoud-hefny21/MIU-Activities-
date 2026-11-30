@@ -89,10 +89,21 @@
     detailImg.src = club.image || '';
     detailClub.textContent = club.name || '';
     detailTitle.textContent = booth.title || booth.boothName || 'Booth';
+    const icons = {
+      Location: '<path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>',
+      Opens: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+      Time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      Closes: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l6 0"/>'
+    };
     const facts = [['Location', booth.boothLocation], ['Opens', nice(booth.boothOpenDate || booth.date)], ['Time', time(booth.boothOpenTime)], ['Closes', nice(booth.boothCloseDate)]].filter(([, value]) => value);
-    document.getElementById('detailFacts').innerHTML = facts.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
+    document.getElementById('detailFacts').innerHTML = facts.map(([label, value]) => `<div><span class="booth-sheet-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[label]}</svg></span><span><dt>${label}</dt><dd>${escapeHtml(value)}</dd></span></div>`).join('');
+    const status = boothStatus(booth);
+    const statusEl = document.getElementById('detailStatus');
+    statusEl.textContent = status.label;
+    statusEl.className = `booth-sheet-status is-${status.key}`;
+    document.getElementById('detailClubLink').href = `/?club=${encodeURIComponent(booth.clubId)}`;
     detailDesc.textContent = booth.boothDescription || booth.description || '';
-    detailDesc.hidden = !detailDesc.textContent;
+    document.getElementById('detailAbout').hidden = !detailDesc.textContent;
     detailEl.classList.remove('hidden');
     detailEl.querySelector('.event-modal-panel').scrollTop = 0;
     document.body.classList.add('modal-open');
