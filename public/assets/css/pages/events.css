@@ -1024,3 +1024,10 @@
 @media (max-width: 640px) {
   .miu-events-ref .miu-ref-pills { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 0; }
 }
+/* Phones: the four filter buttons share one even row. */
+@media (max-width: 640px) {
+  .miu-events-ref .miu-ref-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .miu-events-ref .miu-ref-pill { min-width: 0; min-height: 36px; padding: 6px 4px; gap: 4px; font-size: .72rem; white-space: nowrap; }
+  .miu-events-ref .miu-ref-pill svg { width: 13px; height: 13px; flex: none; }
+}
+@media (max-width: 360px) { .miu-events-ref .miu-ref-pill svg { display: none; } }
