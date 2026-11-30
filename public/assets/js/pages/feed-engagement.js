@@ -75,7 +75,10 @@
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liked })
       });
       updateSummary(key, summary);
-    } catch (error) { notice(feedback, error.message, error.status === 401); }
+    } catch (error) {
+      if (error.status === 401) { goToLogin(); return; }
+      notice(feedback, error.message);
+    }
     finally { button.disabled = false; }
   }
 
@@ -122,8 +125,8 @@
       notice(commentStatus, comments.children.length ? '' : 'Be the first to comment.');
     } catch (error) {
       if (thread !== state) return;
-      notice(commentStatus, error.message, error.status === 401);
-      if (error.status === 401) form.hidden = true;
+      if (error.status === 401) { discussion.close(); goToLogin(); return; }
+      notice(commentStatus, error.message);
     } finally { more.disabled = false; }
   }
 
@@ -140,10 +143,23 @@
     void loadComments(state);
   }
 
-  list.addEventListener('click', event => {
+  // Signed-out visitors go straight to the login page (and come back here after).
+  const goToLogin = () => {
+    const redirect = location.pathname + location.search + location.hash;
+    location.href = '/pages/applicant-login.html?redirect=' + encodeURIComponent(redirect);
+  };
+  const signedIn = async () => {
+    try {
+      const session = await (window.__miuAccountSessionRequest?.() || fetch('/api/site/account-session', { cache: 'no-store' }).then(r => r.json()));
+      return session?.authenticated === true;
+    } catch { return true; } // If the check fails, let the action try and handle a 401 itself.
+  };
+
+  list.addEventListener('click', async event => {
     const button = event.target.closest('[data-feed-action]');
     if (!button) return;
     const card = button.closest('[data-feed-key]');
+    if (['like', 'comments', 'share'].includes(button.dataset.feedAction) && !await signedIn()) { goToLogin(); return; }
     switch (button.dataset.feedAction) {
       case 'like': void toggleLike(card, button); break;
       case 'comments': openComments(card); break;

@@ -62,13 +62,16 @@
       return '<div class="feed-brand-media" aria-hidden="true"><img src="' + escapeHtml(logo) + '" alt="" loading="lazy" decoding="async" /></div>';
     }
     if (sources.some(window.FeedMedia.isVideo)) return sources.map(source => window.FeedMedia.render(source, title, 'feed-timeline-image')).join('');
-    return '<div class="feed-photo-grid feed-photo-grid-' + Math.min(3, sources.length) + '">' + sources.slice(0, 3).map((source, index) => {
-      const remaining = index === 2 ? sources.length - 3 : 0;
-      const resolved = (window.miuImage || String)(source, index === 0 ? 1000 : 520);
-      return '<button class="feed-photo" type="button" data-feed-photo="' + index + '" aria-label="View photo ' + (index + 1) +
-        ' of ' + sources.length + '"><img src="' + escapeHtml(resolved) + '" alt="" loading="lazy" decoding="async" />' +
-        (remaining > 0 ? '<span class="feed-photo-more" aria-hidden="true">+' + remaining + '</span>' : '') + '</button>';
-    }).join('') + '</div>';
+    // Instagram-style carousel: one photo at a time, swipe sideways, dots and a 1/N counter.
+    const slides = sources.map((source, index) => '<button class="feed-photo" type="button" data-feed-photo="' + index +
+      '" aria-label="View photo ' + (index + 1) + ' of ' + sources.length + '"><img src="' +
+      escapeHtml((window.miuImage || String)(source, 1000)) + '" alt="" loading="lazy" decoding="async" /></button>').join('');
+    if (sources.length === 1) return '<div class="feed-carousel"><div class="feed-carousel-track">' + slides + '</div></div>';
+    return '<div class="feed-carousel" data-feed-carousel><div class="feed-carousel-track">' + slides + '</div>' +
+      '<span class="feed-carousel-count" aria-hidden="true">1/' + sources.length + '</span>' +
+      '<button class="feed-carousel-arrow is-prev" type="button" data-carousel-step="-1" aria-label="Previous photo" hidden>&lsaquo;</button>' +
+      '<button class="feed-carousel-arrow is-next" type="button" data-carousel-step="1" aria-label="Next photo">&rsaquo;</button>' +
+      '<span class="feed-carousel-dots" aria-hidden="true">' + sources.map((_, index) => '<i' + (index === 0 ? ' class="is-on"' : '') + '></i>').join('') + '</span></div>';
   }
 
   function renderCard(entry, index) {
@@ -139,6 +142,12 @@
     const card = event.target.closest('[data-feed-index]');
     const entry = displayed[Number(card?.dataset.feedIndex)];
     if (!entry) return;
+    const step = event.target.closest('[data-carousel-step]');
+    if (step) {
+      const track = step.closest('[data-feed-carousel]').querySelector('.feed-carousel-track');
+      track.scrollBy({ left: Number(step.dataset.carouselStep) * track.clientWidth, behavior: 'smooth' });
+      return;
+    }
     const more = event.target.closest('[data-feed-more]');
     if (more) {
       more.previousElementSibling?.classList.add('is-expanded');
@@ -162,6 +171,19 @@
     } catch (error) { button.textContent = error.message; }
     finally { button.disabled = false; }
   });
+  // Keep each carousel's counter, dots and arrows in step with its scroll position.
+  list.addEventListener('scroll', event => {
+    const track = event.target;
+    if (!track.classList?.contains('feed-carousel-track')) return;
+    const carousel = track.closest('[data-feed-carousel]');
+    if (!carousel) return;
+    const total = track.children.length;
+    const current = Math.min(total - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth)));
+    carousel.querySelector('.feed-carousel-count').textContent = (current + 1) + '/' + total;
+    carousel.querySelectorAll('.feed-carousel-dots i').forEach((dot, index) => dot.classList.toggle('is-on', index === current));
+    carousel.querySelector('.is-prev').hidden = current === 0;
+    carousel.querySelector('.is-next').hidden = current === total - 1;
+  }, true);
   document.getElementById('feedGalleryPrevious').onclick = () => { photoIndex--; showPhoto(); };
   document.getElementById('feedGalleryNext').onclick = () => { photoIndex++; showPhoto(); };
 
