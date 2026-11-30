@@ -50,6 +50,18 @@
     return window.FeedMedia.render(item.image, item.title, 'miu-hub-media');
   }
 
+  // Posts without their own picture get a compact burgundy header (date + publisher
+  // logo) instead of repeating the same campus photo on every card.
+  function brandCover(publisher, date) {
+    const logo = (window.miuImage || String)(publisher.image || defaultPublisher.image, 200);
+    const dateTile = date ? `<time class="miu-hub-cover-date" datetime="${date.toISOString().slice(0, 10)}">
+        <span>${date.toLocaleDateString('en-US', { month: 'short' })}</span>
+        <strong>${String(date.getDate()).padStart(2, '0')}</strong>
+        <span>${date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+      </time>` : '';
+    return `<div class="miu-hub-cover-brand">${dateTile}<img class="miu-hub-cover-logo" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async"></div>`;
+  }
+
   function renderEvent(item, publisher) {
     const date = eventDate(item.date);
     const time = item.time && (window.formatSiteTime?.(item.time) || item.time);
@@ -61,8 +73,8 @@
     const whenText = [formattedDate, time].filter(Boolean).join(' · ');
     const whereText = item.location || publisher.name || 'MIU Campus';
     return `<article class="miu-hub-card miu-hub-event" id="post-${escapeHtml(item.id)}">
-      <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
-        ${media}
+      <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-brand-wrap'}">
+        ${media || brandCover(publisher, date)}
         <span class="miu-hub-type-pill is-event">${escapeHtml(kind)}</span>
         ${item.upcoming ? '<span class="miu-hub-upcoming">Upcoming</span>' : ''}
       </div>
@@ -90,8 +102,8 @@
     const interaction = canRespond && window.studentFeedbackForm
       ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
     return `<article class="miu-hub-card miu-hub-announcement" id="post-${escapeHtml(item.id)}">
-      <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
-        ${media}
+      <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-brand-wrap'}">
+        ${media || brandCover(publisher, null)}
         <span class="miu-hub-type-pill is-announcement">${escapeHtml(label)}</span>
       </div>
       <div class="miu-hub-card-body">
