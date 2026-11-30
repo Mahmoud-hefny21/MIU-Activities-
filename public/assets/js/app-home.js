@@ -199,20 +199,27 @@ function renderMyForms() {
     const card = document.createElement('article');
     card.className = 'my-form-card';
     const summary = document.createElement('div');
-    const title = document.createElement('h3');
-    title.textContent = app.studentName || 'Application';
+    summary.className = 'my-form-summary';
     const club = state.clubs.find((entry) => entry.id === app.clubId);
+    // Club logo + club name lead the card (the student's own name is the same on every card).
+    const logo = document.createElement('img');
+    logo.className = 'my-form-logo';
+    logo.alt = '';
+    logo.loading = 'lazy';
+    logo.src = (window.miuImage || String)(club?.image || '/assets/img/brand/miu-logo.webp', 120);
+    const title = document.createElement('h3');
+    title.textContent = club?.name || 'Club';
     const info = document.createElement('p');
-    info.textContent = `${club?.name || 'Club'} · ${app.committee || 'Committee'}`;
+    info.textContent = app.committee || 'Committee';
     const statusKey = app.status === 'pending' && app.interviewed ? 'processing' : (app.status || 'pending');
     const statusLabels = { pending: 'Pending', processing: 'Processing', accepted: 'Accepted', rejected: 'Rejected', removed: 'Removed' };
     const status = document.createElement('span');
-    status.className = `badge ${statusKey}`;
+    status.className = `my-form-status is-${statusKey}`;
     status.textContent = statusLabels[statusKey] || 'Pending';
-    const meta = document.createElement('div');
-    meta.className = 'my-form-meta';
-    meta.append(info, status);
-    summary.append(title, meta);
+    const copy = document.createElement('div');
+    copy.className = 'my-form-copy';
+    copy.append(title, info);
+    summary.append(logo, copy, status);
     const actions = document.createElement('div');
     actions.className = 'my-form-actions';
     if (item.canEdit) {

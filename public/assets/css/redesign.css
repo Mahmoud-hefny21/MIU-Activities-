@@ -4958,3 +4958,25 @@ html body #eventModal .booth-sheet-cta[hidden] { display: none !important; }
 html body #myFormsView .portal-profile .portal-heading { overflow: visible !important; padding: 0 4px !important; margin-inline: 0 !important; }
 html body #myFormsView .portal-profile .portal-heading > div { min-width: 0; margin: 0 !important; }
 @media (max-width: 760px) { html body #headerNotificationShortcut { display: none !important; } }
+/* Student "Applications" cards (2026-12-01): club logo + name, status pill, actions side by side */
+html body #myFormsView .my-form-card { display: grid !important; gap: 12px; padding: 14px !important; border: 1px solid #f1dcdc !important; border-left: 1px solid #f1dcdc !important; border-radius: 18px !important; background: var(--bg-panel) !important; box-shadow: 0 10px 24px -20px rgba(52,24,36,.45) !important; }
+html body #myFormsView .my-form-summary { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+html body #myFormsView .my-form-logo { width: 48px; height: 48px; padding: 4px; box-sizing: border-box; border: 1px solid #f1dcdc; border-radius: 14px; background: #fff; object-fit: contain; }
+html body #myFormsView .my-form-copy { min-width: 0; }
+html body #myFormsView .my-form-copy h3 { margin: 0 !important; font-size: 1rem !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body #myFormsView .my-form-copy p { margin: 2px 0 0 !important; color: var(--text-muted); font-size: .82rem !important; }
+html body #myFormsView .my-form-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; background: #f9edeb; color: #671f31; font-size: .72rem; font-weight: 750; white-space: nowrap; }
+html body #myFormsView .my-form-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+html body #myFormsView .my-form-status.is-accepted { background: #edf6eb; color: #285638; }
+html body #myFormsView .my-form-status.is-processing { background: #fdf3e3; color: #8a5a12; }
+html body #myFormsView .my-form-status:is(.is-rejected, .is-removed) { background: #f3f4f6; color: #4b5563; }
+html body #myFormsView .my-form-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 !important; padding: 12px 0 0 !important; border-top: 1px solid #f3e4e4; }
+html body #myFormsView .my-form-actions > button { min-height: 40px !important; margin: 0 !important; border-radius: 999px !important; font-size: .82rem !important; }
+html body #myFormsView .my-form-actions .secondary-btn { background: #fff4f2 !important; color: #781724 !important; border: 0 !important; }
+html body #myFormsView .my-form-actions .delete-btn { background: #fff !important; color: #b3222f !important; border: 1px solid #f1cfd3 !important; }
+html body #myFormsView .my-form-locked { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: .8rem; font-weight: 600; }
+html body #myFormsView .my-form-locked::before { content: "🔒"; font-size: .8rem; }
+:root[data-theme="dark"] body #myFormsView .my-form-card { border-color: rgba(255,255,255,.1) !important; }
+:root[data-theme="dark"] body #myFormsView .my-form-actions { border-color: rgba(255,255,255,.1); }
+:root[data-theme="dark"] body #myFormsView .my-form-actions .secondary-btn { background: rgba(180,42,58,.22) !important; color: #ffd6dc !important; }
+:root[data-theme="dark"] body #myFormsView .my-form-actions .delete-btn { background: transparent !important; color: #ff8f9c !important; border-color: rgba(255,143,156,.35) !important; }
