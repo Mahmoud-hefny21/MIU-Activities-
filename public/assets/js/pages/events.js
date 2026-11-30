@@ -104,7 +104,7 @@
     return `
       <article class="ev-hub-card" data-event-card="${index}">
         <div class="ev-hub-cover${photo ? '' : ' is-campus'}">
-          ${photo ? `<img src="${escapeHtml(image(photo, 640))}" alt="" loading="lazy" decoding="async" />` : ''}
+          ${photo ? `<img class="ev-hub-cover-bg" src="${escapeHtml(image(photo, 640))}" alt="" aria-hidden="true" loading="lazy" decoding="async" /><img class="ev-hub-cover-img" src="${escapeHtml(image(photo, 640))}" alt="" loading="lazy" decoding="async" />` : ''}
           <span class="ev-hub-type">${kind}</span>
           ${upcoming ? '<span class="ev-hub-upcoming">Upcoming</span>' : ''}
         </div>

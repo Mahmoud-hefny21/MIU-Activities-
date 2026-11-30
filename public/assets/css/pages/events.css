@@ -633,3 +633,37 @@
 :root[data-theme="dark"] .ev-hub-publisher img { border-color: #344760; }
 .miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
 :root[data-theme="dark"] .miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
+
+/* Event pictures (often club logos) are shown whole, on a soft blurred copy of
+   themselves, never cropped. */
+.ev-hub-cover > .ev-hub-cover-bg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  filter: blur(18px) saturate(1.1);
+  opacity: .55;
+  transform: scale(1.05);
+}
+.ev-hub-cover > .ev-hub-cover-img {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  object-fit: contain;
+}
+.ev-hub-cover:has(> .ev-hub-cover-img) { background: #fff; }
+:root[data-theme="dark"] .ev-hub-cover:has(> .ev-hub-cover-img) { background: #111b2b; }
+.ev-hub-cover > :is(.ev-hub-type, .ev-hub-upcoming) { z-index: 1; }
+
+/* Small club logo in the card footer: rounded square, whole logo visible. */
+.ev-hub-publisher img {
+  flex-basis: 36px;
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  border-radius: 10px;
+  object-fit: contain;
+}
