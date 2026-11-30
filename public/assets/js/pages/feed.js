@@ -56,7 +56,11 @@
 
   function renderMedia(entry, title) {
     const sources = entry.media;
-    if (!sources.length) return '';
+    // Posts without photos still get a picture area, like Instagram: club logo on the MIU gradient.
+    if (!sources.length) {
+      const logo = entry.club.image ? (window.miuImage || String)(entry.club.image, 320) : '/assets/img/pics/logo.svg.png';
+      return '<div class="feed-brand-media" aria-hidden="true"><img src="' + escapeHtml(logo) + '" alt="" loading="lazy" decoding="async" /></div>';
+    }
     if (sources.some(window.FeedMedia.isVideo)) return sources.map(source => window.FeedMedia.render(source, title, 'feed-timeline-image')).join('');
     return '<div class="feed-photo-grid feed-photo-grid-' + Math.min(3, sources.length) + '">' + sources.slice(0, 3).map((source, index) => {
       const remaining = index === 2 ? sources.length - 3 : 0;

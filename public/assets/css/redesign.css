@@ -4167,3 +4167,126 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline,
   :root[data-theme="dark"] #calendarModal .calendar-day .calendar-more { background: #a8202f !important; border: 0 !important; box-shadow: 0 0 0 2px #111b2b; }
   :root[data-theme="dark"] #calendarModal .calendar-day .calendar-event img { border-color: #344760; }
 }
+
+/* ===========================================================================
+   Feed as Instagram-style posts: avatar + name + time, caption, big picture,
+   heart / comments / share row with counts.
+   =========================================================================== */
+#communityFeedList { display: grid; gap: 18px; max-width: 560px; margin-inline: auto; }
+#communityFeedList .feed-social-card {
+  overflow: hidden;
+  padding: 0 !important;
+  border: 1px solid #efe1e3 !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 10px 26px -18px rgb(60 10 20 / .35) !important;
+}
+#communityFeedList .feed-author { display: flex; align-items: center; gap: 11px; padding: 14px 14px 8px; }
+#communityFeedList .feed-author-image {
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 2px solid #a8202f;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+#communityFeedList .feed-author-copy { display: grid; gap: 1px; min-width: 0; flex: 1; }
+#communityFeedList .feed-author-copy strong { color: #1b2340; font-size: .98rem; font-weight: 800; }
+#communityFeedList .feed-author-copy span { color: #7a7f93; font-size: .8rem; }
+#communityFeedList .feed-post-menu summary { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #4a4f63; cursor: pointer; list-style: none; }
+#communityFeedList .feed-post-menu summary:hover { background: #f6eef0; }
+#communityFeedList .feed-social-body { display: grid; gap: 6px; padding: 0 14px 12px; }
+#communityFeedList .feed-timeline-title { margin: 0; color: #1b2340; font-size: 1rem; font-weight: 750; line-height: 1.35; }
+#communityFeedList .feed-social-text { margin: 0; color: #3b4054; font-size: .92rem; line-height: 1.45; }
+#communityFeedList .feed-social-event-meta { margin: 0; color: #7a7f93; font-size: .8rem; }
+#communityFeedList .event-attendance-status {
+  width: fit-content;
+  margin: 2px 0 0;
+  padding: 3px 9px;
+  border: 1px solid #d6e8d6 !important;
+  border-radius: 999px;
+  background: #edf6eb !important;
+  color: #285638 !important;
+  font-size: .7rem;
+  letter-spacing: .01em;
+  text-transform: none;
+}
+/* Picture: full card width, 4:3, rounded like the reference. */
+#communityFeedList .feed-photo-grid,
+#communityFeedList .feed-brand-media,
+#communityFeedList .feed-timeline-image { margin: 8px -2px 2px; border-radius: 14px; overflow: hidden; }
+#communityFeedList .feed-photo-grid-1 .feed-photo { display: block; aspect-ratio: 4 / 3; }
+#communityFeedList .feed-photo img { width: 100%; height: 100%; object-fit: cover; }
+#communityFeedList .feed-brand-media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background:
+    radial-gradient(60% 50% at 50% 40%, rgb(255 255 255 / .12), transparent 70%),
+    linear-gradient(160deg, #1d2547 0%, #3a1430 60%, #7d1426 100%);
+}
+#communityFeedList .feed-brand-media img {
+  box-sizing: border-box;
+  width: 38%;
+  max-width: 180px;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: 18px;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 10px 26px rgb(0 0 0 / .35);
+}
+#communityFeedList .feed-open-event {
+  justify-self: start;
+  min-height: 34px;
+  margin-top: 6px;
+  padding: 6px 14px;
+  font-size: .8rem;
+}
+/* Action row: heart + count, comment + count, share on the right. */
+#communityFeedList .feed-social-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  padding: 10px 16px 14px;
+  border-top: 1px solid #f1e6e8;
+}
+#communityFeedList .feed-social-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0;
+  border: 0 !important;
+  background: none !important;
+  color: #2b2f45;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+#communityFeedList .feed-social-actions svg { width: 24px; height: 24px; }
+#communityFeedList .feed-social-actions .feed-like svg { color: #c42a3a; }
+#communityFeedList .feed-social-actions .feed-like[aria-pressed="true"] svg { fill: #c42a3a; }
+#communityFeedList .feed-social-actions .feed-share { margin-left: auto; }
+#communityFeedList .feed-social-actions button:hover { color: #a8202f; }
+#communityFeedList .feed-interaction-status:empty { display: none; }
+
+@media (max-width: 640px) {
+  #communityFeedList { gap: 14px; }
+  #communityFeedList .feed-social-card { border-radius: 16px !important; }
+}
+
+/* Dark mode */
+:root[data-theme="dark"] #communityFeedList .feed-social-card { border-color: var(--border-color) !important; background: var(--bg-panel) !important; }
+:root[data-theme="dark"] #communityFeedList :is(.feed-author-copy strong, .feed-timeline-title) { color: var(--text-main); }
+:root[data-theme="dark"] #communityFeedList .feed-social-text { color: #c9d1de; }
+:root[data-theme="dark"] #communityFeedList .feed-social-actions { border-top-color: var(--border-color); }
+:root[data-theme="dark"] #communityFeedList .feed-social-actions button { color: var(--text-main); }
+:root[data-theme="dark"] #communityFeedList .feed-social-actions .feed-like svg { color: #ff7a87; }
+:root[data-theme="dark"] #communityFeedList .feed-post-menu summary { color: var(--text-main); }
+:root[data-theme="dark"] #communityFeedList .feed-post-menu summary:hover { background: var(--bg-soft); }
