@@ -67,7 +67,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     'attendance approvals': 'Attendance', 'attendance reviews': 'Attendance', 'entry permits': 'Permits', 'post-event reports': 'Reports',
     'club members': 'Members', 'student feedback': 'Feedback', 'event attendance': 'Check-ins', 'attendance sheets': 'Sheets',
     'open event attendance': 'Open events', 'miu event attendance': 'MIU events', 'event reports': 'Reports', 'activity reports': 'Activity',
-    'create speaker link': 'Speaker link', 'my clubs': 'My clubs', 'explore clubs': 'Explore', 'all attendance history': 'History', 'miu events & posts': 'Posts', 'take miu event attendance': 'Check-in', 'registrations': 'Sign-ups', 'external speaker requests': 'Speakers', 'content studio': 'Studio', 'applications': 'Applicants' };
+    'create speaker link': 'Speaker link', 'my clubs': 'My clubs', 'explore clubs': 'Explore', 'all attendance history': 'History', 'miu events & posts': 'Posts', 'take miu event attendance': 'Check-in', 'registrations': 'Sign-ups', 'external speaker requests': 'Speakers', 'content studio': 'Studio', 'applications': 'Review', 'applicants': 'Review' };
   // Student dashboard sections get their own short names ("Applications" there means the student's own forms).
   const STUDENT_SHORT = { profile: 'Profile', clubs: 'Clubs', applications: 'Applied', attendance: 'Attendance', qr: 'My QR' };
   const shortLabel = (text) => { const clean = text.replace(/\s+\d+$/, '').trim(); return SHORT[clean.toLowerCase()] || clean.split(' ')[0]; };
@@ -120,7 +120,8 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     });
     const items = [back(), fromLink(overview), ...picks.map(fromLink), makeItem({ label: 'Menu', icon: 'menu', onClick: (event) => {
       // Admin has no slide-out drawer: list every section in the small pop-up menu instead.
-      if (sidebar.id === 'dashboardNavigation') {
+      // Every dashboard lists its sections in the same pop-up menu (the slide-out drawer did not open reliably).
+      if (sidebar) {
         if (!siteMenu.hidden) { closeSiteMenu(); return; }
         siteMenu.replaceChildren(...links.map((link) => {
           const el = document.createElement('button'); el.type = 'button'; el.className = 'bottom-bar-menu-item'; el.setAttribute('role', 'menuitem');

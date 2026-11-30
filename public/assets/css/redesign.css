@@ -5051,3 +5051,39 @@ html body #myFormsView .portal-profile-actions { border-radius: 18px !important;
   html body #myFormsView .portal-profile-stats > button { padding: 12px 4px !important; font-size: .72rem !important; }
   html body #myFormsView .portal-profile-stats strong { font-size: 1.25rem !important; }
 }
+/* 41. Dashboards follow MIU Hub sizing; one Back; shorter sidebars; bottom-bar menu design */
+@media (min-width: 741px) {
+  html body.home-page:has(#headDashboardView.active, #myFormsView.active) .app-container { max-width: 100% !important; padding-inline: clamp(32px, 6vw, 112px) !important; }
+  html body #myFormsView, html body #myFormsView .student-dashboard-layout, html body #myFormsView .student-dashboard-section { max-width: none !important; }
+  html body #myFormsView .student-dashboard-layout { grid-template-columns: 250px minmax(0, 1fr) !important; gap: 20px !important; align-items: start !important; }
+}
+/* The page already shows a shared Back control; hide the dashboard's extra one */
+html body #headDashboardView > #backHomeBtn.club-dashboard-back { display: none !important; }
+/* Sidebars only as tall as their links (no long empty block), sticky on desktop */
+html body #myFormsView .student-dashboard-sidebar { min-height: 0 !important; height: auto !important; align-self: start !important; }
+@media (min-width: 1025px) { html body #myFormsView .student-dashboard-sidebar { position: sticky !important; top: 76px; } }
+html body #myFormsView .student-dashboard-sidebar::after { max-height: 120px !important; }
+/* Bottom-bar Menu: scrollable list in the account-menu style */
+@media (max-width: 760px) {
+  html body .bottom-bar-menu { width: min(300px, calc(100vw - 24px)) !important; max-height: min(70dvh, 560px); overflow-y: auto; padding: 8px !important; border: 1px solid #f1dcdc !important; border-radius: 20px !important; box-shadow: 0 24px 50px -20px rgba(52, 24, 36, .45) !important; overscroll-behavior: contain; }
+  html body .bottom-bar-menu-item { min-height: 42px !important; gap: 10px !important; font-size: .88rem !important; font-weight: 650 !important; }
+  html body .bottom-bar-menu-item svg { box-sizing: content-box; width: 16px !important; height: 16px !important; padding: 7px; border-radius: 9px; background: #f9edeb; color: #8e1b2c !important; }
+  html body .bottom-bar-menu-item:hover, html body .bottom-bar-menu-item[aria-current="page"] { background: #fdf3f2 !important; color: #781724 !important; }
+  :root[data-theme="dark"] body .bottom-bar-menu { border-color: rgba(255,255,255,.1) !important; }
+  :root[data-theme="dark"] body .bottom-bar-menu-item svg { background: rgba(180,42,58,.22); color: #ffb3bd !important; }
+  :root[data-theme="dark"] body .bottom-bar-menu-item:hover, :root[data-theme="dark"] body .bottom-bar-menu-item[aria-current="page"] { background: rgba(180,42,58,.18) !important; color: #ffd6dc !important; }
+}
+/* Club dashboard header on phones: tighter */
+@media (max-width: 640px) {
+  html body #headDashboardView .committee-top { padding: 14px !important; }
+  html body #headDashboardView .club-dashboard-identity { gap: 12px !important; }
+  html body #headDashboardView .club-dashboard-logo { width: 56px !important; height: 56px !important; }
+  html body #headDashboardView .committee-label { font-size: .62rem !important; letter-spacing: .06em !important; }
+  html body #headDashboardView #clubDashboardName { font-size: 1.4rem !important; }
+  html body #headDashboardView .club-dashboard-subtitle { font-size: .82rem !important; }
+  html body #headDashboardView .committee-top .top-actions, html body #headDashboardView .committee-top .top-actions + * { max-width: none !important; }
+}
+/* Staff dashboards (PR, Dean, English, Security, SSO, Supervisor, MIU Events, custom roles): same width as MIU Hub */
+@media (min-width: 741px) {
+  html body main.committee-dashboard-layout, html body main.supervisor-main { box-sizing: border-box; width: 100% !important; max-width: 100% !important; padding-inline: clamp(32px, 6vw, 112px) !important; }
+}
