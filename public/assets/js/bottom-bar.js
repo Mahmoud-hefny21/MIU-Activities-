@@ -205,7 +205,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     const onClubProfile = Boolean(document.querySelector('#clubView.active'));
     const link = (href) => makeItem({ label: pages[href][0], icon: pages[href][1], href, active: path === href || Boolean((calendarOpen || eventDetail) && href === '/pages/events.html') });
     const home = makeItem({ label: 'Home', icon: 'home', href: '/', active: onHome && !calendarOpen });
-    if (onHome || onClubProfile || onStudentProfile || eventDetail || primary.includes(path)) return [home, ...primary.map(link), menuButton];
+    if (!onClubProfile && (onHome || onStudentProfile || (primary.includes(path) && !eventDetail))) return [home, ...primary.map(link), menuButton];
     const shortcuts = primary.slice(0, 2);
     if (pages[path] && !shortcuts.includes(path)) shortcuts[0] = path;
     return [back(), home, ...shortcuts.map(link), menuButton];
