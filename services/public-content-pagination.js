@@ -1,5 +1,6 @@
 const { sanitizePublicClub, publicClubProjection } = require('./public-club-media');
 const { organization, toPublicUniversityContent } = require('./university-content');
+const { feedEntryKey } = require('./feed-entry');
 
 const pageSizes = Object.freeze({ feed: 10, events: 8, sponsors: 8, booths: 10, updates: 10 });
 function positive(value, fallback, maximum = 1000000000) {
@@ -9,7 +10,7 @@ function positive(value, fallback, maximum = 1000000000) {
 function options(section, query = {}) {
   if (!Object.hasOwn(pageSizes, section)) return null;
   return { section, page: positive(query.page, 1), pageSize: positive(query.pageSize, pageSizes[section], 50),
-    filter: ['all', 'events', 'announcements', 'activities'].includes(query.filter) ? query.filter : 'all',
+    filter: (section === 'feed' && query.filter === 'my-clubs') || ['all', 'events', 'announcements', 'activities'].includes(query.filter) ? query.filter : 'all',
     q: String(query.q || '').trim().slice(0, 200), clubId: positive(query.clubId, 0, Number.MAX_SAFE_INTEGER),
     post: positive(query.post, 0, Number.MAX_SAFE_INTEGER), today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()) };
 }
@@ -17,7 +18,7 @@ function metadata(total, requested, pageSize) {
   const totalPages = Math.ceil(total / pageSize);
   return { page: Math.min(Math.max(1, requested), totalPages || 1), pageSize, totalItems: total, totalPages };
 }
-function serialize(row) {
+function serialize(row, section) {
   // SQL persists BSON Extended JSON, including {$date: ...} timestamps.
   // Decode with the same codec as the normal database model reads.
   let item = typeof row.item === 'string' ? require('mongoose').mongo.BSON.EJSON.parse(row.item) : row.item;
@@ -31,7 +32,8 @@ function serialize(row) {
   }
   return { club: { id: Number(row.clubId), name: row.university ? organization.name : row.clubName,
     image: row.university ? organization.image : row.clubImage }, item,
-    index: Number(row.index), collection: row.collection, university: Boolean(row.university) };
+    index: Number(row.index), collection: row.collection, university: Boolean(row.university),
+    ...(section === 'feed' && !row.university ? { feedKey: feedEntryKey(row.clubId, row.collection, item) } : {}) };
 }
 
 const date = input => ({ $convert: { input, to: 'date', onError: null, onNull: null } });
@@ -40,7 +42,8 @@ function mongoPipeline(Club, UniversityContent, o) {
   const names = o.section === 'feed' ? ['events', 'posts'] : o.section === 'updates' ? ['posts'] : [o.section];
   const branches = names.map(collection => ({ $map: { input: { $range: [0, { $size: { $ifNull: [`$${collection}`, []] } }] }, as: 'index',
     in: { item: { $arrayElemAt: [`$${collection}`, '$$index'] }, index: '$$index', collection } } }));
-  const pipeline = [{ $match: { archivedAt: null, ...(o.clubId ? { id: o.clubId } : {}) } },
+  const clubScope = o.memberClubIds ? { $in: o.memberClubIds } : o.clubId;
+  const pipeline = [{ $match: { archivedAt: null, ...(clubScope ? { id: clubScope } : {}) } },
     { $project: { ...publicClubProjection(), updatedAt: 1 } },
     { $project: { clubId: '$id', clubName: '$name', clubImage: '$image', updatedAt: 1, rows: { $concatArrays: branches } } },
     { $unwind: '$rows' }, { $project: { _id: 0, clubId: 1, clubName: 1, clubImage: 1, updatedAt: 1,
@@ -62,7 +65,7 @@ function mongoPipeline(Club, UniversityContent, o) {
     { $cond: [{ $eq: ['$collection', 'events'] }, { $ne: ['$eventDate', null] }, { $or: [nonempty('$item.title'), nonempty('$item.text'), nonempty('$item.description')] }] },
     ...(o.section === 'feed' ? [{ $or: [{ $ne: ['$collection', 'events'] }, nonempty('$item.title')] }] : [])] }] });
   if (o.section === 'updates') expressions.push({ $ne: ['$published', null] });
-  if (o.section === 'feed' && o.filter !== 'all') expressions.push(o.filter === 'events'
+  if (o.section === 'feed' && !['all', 'my-clubs'].includes(o.filter)) expressions.push(o.filter === 'events'
     ? { $and: [{ $eq: ['$collection', 'events'] }, { $or: [{ $gte: ['$eventDate', date(o.today)] }, { $and: ['$university', { $eq: ['$eventDate', null] }] }] }] }
     : { $and: [{ $eq: ['$collection', 'posts'] }, o.filter === 'announcements' ? '$announcement' : { $not: ['$announcement'] }] });
   if (expressions.length) pipeline.push({ $match: { $expr: { $and: expressions } } });
@@ -83,18 +86,24 @@ async function readMongo(Club, UniversityContent, o) {
   let meta = metadata(result.meta[0]?.total || 0, target ? Math.ceil(target / o.pageSize) : o.page, o.pageSize);
   if (meta.page !== o.page) [result] = await run({ ...o, page: meta.page, post: 0 });
   meta = metadata(result.meta[0]?.total || 0, meta.page, o.pageSize);
-  return { items: result.items.map(serialize), pagination: meta };
+  return { items: result.items.map(row => serialize(row, o.section)), pagination: meta };
 }
-function registerPublicContentPagination(app, { Club, UniversityContent, readPage, ensureReady, requireLiveDatabase, errorReason = error => error?.name || 'Database operation failed' }) {
+function registerPublicContentPagination(app, { Club, UniversityContent, readPage, ensureReady, requireLiveDatabase, getMemberClubIds, errorReason = error => error?.name || 'Database operation failed' }) {
   app.get('/api/public-content/:section', async (req, res) => {
     const o = options(req.params.section, req.query);
     if (!o) return res.status(404).json({ message: 'Unknown content section.' });
     try {
       await ensureReady();
       if (!requireLiveDatabase(res)) return;
+      if (o.filter === 'my-clubs') {
+        res.setHeader('Cache-Control', 'no-store');
+        o.memberClubIds = await getMemberClubIds?.(req, res);
+        if (!o.memberClubIds) return res.status(401).json({ message: 'Sign in to see updates from your clubs.' });
+        if (o.clubId) o.memberClubIds = o.memberClubIds.filter(id => id === o.clubId);
+      }
       const result = readPage ? await readPage(o) : await readMongo(Club, UniversityContent, o);
       // Same for every visitor: cache briefly at the edge, refresh in the background.
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=300');
+      if (o.filter !== 'my-clubs') res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=300');
       res.json(result);
     } catch (error) {
       console.error('Public content page failed:', errorReason(error));

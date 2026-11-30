@@ -903,7 +903,8 @@ document.getElementById('saveReviewBtn').addEventListener('click', async () => {
 document.getElementById('myFormsButton')?.addEventListener('click', () => {});
 document.getElementById('myFormsBackHomeBtn').addEventListener('click', returnToPreviousAppView);
 function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
-  const section = ['overview', 'clubs', 'applications', 'attendance', 'my-attendance'].includes(sectionName) ? sectionName : 'overview';
+  // The dashboard opens on My Profile; the old Overview panel is no longer shown (old links land on the profile).
+  const section = ['profile', 'clubs', 'applications', 'attendance', 'my-attendance'].includes(sectionName) ? sectionName : 'profile';
   document.querySelectorAll('[data-student-panel]').forEach((panel) => {
     panel.hidden = panel.dataset.studentPanel !== section;
   });
@@ -914,12 +915,13 @@ function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
     else button.removeAttribute('aria-current');
   });
   void window.loadMemberAttendanceAssignments?.();
-  if (section === 'my-attendance') void loadMyAttendance();
+  if (section === 'profile') void window.loadStudentProfileView?.();
+  if (section === 'my-attendance' || section === 'profile') void loadMyAttendance();
   void loadStudentClubs(section === 'clubs');
   if (updateUrl) {
     const url = new URL(window.location.href);
     url.searchParams.set('myForms', '1');
-    if (section === 'overview') url.searchParams.delete('section');
+    if (section === 'profile') url.searchParams.delete('section');
     else url.searchParams.set('section', section === 'applications' ? 'forms' : section);
     url.hash = '';
     window.history.replaceState({}, '', url);
@@ -933,7 +935,7 @@ async function loadStudentClubs(force = false) {
   const list = document.getElementById('studentClubsList');
   if (!list || (studentClubsLoaded && !force)) return;
   studentClubsLoaded = true;
-  const setCount = (value) => ['studentSidebarClubCount', 'studentDashboardClubCount'].forEach((id) => { const node = document.getElementById(id); if (node) node.textContent = value; });
+  const setCount = (value) => ['studentSidebarClubCount', 'studentDashboardClubCount', 'studentProfileClubCount'].forEach((id) => { const node = document.getElementById(id); if (node) node.textContent = value; });
   let clubs;
   try {
     const response = await fetch('/api/student/my-clubs', { cache: 'no-store' });
@@ -945,7 +947,7 @@ async function loadStudentClubs(force = false) {
     return;
   }
   setCount(String(clubs.length));
-  list.innerHTML = clubs.length ? clubs.map((club) => `
+  const cards = clubs.map((club) => `
     <button type="button" class="student-club-card" data-open-club="${escapeHtml(String(club.id))}">
       <img src="${escapeHtml(club.image || '/assets/img/pics/logo.svg.png')}" alt="" loading="lazy" decoding="async">
       <span class="student-club-copy">
@@ -954,11 +956,41 @@ async function loadStudentClubs(force = false) {
         ${club.memberType === 'senior' ? '<span class="student-club-tag">Senior member</span>' : ''}
       </span>
       <span class="student-club-open" aria-hidden="true">›</span>
-    </button>`).join('')
+    </button>`);
+  list.innerHTML = clubs.length ? cards.join('')
     : '<p class="member-assignment-empty">You are not on any club member list yet. When a club accepts you, it will appear here. <a href="/?explore=clubs#clubGrid">Explore clubs →</a></p>';
-  list.querySelectorAll('[data-open-club]').forEach((card) => card.addEventListener('click', () => openClubDetail(Number(card.dataset.openClub))));
+  const preview = document.getElementById('studentClubsPreview');
+  const previewList = document.getElementById('studentClubsPreviewList');
+  if (preview && previewList) {
+    preview.hidden = !cards.length;
+    previewList.innerHTML = cards[0] || '';
+  }
+  for (const container of [list, previewList]) {
+    container?.querySelectorAll('[data-open-club]').forEach((card) => card.addEventListener('click', () => openClubDetail(Number(card.dataset.openClub))));
+  }
+  renderStudentNextEvent(clubs);
 }
 window.loadStudentClubs = loadStudentClubs;
+
+function renderStudentNextEvent(clubs) {
+  const preview = document.getElementById('studentNextEvent');
+  const button = document.getElementById('studentNextEventButton');
+  if (!preview || !button) return;
+  const membership = new Set(clubs.map((club) => Number(club.id)));
+  const today = startOfLocalDay(new Date());
+  const next = getAllEvents()
+    .filter(event => membership.has(Number(event.clubId)) && parseEventDate(event.date) >= today && !eventIsOver(event))
+    .sort((left, right) => left.date.localeCompare(right.date) || String(left.time || '').localeCompare(String(right.time || '')))[0];
+  preview.hidden = !next;
+  if (!next) return;
+  const image = next.image || next.clubImage;
+  const date = parseEventDate(next.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const details = [date, next.time && (window.formatSiteTime?.(next.time) || next.time), next.location].filter(Boolean).join(' · ');
+  button.innerHTML = `${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async" />` : ''}
+    <span class="miu-featured-copy"><strong>${escapeHtml(next.title || 'Event')}</strong><span>${escapeHtml(next.clubName)}</span><span>${escapeHtml(details)}</span></span>
+    <span class="miu-featured-arrow" aria-hidden="true">›</span>`;
+  button.onclick = () => window.openEventModal(next);
+}
 
 // "My Attendance QR": the signed-in student's registered events, verified check-ins and history.
 // The QR itself opens on the attendance page, where the server issues and verifies it.
@@ -989,6 +1021,10 @@ function loadMyAttendance() {
         </article>`;
       };
       const registered = Array.isArray(data.registered) ? data.registered : [];
+      const profileEventCount = document.getElementById('studentProfileEventCount');
+      const profileCheckInCount = document.getElementById('studentProfileCheckInCount');
+      if (profileEventCount) profileEventCount.textContent = String(registered.length);
+      if (profileCheckInCount) profileCheckInCount.textContent = String(data.verifiedCount || 0);
       const past = Array.isArray(data.history) ? data.history : [];
       list.innerHTML = registered.length ? registered.map((item) => card(item, true)).join('')
         : '<p class="member-assignment-empty">No registered events yet. Register from an event page, then your QR appears here.</p>';
@@ -1296,13 +1332,17 @@ async function init() {
       setStudentDashboardSection(requestedSection, { updateUrl: false });
       return;
     }
+    if (query.get('explore') === 'clubs' && location.pathname !== '/clubs') {
+      location.replace('/clubs');
+      return;
+    }
     if (query.get('explore') === 'clubs') {
       showView('home');
       requestAnimationFrame(() => {
-        const clubGrid = document.getElementById('clubGrid');
-        if (!clubGrid) return;
+        const target = document.getElementById(location.hash === '#browseClubs' ? 'browseClubs' : 'clubGrid');
+        if (!target) return;
         const stickyHeaderHeight = document.querySelector('.topbar-nav')?.getBoundingClientRect().height || 0;
-        const targetTop = clubGrid.getBoundingClientRect().top + window.scrollY - stickyHeaderHeight - 16;
+        const targetTop = target.getBoundingClientRect().top + window.scrollY - stickyHeaderHeight - 16;
         window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
       });
       return;

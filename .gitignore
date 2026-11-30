@@ -42,3 +42,6 @@ ses_*.json
 # Office lock files.
 ~$*
 attendance-samples/
+
+# Local database backups (real data) - never commit
+database-backup/

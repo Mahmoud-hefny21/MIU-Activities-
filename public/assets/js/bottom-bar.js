@@ -152,8 +152,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     return items;
   }
 
-  // Visitors and students: Back (inner pages), the four main sections and Menu. Menu holds everything else
-  // (Calendar, Sponsors, Booths, Ask AI), so nothing appears twice.
+  // Primary pages share the same tab order. The menu holds the other destinations.
   const siteMenu = document.createElement('div');
   siteMenu.className = 'bottom-bar-menu'; siteMenu.hidden = true; siteMenu.id = 'bottomBarMenu';
   siteMenu.setAttribute('role', 'menu'); siteMenu.setAttribute('aria-label', 'More pages');
@@ -163,7 +162,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
   window.addEventListener('miu:menu-open', (event) => { if (event.detail !== 'bottom-bar' && !siteMenu.hidden) closeSiteMenu(); });
   document.addEventListener('click', (event) => { if (!siteMenu.hidden && !siteMenu.contains(event.target) && !event.target.closest('[data-site-menu]')) closeSiteMenu(); });
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !siteMenu.hidden) closeSiteMenu(); });
-  function siteMenuEntries(onHome) {
+  function siteMenuEntries() {
     const entry = (label, icon, href, onClick) => {
       const el = document.createElement(href ? 'a' : 'button');
       el.className = 'bottom-bar-menu-item'; el.setAttribute('role', 'menuitem');
@@ -177,42 +176,46 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     return [
       ...[['MIU Hub', 'hub', '/pages/miu-hub.html'], ['Events', 'events', '/pages/events.html'], ['Feed', 'feed', '/pages/feed.html']]
         .filter(([, , href]) => !onBar.has(href)).map(([label, icon, href]) => entry(label, icon, href)),
+      entry('Explore Clubs', 'users', '/clubs'),
       entry('Calendar', 'calendar', '/#calendar'),
       entry('Sponsors', 'sponsors', '/pages/sponsors.html'),
       entry('Booths', 'booths', '/pages/booths.html'),
       ...(askAi && !askAi.hidden ? [entry('Ask AI', 'ai', '/pages/ask-ai.html')] : [])
     ];
   }
-  function siteItems() {
+  function siteItems(onStudentProfile) {
     const path = location.pathname;
-    // Only the Home list itself counts as Home; a club view, My Forms or a form opened on / gets Back.
-    const onHome = path === '/' && location.hash !== '#calendar' && (!location.search || Boolean(document.querySelector('#homeView.active'))) && !document.querySelector('#clubView.active, #myFormsView.active, #applicationView.active, #signInView.active');
+    const homeRoute = path === '/' || path === '/index.html';
+    const calendarOpen = homeRoute && (location.hash === '#calendar' || document.querySelector('#calendarModal:not(.hidden)'));
+    const onHome = homeRoute && Boolean(document.querySelector('#homeView.active'));
     const menuButton = makeItem({ label: 'Menu', icon: 'menu', onClick: () => {
       if (!siteMenu.hidden) { closeSiteMenu(); return; }
-      siteMenu.replaceChildren(...siteMenuEntries(onHome));
+      siteMenu.replaceChildren(...siteMenuEntries());
       siteMenu.hidden = false; menuButton.setAttribute('aria-expanded', 'true'); menuButton.classList.add('is-active'); announceMenuOpen();
       siteMenu.querySelector('a, button')?.focus({ preventScroll: true });
     } });
     menuButton.dataset.siteMenu = ''; menuButton.setAttribute('aria-haspopup', 'menu'); menuButton.setAttribute('aria-controls', siteMenu.id); menuButton.setAttribute('aria-expanded', 'false');
     if (!siteMenu.isConnected) document.body.append(siteMenu);
-    // Always five buttons. Home: Home, MIU Hub, Events, Feed, Menu.
-    // Every other page: Back, Home, two shortcuts, Menu. A page opened from the menu (Feed, Sponsors,
-    // Booths, Ask AI) takes the first shortcut and is highlighted, so visitors always see where they are.
     const pages = {
       '/pages/miu-hub.html': ['MIU Hub', 'hub'], '/pages/events.html': ['Events', 'events'], '/pages/feed.html': ['Feed', 'feed'],
       '/pages/sponsors.html': ['Sponsors', 'sponsors'], '/pages/booths.html': ['Booths', 'booths'], '/pages/ask-ai.html': ['Ask AI', 'ai']
     };
-    const link = (href) => makeItem({ label: pages[href][0], icon: pages[href][1], href, active: path === href });
-    if (onHome) return [makeItem({ label: 'Home', icon: 'home', href: '/', active: true }), link('/pages/miu-hub.html'), link('/pages/events.html'), link('/pages/feed.html'), menuButton];
-    const shortcuts = ['/pages/miu-hub.html', '/pages/events.html'];
+    const primary = ['/pages/miu-hub.html', '/pages/events.html', '/pages/feed.html'];
+    const eventDetail = path === '/pages/event.html';
+    const onClubProfile = Boolean(document.querySelector('#clubView.active'));
+    const link = (href) => makeItem({ label: pages[href][0], icon: pages[href][1], href, active: path === href || Boolean((calendarOpen || eventDetail) && href === '/pages/events.html') });
+    const home = makeItem({ label: 'Home', icon: 'home', href: '/', active: onHome && !calendarOpen });
+    if (onHome || onClubProfile || onStudentProfile || eventDetail || primary.includes(path)) return [home, ...primary.map(link), menuButton];
+    const shortcuts = primary.slice(0, 2);
     if (pages[path] && !shortcuts.includes(path)) shortcuts[0] = path;
-    return [back(), makeItem({ label: 'Home', icon: 'home', href: '/', active: false }), ...shortcuts.map(link), menuButton];
+    return [back(), home, ...shortcuts.map(link), menuButton];
   }
 
   function build() {
+    const onStudentProfile = document.querySelector('#myFormsView.active .portal-profile:not([hidden])');
     const sidebar = [...document.querySelectorAll('.committee-sidebar, #presidentSidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .v2-sidebar #dashboardNavigation')]
-      .find((el) => el.querySelector('a, button') && !el.closest('[hidden], .view:not(.active)'));
-    const items = (sidebar && dashboardItems(sidebar)) || siteItems();
+      .find((el) => el.querySelector('a, button') && !el.closest('[hidden], .view:not(.active)') && !(onStudentProfile && el.matches('.student-dashboard-sidebar')));
+    const items = (sidebar && dashboardItems(sidebar)) || siteItems(onStudentProfile);
     bar.replaceChildren(...items);
     bar.dataset.kind = sidebar ? 'dashboard' : 'site';
     bar.style.setProperty('--bb-count', String(items.length));
@@ -244,7 +247,13 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
   new MutationObserver(() => {
     if (rebuildQueued) return;
     rebuildQueued = true;
-    setTimeout(() => { rebuildQueued = false; const kind = bar.dataset.kind; build(); if (kind !== bar.dataset.kind) show(); }, 300);
+    setTimeout(() => {
+      rebuildQueued = false;
+      const kind = bar.dataset.kind;
+      build();
+      if (kind !== bar.dataset.kind) show();
+      place();
+    }, 300);
   }).observe(document.querySelector('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
   // Short pages have nothing to scroll, so a floating bar would sit on the footer:
@@ -256,7 +265,8 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     placing = true;
     const inline = bar.classList.contains('is-inline');
     const contentHeight = document.documentElement.scrollHeight - (inline ? bar.offsetHeight + 12 : 0);
-    const short = small.matches && contentHeight <= window.innerHeight + 220 && host();
+    const dashboardCanPlaceInline = bar.dataset.kind === 'dashboard' && !document.querySelector('#myFormsView.active, #headDashboardView.active');
+    const short = dashboardCanPlaceInline && small.matches && contentHeight <= window.innerHeight + 220 && host();
     if (short && !inline) { bar.classList.add('is-inline'); host().prepend(bar); show(); }
     else if (!short && inline) { bar.classList.remove('is-inline'); document.body.append(bar); }
     placing = false;

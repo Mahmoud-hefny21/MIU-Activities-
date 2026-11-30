@@ -2,105 +2,213 @@
   const list = document.getElementById('communityFeedList');
   const status = document.getElementById('communityFeedStatus');
   const filters = [...document.querySelectorAll('.feed-filter')];
+  const gallery = document.getElementById('feedGallery');
+  const engagement = window.FeedEngagement;
+  const escapeHtml = window.MiuUI.escapeHtml;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const params = new URLSearchParams(window.location.search);
+  const requestedPost = Number(params.get('post'));
+  let sharedKey = params.get('entry');
+  let sharedEntry;
+  let focusedSharedPost = false;
   let entries = [];
-  let activeFilter = 'all';
-  const requestedPost = Number(new URLSearchParams(window.location.search).get('post'));
-  let requestedPostFocused = false;
+  let displayed = [];
+  let photos = [];
+  let photoIndex = 0;
 
-  const escapeHtml = window.MiuUI.escapeHtml;
+  const icons = {
+    heart: '<path d="M20.7 4.8a5.3 5.3 0 0 0-7.5 0L12 6l-1.2-1.2a5.3 5.3 0 0 0-7.5 7.5l1.2 1.2L12 21l7.5-7.5 1.2-1.2a5.3 5.3 0 0 0 0-7.5Z"/>',
+    comments: '<path d="M20 11a8 8 0 0 1-8 8H4l2.1-3.2A8 8 0 1 1 20 11Z"/><path d="M8.5 11h7"/>',
+    share: '<path d="M13 4v4c-5.4.5-8.2 3.3-9 9 2.8-2.9 5.7-4 9-4v4l7-6.5L13 4Z"/>',
+    menu: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
+  };
+  const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
   const parseDate = (value) => {
     if (!value) return null;
-    const date = new Date(value);
+    const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value);
     return Number.isNaN(date.getTime()) ? null : date;
   };
-  const formatDate = (date) => date ? date.toLocaleString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
-  }) : '';
-  function render() {
-    const visible = entries;
-    if (!visible.length) {
-      list.innerHTML = '';
-      status.textContent = entries.length ? 'No updates match this filter right now.' : 'No club updates have been published yet.';
-      status.hidden = false;
-      return;
-    }
-    status.hidden = true;
-    list.innerHTML = visible.map((entry, visibleIndex) => {
-      const { club, item } = entry;
-      const interaction = entry.university ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
-      const title = String(item.title || '').trim();
-      const message = String(item.text || item.description || '').trim();
-      const image = item.image && item.image !== club.image
-        ? window.FeedMedia.render(item.image, title || 'Club post image', 'feed-timeline-image') : '';
-      const avatar = club.image ? `<img src="${escapeHtml((window.miuImage || String)(club.image, 160))}" alt="" class="feed-timeline-avatar${entry.university ? ' university-brand-avatar' : ''}" loading="lazy" decoding="async" />` : '';
-      const dateText = entry.publishedAt ? `<span class="feed-timeline-date">${escapeHtml(formatDate(entry.publishedAt))}</span>` : '';
-      if (entry.kind === 'event') {
-        const eventDate = formatDate(entry.eventDate);
-        const meta = [eventDate, item.time && window.formatSiteTime ? window.formatSiteTime(item.time) : item.time, item.location].filter(Boolean).join(' · ');
-        return `<article class="feed-post-card"${entry.university ? ` data-university-content-id="${escapeHtml(item.id)}"` : ''}>
-          <header class="feed-timeline-header">${avatar}<span class="feed-timeline-meta"><span class="feed-timeline-club">${escapeHtml(club.name || '')}</span>${dateText}</span><span class="feed-post-type type-event">${escapeHtml(entry.label)}</span></header>
-          <div class="feed-timeline-body"><h2 class="feed-timeline-title">${escapeHtml(title)}</h2>${meta ? `<p class="feed-timeline-date feed-event-meta">${escapeHtml(meta)}</p>` : ''}${item.attendanceEnabled === true ? '<p class="event-attendance-status">Attendance taken</p>' : ''}${image}
-            <div class="feed-event-footer">${message ? `<p class="feed-timeline-text">${escapeHtml(message)}</p>` : '<span></span>'}<button class="primary-btn feed-post-action" type="button" data-feed-event="${visibleIndex}" aria-haspopup="dialog">View event details</button></div>
-          ${interaction}</div></article>`;
-      }
-        return `<article class="feed-post-card"${entry.university ? ` data-university-content-id="${escapeHtml(item.id)}"` : ''}>
-        <header class="feed-timeline-header">${avatar}<span class="feed-timeline-meta"><span class="feed-timeline-club">${escapeHtml(club.name || '')}</span>${dateText}</span><span class="feed-post-type type-feed">${escapeHtml(entry.label)}</span></header>
-        <div class="feed-timeline-body">${title ? `<h2 class="feed-timeline-title">${escapeHtml(title)}</h2>` : ''}${message ? `<p class="feed-timeline-text">${escapeHtml(message)}</p>` : ''}${image}${interaction}</div>
-      </article>`;
-    }).join('');
-    list.querySelectorAll('[data-feed-event]').forEach(button => button.addEventListener('click', async () => {
-      const entry = visible[Number(button.dataset.feedEvent)], item = entry.item, club = entry.club;
-      button.disabled = true;
-      try {
-        await window.openEventModal({ ...item, clubId: club.id, clubName: club.name, clubImage: club.image,
-          eventIndex: entry.index, university: entry.university === true, universityContentId: item.id });
-        button.textContent = 'View event details';
-      } catch (error) { button.textContent = error.message; }
-      finally { button.disabled = false; }
-    }));
-    if (!requestedPostFocused && Number.isSafeInteger(requestedPost) && requestedPost > 0) {
-      const requestedCard = list.querySelector(`[data-university-content-id="${requestedPost}"]`);
-      if (requestedCard) {
-        requestedPostFocused = true;
-        requestedCard.tabIndex = -1;
-        requestedCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        requestedCard.focus({ preventScroll: true });
-      }
-    }
+  function publicationLabel(date) {
+    const minutes = Math.floor((Date.now() - date.getTime()) / 60000);
+    if (minutes >= 0 && minutes < 1) return 'Just now';
+    const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+    if (minutes > 0 && minutes < 60) return relative.format(-minutes, 'minute');
+    if (minutes >= 60 && minutes < 1440) return relative.format(-Math.floor(minutes / 60), 'hour');
+    if (minutes >= 1440 && minutes < 10080) return relative.format(-Math.floor(minutes / 1440), 'day');
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(date.getFullYear() === today.getFullYear() ? {} : { year: 'numeric' }) });
   }
 
-  filters.forEach((button) => button.addEventListener('click', () => {
-    activeFilter = button.dataset.filter;
-    filters.forEach((filter) => {
-      const selected = filter === button;
-      filter.classList.toggle('is-active', selected);
-      filter.setAttribute('aria-pressed', selected ? 'true' : 'false');
+  function describe(row) {
+    const item = row.item;
+    const isEvent = row.collection === 'events';
+    const galleryImages = Array.isArray(item.images) ? item.images : [];
+    const cover = item.image === row.club.image ? [] : [item.image];
+    const media = [...new Set([...cover, ...galleryImages].filter(Boolean))];
+    const announcement = row.university || /announcement|notice/.test(String(item.type || item.category || item.kind || '').toLowerCase());
+    return {
+      ...row, isEvent, media,
+      eventDate: isEvent ? parseDate(item.date) : null,
+      publishedAt: parseDate(item.publishedAt || item.createdAt || item.submittedAt || item.date),
+      label: row.university ? 'University Announcement' : announcement ? 'Announcement' : ''
+    };
+  }
+
+  function renderMedia(entry, title) {
+    const sources = entry.media;
+    if (!sources.length) return '';
+    if (sources.some(window.FeedMedia.isVideo)) return sources.map(source => window.FeedMedia.render(source, title, 'feed-timeline-image')).join('');
+    return '<div class="feed-photo-grid feed-photo-grid-' + Math.min(3, sources.length) + '">' + sources.slice(0, 3).map((source, index) => {
+      const remaining = index === 2 ? sources.length - 3 : 0;
+      const resolved = (window.miuImage || String)(source, index === 0 ? 1000 : 520);
+      return '<button class="feed-photo" type="button" data-feed-photo="' + index + '" aria-label="View photo ' + (index + 1) +
+        ' of ' + sources.length + '"><img src="' + escapeHtml(resolved) + '" alt="" loading="lazy" decoding="async" />' +
+        (remaining > 0 ? '<span class="feed-photo-more" aria-hidden="true">+' + remaining + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function renderCard(entry, index) {
+    const { club, item, isEvent, publishedAt, feedKey } = entry;
+    const title = String(item.title || '').trim();
+    const message = String(item.text || item.description || '').trim();
+    const date = publishedAt ? '<time datetime="' + publishedAt.toISOString() + '" title="' + escapeHtml(publishedAt.toLocaleString()) +
+      '">' + escapeHtml(publicationLabel(publishedAt)) + '</time>' : '';
+    const avatar = club.image
+      ? '<img src="' + escapeHtml((window.miuImage || String)(club.image, 160)) + '" alt="" class="feed-author-image" loading="lazy" />'
+      : '<span class="feed-author-image feed-author-initial" aria-hidden="true">' + escapeHtml(String(club.name || 'MIU').charAt(0)) + '</span>';
+    const eventDate = entry.eventDate?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const meta = isEvent ? [eventDate, item.time && (window.formatSiteTime?.(item.time) || item.time), item.location].filter(Boolean).join(' · ') : '';
+    const menu = feedKey ? '<details class="feed-post-menu"><summary aria-label="Post options">' + icon('menu') +
+      '</summary><button type="button" data-feed-action="copy">Copy post link</button></details>' : '';
+    const actions = feedKey ? '<footer class="feed-social-actions">' +
+      '<button class="feed-like" type="button" aria-label="Like post" aria-pressed="false" data-feed-action="like">' + icon('heart') + '<span>—</span></button>' +
+      '<button type="button" data-feed-action="comments" aria-haspopup="dialog">' + icon('comments') + '<span data-comment-count>Comments</span></button>' +
+      '<button class="feed-share" type="button" data-feed-action="share" aria-label="Share post">' + icon('share') + '</button>' +
+      '</footer><p class="feed-interaction-status" role="status"></p>' : '';
+    const interaction = entry.university && window.studentFeedbackForm ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
+    return '<article class="feed-post-card feed-social-card" data-feed-index="' + index + '"' +
+      (feedKey ? ' data-feed-key="' + escapeHtml(feedKey) + '"' : '') +
+      (entry.university ? ' data-university-content-id="' + escapeHtml(item.id) + '"' : '') + '>' +
+      '<header class="feed-author">' + avatar + '<div class="feed-author-copy"><strong>' + escapeHtml(club.name || 'MIU') + '</strong>' +
+      '<span>' + date + (entry.label ? (date ? ' · ' : '') + escapeHtml(entry.label) : '') + '</span></div>' + menu + '</header>' +
+      '<div class="feed-social-body">' +
+      (title ? '<h2 class="feed-timeline-title">' + escapeHtml(title) + '</h2>' : '') +
+      (message && message !== title ? '<p class="feed-social-text">' + escapeHtml(message) + '</p>' : '') +
+      (meta ? '<p class="feed-social-event-meta">' + escapeHtml(meta) + '</p>' : '') +
+      (item.attendanceEnabled === true ? '<p class="event-attendance-status">Attendance taken</p>' : '') +
+      renderMedia(entry, title || 'Club post') +
+      (isEvent ? '<button class="secondary-btn feed-open-event" type="button" data-feed-event aria-haspopup="dialog">View event details <span aria-hidden="true">→</span></button>' : '') +
+      interaction + '</div>' + actions + '</article>';
+  }
+
+  function render() {
+    displayed = sharedEntry ? [sharedEntry, ...entries.filter(entry => entry.feedKey !== sharedEntry.feedKey)] : entries;
+    list.innerHTML = displayed.map(renderCard).join('');
+    status.hidden = displayed.length > 0;
+    status.textContent = activeFilter === 'all' ? 'No club updates have been published yet.' : 'No posts match this filter yet.';
+    void engagement.refresh();
+    if (focusedSharedPost) return;
+    const requested = sharedKey ? [...list.children].find(card => card.dataset.feedKey === sharedKey)
+      : Number.isSafeInteger(requestedPost) && requestedPost > 0 ? list.querySelector(`[data-university-content-id="${requestedPost}"]`) : null;
+    if (!requested) return;
+    focusedSharedPost = true;
+    requested.tabIndex = -1;
+    requested.scrollIntoView({ block: 'start' });
+    requested.focus({ preventScroll: true });
+  }
+
+  function showPhoto() {
+    const image = document.getElementById('feedGalleryImage');
+    image.src = (window.miuImage || String)(photos[photoIndex], 1400);
+    image.alt = 'Photo ' + (photoIndex + 1) + ' of ' + photos.length;
+    document.getElementById('feedGalleryPosition').textContent = (photoIndex + 1) + ' / ' + photos.length;
+    document.getElementById('feedGalleryPrevious').disabled = photoIndex === 0;
+    document.getElementById('feedGalleryNext').disabled = photoIndex === photos.length - 1;
+  }
+
+  list.addEventListener('click', async event => {
+    const card = event.target.closest('[data-feed-index]');
+    const entry = displayed[Number(card?.dataset.feedIndex)];
+    if (!entry) return;
+    const photo = event.target.closest('[data-feed-photo]');
+    if (photo) {
+      photos = entry.media;
+      photoIndex = Number(photo.dataset.feedPhoto);
+      showPhoto();
+      gallery.showModal();
+      return;
+    }
+    const button = event.target.closest('[data-feed-event]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await window.openEventModal({ ...entry.item, clubId: entry.club.id, clubName: entry.club.name, clubImage: entry.club.image,
+        eventIndex: entry.index, university: entry.university === true, universityContentId: entry.item.id });
+    } catch (error) { button.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  document.getElementById('feedGalleryPrevious').onclick = () => { photoIndex--; showPhoto(); };
+  document.getElementById('feedGalleryNext').onclick = () => { photoIndex++; showPhoto(); };
+
+  function markFilter() {
+    filters.forEach(button => {
+      const selected = button.dataset.filter === activeFilter;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
     });
+  }
+  const pager = window.MiuPagination.create({
+    section: 'feed', list, post: requestedPost,
+    render(rows) { entries = rows.map(describe); render(); },
+    onError(error) {
+      if (error.status === 401 && activeFilter === 'my-clubs') {
+        entries = [];
+        render();
+        const url = new URL(location.href);
+        url.searchParams.set('feedFilter', 'my-clubs');
+        url.searchParams.delete('feedPage');
+        history.replaceState(null, '', url);
+        engagement.notice(status, 'Sign in to see updates from your clubs.', true);
+      } else {
+        status.hidden = false;
+        status.textContent = error.message;
+      }
+    }
+  });
+  let activeFilter = pager.filter;
+  markFilter();
+  filters.forEach(button => button.addEventListener('click', () => {
+    activeFilter = button.dataset.filter;
+    markFilter();
+    const menu = button.closest('details');
+    if (menu) {
+      menu.open = false;
+      menu.querySelector('summary').focus({ preventScroll: true });
+    }
+    if (sharedKey) {
+      sharedKey = null;
+      sharedEntry = null;
+      const url = new URL(location.href);
+      url.searchParams.delete('entry');
+      history.replaceState(null, '', url);
+    }
     void pager.setFilter(activeFilter);
   }));
-
-  const pager = window.MiuPagination.create({ section: 'feed', list, post: requestedPost,
-    render(rows) {
-      entries = rows.map(row => {
-        const item = row.item, eventDate = row.collection === 'events' ? parseDate(item.date) : null;
-        const isEvent = row.collection === 'events';
-        const announcement = row.university || /announcement|notice/.test(String(item.type || item.category || item.kind || '').toLowerCase());
-        return { ...row, kind: isEvent ? 'event' : 'post', eventDate,
-          publishedAt: parseDate(item.publishedAt || item.createdAt || item.submittedAt || item.date),
-          label: isEvent ? (eventDate && eventDate < today ? 'Past Event' : 'Upcoming Event')
-            : row.university ? 'University Announcement' : announcement ? 'Announcement' : (item.type || item.category || 'Club Update') };
-      });
-      render();
-    },
-    onError(error) { status.hidden = false; status.textContent = error.message; }
-  });
-  activeFilter = pager.filter;
-  filters.forEach(button => {
-    const selected = button.dataset.filter === activeFilter;
-    button.classList.toggle('is-active', selected); button.setAttribute('aria-pressed', selected ? 'true' : 'false');
-  });
-  void pager.load();
-  window.siteStartup.watch(() => pager.load());
+  const firstPage = pager.load();
+  if (sharedKey && /^[1-9]\d{0,15}\.(posts|events)\.(r[1-9]\d{0,15}|h[0-9a-f]{32})$/.test(sharedKey)) {
+    const key = sharedKey;
+    void firstPage.then(async () => {
+      if (sharedKey !== key || entries.some(entry => entry.feedKey === key)) return;
+      const row = await engagement.request('/api/feed-interactions/' + key + '/post');
+      if (sharedKey === key) {
+        sharedEntry = describe(row);
+        render();
+      }
+    }).catch(error => {
+      if (sharedKey !== key || focusedSharedPost) return;
+      status.hidden = false;
+      status.textContent = error.message;
+    });
+  }
+  window.siteStartup.watch(async () => { await pager.load(); await engagement.refresh(); });
 })();

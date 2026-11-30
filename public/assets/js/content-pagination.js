@@ -13,11 +13,15 @@
     });
     return result;
   }
-  function create({ section, list, render, onError, filter = 'all', post = 0 }) {
+  function create({ section, list, render, onError, filter = 'all', post = 0, search }) {
     const param = `${section}Page`, filterParam = `${section}Filter`;
     const params = new URLSearchParams(location.search);
+    const searchParam = `${section}Search`;
+    let searchText = search ? (params.get(searchParam) || '').trim().slice(0, 200) : '';
+    if (search) search.value = searchText;
     let page = Number(params.get(param)) || 1;
     const validFilters = ['all', 'events', 'announcements', 'activities'];
+    if (section === 'feed') validFilters.push('my-clubs');
     filter = validFilters.includes(params.get(filterParam)) ? params.get(filterParam) : filter;
     let meta = { page, totalPages: 0 }, busy = false, generation = 0, pending, pendingKey, controller, signature, clearPost = false;
     const nav = document.createElement('nav');
@@ -52,6 +56,9 @@
       const url = new URL(location.href);
       if (page > 1) url.searchParams.set(param, page); else url.searchParams.delete(param);
       if (filter !== 'all') url.searchParams.set(filterParam, filter); else url.searchParams.delete(filterParam);
+      if (search) {
+        if (searchText) url.searchParams.set(searchParam, searchText); else url.searchParams.delete(searchParam);
+      }
       if (section === 'feed' && clearPost) url.searchParams.delete('post');
       history.replaceState(null, '', url);
     }
@@ -59,6 +66,7 @@
       if (navigate) clearPost = true;
       target = Number.isSafeInteger(Number(target)) && Number(target) > 0 ? Number(target) : 1;
       const query = new URLSearchParams({ page: target, filter });
+      if (searchText) query.set('q', searchText);
       if (post) query.set('post', post);
       const key = query.toString();
       if (pending && pendingKey === key) return pending;
@@ -68,7 +76,11 @@
       pending = (async () => {
         try {
           const response = await fetch(`/api/public-content/${section}?${query}`, { cache: 'no-store', signal: controller.signal });
-          if (!response.ok) throw new Error('Content is temporarily unavailable. Please try again.');
+          if (!response.ok) {
+            const error = new Error('Content is temporarily unavailable. Please try again.');
+            error.status = response.status;
+            throw error;
+          }
           const result = await response.json();
           if (ticket !== generation) return;
           if (!Array.isArray(result.items) || !result.pagination) throw new Error('Invalid content response.');
@@ -89,6 +101,17 @@
       return pending;
     }
     media.addEventListener('change', draw);
+    let searchTimer;
+    search?.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      const value = search.value.trim();
+      if (value === searchText) return;
+      searchTimer = setTimeout(() => {
+        searchText = value;
+        signature = null;
+        void load(1);
+      }, 200);
+    });
     return { load, get filter() { return filter; }, setFilter(value) { filter = validFilters.includes(value) ? value : 'all'; signature = null; post = 0; clearPost = true; return load(1); } };
   }
   window.MiuPagination = { create, numbers };

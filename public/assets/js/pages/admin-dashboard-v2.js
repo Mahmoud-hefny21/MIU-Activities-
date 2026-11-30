@@ -173,6 +173,36 @@
   const urls = { clubs: '/api/clubs?media=links', applications: '/api/admin/applications', heads: '/api/admin/club-heads',
     homepage: '/api/admin/homepage', archives: '/api/admin/clubs/archived', members: '/api/admin/club-members',
     analytics: '/api/admin/visitor-analytics', 'quiz-points': '/api/admin/quiz-points', data: '/api/admin/system/data-status' };
+
+  function renderOverviewPanels(clubs, applications) {
+    const statusLabels = { open: 'Recruiting', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' };
+    const pending = applications?.filter(app => app.status === 'pending');
+    $('overviewPendingReviews').innerHTML = pending?.length ? pending.slice(0, 3).map(app => `
+      <article><span class="v2-overview-icon">${icon('clipboard')}</span><div>
+        <strong>${escape(app.name || app.fullName || 'Club application')}</strong>
+        <span>${escape(app.clubName || app.committee || 'Pending application')}</span>
+      </div><a class="v2-review-link" href="/admin/applications?status=pending">Review</a></article>
+    `).join('') : `<p>${pending ? 'No applications waiting for review.' : 'Applications could not be loaded.'}</p>`;
+
+    $('overviewClubManagement').innerHTML = clubs?.length ? clubs.slice(0, 3).map(club => `
+      <article><span class="v2-overview-icon">${icon('clubs')}</span><div>
+        <strong>${escape(club.name)}</strong>
+        <span>${Number(club.members || 0).toLocaleString()} members</span>
+      </div><span class="v2-club-status-pill">${escape(statusLabels[club.status] || 'Status unavailable')}</span></article>
+    `).join('') : `<p>${clubs ? 'No clubs to display.' : 'Clubs could not be loaded.'}</p>`;
+
+    const chart = $('overviewClubStatus');
+    chart.hidden = !clubs?.length;
+    if (!clubs?.length) return;
+    const recruiting = clubs.filter(club => club.status === 'open').length;
+    const opening = clubs.filter(club => club.status === 'opening-soon').length;
+    const other = clubs.length - recruiting - opening;
+    chart.style.setProperty('--v2-club-open', `${100 * recruiting / clubs.length}%`);
+    chart.style.setProperty('--v2-club-soon', `${100 * (recruiting + opening) / clubs.length}%`);
+    $('overviewClubStatusTotal').textContent = clubs.length.toLocaleString();
+    $('overviewClubStatusLegend').innerHTML = `<li>Recruiting (${recruiting})</li><li>Opening soon (${opening})</li><li>Full or closed (${other})</li>`;
+  }
+
   let overviewVersion = 0;
   async function overview(force = false) {
     const version = ++overviewVersion;
@@ -184,6 +214,7 @@
     number(0, 'totalClubs'); number(1, 'totalApplications'); number(2, 'totalHeads');
     number(0, 'openClubs', clubs => clubs.filter(club => club.status === 'open').length);
     number(1, 'pendingApplications', apps => apps.filter(app => app.status === 'pending').length);
+    renderOverviewPanels(results[0].value, results[1].value);
     $('blockedCount').textContent = blockedSnapshot.total.toLocaleString();
     // Attendance numbers load after the main counts so the overview never waits on them.
     request('/api/report-downloads/student-attendance', { siteStartupNonBlocking: true }).then(report => {

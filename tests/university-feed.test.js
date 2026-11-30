@@ -6,14 +6,14 @@ const vm = require('node:vm');
 function fixture({ university, search = '', failRefresh = false }) {
   const calls = [];
   const target = { focus() { this.focused = true; }, scrollIntoView() {} };
-  const list = { innerHTML: '', querySelectorAll: () => [], querySelector(selector) {
+  const list = { innerHTML: '', addEventListener() {}, querySelector(selector) {
     return this.innerHTML.includes(selector.slice(1, -1)) ? target : null;
   } };
   const status = { textContent: '', hidden: false };
   let watch;
   const window = {
     location: { search }, MiuUI: { escapeHtml: value => String(value ?? '').replace(/</g, '&lt;') },
-    FeedMedia: { render: () => '' }, studentFeedbackForm: () => '',
+    FeedMedia: { render: () => '' }, FeedEngagement: { refresh: async () => {} }, studentFeedbackForm: () => '',
     siteStartup: { watch: callback => { watch = callback; }, afterStartup: () => {} }
   };
   window.MiuPagination = { create({ render, onError, post: targetPost }) {

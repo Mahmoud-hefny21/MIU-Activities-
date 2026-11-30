@@ -9,7 +9,8 @@ function pageQuery(o) {
   const clubSources = collections.map(collection => `SELECT c.id AS clubId, c.name AS clubName,
     c.updatedAt, c._version AS sourceVersion, CAST(0 AS BIT) AS university, '${collection}' AS collection, TRY_CONVERT(INT,a.[key]) AS [index], a.[value] AS item
     FROM dbo.Club c CROSS APPLY OPENJSON(c._payload, '$.${collection}') a
-    WHERE c.archivedAt IS NULL AND a.[type]=5 ${o.clubId ? 'AND c.id=@clubId' : ''}`);
+    WHERE c.archivedAt IS NULL AND a.[type]=5 ${o.clubId ? 'AND c.id=@clubId' : ''}
+    ${o.memberClubIds ? 'AND c.id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds))' : ''}`);
   // Feed and Events are club-only; official MIU and faculty content is listed in MIU Hub.
   if (['updates', 'events'].includes(o.section) && !o.clubId) clubSources.push(`SELECT 0, N'Misr International University',
     NULL, u._version, CAST(1 AS BIT), CASE WHEN JSON_VALUE(u._payload,'$.type')='event' THEN 'events' ELSE 'posts' END, u.id, u._payload
@@ -65,12 +66,12 @@ async function readPublicContentPage(o, attempt = 0) {
   const sql = runtime.driver();
   const result = await runtime.request().input('clubId', sql.BigInt, o.clubId).input('q', sql.NVarChar(200), o.q)
     .input('today', sql.NVarChar(10), o.today).input('page', sql.Int, o.page).input('pageSize', sql.Int, o.pageSize)
-    .input('post', sql.BigInt, o.post).query(pageQuery(o));
+    .input('post', sql.BigInt, o.post).input('memberClubIds', sql.NVarChar(sql.MAX), JSON.stringify(o.memberClubIds || [])).query(pageQuery(o));
   const summary = result.recordsets[0][0];
   if (result.recordsets[1].some(row => !row.item)) {
     if (attempt < 2) return readPublicContentPage(o, attempt + 1);
     throw new Error('Published content changed during pagination.');
   }
-  return { items: result.recordsets[1].map(serialize), pagination: metadata(summary.totalItems, summary.page, o.pageSize) };
+  return { items: result.recordsets[1].map(row => serialize(row, o.section)), pagination: metadata(summary.totalItems, summary.page, o.pageSize) };
 }
 module.exports = { pageQuery, readPublicContentPage };

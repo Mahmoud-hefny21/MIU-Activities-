@@ -16,6 +16,10 @@
   const form = document.getElementById('eventModalForm');
   const feedback = document.getElementById('eventModalFeedback');
   const closeButton = document.getElementById('eventModalClose');
+  const eventPageLink = document.createElement('a');
+  eventPageLink.className = 'portal-event-page-link';
+  eventPageLink.textContent = 'Full event page →';
+  feedback.after(eventPageLink);
 
   function formatDate(value) {
     const date = new Date(value);
@@ -32,6 +36,14 @@
   let activeEvent = null;
 
   function renderEventCopy(event) {
+    const universityId = Number(event.universityContentId || event.id);
+    const clubId = Number(event.clubId);
+    const index = Number(event.eventIndex);
+    const fullPageParams = event.university
+      ? (universityId > 0 ? { university: universityId } : null)
+      : (clubId > 0 && Number.isInteger(index) && index >= 0 ? { club: clubId, event: index } : null);
+    eventPageLink.hidden = !fullPageParams;
+    if (fullPageParams) eventPageLink.href = '/pages/event.html?' + new URLSearchParams(fullPageParams);
     image.src = event.image || event.clubImage || '';
     image.alt = event.title || 'Event';
     image.classList.toggle('university-brand-image', event.university === true && (event.image || '/assets/img/pics/logo.svg.png') === '/assets/img/pics/logo.svg.png');

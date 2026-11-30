@@ -19,10 +19,10 @@
     <link rel="stylesheet" href="/assets/css/features.css?v=20261123qrbtn1" />
     <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261017mobilepopup1" />
     <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261120dead1" />
-    <link rel="stylesheet" href="/assets/css/pages/feed.css?v=3" />
+    <link rel="stylesheet" href="/assets/css/pages/feed.css?v=20261130social1" />
     <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261117catalogmatch1" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/pics/pwa-icon-192.png?v=20261013favicon1">
-    <link rel="apple-touch-icon" href="/assets/img/pics/pwa-icon-192.png?v=20261013favicon1">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/pics/pwa-icon-192.png?v=20261130brand2">
+    <link rel="apple-touch-icon" href="/assets/img/pics/pwa-icon-192.png?v=20261130brand2">
     <meta name="apple-mobile-web-app-title" content="MIU Activities">
     <meta name="application-name" content="MIU Activities">
   <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
@@ -31,22 +31,30 @@
   <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
   <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261019pagination1">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130foot3" />
 </head>
   <body>
     <div class="page-shell">
       <div id="site-header"></div>
-      <main class="app-container catalog-page community-feed-page">
-        <section class="welcome-box hero-panel feed-hero">
-          <span class="feed-eyebrow">MIU ACTIVITIES COMMUNITY</span>
-          <h1>Community Feed</h1>
-          <p>Discover announcements, events, and activities from clubs across the university.</p>
+      <main class="app-container catalog-page community-feed-page social-feed-page">
+        <section class="miu-page-intro">
+          <h1>Feed</h1>
+          <p>Updates from MIU clubs and activities.</p>
         </section>
         <section class="community-feed-panel" aria-label="Club community posts">
           <div class="community-feed-toolbar" role="group" aria-label="Filter community feed">
-            <button class="feed-filter is-active" type="button" data-filter="all" aria-pressed="true">All Posts</button>
+            <button class="feed-filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="feed-filter" type="button" data-filter="my-clubs" aria-pressed="false">My Clubs</button>
             <button class="feed-filter" type="button" data-filter="announcements" aria-pressed="false">Announcements</button>
-            <button class="feed-filter" type="button" data-filter="events" aria-pressed="false">Upcoming Events</button>
-            <button class="feed-filter" type="button" data-filter="activities" aria-pressed="false">Activities</button>
+            <details class="feed-filter-menu">
+              <summary aria-label="More feed filters">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+              </summary>
+              <div>
+                <button class="feed-filter" type="button" data-filter="events" aria-pressed="false">Events</button>
+                <button class="feed-filter" type="button" data-filter="activities" aria-pressed="false">Activities</button>
+              </div>
+            </details>
           </div>
           <p id="communityFeedStatus" class="community-feed-status" role="status">Loading community updates…</p>
           <div id="communityFeedList" class="community-feed-list" aria-live="polite"></div>
@@ -54,11 +62,38 @@
       </main>
     </div>
     <div id="site-footer"></div>
+    <dialog class="feed-discussion" id="feedComments" aria-labelledby="feedCommentsTitle">
+      <header class="feed-dialog-heading">
+        <h2 id="feedCommentsTitle">Comments</h2>
+        <form method="dialog"><button class="feed-dialog-close" type="submit" aria-label="Close comments">&times;</button></form>
+      </header>
+      <div id="feedCommentList" class="feed-comment-list" aria-live="polite"></div>
+      <button id="feedMoreComments" class="secondary-btn" type="button" hidden>Older comments</button>
+      <p id="feedCommentStatus" class="feed-interaction-status" role="status"></p>
+      <form id="feedCommentForm" class="feed-comment-form" hidden>
+        <label for="feedCommentText" class="visually-hidden">Write a comment</label>
+        <textarea id="feedCommentText" name="body" rows="2" maxlength="1000" placeholder="Write a comment…" required></textarea>
+        <button class="primary-btn" type="submit">Post</button>
+      </form>
+    </dialog>
+    <dialog class="feed-gallery-dialog" id="feedGallery" aria-labelledby="feedGalleryTitle">
+      <header class="feed-dialog-heading">
+        <h2 id="feedGalleryTitle">Post photos</h2>
+        <form method="dialog"><button class="feed-dialog-close" type="submit" aria-label="Close photos">&times;</button></form>
+      </header>
+      <img id="feedGalleryImage" alt="" />
+      <div class="feed-gallery-controls">
+        <button id="feedGalleryPrevious" class="secondary-btn" type="button" aria-label="Previous photo">&larr;</button>
+        <span id="feedGalleryPosition" aria-live="polite"></span>
+        <button id="feedGalleryNext" class="secondary-btn" type="button" aria-label="Next photo">&rarr;</button>
+      </div>
+    </dialog>
     <script src="/assets/js/public-data-cache.js?v=20261014persistent1" defer></script>
     <script src="/assets/js/event-popup-loader.js?v=20261122reconcile1" defer></script>
-    <script src="/assets/js/content-pagination.js?v=20261019pagination1" defer></script>
-    <script src="/assets/js/pages/feed.js?v=20261120done1" defer></script>
-    <script src="/assets/js/layout.js?v=20261123csp1" defer></script>
+    <script src="/assets/js/content-pagination.js?v=20261130social1" defer></script>
+    <script src="/assets/js/pages/feed-engagement.js?v=20261130social1" defer></script>
+    <script src="/assets/js/pages/feed.js?v=20261130social1" defer></script>
+    <script src="/assets/js/layout.js?v=20261130foot2" defer></script>
     <script src="/assets/js/theme.js?v=20261120done1" defer></script>
   </body>
 </html>

@@ -95,6 +95,7 @@ const fullClubsStat = document.getElementById('fullClubsStat');
 const openingSoonClubsStat = document.getElementById('openingSoonClubsStat');
 const homePageTitle = document.getElementById('homePageTitle');
 const homePageSubtitle = document.getElementById('homePageSubtitle');
+const defaultHomeTitle = homePageTitle?.innerHTML;
 const applicationFormIntro = document.getElementById('applicationFormIntro');
 const applicationCustomFields = document.getElementById('applicationCustomFields');
 const applicationFeedback = document.getElementById('applicationFeedback');
@@ -322,7 +323,7 @@ async function loadClubs(force = false) {
       if (!response.ok) throw new Error('Could not load club events.');
       const records = await response.json();
       const nextClubs = Array.isArray(records) ? records : [];
-      const changed = !samePublicData(nextClubs, state.clubs);
+      const changed = !clubsLoaded || !samePublicData(nextClubs, state.clubs);
       state.clubs = nextClubs;
       writePublicDataCache(publicDataCacheKeys.clubs, nextClubs);
       clubsLoaded = true;
@@ -372,10 +373,16 @@ async function loadHomepageSettings(force = false) {
       const response = await fetch('/api/site/homepage');
       if (!response.ok) return;
       const settings = await response.json();
-      homePageTitle.textContent = settings.title;
-      homePageSubtitle.textContent = settings.subtitle === 'Explore all clubs and apply to the ones that match your interests.'
-        ? 'Explore university clubs and apply.'
-        : settings.subtitle;
+      if (settings.title === 'University Clubs') {
+        homePageTitle.innerHTML = defaultHomeTitle;
+      } else if (settings.title) {
+        homePageTitle.textContent = settings.title;
+      }
+      if (settings.subtitle) {
+        homePageSubtitle.textContent = settings.subtitle === 'Explore all clubs and apply to the ones that match your interests.'
+          ? 'More than a university. Explore clubs, discover opportunities, and make your MIU journey unforgettable.'
+          : settings.subtitle;
+      }
       homepageSettingsLoadedAt = Date.now();
     })();
   }
@@ -1121,6 +1128,47 @@ function initSearchAndFilterControls() {
   }
 }
 
+let featuredClubsSource;
+function renderFeaturedClubs(clubs) {
+  const section = document.getElementById('featuredClubs');
+  const track = document.getElementById('featuredClubsTrack');
+  const dots = document.getElementById('featuredClubsDots');
+  if (!section || !track || !dots || featuredClubsSource === clubs) return;
+  featuredClubsSource = clubs;
+  const featured = getOrderedClubs(clubs).slice(0, 3);
+  section.hidden = clubs.length === 0;
+  track.innerHTML = featured.map((club) => `
+    <article class="miu-featured-card">
+      ${club.image ? `<img class="${club.imageFit === 'contain' ? 'miu-featured-logo' : ''}" src="${escapeHtml(getClubCardImageUrl(club.image))}" alt="" loading="lazy" decoding="async" />` : ''}
+      <span class="miu-featured-status status-pill status-${escapeHtml(club.status)}">${club.status === 'open' ? 'Recruiting' : escapeHtml(getClubStatusLabel(club.status))}</span>
+      <div class="miu-featured-copy">
+        <a class="miu-featured-details" href="/?club=${Number(club.id)}">
+          <strong>${escapeHtml(club.name)}</strong>
+          <span class="miu-featured-arrow" aria-hidden="true">›</span>
+        </a>
+        <span>${escapeHtml(club.tagline || club.category || '')}</span>
+        ${Number.isFinite(club.members) ? `<span>${club.members} members</span>` : ''}
+        ${club.status === 'open' ? `<a class="miu-featured-apply" href="/?apply=${Number(club.id)}" aria-label="Apply now to ${escapeHtml(club.name)}">Apply Now</a>` : ''}
+      </div>
+    </article>`).join('');
+  track.scrollLeft = 0;
+  dots.hidden = featured.length < 2;
+  dots.innerHTML = featured.map((club, index) => `
+    <button type="button" aria-label="Show ${escapeHtml(club.name)}" aria-current="${index === 0}"></button>
+  `).join('');
+  const cards = [...track.children];
+  const buttons = [...dots.children];
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+    const left = cards[index].offsetLeft - cards[0].offsetLeft;
+    track.scrollTo({ left, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }));
+  track.onscroll = () => {
+    if (cards.length < 2) return;
+    const active = Math.round(track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
+    buttons.forEach((button, index) => button.setAttribute('aria-current', String(index === active)));
+  };
+}
+
 function renderClubGrid() {
   if (!clubGrid) return;
   renderCategoryChips();
@@ -1133,6 +1181,7 @@ function renderClubGrid() {
   if (openClubsStat) openClubsStat.textContent = openCount;
   if (fullClubsStat) fullClubsStat.textContent = fullCount;
   if (openingSoonClubsStat) openingSoonClubsStat.textContent = openingSoonCount;
+  renderFeaturedClubs(state.clubs);
 
   const filteredClubs = state.clubs.filter((club) => {
     const matchesCat = state.activeCategory === 'All' || club.category === state.activeCategory;
@@ -1388,12 +1437,14 @@ let slideIndex = 0;
 let slideTimer = null;
 let slideItemCount = 0;
 let suppressSlideClickUntil = 0;
+const wideHome = window.matchMedia('(min-width: 741px)');
 
 function syncSlideTimer() {
   if (slideTimer) clearInterval(slideTimer);
   slideTimer = null;
-  if (slideItemCount > 1 && document.visibilityState === 'visible') {
+  if (!wideHome.matches && slideItemCount > 1 && document.visibilityState === 'visible' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     slideTimer = setInterval(() => {
+      if (document.activeElement?.closest('#eventsSlideshow')) return;
       slideIndex = (slideIndex + 1) % slideItemCount;
       renderEventsSlideshow();
     }, 2500);
@@ -1401,6 +1452,7 @@ function syncSlideTimer() {
 }
 
 document.addEventListener('visibilitychange', syncSlideTimer);
+wideHome.addEventListener('change', syncSlideTimer);
 
 // MIU events appear in "Upcoming" only with a real date from today up to one year ahead;
 // undated items and far-future placeholder dates (for example 2099) stay out.
@@ -1490,6 +1542,8 @@ function renderEventsSlideshow() {
       if (leftDay.getTime() !== rightDay.getTime()) return leftEvent ? leftDay - rightDay : rightDay - leftDay;
       return leftEvent ? left.parsedDate - right.parsedDate : right.parsedDate - left.parsedDate;
     });
+  const upcomingEventsStat = document.getElementById('upcomingEventsStat');
+  if (upcomingEventsStat) upcomingEventsStat.textContent = items.filter((item) => item.contentType === 'event').length;
   if (!items.length) {
     slideItemCount = 0;
     track.innerHTML = '<p class="events-empty">No events or MIU updates yet.</p>';
@@ -1503,25 +1557,30 @@ function renderEventsSlideshow() {
   }
   slideItemCount = items.length;
   if (slideIndex >= items.length) slideIndex = 0;
-  track.innerHTML = items.map((item, i) => {
-    const isToday = startOfLocalDay(item.parsedDate).getTime() === todayStart.getTime();
-    const badge = item.university
-      ? ({ poll: 'MIU POLL', evaluation: 'MIU EVALUATION' }[item.interaction] || (item.publisherType === 'faculty' ? (item.type === 'event' ? 'FACULTY EVENT' : 'FACULTY ANNOUNCEMENT') : item.type === 'event' ? 'MIU EVENT' : 'MIU ANNOUNCEMENT'))
-      : (isToday ? 'TODAY · NEW' : 'UPCOMING EVENT');
-    const metaLine = item.contentType === 'sponsor'
-      ? escapeHtml(item.sponsorCompany || item.sponsorName || '')
-      : `${item.date || (item.contentType !== 'event' && item.parsedDate ? item.parsedDate.toLocaleDateString('en-CA') : '')}${item.location ? ' · ' + escapeHtml(item.location) : ''}`;
+  track.innerHTML = items.map((_, position) => {
+    const item = items[(slideIndex + position) % items.length];
+    const isActive = position === 0;
+    const isEvent = item.contentType === 'event';
+    const badge = { poll: 'MIU POLL', evaluation: 'MIU EVALUATION' }[item.interaction]
+      || (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
+    const metaLine = [item.location, item.time && (window.formatSiteTime?.(item.time) || item.time)].filter(Boolean).join(' · ');
+    const date = item.parsedDate;
+    const image = item.image || item.clubImage;
     return `
-    <div class="event-slide${i === slideIndex ? ' active' : ''}" data-club="${item.clubId}" data-idx="${item.index}" data-type="${item.contentType}">
-      <img class="${item.university && (item.image || item.clubImage) === '/assets/img/pics/logo.svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(item.image || item.clubImage)}" alt="${escapeHtml(item.title || 'event')}" loading="${i === slideIndex ? 'eager' : 'lazy'}" decoding="async" />
+    <div class="event-slide${isActive ? ' active' : ''}" data-club="${item.clubId}" data-idx="${item.index}" data-type="${item.contentType}">
+      ${image && image !== '/assets/img/pics/logo.svg.png' ? `<img class="miu-slide-image" src="${escapeHtml(image)}" alt="" loading="${isActive ? 'eager' : 'lazy'}" decoding="async" />` : ''}
+      ${isEvent && date ? `<time class="miu-slide-date" datetime="${escapeHtml(item.date)}" aria-label="${date.toLocaleDateString('en-US', { dateStyle: 'long' })}">
+        <span>${date.toLocaleDateString('en-US', { month: 'short' })}</span>
+        <strong>${String(date.getDate()).padStart(2, '0')}</strong>
+        <span>${date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+      </time>` : ''}
       <div class="event-slide-copy${item.contentType === 'event' && item.attendanceEnabled === true ? ' has-attendance' : ''}">
-        <span class="event-slide-club">${escapeHtml(item.clubName || '')}</span>
         <h3>${escapeHtml(item.title || 'Event')}</h3>
-        <span class="content-type-badge ${escapeHtml(item.contentType)}">${badge}</span>
-        <p class="event-slide-meta">${escapeHtml(metaLine)}</p>
+        <span class="event-slide-club">${escapeHtml(item.clubName || '')}</span>
+        ${!isEvent ? `<span class="content-type-badge feed">${badge}</span>` : ''}
+        ${metaLine ? `<p class="event-slide-meta">${escapeHtml(metaLine)}</p>` : ''}
         ${item.contentType === 'event' && item.attendanceEnabled === true ? '<p class="event-attendance-status">Attendance taken</p>' : ''}
-        <p>${escapeHtml(item.description || '')}</p>
-        <span class="event-slide-cta">View details →</span>
+        <button class="event-slide-cta" type="button" aria-label="${isEvent ? 'View event' : 'Read update'}: ${escapeHtml(item.title || (isEvent ? 'Event' : 'Announcement'))}"><span class="miu-slide-action-label">${isEvent ? 'View Event' : 'Read Update'}</span> <span aria-hidden="true">→</span></button>
       </div>
     </div>`;
   }).join('');
@@ -1545,8 +1604,13 @@ function renderEventsSlideshow() {
     });
   });
   dots.hidden = items.length < 2;
-  dots.innerHTML = items.length > 1 ? items.map((_, i) => `<button type="button" class="${i === slideIndex ? 'active' : ''}" data-slide="${i}" aria-label="Go to slide ${i + 1} of ${items.length}"></button>`).join('') : '';
-  dots.querySelectorAll('button').forEach((dot) => dot.addEventListener('click', () => { slideIndex = Number(dot.dataset.slide); renderEventsSlideshow(); }));
+  dots.innerHTML = items.length > 1 ? items.map((_, i) => `<button type="button" class="${i === slideIndex ? 'active' : ''}" aria-current="${i === slideIndex}" data-slide="${i}" aria-label="Go to slide ${i + 1} of ${items.length}"></button>`).join('') : '';
+  dots.querySelectorAll('button').forEach((dot) => dot.addEventListener('click', () => {
+    slideIndex = Number(dot.dataset.slide);
+    const hadFocus = document.activeElement === dot;
+    renderEventsSlideshow();
+    if (hadFocus) dots.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+  }));
   const prev = document.getElementById('slidePrev');
   const next = document.getElementById('slideNext');
   if (prev) prev.hidden = items.length < 2;
@@ -1729,7 +1793,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (calendarButton) calendarButton.addEventListener('click', openCalendar);
   document.addEventListener('click', (event) => {
-    if (event.target.closest('#calendarNavLink') && (location.pathname === '/' || location.pathname === '/index.html')) {
+    if (event.target.closest('a[href="/#calendar"]') && (location.pathname === '/' || location.pathname === '/index.html')) {
       event.preventDefault();
       openCalendar();
     }

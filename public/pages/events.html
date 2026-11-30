@@ -20,8 +20,8 @@
     <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261017mobilepopup1" />
     <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261120dead1" />
     <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261117catalogmatch1" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/pics/pwa-icon-192.png?v=20261013favicon1">
-    <link rel="apple-touch-icon" href="/assets/img/pics/pwa-icon-192.png?v=20261013favicon1">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/pics/pwa-icon-192.png?v=20261130brand2">
+    <link rel="apple-touch-icon" href="/assets/img/pics/pwa-icon-192.png?v=20261130brand2">
     <meta name="apple-mobile-web-app-title" content="MIU Activities">
     <meta name="application-name" content="MIU Activities">
   <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
@@ -29,26 +29,35 @@
     <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261116closeunify2">
   <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261019pagination1">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130foot3" />
+  <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261130portal1">
 </head>
   <body>
     <div class="page-shell">
       <div id="site-header"></div>
 
       <main class="app-container catalog-page">
-        <section class="events-page">
-          <div class="welcome-box hero-panel">
-            <h1>Events</h1>
-            <p>Discover every club event and announcement in one place. Register directly or explore details.</p>
-            <div class="home-form-actions">
-              <a class="secondary-btn" href="/">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="u-icon-16"><path d="m15 18-6-6 6-6"/></svg>
-                <span>Back to clubs</span>
-              </a>
-            </div>
+        <section class="events-page miu-events-listing">
+          <div class="portal-heading">
+            <a class="portal-back" href="/" data-history-back aria-label="Back to home"><span aria-hidden="true">←</span></a>
+            <div><h1>Events</h1><p>Discover and reserve your spot at upcoming events.</p></div>
           </div>
-
-          <div id="eventsList" class="events-timeline"></div>
-
+          <div class="miu-event-tools">
+            <label class="miu-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input id="miuEventSearch" type="search" aria-label="Search events" placeholder="Search events…" maxlength="200" />
+            </label>
+            <a class="miu-intro-link" href="/#calendar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v5m8-5v5M3 10h18"/></svg>
+              Calendar
+            </a>
+          </div>
+          <nav class="miu-listing-nav" aria-label="Event pages">
+            <a class="miu-intro-link" href="/pages/events.html" aria-current="page">All Events</a>
+            <a class="miu-intro-link" href="/?myForms=1&amp;section=my-attendance">My Events</a>
+            <a class="miu-intro-link" href="/pages/miu-hub.html">MIU Hub</a>
+          </nav>
+          <div id="eventsList" class="events-timeline" aria-live="polite"></div>
         </section>
       </main>
     </div>
@@ -80,11 +89,11 @@
       </article>
     </div>
 
-    <script src="/assets/js/event-modal.js?v=20261122reconcile1" defer></script>
+    <script src="/assets/js/event-modal.js?v=20261130portal1" defer></script>
     <script src="/assets/js/public-data-cache.js?v=20261014persistent1" defer></script>
-    <script src="/assets/js/content-pagination.js?v=20261019pagination1" defer></script>
-    <script src="/assets/js/pages/events.js?v=20261120done1" defer></script>
-    <script src="/assets/js/layout.js?v=20261123csp1" defer></script>
+    <script src="/assets/js/content-pagination.js?v=20261130r2" defer></script>
+    <script src="/assets/js/pages/events.js?v=20261130portal1" defer></script>
+    <script src="/assets/js/layout.js?v=20261130foot2" defer></script>
     <script src="/assets/js/theme.js?v=20261120done1" defer></script>
   </body>
 </html>

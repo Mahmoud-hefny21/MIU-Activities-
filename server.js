@@ -2375,8 +2375,16 @@ registerPublicClubMedia(app, { Club, requireLiveDatabase,
   ensureDatabaseReady: ensureReady });
 require('./services/public-content-pagination').registerPublicContentPagination(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase,
+  getMemberClubIds: async (req, res) => {
+    const account = await getStudentAccountFromRequest(req, res);
+    if (!account) return null;
+    return (await findStudentClubMemberships(account)).map(({ club }) => club.id);
+  },
   errorReason: databaseErrorReason,
   readPage: mongoose.isSqlProvider ? require('./database/public-content-pagination').readPublicContentPage : null
+});
+require('./services/feed-interactions').registerFeedInteractions(app, {
+  Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest
 });
 require('./services/public-data-stream').registerPublicDataStream(app, {
   database: mongoose, ready: () => mongoReady,
@@ -2481,7 +2489,11 @@ app.get('/api/miu-hub', async (req, res) => {
     if (!mongoReady || (mongoose.isSqlProvider && mongoose.connection.readyState !== 1)) return res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
     const { queryFields: fields, toPublicUniversityContent } = require('./services/university-content');
     const type = ['event', 'announcement'].includes(req.query.type) ? req.query.type : '';
-    const records = (await UniversityContent.find(type ? { type } : {}).select(fields).read('primary').readConcern('majority').lean()).map(toPublicUniversityContent);
+    const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200).toLowerCase() : '';
+    const records = (await UniversityContent.find(type ? { type } : {}).select(fields).read('primary').readConcern('majority').lean())
+      .map(toPublicUniversityContent)
+      .filter(item => !search || [item.title, item.description, item.location, item.organization?.name]
+        .some(value => String(value || '').toLowerCase().includes(search)));
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
     // Same rule as the homepage: a real date from today up to one year ahead. Undated items and
     // far-future placeholder dates (e.g. 2099) are listed but never promoted as upcoming.
@@ -8242,18 +8254,23 @@ app.get('/api/student/my-forms', requireStudentAuth, async (req, res) => {
   }
 });
 
+async function findStudentClubMemberships(account) {
+  const email = String(account.email || '').trim().toLowerCase();
+  if (!email) return [];
+  const clubs = await Club.find({ archivedAt: null }).select('id name image category memberRoster').lean();
+  return clubs.flatMap(club => {
+    const member = (club.memberRoster || []).find(entry => String(entry.email || '').toLowerCase() === email);
+    return member ? [{ club, member }] : [];
+  });
+}
+
 // Clubs the signed-in student belongs to (matched by MIU email on each club's member roster).
 app.get('/api/student/my-clubs', requireStudentAuth, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (!requireLiveDatabase(res)) return;
-    const email = String(req.studentAccount.email || '').trim().toLowerCase();
-    if (!email) return res.json({ clubs: [] });
-    const clubs = await Club.find({ archivedAt: null }).select('id name image category memberRoster').lean();
-    res.json({ clubs: clubs.flatMap((club) => {
-      const member = (club.memberRoster || []).find((entry) => String(entry.email || '').toLowerCase() === email);
-      return member ? [{ id: club.id, name: club.name, image: club.image || '', category: club.category || '', committee: member.committee || '', position: member.position || '', memberType: member.memberType || '', joinedAt: member.createdAt || null }] : [];
-    }) });
+    const memberships = await findStudentClubMemberships(req.studentAccount);
+    res.json({ clubs: memberships.map(({ club, member }) => ({ id: club.id, name: club.name, image: club.image || '', category: club.category || '', committee: member.committee || '', position: member.position || '', memberType: member.memberType || '', joinedAt: member.createdAt || null })) });
   } catch (error) {
     console.error('Student clubs lookup failed:', error.name);
     res.status(503).json({ message: 'Your clubs are temporarily unavailable.' });
@@ -8559,6 +8576,9 @@ app.delete('/api/applications/:id', requireClubAuth, async (req, res) => {
 app.get('/club.html', (req, res) => res.redirect(301, '/club-details.html'));
 app.get('/apply.html', (req, res) => res.redirect(301, '/club-application.html'));
 app.get('/committee.html', (req, res) => res.redirect(301, '/committee-dashboard.html'));
+app.get('/home', (req, res) => res.redirect(301, '/'));
+// Club directory: the same SPA shell as Home, shown in clubs-only mode by /assets/js/clubs-page.js.
+app.get('/clubs', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/club-login', (req, res) => res.set('Cache-Control', 'no-store').redirect(303, '/pages/applicant-login.html?redirect=%2Fclub-dashboard'));
 app.get('/club-dashboard', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/club-application.html', (req, res) => {

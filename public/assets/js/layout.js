@@ -119,7 +119,7 @@ window.formatSiteTime = (value) => {
 const initFloatingBack = () => {
   if (/(?:forgot-password|reset-password)/.test(location.pathname)) return;
   const backSelector = '[data-history-back], .club-profile-back, .event-back-link, #backHomeBtn, #myFormsBackHomeBtn, a.secondary-btn, button.secondary-btn';
-  const isBackLabel = (el) => /^(?:←\s*)?Back(?:\b|$)/i.test(el.textContent.trim());
+  const isBackLabel = (el) => el.hasAttribute('data-history-back') || /^(?:←\s*)?Back(?:\b|$)/i.test(el.textContent.trim());
   const floating = document.createElement('button');
   floating.type = 'button';
   floating.className = 'floating-back-control';
@@ -150,7 +150,7 @@ const initFloatingBack = () => {
     target = findBack() || null;
     const hidden = !target || target.getBoundingClientRect().bottom > headerOffset();
     if (floating.hidden !== hidden) floating.hidden = hidden;
-    if (target) floating.setAttribute('aria-label', target.textContent.trim().replace(/^←\s*/, ''));
+    if (target) floating.setAttribute('aria-label', target.getAttribute('aria-label') || target.textContent.trim().replace(/^←\s*/, ''));
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', queue, { passive: true });
@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261122backdrop1';
   const drawerScript = document.createElement('script'); drawerScript.src = '/assets/js/mobile-sidebars.js?v=20261120menus1';
   let drawerStarted = false;
-  const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261120menus1';
+  const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261130portal1';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
   const swipeBackScript = document.createElement('script'); swipeBackScript.src = '/assets/js/swipe-back.js?v=20261119bar3';
   drawerScript.addEventListener('load', () => { document.head.append(bottomBarScript); document.head.append(swipeBackScript); }, { once: true });
@@ -287,6 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const studentSignoutBtn = document.getElementById('headerStudentSignoutBtn');
     const studentProfileMenu = document.getElementById('headerStudentProfileMenu');
     const studentProfileTrigger = document.getElementById('headerStudentProfileTrigger');
+    const notificationShortcut = document.getElementById('headerNotificationShortcut');
     const studentProfileDropdown = document.getElementById('headerStudentProfileDropdown');
     const studentProfileLink = document.getElementById('headerStudentProfileLink');
     const studentProfileName = document.getElementById('headerStudentName');
@@ -454,6 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.append(profileBackdrop);
     const profileMenuItems = () => [...(studentProfileDropdown?.querySelectorAll('a[href], button:not(:disabled)') || [])]
       .filter((item) => !item.hidden && item.getClientRects().length);
+    let profileOpener = studentProfileTrigger;
     const closeStudentProfileMenu = ({ restoreFocus = false } = {}) => {
       if (!studentProfileDropdown || !studentProfileTrigger) return;
       const wasOpen = !studentProfileDropdown.hidden;
@@ -461,18 +463,25 @@ document.addEventListener('DOMContentLoaded', () => {
       studentProfileDropdown.hidden = true;
       profileBackdrop.hidden = true;
       studentProfileTrigger.setAttribute('aria-expanded', 'false');
-      if (wasOpen && (restoreFocus || focusInside)) studentProfileTrigger.focus();
+      notificationShortcut?.setAttribute('aria-expanded', 'false');
+      if (wasOpen && (restoreFocus || focusInside)) profileOpener?.focus();
     };
-    studentProfileTrigger?.addEventListener('click', () => {
+    const toggleStudentProfileMenu = (event) => {
       const open = studentProfileDropdown?.hidden;
       if (!studentProfileDropdown) return;
       if (!open) { closeStudentProfileMenu({ restoreFocus: true }); return; }
+      profileOpener = event.currentTarget;
       studentProfileDropdown.hidden = false;
       profileBackdrop.hidden = false;
-      studentProfileTrigger.setAttribute('aria-expanded', 'true');
+      profileOpener.setAttribute('aria-expanded', 'true');
       announceMenuOpen('account');
-      profileMenuItems()[0]?.focus();
-    });
+      const items = profileMenuItems();
+      const notificationItem = profileOpener === notificationShortcut && items.find(item =>
+        item.id === 'headerNotificationToggle' || item.id === 'headerEmailNotificationToggle');
+      (notificationItem || items[0])?.focus();
+    };
+    studentProfileTrigger?.addEventListener('click', toggleStudentProfileMenu);
+    notificationShortcut?.addEventListener('click', toggleStudentProfileMenu);
     onOtherMenuOpen('account', closeStudentProfileMenu);
     profileBackdrop.addEventListener('click', (event) => {
       event.preventDefault(); event.stopPropagation();
@@ -558,6 +567,11 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           const isAuthenticated = Boolean(account && session?.authenticated);
           const isStudent = session?.type === 'student' && isAuthenticated;
+          const studentWelcome = document.getElementById('studentDashboardWelcome');
+          if (studentWelcome) {
+            const firstName = isStudent && String(session.name || '').trim().split(/\s+/)[0];
+            studentWelcome.textContent = firstName ? `Welcome back, ${firstName}` : 'Welcome back';
+          }
           const hasStudentDashboard = Boolean(session?.hasStudentDashboard || isStudent);
           const personalQrLink = document.getElementById('headerPersonalAttendanceLink');
           if (personalQrLink) personalQrLink.hidden = !hasStudentDashboard;
@@ -565,7 +579,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const scannerRoles = [...(session.dashboards || []), { role: session.type === 'admin' ? 'admin' : session.role, committee: session.committee }];
           if (scannerLink) scannerLink.hidden = !isAuthenticated || !scannerRoles.some(choice => ['admin','software_development','president','supervisor','pr','sso','dean','miu_events'].includes(choice.role) || choice.role === 'head' && /(^|[^a-z])it([^a-z]|$)|information technology/i.test(choice.committee || ''));
           const studentDashboardHref = '/?myForms=1';
-          if (studentProfileLink) studentProfileLink.href = hasStudentDashboard ? studentDashboardHref : account?.href || '/pages/applicant-login.html';
+          if (studentProfileLink) studentProfileLink.href = hasStudentDashboard ? studentDashboardHref + '&section=profile' : account?.href || '/pages/applicant-login.html';
           if (studentProfileMenu) studentProfileMenu.hidden = !isAuthenticated;
           if (authBtn) authBtn.hidden = isAuthenticated;
           if (studentSignoutBtn) studentSignoutBtn.hidden = !isAuthenticated;
@@ -619,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const emailNotificationStatus = document.getElementById('headerEmailNotificationStatus');
           if (notificationToggle) notificationToggle.hidden = !(isAuthenticated && ['student', 'club', 'admin'].includes(session.type));
           if (emailNotificationToggle) emailNotificationToggle.hidden = !isStudent;
+          if (notificationShortcut) notificationShortcut.hidden = !isAuthenticated || (notificationToggle?.hidden && emailNotificationToggle?.hidden);
           if (!isStudent && notificationStatus) notificationStatus.hidden = true;
           if (!isStudent && emailNotificationStatus) emailNotificationStatus.hidden = true;
           if (isAuthenticated) {
@@ -637,7 +652,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 showPhotoPrompt(photo);
               }
             }).catch(() => {});
-            if (studentProfileTrigger) studentProfileTrigger.setAttribute('aria-label', `Account menu for ${accountName}`);
+            if (studentProfileTrigger) {
+              studentProfileTrigger.setAttribute('aria-label', `Account menu for ${accountName}`);
+              const initial = studentProfileTrigger.querySelector('.nav-profile-initial');
+              if (initial) initial.textContent = Array.from(accountName)[0]?.toUpperCase() || 'A';
+            }
           }
           if (!isAuthenticated) closeStudentProfileMenu();
         } catch (error) {
@@ -697,8 +716,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  inject('site-header', '/components/site-header.html?v=20261119hub1');
-  inject('site-footer', '/components/site-footer.html?v=20261017mobilecolon1');
+  inject('site-header', '/components/site-header.html?v=20261130brand2');
+  inject('site-footer', '/components/site-footer.html?v=20261130foot2');
   const workflowShortcuts = document.createElement('script');
   workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261018workflowNavigation1';
   document.head.appendChild(workflowShortcuts);

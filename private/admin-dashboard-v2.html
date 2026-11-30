@@ -14,22 +14,23 @@
   <link rel="stylesheet" href="/assets/css/features.css?v=20261120review2">
   <!-- TOOL_STYLES -->
   <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-v2.css?v=20261120done1">
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261130foot3" />
   <script src="/assets/js/feed-media.js?v=20261120done1"></script>
   <script src="/assets/js/admin-dashboard-tools.js?v=20261120done1"></script>
   <script src="/assets/js/admin-dashboard-data.js?v=20261018quizpoints1"></script>
   <script src="/assets/js/theme.js?v=20261120done1" defer></script>
   <script src="/assets/js/pwa-register.js?v=20261122reset1" defer></script>
-  <script src="/assets/js/layout.js?v=20261122backdrop1" defer></script>
+  <script src="/assets/js/layout.js?v=20261130foot2" defer></script>
   <script src="/assets/js/admin-dashboard-editors.js?v=20261120done1" defer></script>
   <script src="/assets/js/admin-dashboard-features.js?v=20261120ids1" defer></script>
-  <script src="/assets/js/admin-dashboard-layout.js?v=20261122backdrop1" defer></script>
+  <script src="/assets/js/admin-dashboard-layout.js?v=20261130foot2" defer></script>
   <!-- TOOL_SCRIPTS -->
-  <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261120export1" defer></script>
+  <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261130r2" defer></script>
 </head>
 <body class="admin-v2" data-tool="">
   <header id="adminWorkspaceHeader" class="v2-admin-header">
     <div class="topbar-container v2-admin-topbar">
-      <a href="/admin" class="v2-admin-logo" aria-label="MIU Admin Dashboard"><img src="/assets/img/pics/logo.svg.png" alt="Misr International University"><span>Admin Workspace<small>Website administration</small></span></a>
+      <a href="/admin" class="v2-admin-logo" aria-label="MIU Admin Dashboard"><img src="/assets/img/brand/miu-logo.webp" alt="Misr International University"><span>Admin Workspace<small>Website administration</small></span></a>
       <nav class="v2-quick-nav" aria-label="Admin shortcuts"><a href="/admin">Overview</a><a href="/admin/applications">Applications</a><a href="/admin/clubs">Clubs</a><a href="/admin/reports">Reports</a><a href="/pages/post-event-reports.html">Post-event reports</a></nav>
 <form action="/admin" class="v2-header-search" role="search"><label class="v2-sr" for="adminNavSearch">Find an admin tool</label><input id="adminNavSearch" type="search" name="q" placeholder="Find tools" autocomplete="off"><button type="submit" aria-label="Search tools"><span data-icon="search"></span></button></form>
       <div class="nav-right v2-header-actions"><button id="adminNavRefresh" class="v2-header-icon" type="button" aria-label="Refresh current tool" title="Refresh current tool"><span data-icon="refresh"></span></button><a href="/" class="v2-header-icon" aria-label="View public website" title="View website"><span data-icon="external"></span></a><button id="adminNavSignout" class="v2-header-icon" type="button" aria-label="Sign out" title="Sign out"><span data-icon="logout"></span></button></div>
@@ -57,7 +58,7 @@
     <div id="overviewPage">
     <header class="v2-topbar" data-overview-only><span>Workspace <span aria-hidden="true">/</span> <strong>Overview</strong></span><span id="dashboardDate"></span></header>
     <section class="v2-heading" data-overview-only>
-      <div><div class="v2-eyebrow">YOUR CONTROL CENTER</div><h1>Admin Dashboard</h1><p>Everything you need to manage your university clubs, in one place.</p></div>
+      <div><h1>Administration Dashboard</h1><p>Manage clubs, approvals, events, and university activities.</p></div>
       <button class="v2-refresh" id="refreshDashboard" type="button"><span data-icon="refresh"></span>Refresh overview</button>
     </section>
     <section class="v2-summary" data-overview-only aria-label="Website overview" aria-busy="true" id="dashboardSummary">
@@ -71,6 +72,21 @@
       <a href="/admin/student-attendance"><span class="v2-summary-icon blue" data-icon="calendarCheck"></span><div><span>Events attended</span><strong id="attendedEvents">—</strong></div></a>
     </section>
     <p id="overviewFeedback" data-overview-only class="v2-feedback" role="status" aria-live="polite"></p>
+    <div class="v2-overview-panels" data-overview-only>
+      <section class="v2-overview-panel" aria-labelledby="pendingReviewsTitle">
+        <header class="miu-section-heading"><h2 id="pendingReviewsTitle">Pending Reviews</h2><a href="/admin/applications?status=pending">View All <span aria-hidden="true">→</span></a></header>
+        <div id="overviewPendingReviews" class="v2-overview-list"><p>Loading applications…</p></div>
+        <a class="v2-overview-approval-link" href="/admin/blocked-requests">Blocked approvals <span class="v2-request-badge" data-blocked-badge hidden></span><span aria-hidden="true">→</span></a>
+      </section>
+      <section class="v2-overview-panel" aria-labelledby="clubManagementTitle">
+        <header class="miu-section-heading"><h2 id="clubManagementTitle">Club Management</h2><a href="/admin/clubs">View All <span aria-hidden="true">→</span></a></header>
+        <div id="overviewClubManagement" class="v2-overview-list"><p>Loading clubs…</p></div>
+        <div class="v2-club-status-chart" id="overviewClubStatus" hidden>
+          <span class="v2-club-ring" aria-hidden="true"><strong id="overviewClubStatusTotal"></strong></span>
+          <div><strong>Club Status</strong><ul id="overviewClubStatusLegend"></ul></div>
+        </div>
+      </section>
+    </div>
     <section id="adminShortcuts" class="v2-shortcuts" data-overview-only aria-label="Quick actions"></section>
     <section id="managementTools" aria-labelledby="toolsHeading">
       <nav id="toolGroupNavigation" aria-label="Tool group navigation" hidden><a id="toolGroupBack" class="v2-action secondary" href="/admin#managementTools">← All tool groups</a></nav>

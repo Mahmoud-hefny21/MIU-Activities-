@@ -8,6 +8,8 @@
   const metaEl = document.getElementById('eventPageMeta');
   const attendanceEl = document.getElementById('eventPageAttendance');
   const descriptionEl = document.getElementById('eventPageDescription');
+  const dateTile = document.getElementById('eventPageDateTile');
+  const [dateMonth, dateDay, dateWeekday] = dateTile.children;
   const registrationForm = document.getElementById('regForm');
   const feedbackEl = document.getElementById('regFeedback');
 
@@ -36,11 +38,25 @@
     }
   }
 
-  function formatDate(value) {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime())
-      ? String(value || '')
-      : date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  function renderDate(value) {
+    const isCalendarDate = /^\d{4}-\d{2}-\d{2}$/.test(value || '');
+    const date = new Date(isCalendarDate ? `${value}T12:00:00` : value || '');
+    dateTile.hidden = !isCalendarDate || Number.isNaN(date.getTime());
+    if (dateTile.hidden) return value || 'Date to be announced';
+    dateTile.dateTime = value;
+    const fullDate = date.toLocaleDateString('en-US', { dateStyle: 'full' });
+    dateTile.setAttribute('aria-label', fullDate);
+    dateMonth.textContent = date.toLocaleDateString('en-US', { month: 'short' });
+    dateDay.textContent = String(date.getDate()).padStart(2, '0');
+    dateWeekday.textContent = date.toLocaleDateString('en-US', { weekday: 'short' });
+    return fullDate;
+  }
+
+  function renderDetails(event) {
+    metaEl.textContent = [renderDate(event.date), window.formatSiteTime?.(event.time) || event.time, event.location].filter(Boolean).join(' · ');
+    descriptionEl.textContent = event.description || '';
+    descriptionEl.parentElement.hidden = !event.description;
+    showAttendanceStatus(event);
   }
 
   function showAttendanceStatus(event) {
@@ -79,7 +95,7 @@
     let pending, lastSignature, generation = 0;
     const audience = document.createElement('p');
     audience.className = 'event-timeline-location'; audience.hidden = true;
-    descriptionEl.before(audience);
+    descriptionEl.parentElement.before(audience);
     const interaction = document.createElement('div');
     contentEl.append(interaction);
     function renderUniversityEvent(event) {
@@ -88,9 +104,7 @@
       imageEl.classList.toggle('university-brand-image', !event.image || event.image === '/assets/img/pics/logo.svg.png');
       clubEl.textContent = event.organization?.name || 'Misr International University';
       titleEl.textContent = event.title || 'University event';
-      metaEl.textContent = [event.date ? formatDate(event.date) : 'Date to be announced', window.formatSiteTime ? window.formatSiteTime(event.time) : event.time, event.location].filter(Boolean).join(' ? ');
-      descriptionEl.textContent = event.description || '';
-      showAttendanceStatus(event);
+      renderDetails(event);
       audience.hidden = event.registrationEnabled !== true;
       audience.textContent = event.attendanceAudience === 'members' ? 'Registration and QR check-in are limited to current members of any MIU club.' : 'Open to all university students, including non-members.';
       interaction.innerHTML = window.studentFeedbackForm('university', event.id, event.interaction, event.question, event.options);
@@ -153,16 +167,15 @@
       fetch(`/api/events/${encodeURIComponent(clubId)}/${encodeURIComponent(eventIndex)}/view`, { method: 'POST', cache: 'no-store' }).catch(() => {});
       imageEl.src = event.image || club.image || '';
       imageEl.alt = event.title || 'Event';
+      imageEl.classList.toggle('university-brand-image', !event.image || event.image === club.image);
       clubEl.textContent = club.name || '';
       titleEl.textContent = event.title || 'Event';
-      metaEl.textContent = [formatDate(event.date), window.formatSiteTime ? window.formatSiteTime(event.time) : event.time, event.location].filter(Boolean).join(' · ');
-      descriptionEl.textContent = event.description || '';
-      showAttendanceStatus(event);
+      renderDetails(event);
       if (event.registrationEnabled !== false) {
         const audience = document.createElement('p');
         audience.className = 'event-timeline-location';
         audience.textContent = event.attendanceAudience === 'members' ? 'Registration and QR check-in are limited to current club members.' : 'Open to all university students, including non-members.';
-        descriptionEl.before(audience);
+        descriptionEl.parentElement.before(audience);
       }
       registrationForm.hidden = event.registrationEnabled === false;
       registrationForm.dataset.studentManaged = 'false';

@@ -1,76 +1,217 @@
-// MIU Hub (public/pages/miu-hub.html): official MIU and faculty events and announcements.
+// Official announcements and events from MIU and its faculties.
 (function () {
   'use strict';
+
   const list = document.getElementById('miuHubList');
+  if (!list) return;
+
   const status = document.getElementById('miuHubStatus');
   const more = document.getElementById('miuHubMore');
-  if (!list) return;
+  const search = document.getElementById('miuHubSearch');
+  const filters = [...document.querySelectorAll('[data-hub-filter]')];
   const escapeHtml = window.MiuUI.escapeHtml;
-  let type = '', page = 1, items = [], loading = false, loadId = 0;
+  const defaultPublisher = { name: 'Misr International University', image: '/assets/img/pics/logo.svg.png' };
 
-  const formatDate = (value) => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return '';
-    const [y, m, d] = value.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  };
-  const postedOn = (value) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : `Posted ${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`; };
+  let type = '';
+  let nextPage = 1;
+  let items = [];
+  let loading = false;
+  let loadId = 0;
+  let searchTimer;
+  let searchTerm = '';
+  let focusedHash = '';
 
-  function card(item, index) {
-    const publisher = item.organization || { name: 'Misr International University', image: '/assets/img/pics/logo.svg.png' };
-    const isEvent = item.type === 'event';
-    const label = `${publisher.type === 'faculty' ? 'Faculty' : 'MIU'} ${isEvent ? 'Event' : 'Announcement'}`;
-    const when = isEvent ? [formatDate(item.date) || 'Date to be announced', item.time ? (window.formatSiteTime?.(item.time) || item.time) : '', item.location].filter(Boolean).join(' · ') : '';
-    const image = item.image && item.image !== publisher.image ? `<img src="${escapeHtml((window.miuImage || String)(item.image, 900))}" alt="${escapeHtml(item.title)}" class="feed-timeline-image" loading="lazy" decoding="async" />` : '';
-    const interaction = !isEvent && item.interaction && item.interaction !== 'none' && window.studentFeedbackForm ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
-    return `<article class="feed-post-card miu-hub-card${item.upcoming ? ' is-upcoming' : ''}" id="post-${escapeHtml(String(item.id))}">
-      <header class="feed-timeline-header"><img src="${escapeHtml((window.miuImage || String)(publisher.image, 160))}" alt="" class="feed-timeline-avatar university-brand-avatar" loading="lazy" decoding="async" /><span class="feed-timeline-meta"><span class="feed-timeline-club">${escapeHtml(publisher.name)}</span><span class="feed-timeline-date">${escapeHtml(postedOn(item.createdAt))}</span></span><span class="feed-post-type ${isEvent ? 'type-event' : 'type-feed'}">${escapeHtml(label)}</span></header>
-      <div class="feed-timeline-body"><h2 class="feed-timeline-title">${escapeHtml(item.title)}</h2>${when ? `<p class="feed-timeline-date feed-event-meta">${escapeHtml(when)}</p>` : ''}${image}
-        ${isEvent ? `<div class="feed-event-footer"><p class="feed-timeline-text">${escapeHtml(item.description || '')}</p><button class="primary-btn feed-post-action" type="button" data-hub-event="${index}" aria-haspopup="dialog">View event details</button></div>` : `<p class="feed-timeline-text">${escapeHtml(item.description || '')}</p>${interaction}`}
-      </div></article>`;
+  function publisherOf(item) {
+    return { ...defaultPublisher, ...item.organization };
   }
 
-  function render() {
-    list.innerHTML = items.map(card).join('');
-    list.querySelectorAll('[data-hub-event]').forEach((button) => button.addEventListener('click', async () => {
-      const item = items[Number(button.dataset.hubEvent)], publisher = item.organization || {};
-      button.disabled = true;
-      try { await window.openEventModal({ ...item, clubId: 0, clubName: publisher.name, clubImage: publisher.image, eventIndex: item.id, university: true, universityContentId: item.id }); }
-      catch (error) { status.textContent = error.message; }
-      finally { button.disabled = false; }
-    }));
-    // A link such as /pages/miu-hub.html#post-123 scrolls to that post once it is shown.
-    const target = location.hash && list.querySelector(location.hash.replace(/[^#\w-]/g, ''));
-    if (target && !target.dataset.focused) { target.dataset.focused = '1'; target.classList.add('is-highlighted'); setTimeout(() => target.classList.remove('is-highlighted'), 2500); target.scrollIntoView({ block: 'start' }); }
+  function publisherLine(publisher, label) {
+    const image = (window.miuImage || String)(publisher.image || defaultPublisher.image, 160);
+    return `<header class="miu-hub-publisher">
+      <img src="${escapeHtml(image)}" alt="" width="36" height="36" loading="lazy" decoding="async">
+      <div><strong>${escapeHtml(publisher.name || defaultPublisher.name)}</strong><span>${escapeHtml(label)}</span></div>
+    </header>`;
   }
 
-  async function load(reset) {
+  function postedDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function eventDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return null;
+    const date = new Date(`${value}T12:00:00`);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function mediaFor(item, publisher) {
+    if (!item.image || item.image === publisher.image) return '';
+    return window.FeedMedia.render(item.image, item.title, 'miu-hub-media');
+  }
+
+  function renderEvent(item, publisher) {
+    const date = eventDate(item.date);
+    const time = item.time && (window.formatSiteTime?.(item.time) || item.time);
+    const media = mediaFor(item, publisher);
+    const kind = publisher.type === 'faculty' ? 'Faculty Event' : 'MIU Event';
+    return `<article class="miu-hub-card miu-hub-event" id="post-${escapeHtml(item.id)}">
+      <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
+        ${media}
+        ${item.upcoming ? '<span class="miu-hub-upcoming">Upcoming</span>' : ''}
+      </div>
+      <div class="miu-hub-card-body">
+        ${publisherLine(publisher, kind)}
+        <div class="miu-hub-event-summary">
+          ${date ? `<time class="miu-hub-date" datetime="${escapeHtml(item.date)}" aria-label="${date.toLocaleDateString('en-US', { dateStyle: 'full' })}">
+            <span>${date.toLocaleDateString('en-US', { month: 'short' })}</span>
+            <strong>${date.getDate()}</strong><span>${date.getFullYear()}</span>
+          </time>` : ''}
+          <div class="miu-hub-event-copy">
+            <h3>${escapeHtml(item.title || 'University event')}</h3>
+            ${time || !date ? `<p class="miu-hub-meta">${escapeHtml([!date && 'Date to be announced', time].filter(Boolean).join(' · '))}</p>` : ''}
+            ${item.location ? `<p class="miu-hub-meta">${escapeHtml(item.location)}</p>` : ''}
+          </div>
+        </div>
+        ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
+        <button class="primary-btn miu-hub-event-action" type="button" data-hub-event="${escapeHtml(item.id)}" aria-haspopup="dialog">View event details <span aria-hidden="true">→</span></button>
+        <p class="miu-hub-event-error" data-hub-event-error role="status" hidden></p>
+      </div>
+    </article>`;
+  }
+
+  function renderAnnouncement(item, publisher) {
+    const label = { poll: 'Poll', evaluation: 'Evaluation' }[item.interaction] || 'Announcement';
+    const stamp = postedDate(item.publishedAt || item.createdAt);
+    const media = mediaFor(item, publisher);
+    const canRespond = ['poll', 'evaluation'].includes(item.interaction);
+    const interaction = canRespond && window.studentFeedbackForm
+      ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
+    return `<article class="miu-hub-card miu-hub-announcement" id="post-${escapeHtml(item.id)}">
+      <div class="miu-hub-card-body">
+        ${publisherLine(publisher, [label, stamp].filter(Boolean).join(' · '))}
+        <h3>${escapeHtml(item.title || label)}</h3>
+        ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
+        ${media ? `<div class="miu-hub-announcement-media">${media}</div>` : ''}
+        ${interaction}
+      </div>
+    </article>`;
+  }
+
+  function card(item) {
+    const publisher = publisherOf(item);
+    return item.type === 'event' ? renderEvent(item, publisher) : renderAnnouncement(item, publisher);
+  }
+
+  function focusLinkedPost() {
+    const hash = location.hash;
+    if (hash === focusedHash || !/^#post-\d+$/.test(hash)) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!list.contains(target)) return;
+    focusedHash = hash;
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'start' });
+  }
+
+  async function load({ reset = false, quiet = false } = {}) {
     if (loading && !reset) return;
-    const id = ++loadId; loading = true;
-    if (reset) { page = 1; items = []; list.innerHTML = ''; status.hidden = false; status.textContent = 'Loading official updates…'; }
+
+    const id = ++loadId;
+    const page = reset ? 1 : nextPage;
+    loading = true;
     more.disabled = true;
+    list.setAttribute('aria-busy', 'true');
+    if (reset && !quiet) {
+      items = [];
+      nextPage = 1;
+      list.replaceChildren();
+      status.hidden = false;
+      status.textContent = 'Loading official updates…';
+      more.hidden = true;
+    }
+
     try {
-      const response = await fetch(`/api/miu-hub?page=${page}${type ? `&type=${type}` : ''}`, { cache: 'no-cache' });
+      const query = new URLSearchParams({ page });
+      if (type) query.set('type', type);
+      if (searchTerm) query.set('q', searchTerm);
+      const response = await fetch(`/api/miu-hub?${query}`, { cache: 'no-cache', siteStartupNonBlocking: quiet });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || 'MIU Hub could not be loaded.');
+      if (!response.ok || !Array.isArray(data.items)) throw new Error(data.message || 'MIU Hub could not be loaded. Please try again.');
       if (id !== loadId) return;
-      items = items.concat(data.items || []);
-      const { totalPages = 1 } = data.pagination || {};
+      const known = new Set(reset ? [] : items.map(item => item.id));
+      const added = data.items.filter(item => !known.has(item.id));
+      if (reset) {
+        if (!quiet || JSON.stringify(items) !== JSON.stringify(added)) list.innerHTML = added.map(card).join('');
+        items = added;
+      } else {
+        items.push(...added);
+        list.insertAdjacentHTML('beforeend', added.map(card).join(''));
+      }
+      const actualPage = data.pagination?.page || page;
+      nextPage = actualPage + 1;
+      more.textContent = 'Show more';
+      more.hidden = actualPage >= (data.pagination?.totalPages || 1);
       status.hidden = items.length > 0;
-      status.textContent = items.length ? '' : type === 'event' ? 'No official events yet.' : type === 'announcement' ? 'No official announcements yet.' : 'No official MIU or faculty updates yet.';
-      more.hidden = page >= totalPages; page += 1;
-      render();
+      status.textContent = searchTerm ? 'No official updates match your search.' : ({
+        event: 'No official events have been published yet.',
+        announcement: 'No official announcements have been published yet.'
+      }[type] || 'No official university updates have been published yet.');
+      focusLinkedPost();
     } catch (error) {
-      if (id !== loadId) return;
-      status.hidden = false; status.textContent = error.message;
-    } finally { if (id === loadId) { loading = false; more.disabled = false; } }
+      if (id !== loadId || quiet) return;
+      status.hidden = false;
+      status.textContent = error.message;
+      more.textContent = 'Try again';
+      more.hidden = false;
+    } finally {
+      if (id === loadId) {
+        loading = false;
+        more.disabled = false;
+        list.setAttribute('aria-busy', 'false');
+      }
+    }
   }
 
-  document.querySelectorAll('[data-hub-filter]').forEach((button) => button.addEventListener('click', () => {
+  list.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-hub-event]');
+    if (!button) return;
+    const item = items.find(entry => String(entry.id) === button.dataset.hubEvent);
+    if (!item) return;
+    const publisher = publisherOf(item);
+    const errorStatus = button.parentElement.querySelector('[data-hub-event-error]');
+    errorStatus.hidden = true;
+    button.disabled = true;
+    try {
+      await window.openEventModal({ ...item, clubId: 0, clubName: publisher.name, clubImage: publisher.image,
+        eventIndex: item.id, university: true, universityContentId: item.id });
+    } catch (error) {
+      errorStatus.textContent = error.message;
+      errorStatus.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  filters.forEach(button => button.addEventListener('click', () => {
     type = button.dataset.hubFilter;
-    document.querySelectorAll('[data-hub-filter]').forEach((other) => { const on = other === button; other.classList.toggle('is-active', on); other.setAttribute('aria-pressed', String(on)); });
-    void load(true);
+    filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
+    void load({ reset: true });
   }));
-  more.addEventListener('click', () => void load(false));
-  void load(true);
-  window.siteStartup?.watch?.(() => load(true));
+  search?.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      const nextTerm = search.value.trim();
+      if (nextTerm === searchTerm) return;
+      searchTerm = nextTerm;
+      void load({ reset: true });
+    }, 250);
+  });
+  more.addEventListener('click', () => { void load(); });
+  window.addEventListener('hashchange', focusLinkedPost);
+  void load({ reset: true });
+  window.siteStartup?.watch?.(() => {
+    if (loading || nextPage > 2 || list.contains(document.activeElement)) return;
+    return load({ reset: true, quiet: true });
+  });
 })();

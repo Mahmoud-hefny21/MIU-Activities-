@@ -3,7 +3,7 @@
 const collections = new Set(['events', 'posts', 'sponsors', 'booths']);
 const fields = new Set(['image', 'sponsorLogo']);
 const publicFields = 'id sortOrder name committee category tagline image imagePublicId imageFit status applicationCycleStartedAt pinned seats members committeeAvailability description requirements applicationIntro applicationFields events posts sponsors booths memberRoster.email profile';
-const publicContentFields = 'requestId contentType title date time location description image createdAt publishedAt registrationEnabled attendanceEnabled attendanceAudience author text type category kind sponsorName sponsorCompany sponsorDescription sponsorLogo boothName boothDescription boothLocation boothOpenDate boothCloseDate interaction question options'.split(' ');
+const publicContentFields = 'requestId contentType title date time location description image images createdAt publishedAt registrationEnabled attendanceEnabled attendanceAudience author text type category kind sponsorName sponsorCompany sponsorDescription sponsorLogo boothName boothDescription boothLocation boothOpenDate boothCloseDate interaction question options'.split(' ');
 function sanitizePublicClub(record) {
   const { memberRoster, archivedAt, interviewForms, questionHistory, officers, profile, ...result } = record;
   // Clubs have no application seat limit; older records still hold seed seat numbers, which
@@ -15,6 +15,11 @@ function sanitizePublicClub(record) {
   for (const collection of collections) if (Array.isArray(result[collection])) result[collection] = result[collection].map(item => {
     if (!item || typeof item !== 'object') return item;
     const publicItem = Object.fromEntries(publicContentFields.filter(key => Object.hasOwn(item, key)).map(key => [key, item[key]]));
+    if (Array.isArray(item.images)) {
+      publicItem.images = item.images.filter(image => typeof image === 'string' && /^(?:https:\/\/|\/assets\/)[^\s<>"']{1,2035}$/i.test(image)).slice(0, 12);
+    } else {
+      delete publicItem.images;
+    }
     // Whether the server accepts registrations right now (closed once the event has started or passed).
     if (collection === 'events') publicItem.registrationOpen = item.registrationEnabled !== false && !require('./student-event-registration').eventRules(item);
     // When the event ends (HH:MM, empty when not set), so lists can drop it once it is over.

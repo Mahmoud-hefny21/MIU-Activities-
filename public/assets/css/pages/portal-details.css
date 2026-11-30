@@ -1,0 +1,377 @@
+.portal-heading,
+.club-profile-banner {
+  --portal-wash: #fff4f3;
+  --portal-wash-rgb: 255 244 243;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--miu-radius-card);
+  background: var(--portal-wash);
+  box-shadow: var(--miu-card-shadow);
+}
+
+:root[data-theme="dark"] :is(.portal-heading, .club-profile-banner) {
+  --portal-wash: #271a22;
+  --portal-wash-rgb: 39 26 34;
+}
+
+.portal-heading::before,
+.club-profile-banner::before {
+  position: absolute;
+  z-index: -1;
+  top: -65%;
+  right: -6%;
+  width: clamp(160px, 38%, 460px);
+  aspect-ratio: 1;
+  border: clamp(10px, 2.1vw, 25px) solid #a91d30;
+  border-radius: 50%;
+  content: "";
+  opacity: .45;
+  mask-image: linear-gradient(#000 18%, transparent 75%);
+}
+
+.portal-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: clamp(78px, 10vw, 128px);
+  margin-bottom: 12px;
+  padding: 14px clamp(12px, 3vw, 30px);
+}
+
+.portal-heading :is(h1, h2) {
+  margin: 0;
+  color: var(--text-main);
+  font-size: clamp(1.42rem, 3.25vw, 2.5rem);
+  font-weight: 830;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+
+.portal-heading p {
+  max-width: 48ch;
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: clamp(.76rem, 1.5vw, .91rem);
+  line-height: 1.35;
+}
+
+.portal-back {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-panel);
+  box-shadow: var(--miu-card-shadow);
+  color: var(--text-main);
+  text-decoration: none;
+  font: 700 1.23rem/1 Inter, sans-serif;
+  cursor: pointer;
+}
+
+.portal-back:hover, .portal-back:focus-visible { border-color: var(--border-focus); }
+body .portal-heading a.portal-back.page-back-control { display: grid !important; min-height: 0 !important; padding: 0 !important; }
+body.has-bottom-bar .portal-heading a.portal-back.page-back-control { display: grid !important; }
+body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !important; }
+.portal-hub-heading {
+  background: linear-gradient(90deg, var(--portal-wash) 30%, rgb(var(--portal-wash-rgb) / .88) 55%, rgb(var(--portal-wash-rgb) / .22)),
+    url("/assets/img/brand/miu-campus.webp") right 57% / cover;
+}
+.portal-hub-search { max-width: 580px; margin-bottom: 13px; }
+.miu-hub-toolbar .miu-hub-filters button, .miu-listing-nav .miu-intro-link { box-shadow: var(--shadow-sm); }
+.miu-hub-event .miu-hub-cover { border-bottom: 1px solid var(--border-color); }
+.miu-hub-event .miu-hub-cover-campus { background-position: center 60%; }
+
+.miu-events-listing .events-timeline {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 10px;
+}
+
+.miu-events-listing .miu-event-card {
+  --event-wash: #fff7f6;
+  --event-wash-rgb: 255 247 246;
+  position: relative;
+  display: block;
+  isolation: isolate;
+  min-height: 122px;
+  background: var(--event-wash);
+}
+
+:root[data-theme="dark"] .miu-events-listing .miu-event-card {
+  --event-wash: #271b24;
+  --event-wash-rgb: 39 27 36;
+}
+
+.miu-events-listing .miu-event-card.is-spotlight {
+  --event-wash: #791929;
+  --event-wash-rgb: 121 25 41;
+  color: #fff;
+}
+
+.miu-events-listing .miu-event-cover {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 52%;
+  height: 100%;
+  background: linear-gradient(95deg, var(--event-wash), rgb(var(--event-wash-rgb) / .36)), var(--bg-soft);
+}
+
+.miu-events-listing .miu-event-cover.has-photo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--event-wash) 4%, rgb(var(--event-wash-rgb) / .84) 24%, rgb(var(--event-wash-rgb) / .15) 80%);
+  content: "";
+}
+
+.miu-events-listing .miu-event-cover img { width: 82px; max-width: 60%; height: 70%; margin-left: auto; margin-right: 12px; }
+.miu-events-listing .miu-event-cover.has-photo img { width: 100%; max-width: none; height: 100%; margin: 0; }
+.miu-events-listing .miu-event-card-body { align-items: center; min-height: 122px; padding: 10px; }
+.miu-events-listing .miu-event-card-body .miu-slide-date { align-self: start; justify-content: center; min-width: 48px; min-height: 65px; }
+.miu-events-listing .miu-event-card-copy { max-width: 69%; gap: 3px; }
+.miu-events-listing .miu-event-card-title { font-size: clamp(.89rem, 1.7vw, 1.12rem); }
+.miu-events-listing .miu-event-card .event-timeline-location { margin: 0; line-height: 1.2; }
+.miu-events-listing .miu-event-card-cta { padding: 6px 10px; }
+.miu-events-listing .miu-event-card.is-spotlight :is(.miu-event-card-title, .miu-event-card-meta, .event-timeline-location) { color: #fff; text-shadow: 0 1px 5px #48131e; }
+.miu-events-listing .miu-event-card.is-spotlight .miu-event-card-cta { background: #fff4f3; color: #791929; }
+
+.portal-date {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-width: 49px;
+  min-height: 56px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--miu-grad);
+  color: #fff;
+  font-size: .65rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.portal-date strong { color: inherit; font-size: 1.38rem; font-weight: 850; }
+.portal-date[hidden] { display: none; }
+
+body.dedicated-event-body { background: var(--bg-main) !important; }
+.dedicated-event-page .event-back-link { margin-bottom: 10px; }
+.dedicated-event-page .event-page-content {
+  max-width: none;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: var(--miu-card-shadow);
+}
+.dedicated-event-page .event-page-image {
+  align-self: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 275px;
+  max-height: 510px;
+  border-radius: 0;
+  background: var(--bg-soft);
+}
+.dedicated-event-page .event-page-image.university-brand-image { padding: clamp(20px, 5vw, 60px); object-fit: contain; }
+.dedicated-event-page .event-page-copy { min-width: 0; padding: clamp(15px, 3vw, 27px); }
+.portal-event-heading { display: flex; align-items: center; gap: 11px; }
+.portal-event-heading > div { min-width: 0; }
+.portal-event-heading h1 { font-size: clamp(1.35rem, 3.2vw, 2.45rem); font-weight: 830; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.portal-event-heading .event-detail-club { display: inline-block; margin-top: 4px; color: var(--text-muted); }
+.dedicated-event-page .event-detail-meta { margin: 12px 0; }
+.portal-event-about { margin: 12px 0; padding-top: 11px; border-top: 1px solid var(--border-color); }
+.portal-event-about h2 { margin: 0; color: var(--text-main); font-size: .98rem; }
+.portal-event-about p { margin: 4px 0 0; }
+.dedicated-event-page .event-page-content > :nth-child(n + 3) { grid-column: 1 / -1; }
+.event-modal .portal-event-page-link { display: inline-flex; margin-top: 8px; font-size: .82rem; font-weight: 750; }
+.event-modal .portal-event-page-link[hidden] { display: none; }
+.event-modal .event-modal-panel { background: var(--bg-panel); color: var(--text-main); }
+
+#clubDetail.club-detail-card {
+  max-width: 1190px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.club-profile-banner {
+  min-height: 203px;
+  margin-bottom: 12px;
+  padding: 13px clamp(15px, 3vw, 31px) 22px;
+}
+.club-profile-banner::before { z-index: -2; }
+.club-profile-banner::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, var(--portal-wash) 18%, rgb(var(--portal-wash-rgb) / .93) 38%, rgb(var(--portal-wash-rgb) / .48) 68%, transparent 100%);
+  content: "";
+}
+.club-profile-cover {
+  position: absolute;
+  z-index: -3;
+  inset: 0 0 0 auto;
+  width: 72%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 47%;
+}
+.club-profile-banner .club-profile-back { color: var(--text-main); text-decoration: none; }
+#clubDetail .club-profile-banner .club-detail-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px clamp(12px, 2.7vw, 25px);
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0;
+}
+#clubDetail .detail-logo-frame {
+  grid-row: span 2;
+  width: clamp(85px, 12vw, 138px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 3px solid var(--bg-panel);
+  border-radius: 19px;
+  box-shadow: var(--miu-card-shadow);
+}
+#clubDetail .detail-title { margin: 0; color: var(--text-main); font-size: clamp(1.48rem, 4vw, 2.5rem); line-height: 1.04; letter-spacing: -.045em; }
+#clubDetail .detail-hero-copy { display: grid; align-content: start; gap: 4px; }
+#clubDetail .detail-chip-row .detail-meta { flex-basis: auto; }
+#clubDetail .detail-tagline { max-width: 56ch; font-size: .9rem; }
+#clubDetail .club-detail-actions { grid-column: 2; margin: 0 !important; gap: 8px; }
+#clubDetail .club-detail-actions > * { min-height: 40px; min-width: 0; padding-inline: 14px; }
+#clubDetail .club-detail-actions .detail-label-extra { font-size: inherit; }
+
+.club-profile-overview, .club-profile-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.club-profile-overview,
+#clubDetail .detail-content-section {
+  padding: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--miu-radius-card);
+  background: var(--bg-panel);
+  box-shadow: var(--miu-card-shadow);
+}
+.club-profile-overview { align-items: start; margin-bottom: 12px; }
+#clubDetail .detail-section { margin: 0 !important; }
+#clubDetail .detail-info, #clubDetail .detail-requirements { margin: 0; }
+#clubDetail .detail-requirements { grid-column: 1 / -1; }
+#clubDetail .detail-description { margin-top: 6px; color: var(--text-main); font-size: .85rem; line-height: 1.5; }
+#clubDetail :is(.detail-section, .detail-requirements) h3 {
+  margin: 0;
+  padding-left: 8px;
+  border-left: 4px solid var(--miu-burgundy);
+  color: var(--text-main);
+  font-size: clamp(.97rem, 1.8vw, 1.19rem);
+  font-weight: 820;
+  line-height: 1.2;
+  letter-spacing: -.022em;
+}
+#clubDetail .detail-stats { align-self: stretch; }
+#clubDetail .detail-box svg, .portal-profile-actions svg, .portal-avatar svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  color: var(--primary-700);
+}
+#clubDetail .detail-section-heading { margin-bottom: 9px; }
+#clubDetail .detail-content-section.is-empty { grid-column: 1 / -1; }
+#clubDetail .detail-club-cards { grid-auto-columns: minmax(205px, calc((100% - 9px) / 2)); gap: 9px; }
+#clubDetail .club-content-card { min-width: 0; border-radius: 13px !important; }
+#clubDetail .club-content-card .club-name { white-space: normal; overflow-wrap: anywhere; }
+#clubDetail .club-content-card .content-type-badge { display: none; }
+#clubDetail .club-content-card .event-info-btn { width: auto !important; min-height: 34px !important; margin-top: 2px; padding: 4px 11px !important; border: 1px solid var(--border-color) !important; background: var(--bg-panel) !important; color: var(--primary-700) !important; font-size: .75rem; }
+#clubDetail .club-content-card .event-info-btn::after { content: none; }
+#clubDetail [data-club-content-type="event"] .club-content-card { position: relative; display: flex !important; flex-direction: row; align-items: start; gap: 8px; isolation: isolate; min-height: 125px; padding: 9px; overflow: hidden; }
+#clubDetail [data-club-content-type="event"] .club-content-card.has-photo { background: #791929 !important; }
+#clubDetail [data-club-content-type="event"] .club-image-wrap { position: absolute; z-index: -1; inset: 0; width: 100% !important; height: 100% !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+#clubDetail [data-club-content-type="event"] .club-image-wrap::after { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(95deg, #791929 15%, rgb(121 25 41 / .91) 37%, rgb(55 13 24 / .58) 70%, rgb(55 13 24 / .22)); content: ""; }
+#clubDetail [data-club-content-type="event"] .club-content-card:not(.has-photo) .club-image-wrap { display: none; }
+#clubDetail [data-club-content-type="event"] .club-content-card .club-image { width: 100%; height: 100%; border: 0; border-radius: 0; object-fit: cover; }
+#clubDetail [data-club-content-type="event"] .club-card-content { display: grid; align-content: start; gap: 4px; padding: 0; }
+#clubDetail [data-club-content-type="event"] .has-photo :is(.club-name, .club-content-when, .club-content-where) { color: #fff; }
+#clubDetail [data-club-content-type="event"] .club-content-when { font-size: .68rem; }
+#clubDetail [data-club-content-type="feed"] .club-content-card { display: flex !important; flex-direction: column; gap: 3px; padding: 8px; }
+#clubDetail [data-club-content-type="feed"] .club-image-wrap { width: 100% !important; height: 111px !important; flex: 0 0 111px !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 9px !important; background: var(--bg-soft); box-shadow: none !important; }
+#clubDetail [data-club-content-type="feed"] .club-image { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }
+#clubDetail [data-club-content-type="feed"] .club-card-content { width: 100%; padding: 3px !important; }
+.portal-club-publisher { display: flex; align-items: center; gap: 7px; min-width: 0; margin-bottom: 3px; color: var(--text-main); font-size: .75rem; }
+.portal-club-publisher img { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: var(--bg-soft); object-fit: contain; }
+.portal-club-publisher div { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.portal-club-publisher span { color: var(--text-muted); font-size: .66rem; }
+.portal-club-post-copy { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 4px 0; color: var(--text-muted); font-size: .77rem; line-height: 1.4; }
+
+#myFormsView .my-forms-panel:has(.portal-profile:not([hidden])) > .admin-header { display: none; }
+.portal-profile { max-width: 780px; margin-inline: auto; }
+.portal-profile .portal-heading { min-height: 88px; }
+.portal-profile .portal-heading #studentProfileTitle { padding-left: 0; border-left: 0; }
+.portal-profile .portal-heading #studentProfileTitle::before { content: none; }
+.portal-profile #studentProfileSignIn[hidden] { display: none !important; }
+.portal-profile-identity { display: grid; justify-items: center; gap: 3px; padding: 6px 0 15px; text-align: center; }
+.portal-profile-identity h3 { margin: 3px 0 0; color: var(--text-main); font-size: clamp(1.1rem, 3vw, 1.36rem); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.portal-profile-identity p { margin: 0; color: var(--text-muted); font-size: .85rem; }
+.portal-profile .admin-feedback:empty { display: none; }
+.portal-avatar { position: relative; display: grid; width: 80px; height: 80px; place-items: center; border: 3px solid var(--bg-panel); border-radius: 50%; background: var(--miu-grad); box-shadow: var(--miu-card-shadow); color: #fff; font-size: 2rem; font-weight: 800; }
+.portal-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.portal-avatar button { position: absolute; right: -8px; bottom: -3px; display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-panel); color: var(--primary-700); cursor: pointer; }
+.portal-avatar svg { width: 16px; height: 16px; }
+.portal-profile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+.portal-profile-stats button, .portal-profile-actions button {
+  border: 1px solid var(--border-color);
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+.portal-profile-stats button { display: grid; justify-items: center; align-content: center; min-height: 62px; padding: 6px 4px; border-radius: 12px; font-size: .72rem; line-height: 1.23; }
+.portal-profile-stats strong { font-size: 1.3rem; font-weight: 840; }
+.portal-profile-actions { display: grid; overflow: hidden; border: 1px solid var(--border-color); border-radius: 15px; box-shadow: var(--miu-card-shadow); }
+.portal-profile-actions button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 8px 12px; border: 0; font-size: .87rem; font-weight: 720; text-align: left; }
+.portal-profile-actions button + button { border-top: 1px solid var(--border-color); }
+.portal-profile-actions button > span { margin-left: auto; color: var(--primary-700); font-size: 1.3rem; }
+.portal-profile-actions button:hover, .portal-profile-stats button:hover { background: var(--bg-strong); }
+.portal-profile-editor { width: min(440px, calc(100% - 30px)); max-height: 90dvh; padding: 20px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }
+.portal-profile-editor::backdrop { background: #160c15a8; }
+.portal-profile-editor h3 { margin: 0 0 12px; }
+.portal-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
+body:has(#clubView.active, #myFormsView.active .portal-profile:not([hidden])) .quiz-launcher-bubble { display: none; }
+
+@media (max-width: 760px) {
+  .dedicated-event-page:has(#eventPageContent:not([hidden])) { position: relative; }
+  .dedicated-event-page:has(#eventPageContent:not([hidden])) #eventBackLink { position: absolute; z-index: 1; inset: 31px auto auto 26px; }
+  .dedicated-event-page .event-page-content { grid-template-columns: minmax(0, 1fr); }
+  .dedicated-event-page .event-page-image { height: clamp(145px, 51vw, 278px); min-height: 0; }
+  .dedicated-event-page #regForm { max-width: none; }
+  .club-profile-overview, .club-profile-content { grid-template-columns: minmax(0, 1fr); }
+  .club-profile-banner { min-height: 0; padding: 11px 12px 13px; }
+  .club-profile-banner::after { background: linear-gradient(0deg, var(--portal-wash) 14%, rgb(var(--portal-wash-rgb) / .89) 47%, rgb(var(--portal-wash-rgb) / .3) 90%), linear-gradient(90deg, var(--portal-wash), transparent 74%); }
+  .club-profile-banner::before { top: -15%; }
+  .club-profile-cover { width: 100%; }
+  #clubDetail .detail-logo-frame { grid-row: auto; width: clamp(58px, 17vw, 86px); border-radius: 13px; }
+  #clubDetail .club-detail-actions { grid-column: 1 / -1; margin-top: 4px !important; }
+  #clubDetail .club-detail-actions > * { padding-inline: 9px !important; }
+  #clubDetail .detail-tagline { font-size: .79rem; }
+  #clubDetail [data-club-content-type="event"] .detail-club-cards { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+  #clubDetail [data-club-content-type="event"] .club-content-card { min-height: 93px; max-width: none; }
+}
+
+@media (max-width: 460px) {
+  .portal-heading .portal-back { flex-basis: 34px; width: 34px; height: 34px; }
+  .miu-events-listing .miu-event-card-copy { max-width: min(72%, calc(100% - 56px)); }
+  .miu-events-listing .miu-event-cover { width: 59%; }
+  .miu-events-listing .miu-event-cover.has-photo::after { background: linear-gradient(90deg, var(--event-wash) 3%, rgb(var(--event-wash-rgb) / .87) 28%, rgb(var(--event-wash-rgb) / .2)); }
+  #clubDetail [data-club-content-type="feed"] .detail-club-cards { grid-auto-columns: minmax(195px, 84%); }
+}
