@@ -1932,7 +1932,7 @@ footer.site-footer .footer-bottom { border-top-color: rgba(255, 255, 255, .1) !i
 :root[data-theme="dark"] .miu-ref-sponsor-cta { background: rgba(180, 42, 58, .2); color: #ffadb5; border-color: rgba(255, 173, 181, .2); }
 
 /* Booths Page (Reference Image 7 bottom-right: club header + live status pill + schedule + preview banner + pill CTA) */
-#boothsList.miu-ref-booths-grid {
+:is(#boothsList, #sponsorsList).miu-ref-booths-grid {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
   gap: 18px !important;
@@ -3791,24 +3791,24 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline,
 }
 
 /* Booths page: smaller, compact cards (short image strip) */
-#boothsList.miu-ref-booths-grid {
+:is(#boothsList, #sponsorsList).miu-ref-booths-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)) !important;
   gap: 14px !important;
 }
-#boothsList .miu-ref-booth-card { gap: 8px; padding: 12px 12px 14px; border-radius: 16px; }
-#boothsList .miu-ref-booth-club img { width: 30px; height: 30px; }
-#boothsList .miu-ref-booth-club span { font-size: .78rem; }
-#boothsList .miu-ref-booth-status { padding: 3px 9px; font-size: .66rem; }
-#boothsList .miu-ref-booth-title { font-size: .95rem; }
-#boothsList .miu-ref-booth-row { font-size: .76rem; }
-#boothsList .miu-ref-booth-visual {
+:is(#boothsList, #sponsorsList) .miu-ref-booth-card { gap: 8px; padding: 12px 12px 14px; border-radius: 16px; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-club img { width: 30px; height: 30px; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-club span { font-size: .78rem; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-status { padding: 3px 9px; font-size: .66rem; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-title { font-size: .95rem; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-row { font-size: .76rem; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-visual {
   flex: 0 0 auto;
   height: 120px;
   aspect-ratio: auto;
   border-radius: 12px;
 }
-#boothsList .miu-ref-booth-visual img { height: 100%; object-fit: cover; }
-#boothsList .miu-ref-booth-cta { margin-top: -18px; padding: 6px 14px; font-size: .74rem; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-visual img { height: 100%; object-fit: cover; }
+:is(#boothsList, #sponsorsList) .miu-ref-booth-cta { margin-top: -18px; padding: 6px 14px; font-size: .74rem; }
 
 /* ==========================================================================
    Sponsors page (reference design): round logo, coloured tag, short description,
@@ -4773,7 +4773,6 @@ html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher { dis
 
 /* 37. Sponsors page (2026-12-01): MIU Hub width, lighter cards, 2-up on phones */
 @media (min-width: 741px) { html body .app-container.miu-sponsors-page { max-width: 100% !important; padding-inline: clamp(32px, 6vw, 112px) !important; } }
-html body #sponsorsList { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) !important; gap: 16px !important; }
 html body #sponsorsList .miu-ref-sponsor-card { display: flex !important; flex-direction: column; padding: 16px !important; border-radius: 20px !important; }
 html body #sponsorsList .miu-ref-sponsor-logo { width: 60px !important; height: 60px !important; padding: 4px; background: #fff; object-fit: contain; }
 html body #sponsorsList .miu-ref-sponsor-body { flex: 1; }
@@ -4782,7 +4781,6 @@ html body #sponsorsList .miu-ref-sponsor-cta { margin-top: auto !important; min-
 html body #sponsorsList .miu-ref-sponsor-card:hover .miu-ref-sponsor-cta { background: linear-gradient(135deg, #a8202f, #7d1426) !important; color: #fff !important; filter: none; }
 :root[data-theme="dark"] body #sponsorsList .miu-ref-sponsor-cta { background: rgba(180,42,58,.22) !important; color: #ffd6dc !important; }
 @media (max-width: 640px) {
-  html body #sponsorsList { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
   html body #sponsorsList .miu-ref-sponsor-card { padding: 12px !important; border-radius: 16px !important; }
   html body #sponsorsList .miu-ref-sponsor-logo { width: 46px !important; height: 46px !important; }
   html body #sponsorsList .miu-ref-sponsor-badge { font-size: .62rem !important; padding: 2px 7px !important; }
@@ -4796,7 +4794,6 @@ html body #sponsorsList .miu-ref-sponsor-card:hover .miu-ref-sponsor-cta { backg
 html body main.miu-sponsors-page .miu-ref-sponsor-logo { flex: none !important; width: 60px !important; height: 60px !important; aspect-ratio: 1 !important; padding: 5px !important; box-sizing: border-box; overflow: hidden; border-radius: 50% !important; background: #fff !important; }
 html body main.miu-sponsors-page .miu-ref-sponsor-logo img { width: 100% !important; height: 100% !important; object-fit: contain !important; border-radius: 50% !important; }
 @media (max-width: 640px) {
-  html body main.miu-sponsors-page #sponsorsList.miu-ref-sponsors-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
   html body main.miu-sponsors-page #sponsorsList .miu-ref-sponsor-card { min-width: 0; padding: 12px !important; }
   html body main.miu-sponsors-page .miu-ref-sponsor-logo { width: 46px !important; height: 46px !important; padding: 3px !important; }
   html body main.miu-sponsors-page .miu-ref-pills { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
@@ -4947,3 +4944,4 @@ html body .nav-profile-dropdown #headerStudentSignoutBtn::before { background-co
 :root[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-current="page"] { background: rgba(180,42,58,.18) !important; color: #ffd6dc !important; }
 :root[data-theme="dark"] body .nav-profile-dropdown :is(.nav-profile-dashboard-choices, #headerStudentSignoutBtn) { border-color: rgba(255,255,255,.1) !important; }
 :root[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn { color: #ff8f9c !important; }
+#sponsorsList .miu-ref-booth-row { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; }

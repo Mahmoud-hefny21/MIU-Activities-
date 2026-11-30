@@ -38,23 +38,28 @@
       const title = sponsor.title || sponsor.sponsorName || 'Sponsor';
       const desc = sponsorDescription(sponsor) || sponsor.sponsorCompany || `Supporting ${sponsor.clubName || 'MIU student activities'}.`;
       const company = String(sponsor.sponsorCompany || '').trim();
+      const clubImg = (window.miuImage || String)(sponsor.clubImage || '/assets/img/brand/miu-logo.webp', 160);
+      const icon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">${path}</svg>`;
+      // Same card as the Booths page so the whole site reads as one design.
       return `
-      <button type="button" class="miu-ref-sponsor-card sponsor-timeline-item" data-club="${sponsor.clubId}" data-idx="${sponsor.index}" aria-haspopup="dialog">
-        <span class="miu-ref-sponsor-top">
-          <span class="miu-ref-sponsor-logo">
-            <img src="${escapeHtml((window.miuImage || String)(logo, 240))}" alt="" loading="lazy" decoding="async" />
+      <button type="button" class="miu-ref-booth-card sponsor-timeline-item" data-club="${sponsor.clubId}" data-idx="${sponsor.index}" aria-haspopup="dialog">
+        <span class="miu-ref-booth-top">
+          <span class="miu-ref-booth-club">
+            <img src="${escapeHtml(clubImg)}" alt="" loading="lazy" decoding="async" />
+            <span>${escapeHtml(sponsor.clubName || 'MIU Club')}</span>
           </span>
-          <span class="miu-ref-sponsor-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 11H5L3 7Z"/></svg>Sponsor</span>
+          <span class="miu-ref-booth-status is-scheduled">Sponsor</span>
         </span>
-        <span class="miu-ref-sponsor-body">
-          <strong class="miu-ref-sponsor-title">${escapeHtml(title)}</strong>
-          <span class="miu-ref-sponsor-desc">${escapeHtml(desc)}</span>
+        <span class="miu-ref-booth-info">
+          <strong class="miu-ref-booth-title">${escapeHtml(title)}</strong>
+          ${company ? `<span class="miu-ref-booth-row">${icon('<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18"/>')}${escapeHtml(company)}</span>` : ''}
+          ${desc && desc.trim().toLowerCase() !== company.toLowerCase() ? `<span class="miu-ref-booth-row">${icon('<path d="M4 6h16M4 12h16M4 18h10"/>')}${escapeHtml(desc)}</span>` : ''}
         </span>
-        <span class="miu-ref-sponsor-meta">
-          ${company ? `<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18"/></svg>${escapeHtml(company)}</span>` : ''}
-          ${sponsor.clubName ? `<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>${escapeHtml(sponsor.clubName)}</span>` : ''}
+        <span class="miu-ref-booth-visual is-logo">
+          <img src="${escapeHtml((window.miuImage || String)(logo, 900))}" alt="" loading="lazy" decoding="async" />
+          <span class="miu-ref-booth-visual-label">${escapeHtml(title)}</span>
         </span>
-        <span class="miu-ref-sponsor-cta">View Details <span aria-hidden="true">→</span></span>
+        <span class="miu-ref-booth-cta">View sponsor details <span aria-hidden="true">→</span></span>
       </button>`;
     }).join('');
     listEl.querySelectorAll('.sponsor-timeline-item').forEach((tile) => {
