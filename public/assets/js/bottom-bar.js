@@ -147,6 +147,11 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
           entries.push(el);
         }
         // Drop headings that ended up with no items under them.
+        // The header menu is hidden next to the bottom bar, so the site's pages are listed here too.
+        const siteHeading = document.createElement('span'); siteHeading.className = 'bottom-bar-menu-heading'; siteHeading.textContent = 'Website';
+        const home = document.createElement('a'); home.className = 'bottom-bar-menu-item'; home.setAttribute('role', 'menuitem'); home.href = '/';
+        home.innerHTML = `${svg('home')}<span>Home</span>`;
+        entries.push(siteHeading, home, ...siteMenuEntries());
         siteMenu.replaceChildren(...entries.filter((el, i) => !el.matches('.bottom-bar-menu-heading') || (entries[i + 1] && !entries[i + 1].matches('.bottom-bar-menu-heading'))));
         if (!siteMenu.isConnected) document.body.append(siteMenu);
         siteMenu.hidden = false; event.currentTarget.setAttribute('aria-expanded', 'true'); event.currentTarget.dataset.siteMenu = ''; announceMenuOpen();
