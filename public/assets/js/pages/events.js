@@ -1,6 +1,6 @@
 // Events page logic (public/pages/events.html)
-// Top: "Upcoming Events" (the next four events as tall cards, the first one featured).
-// Below: "All Events" (compact cards with a sort menu); the page buttons stay under this list.
+// Top: "Upcoming Events" (the next three events, home-page card style, the first one featured).
+// Below: "All Events" (MIU Hub card style with a sort menu); the page buttons stay under this list.
 (function () {
   const listEl = document.getElementById('eventsList');
   const upcomingEl = document.getElementById('upcomingEventsGrid');
@@ -69,43 +69,59 @@
     });
   }
 
+  // Upcoming Events: same card as "What's Happening at MIU?" on the home page.
   function upcomingCard({ event, index }, position) {
-    const photo = eventPhoto(event);
     const time = timeOf(event);
+    const logo = image(event.clubImage || '/assets/img/pics/logo.svg.png', 200);
+    const meta = [event.location, time].filter(Boolean).join(' · ');
     const membersOnly = event.registrationEnabled !== false && event.attendanceAudience === 'members';
     return `
-      <article class="miu-up-card" data-event-card="${index}">
-        <div class="miu-up-media${photo ? ' has-photo' : ''}">
-          <img src="${escapeHtml(image(photo || event.clubImage || '/assets/img/brand/miu-logo.webp', 640))}" alt="" loading="lazy" decoding="async" />
-          ${dateBadge(event, 'miu-up-date')}
-          ${position === 0 ? '<span class="miu-up-featured">Featured</span>' : ''}
-        </div>
-        <div class="miu-up-body">
+      <article class="ev-feat-card" data-event-card="${index}">
+        ${dateBadge(event, 'ev-feat-date')}
+        <div class="ev-feat-copy">
+          ${position === 0 ? '<span class="ev-feat-tag">Featured</span>' : ''}
           <h3>${escapeHtml(event.title || 'Event')}</h3>
-          ${event.clubName ? `<p class="miu-up-row">${icons.org}<span>By ${escapeHtml(event.clubName)}</span></p>` : ''}
-          <p class="miu-up-row">
-            ${event.location ? `<span class="miu-up-inline">${icons.place}<span>${escapeHtml(event.location)}</span></span>` : ''}
-            ${time ? `<span class="miu-up-inline">${icons.time}<span>${escapeHtml(time)}</span></span>` : ''}
-            ${!event.location && !time ? `<span class="miu-up-inline">${icons.time}<span>${escapeHtml(formatDateForTimeline(event.date) || 'Date to be announced')}</span></span>` : ''}
-          </p>
-          ${membersOnly ? `<span class="miu-up-note">${event.university ? 'MIU club members only' : 'Club members only'}</span>` : ''}
-          <button type="button" class="miu-up-cta" data-event-open="${index}" aria-haspopup="dialog">Reserve Your Spot <span aria-hidden="true">→</span></button>
+          ${event.clubName ? `<span class="ev-feat-club">${escapeHtml(event.clubName)}</span>` : ''}
+          ${meta ? `<span class="ev-feat-meta">${escapeHtml(meta)}</span>` : ''}
+          ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : ''}
+          ${membersOnly ? `<span class="ev-pill is-members">${event.university ? 'MIU club members only' : 'Club members only'}</span>` : ''}
+          <button type="button" class="ev-feat-cta" data-event-open="${index}" aria-haspopup="dialog">View Event <span aria-hidden="true">→</span></button>
         </div>
+        <img class="ev-feat-logo" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async" />
       </article>`;
   }
 
+  // All Events: same card as the MIU Hub page (cover, details, publisher footer).
   function allCard({ event, index }) {
     const photo = eventPhoto(event);
+    const time = timeOf(event);
+    const date = parseDate(event.date);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const upcoming = date && date >= today;
+    const kind = event.university ? (event.organization?.type === 'faculty' || /faculty/i.test(event.clubName || '') ? 'Faculty Event' : 'MIU Event') : 'Club Event';
+    const when = [formatDateForTimeline(event.date) || 'Date to be announced', time].filter(Boolean).join(' · ');
+    const logo = image(event.clubImage || '/assets/img/pics/logo.svg.png', 160);
     return `
-      <button type="button" class="miu-all-card" data-event-open="${index}" aria-haspopup="dialog">
-        ${dateBadge(event, 'miu-all-date')}
-        <span class="miu-all-thumb${photo ? ' has-photo' : ''}"><img src="${escapeHtml(image(photo || event.clubImage || '/assets/img/brand/miu-logo.webp', 320))}" alt="" loading="lazy" decoding="async" /></span>
-        <span class="miu-all-copy">
-          <strong>${escapeHtml(event.title || 'Event')}</strong>
-          ${event.clubName ? `<span class="miu-up-row">${icons.org}<span>By ${escapeHtml(event.clubName)}</span></span>` : ''}
-          ${event.attendanceEnabled === true ? '<span class="miu-all-pill">Attendance taken</span>' : ''}
-        </span>
-      </button>`;
+      <article class="ev-hub-card" data-event-card="${index}">
+        <div class="ev-hub-cover${photo ? '' : ' is-campus'}">
+          ${photo ? `<img src="${escapeHtml(image(photo, 640))}" alt="" loading="lazy" decoding="async" />` : ''}
+          <span class="ev-hub-type">${kind}</span>
+          ${upcoming ? '<span class="ev-hub-upcoming">Upcoming</span>' : ''}
+        </div>
+        <div class="ev-hub-body">
+          <h3>${escapeHtml(event.title || 'Event')}</h3>
+          <div class="ev-hub-meta">
+            <p>${icons.time}<span>${escapeHtml(when)}</span></p>
+            <p>${icons.place}<span>${escapeHtml(event.location || event.clubName || 'MIU Campus')}</span></p>
+          </div>
+          <p class="ev-hub-desc">${escapeHtml(event.description || '')}</p>
+          ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : '<span class="ev-pill is-empty" aria-hidden="true"></span>'}
+          <div class="ev-hub-footer">
+            <span class="ev-hub-publisher"><img src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async" /><span><strong>${escapeHtml(event.clubName || 'Misr International University')}</strong><small>${kind}</small></span></span>
+            <button type="button" class="ev-hub-btn" data-event-open="${index}" aria-haspopup="dialog" aria-label="View ${escapeHtml(event.title || 'event')}"><span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </article>`;
   }
 
   function bindOpeners(host, events) {
@@ -132,7 +148,7 @@
     }
 
     // Upcoming cards are hidden while searching, so the results appear in one list.
-    const upcoming = searching ? [] : upcomingOf(events).slice(0, 4);
+    const upcoming = searching ? [] : upcomingOf(events).slice(0, 3);
     if (upcomingHeadEl) upcomingHeadEl.hidden = !upcoming.length;
     if (upcomingEl) {
       upcomingEl.hidden = !upcoming.length;

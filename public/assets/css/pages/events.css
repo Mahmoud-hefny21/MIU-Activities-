@@ -406,3 +406,230 @@
 :root[data-theme="dark"] .miu-events-ref .miu-all-thumb { border-color: #344760; }
 :root[data-theme="dark"] .miu-events-ref .miu-up-featured { border-color: transparent; }
 :root[data-theme="dark"] body .miu-events-ref .miu-all-pill { border-color: #d6e8d6 !important; background: #edf6eb !important; color: #285638 !important; }
+
+/* ===========================================================================
+   Upcoming Events = the home page "What is happening at MIU" cards.
+   =========================================================================== */
+.miu-events-ref .miu-up-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.ev-feat-card {
+  --club-tone: #722237;
+  --club-shadow: #341824;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 14px;
+  box-sizing: border-box;
+  min-height: 182px;
+  padding: 16px;
+  border: 1px solid rgb(143 65 82 / .42);
+  border-radius: 18px;
+  background: linear-gradient(110deg, var(--club-shadow), var(--club-tone));
+  box-shadow: var(--miu-card-shadow);
+  color: #fff7f6;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.ev-feat-card:nth-child(2) { --club-tone: #81313b; --club-shadow: #401a28; }
+.ev-feat-card:nth-child(3) { --club-tone: #864038; --club-shadow: #4a2028; }
+@media (hover: hover) { .ev-feat-card:hover { transform: translateY(-2px); box-shadow: var(--miu-card-shadow-hover); } }
+.ev-feat-date {
+  display: grid;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 58px;
+  padding: 8px 3px;
+  border: 1px solid rgb(255 255 255 / .22);
+  border-radius: 12px;
+  background: rgb(255 244 241 / .12);
+  color: #fff;
+  text-align: center;
+  line-height: 1;
+}
+.ev-feat-date > span { color: #f7e3e6; font-size: .66rem; font-weight: 700; text-transform: uppercase; }
+.ev-feat-date > strong { color: #fff; font-size: 1.5rem; font-weight: 800; }
+.ev-feat-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.ev-feat-tag { padding: 2px 8px; border: 1px solid #f2d7d8; border-radius: 999px; background: #f9edeb; color: #671f31; font-size: .62rem; font-weight: 800; }
+.ev-feat-copy h3 {
+  display: -webkit-box;
+  min-height: 2.4em;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #fff;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ev-feat-club, .ev-feat-meta {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: #f7e3e6;
+  font-size: .76rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ev-feat-club { font-weight: 700; }
+.ev-feat-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-top: 4px;
+  padding: 5px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff4f2;
+  color: #781724;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ev-feat-cta:hover { background: #fff; text-decoration: underline; }
+.ev-feat-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ev-feat-logo {
+  box-sizing: border-box;
+  width: 84px;
+  height: 84px;
+  padding: 7px;
+  border: 1px solid rgb(255 255 255 / .29);
+  border-radius: 14px;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 4px 15px rgb(28 11 18 / .21);
+}
+
+/* Shared green pill (same as RECRUITING on the home page). */
+.ev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 3px 8px;
+  border: 1px solid #d6e8d6;
+  border-radius: 999px;
+  background: #edf6eb;
+  color: #285638;
+  font-size: .66rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.ev-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ev-pill.is-members { border-color: #f2d7d8; background: #f9edeb; color: #671f31; }
+.ev-pill.is-empty { visibility: hidden; }
+
+/* ===========================================================================
+   All Events = MIU Hub cards.
+   =========================================================================== */
+.miu-events-ref #eventsList.miu-all-grid { gap: 17px !important; align-items: stretch; }
+.ev-hub-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--bg-panel);
+  box-shadow: var(--miu-card-shadow);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+@media (hover: hover) { .ev-hub-card:hover { transform: translateY(-2px); box-shadow: var(--miu-card-shadow-hover); } }
+.ev-hub-cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-soft); }
+.ev-hub-cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ev-hub-cover.is-campus {
+  background: linear-gradient(112deg, rgb(98 18 31 / .52), rgb(98 18 31 / .12)), url("/assets/img/brand/miu-campus.webp") center 57% / cover;
+}
+.ev-hub-type, .ev-hub-upcoming {
+  position: absolute;
+  top: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 750;
+}
+.ev-hub-type { left: 12px; background: rgb(255 255 255 / .94); color: var(--miu-navy, #1b2340); box-shadow: 0 4px 12px rgb(27 35 64 / .18); }
+.ev-hub-upcoming { right: 12px; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff; }
+.ev-hub-body { display: flex; flex: 1; flex-direction: column; gap: 9px; padding: 15px 16px 16px; }
+.ev-hub-body h3 {
+  display: -webkit-box;
+  min-height: 2.48em;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 820;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+.ev-hub-meta { display: grid; gap: 6px; }
+.ev-hub-meta p { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--text-muted); font-size: .8rem; line-height: 1.35; }
+.ev-hub-meta svg { flex: 0 0 15px; width: 15px; height: 15px; color: var(--miu-burgundy, #8e1b2c); }
+.ev-hub-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-hub-desc {
+  display: -webkit-box;
+  min-height: 3em;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-muted);
+  font-size: .83rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ev-hub-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+.ev-hub-publisher { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ev-hub-publisher img { flex: 0 0 32px; width: 32px; height: 32px; padding: 2px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 50%; background: #fff; object-fit: contain; }
+.ev-hub-publisher > span { display: grid; gap: 1px; min-width: 0; }
+.ev-hub-publisher strong { overflow: hidden; color: var(--text-main); font-size: .76rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.ev-hub-publisher small { color: var(--text-muted); font-size: .68rem; line-height: 1.2; }
+.ev-hub-btn {
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a8202f, #7d1426);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-primary);
+}
+.ev-hub-btn:focus-visible { outline: 3px solid rgb(155 28 44 / .35); outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .miu-events-ref .miu-up-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .miu-events-ref .miu-up-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ev-feat-card { min-height: 160px; padding: 13px; gap: 10px 12px; }
+  .ev-feat-date { width: 52px; }
+  .ev-feat-logo { width: 64px; height: 64px; }
+  .ev-feat-copy h3 { font-size: .95rem; }
+}
+
+/* Dark mode */
+:root[data-theme="dark"] .ev-hub-meta svg { color: #ff9ba6; }
+:root[data-theme="dark"] .ev-hub-publisher img { border-color: #344760; }
+.miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
+:root[data-theme="dark"] .miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
