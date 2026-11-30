@@ -120,7 +120,7 @@
           <div class="ev-card-chips">
             <span class="ev-card-chip">${calendarIcon}<span>${escapeHtml([dateText, time].filter(Boolean).join(' · '))}</span></span>
             <span class="ev-card-chip">${icons.place}<span>${escapeHtml(event.location || 'MIU Campus')}</span></span>
-            ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : ''}
+            ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : '<span class="ev-pill is-empty" aria-hidden="true">Attendance taken</span>'}
           </div>
           <div class="ev-card-footer">
             <span class="ev-card-club"><img src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async" /><span><strong>${escapeHtml(event.clubName || 'Misr International University')}</strong><small>${kind}</small></span></span>
