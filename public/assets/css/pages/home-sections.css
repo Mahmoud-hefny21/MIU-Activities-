@@ -825,3 +825,29 @@
   #homeView .miu-banner-links svg { width: 18px; height: 18px; }
 }
 :root[data-theme="dark"] #homeView .miu-banner-links a { background: rgb(23 36 56 / .94); }
+
+/* Featured Clubs: fixed card size so rotating clubs never change the layout. */
+#homeView #featuredClubsTrack .miu-featured-card {
+  box-sizing: border-box;
+  height: 182px;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+#homeView #featuredClubsTrack .miu-featured-image { width: 92px; height: 92px; }
+#homeView #featuredClubsTrack .miu-featured-copy { min-width: 0; }
+#homeView #featuredClubsTrack .miu-featured-copy strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+#homeView #featuredClubsTrack .miu-featured-copy > span { min-height: 2.7em; }
+@media (min-width: 741px) and (max-width: 960px) {
+  #homeView #featuredClubsTrack .miu-featured-card { height: 172px; }
+  #homeView #featuredClubsTrack .miu-featured-image { width: 64px; height: 64px; }
+}
+@media (max-width: 740px) {
+  #homeView #featuredClubsTrack .miu-featured-card { height: 168px; }
+  #homeView #featuredClubsTrack .miu-featured-image { width: 76px; height: 76px; }
+}
