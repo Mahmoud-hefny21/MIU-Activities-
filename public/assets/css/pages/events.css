@@ -1031,3 +1031,13 @@
   .miu-events-ref .miu-ref-pill svg { width: 13px; height: 13px; flex: none; }
 }
 @media (max-width: 360px) { .miu-events-ref .miu-ref-pill svg { display: none; } }
+
+/* Cover matched to the reference: navy fading into deep burgundy, thin glossy
+   crimson ribbons sweeping across the bottom. */
+.ev-card-cover { background: linear-gradient(180deg, #151b3a 0%, #1a1836 45%, #3a1226 78%, #4a1124 100%); }
+.ev-card-cover::after {
+  inset: auto 0 0;
+  height: 130px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23e0384c'/%3E%3Cstop offset='.55' stop-color='%23a8202f'/%3E%3Cstop offset='1' stop-color='%23e0384c'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%237d1426' stop-opacity='.2'/%3E%3Cstop offset='.5' stop-color='%23c0283a'/%3E%3Cstop offset='1' stop-color='%23ff5a6a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 62C70 96 150 104 230 84s120-50 170-58v14c-50 8-100 36-170 58S70 112 0 78z' fill='url(%23a)'/%3E%3Cpath d='M0 92c90 18 180 14 260-8 50-14 100-34 140-38v10c-40 4-90 24-140 38-80 22-170 26-260 8z' fill='url(%23b)' opacity='.85'/%3E%3Cpath d='M0 64C70 98 150 106 230 86s120-50 170-58' fill='none' stroke='%23ffb3bb' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+.ev-card-cover-bg { opacity: .14; }
