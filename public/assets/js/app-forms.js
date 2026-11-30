@@ -585,7 +585,7 @@ function renderClubContentSections(club) {
               ${meta.where ? `<div class="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(meta.where)}</span></div>` : ''}
               ${timeOnly || !item.date ? `<div class="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${escapeHtml(timeOnly || 'Time TBA')}</span></div>` : ''}
             </div>
-            <button class="event-info-btn club-ref-row-arrow" type="button" data-info="events-${index}" data-content-section="events" data-content-index="${contentIdx}" data-event-index="${contentIdx}" aria-haspopup="dialog" aria-label="View details for ${escapeHtml(item.title || 'Event')}"><span aria-hidden="true">›</span></button>
+            <button class="event-info-btn club-ref-row-arrow" type="button" data-info="events-${index}" data-content-section="events" data-content-index="${contentIdx}" data-event-index="${contentIdx}" aria-label="View details for ${escapeHtml(item.title || 'Event')}"><span aria-hidden="true">›</span></button>
           </article>`;
       }
 
@@ -599,7 +599,7 @@ function renderClubContentSections(club) {
               <div class="club-name" title="${escapeHtml(item.title || item.sponsorName || 'Sponsor')}">${escapeHtml(item.title || item.sponsorName || 'Sponsor')}</div>
               <span class="club-ref-mini-pill is-sponsor">${escapeHtml(badgeText)}</span>
             </div>
-            <button class="event-info-btn club-ref-mini-trigger" type="button" data-info="sponsors-${index}" data-content-section="sponsors" data-content-index="${contentIdx}" aria-haspopup="dialog" aria-label="View details for ${escapeHtml(item.title || 'Sponsor')}"><span aria-hidden="true">›</span></button>
+            <button class="event-info-btn club-ref-mini-trigger" type="button" data-info="sponsors-${index}" data-content-section="sponsors" data-content-index="${contentIdx}" aria-label="View details for ${escapeHtml(item.title || 'Sponsor')}"><span aria-hidden="true">›</span></button>
           </article>`;
       }
 
@@ -613,7 +613,7 @@ function renderClubContentSections(club) {
               <div class="club-name" title="${escapeHtml(item.title || item.boothName || 'Booth')}">${escapeHtml(item.title || item.boothName || 'Booth')}</div>
               <span class="club-ref-mini-pill is-${status.key}">${escapeHtml(status.label)}</span>
             </div>
-            <button class="event-info-btn club-ref-mini-trigger" type="button" data-info="booths-${index}" data-content-section="booths" data-content-index="${contentIdx}" aria-haspopup="dialog" aria-label="View details for ${escapeHtml(item.title || 'Booth')}"><span aria-hidden="true">›</span></button>
+            <button class="event-info-btn club-ref-mini-trigger" type="button" data-info="booths-${index}" data-content-section="booths" data-content-index="${contentIdx}" aria-label="View details for ${escapeHtml(item.title || 'Booth')}"><span aria-hidden="true">›</span></button>
           </article>`;
       }
 
@@ -631,7 +631,7 @@ function renderClubContentSections(club) {
             ${isPost && postCopy ? `<p class="portal-club-post-copy">${escapeHtml(postCopy)}</p>` : ''}
             ${imageBlock ? `<div class="club-image-wrap">${imageBlock}</div>` : ''}
             <div class="club-actions club-ref-feed-footer">
-              <button class="event-info-btn" type="button" data-info="${escapeHtml(section.key)}-${index}" data-content-section="${escapeHtml(section.key)}" data-content-index="${contentIdx}" aria-haspopup="dialog">View post <span aria-hidden="true">→</span></button>
+              <button class="event-info-btn" type="button" data-info="${escapeHtml(section.key)}-${index}" data-content-section="${escapeHtml(section.key)}" data-content-index="${contentIdx}">View post <span aria-hidden="true">→</span></button>
             </div>
           </div>
         </article>`;
@@ -816,8 +816,18 @@ function openClubDetail(clubId) {
   clubDetail.querySelectorAll('.event-info-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const section = CLUB_CONTENT_SECTIONS.find(section => section.key === btn.dataset.contentSection);
-      const item = section && club[section.key]?.[Number(btn.dataset.contentIndex)];
-      if (item) window.openClubContentInfoPopup(item, section.type, club, btn);
+      const index = Number(btn.dataset.contentIndex);
+      const item = section && club[section.key]?.[index];
+      if (!item) return;
+      // Each card opens its real page: the event page, the post on the Feed, or the Sponsors / Booths list.
+      const href = {
+        event: `/pages/event.html?club=${encodeURIComponent(club.id)}&event=${index}`,
+        feed: item.feedKey ? `/pages/feed.html?entry=${encodeURIComponent(item.feedKey)}` : '/pages/feed.html',
+        sponsor: '/pages/sponsors.html',
+        booth: '/pages/booths.html'
+      }[section.type];
+      if (href) window.location.assign(href);
+      else window.openClubContentInfoPopup(item, section.type, club, btn);
     });
   });
 

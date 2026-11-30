@@ -4669,3 +4669,104 @@ html body .social-feed-page #communityFeedList > :not(.feed-social-card) { grid-
 }
 html body .social-feed-page #communityFeedList { max-width: none !important; width: 100% !important; margin-inline: 0 !important; }
 html body .social-feed-page #communityFeedList > .feed-social-card { width: auto !important; max-width: none !important; justify-self: stretch !important; }
+
+/* 36. Club page sections (2026-12-01): Events / Feed / Sponsors / Booths */
+html body #clubView #clubDetail .club-profile-content {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 16px !important;
+}
+html body #clubView #clubDetail .detail-content-section {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 18px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: 0 10px 26px -20px rgba(52, 24, 36, .45) !important;
+}
+html body #clubView #clubDetail .detail-content-section.is-empty { grid-column: 1 / -1; }
+html body #clubView #clubDetail .detail-section-heading { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px !important; }
+html body #clubView #clubDetail .detail-section-heading h3 { margin: 0 !important; font-size: 1.08rem !important; }
+html body #clubView #clubDetail .club-ref-view-all { padding: 5px 12px; border-radius: 999px; background: #f9edeb; color: #671f31 !important; font-size: .76rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
+html body #clubView #clubDetail .club-ref-view-all:hover { background: #f3dcd8; }
+
+/* Events: list rows */
+html body #clubView #clubDetail [data-club-content-type="event"] .detail-club-cards { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; overflow: visible !important; }
+html body #clubView #clubDetail .club-ref-event-row {
+  display: grid !important;
+  grid-template-columns: 54px 52px minmax(0, 1fr) 32px !important;
+  align-items: center; gap: 12px !important;
+  margin: 0 !important; padding: 8px !important;
+  border: 1px solid transparent !important; border-radius: 16px !important;
+  background: #fdf7f6 !important; box-shadow: none !important;
+  transition: border-color .15s, background-color .15s;
+}
+html body #clubView #clubDetail .club-ref-event-row:hover { border-color: #f1dcdc !important; background: #fbefee !important; }
+html body #clubView #clubDetail .club-ref-event-row .portal-date { width: 54px !important; height: 58px !important; border-radius: 14px !important; }
+html body #clubView #clubDetail .club-ref-event-thumb { width: 52px; height: 52px; overflow: hidden; border-radius: 12px; background: #fff; border: 1px solid #f1dcdc; }
+html body #clubView #clubDetail .club-ref-event-thumb img { width: 100%; height: 100%; object-fit: contain; }
+html body #clubView #clubDetail .club-ref-event-info .club-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem !important; }
+html body #clubView #clubDetail .club-ref-event-meta { font-size: .78rem !important; }
+html body #clubView #clubDetail .club-ref-row-arrow { width: 32px !important; height: 32px !important; border-radius: 50% !important; background: linear-gradient(135deg, #a8202f, #7d1426) !important; color: #fff !important; border: 0 !important; }
+
+/* Feed / Sponsors / Booths: swipeable cards */
+html body #clubView #clubDetail :is([data-club-content-type="feed"], [data-club-content-type="sponsor"], [data-club-content-type="booth"]) .detail-club-cards {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-template-columns: none !important;
+  grid-auto-columns: minmax(220px, calc(50% - 6px)) !important;
+  gap: 12px !important;
+  overflow-x: auto !important;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 2px 2px 4px !important;
+}
+html body #clubView #clubDetail .detail-club-cards::-webkit-scrollbar { display: none; }
+html body #clubView #clubDetail .detail-club-cards > .club-card { scroll-snap-align: start; min-width: 0; margin: 0 !important; }
+html body #clubView #clubDetail .club-ref-feed-card {
+  display: flex !important; flex-direction: column; gap: 8px;
+  padding: 14px !important; border: 1px solid #f1dcdc !important; border-radius: 18px !important;
+  background: linear-gradient(160deg, #fff, #fdf3f2) !important; box-shadow: none !important;
+}
+html body #clubView #clubDetail .club-ref-feed-card .club-card-content { display: flex; flex-direction: column; flex: 1; gap: 6px; padding: 0 !important; }
+html body #clubView #clubDetail .club-ref-feed-card .portal-club-post-copy { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font-size: .84rem; }
+html body #clubView #clubDetail .club-ref-feed-footer { margin-top: auto !important; padding: 0 !important; border: 0 !important; }
+html body #clubView #clubDetail .club-ref-feed-footer .event-info-btn { width: 100%; justify-content: center; min-height: 36px; border: 0 !important; border-radius: 999px !important; background: #fff4f2 !important; color: #781724 !important; font-weight: 750; }
+html body #clubView #clubDetail .club-ref-feed-footer .event-info-btn:hover { background: #f9e3e0 !important; }
+html body #clubView #clubDetail .club-ref-mini-card {
+  display: grid !important; grid-template-columns: 48px minmax(0, 1fr) 28px; align-items: center; gap: 10px;
+  padding: 12px !important; border: 1px solid #f1dcdc !important; border-radius: 16px !important;
+  background: #fdf7f6 !important; box-shadow: none !important;
+}
+html body #clubView #clubDetail .club-ref-mini-logo { width: 48px; height: 48px; overflow: hidden; border-radius: 12px; background: #fff; border: 1px solid #f1dcdc; }
+html body #clubView #clubDetail .club-ref-mini-logo img { width: 100%; height: 100%; object-fit: contain; }
+html body #clubView #clubDetail .club-ref-mini-copy .club-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem !important; }
+html body #clubView #clubDetail .club-ref-mini-trigger { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #f9edeb; color: #781724; font-size: 1rem; }
+
+/* Dark mode */
+:root[data-theme="dark"] body #clubView #clubDetail :is(.club-ref-event-row, .club-ref-mini-card) { background: rgba(255,255,255,.04) !important; }
+:root[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row:hover { background: rgba(255,255,255,.07) !important; border-color: rgba(255,255,255,.1) !important; }
+:root[data-theme="dark"] body #clubView #clubDetail .club-ref-feed-card { background: rgba(255,255,255,.04) !important; border-color: rgba(255,255,255,.1) !important; }
+:root[data-theme="dark"] body #clubView #clubDetail .club-ref-mini-card { border-color: rgba(255,255,255,.1) !important; }
+:root[data-theme="dark"] body #clubView #clubDetail :is(.club-ref-view-all, .club-ref-mini-trigger) { background: rgba(180,42,58,.2) !important; color: #ffd6dc !important; }
+
+/* Phones */
+@media (max-width: 860px) {
+  html body #clubView #clubDetail .club-profile-content { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+  html body #clubView #clubDetail .detail-content-section { padding: 14px !important; border-radius: 18px !important; }
+  html body #clubView #clubDetail .detail-carousel-controls { display: none !important; }
+  html body #clubView #clubDetail :is([data-club-content-type="feed"], [data-club-content-type="sponsor"], [data-club-content-type="booth"]) .detail-club-cards { grid-auto-columns: 78% !important; }
+  html body #clubView #clubDetail .club-ref-event-row { grid-template-columns: 50px 44px minmax(0, 1fr) 30px !important; gap: 10px !important; }
+  html body #clubView #clubDetail .club-ref-event-row .portal-date { width: 50px !important; height: 54px !important; }
+  html body #clubView #clubDetail .club-ref-event-thumb { width: 44px; height: 44px; }
+}
+@media (max-width: 380px) {
+  html body #clubView #clubDetail .club-ref-event-thumb { display: none; }
+  html body #clubView #clubDetail .club-ref-event-row { grid-template-columns: 50px minmax(0, 1fr) 30px !important; }
+}
+html body #clubView #clubDetail .club-ref-event-row .club-ref-event-thumb { display: block !important; width: 100% !important; height: auto !important; aspect-ratio: 1; flex: none !important; padding: 3px; box-sizing: border-box; }
+html body #clubView #clubDetail .club-ref-event-row > * { min-width: 0; }
+@media (max-width: 380px) { html body #clubView #clubDetail .club-ref-event-row .club-ref-event-thumb { display: none !important; } }
+html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher { display: flex !important; justify-content: flex-start !important; text-align: left !important; gap: 8px; }

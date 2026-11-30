@@ -2468,8 +2468,16 @@ async function readPublicClubList(req) {
     }));
     const applicantsByClub = new Map(applicationTotals.map((club) => [Number(club._id), club.count]));
     const ratingByClub = new Map(ratings.map((row) => [row._id, row]));
+    const { feedEntryKey } = require('./services/feed-entry');
+    const withFeedKeys = (record) => {
+      // Each post/event carries the key the Feed page uses for ?entry= links.
+      for (const collection of ['posts', 'events']) {
+        if (Array.isArray(record[collection])) record[collection] = record[collection].map((item) => ({ ...item, feedKey: feedEntryKey(record.id, collection, item) }));
+      }
+      return record;
+    };
     const records = clubsFromDatabase.map((club) => ({
-      ...toPublicClubRecord(club),
+      ...withFeedKeys(toPublicClubRecord(club)),
       members: membersByClub.get(club.id) ?? (Number(club.members) || 0),
       applicants: applicantsByClub.get(club.id) || 0,
       ratingAverage: ratingByClub.get(String(club._id))?.average || 0,
