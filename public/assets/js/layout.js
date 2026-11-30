@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
           initHeader();
           if (!document.querySelector('script[data-miu-push-client]')) {
             const pushClient = document.createElement('script');
-            pushClient.src = '/assets/js/onesignal-notifications.js?v=20261119fix5';
+            pushClient.src = '/assets/js/onesignal-notifications.js?v=20261201menu1';
             pushClient.async = true;
             pushClient.dataset.miuPushClient = 'true';
             document.head.appendChild(pushClient);
@@ -608,7 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
               button.className = 'nav-profile-item nav-profile-dashboard-option';
               button.setAttribute('role', 'menuitem');
               const shortLabels = { president: 'President', head: 'Committee head', software_development: 'Developer', miu_events: 'MIU Events', pr: 'PR', sso: 'SSO', dean: 'Dean', english: 'English', security: 'Security', supervisor: 'Supervisor' };
-              button.textContent = [shortLabels[choice.role] || choice.label, choice.clubName || choice.committee].filter(Boolean).join(' · ');
+              button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), choice.clubName || choice.committee].filter(Boolean).join(' · ');
               button.title = [destinations[choice.role].label, choice.committee, choice.clubName].filter(Boolean).join(' · ');
               if (choice.role === session.role || choice.role === 'student' && isStudent) button.setAttribute('aria-current', 'page');
               button.addEventListener('click', () => switchDashboard(choice.role, choice.label, button,
@@ -633,7 +633,10 @@ document.addEventListener('DOMContentLoaded', () => {
           const notificationStatus = document.getElementById('headerNotificationStatus');
           const emailNotificationToggle = document.getElementById('headerEmailNotificationToggle');
           const emailNotificationStatus = document.getElementById('headerEmailNotificationStatus');
-          if (notificationToggle) notificationToggle.hidden = !(isAuthenticated && ['student', 'club', 'admin'].includes(session.type));
+          // Push only works on the live site (OneSignal is tied to its domain), so hide it elsewhere.
+          const pushHost = location.hostname === 'miu-activities.vercel.app';
+          if (notificationToggle) notificationToggle.hidden = !(pushHost && isAuthenticated && ['student', 'club', 'admin'].includes(session.type));
+          if (!pushHost && notificationStatus) notificationStatus.hidden = true;
           if (emailNotificationToggle) emailNotificationToggle.hidden = !isStudent;
           if (notificationShortcut) notificationShortcut.hidden = !isAuthenticated || (notificationToggle?.hidden && emailNotificationToggle?.hidden);
           if (!isStudent && notificationStatus) notificationStatus.hidden = true;

@@ -4886,3 +4886,64 @@ html body :is(.miu-ref-sponsor-card, .miu-ref-booth-card) { cursor: pointer; }
   html body :is(#boothDetail, #sponsorDetail).event-modal { align-items: center !important; padding: 12px !important; }
   html body :is(#boothDetail, #sponsorDetail) .booth-sheet { width: 100% !important; max-height: calc(100dvh - 24px) !important; border-radius: 22px !important; padding-bottom: 0 !important; }
 }
+
+/* 39. Account menu (2026-12-01): icons, groups, red Logout */
+html body .nav-profile-dropdown {
+  width: min(300px, calc(100vw - 24px)) !important;
+  padding: 8px !important;
+  border: 1px solid #f1dcdc !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 50px -20px rgba(52, 24, 36, .45) !important;
+}
+html body .nav-profile-dropdown .nav-profile-account {
+  display: flex !important; align-items: center; gap: 12px;
+  margin: 0 0 6px !important; padding: 12px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(110deg, #341824, #722237) !important; color: #fff !important;
+  text-decoration: none;
+}
+html body .nav-profile-dropdown .nav-profile-account strong { color: #fff !important; font-size: .95rem; }
+html body .nav-profile-dropdown .nav-profile-account-copy { display: grid; gap: 2px; min-width: 0; }
+html body .nav-profile-dropdown .nav-profile-account-copy span { color: rgba(255,240,242,.82) !important; font-size: .76rem !important; overflow-wrap: anywhere; line-height: 1.35; }
+html body .nav-profile-dropdown .nav-profile-avatar { flex: none; width: 44px !important; height: 44px !important; border: 2px solid #fff !important; }
+html body .nav-profile-dropdown .nav-profile-item {
+  display: flex !important; align-items: center; gap: 10px; width: 100%;
+  min-height: 40px; margin: 0 !important; padding: 8px 10px !important;
+  border: 0 !important; border-radius: 12px !important; background: none !important;
+  color: var(--text-main) !important; font: inherit; font-size: .88rem !important; font-weight: 650 !important;
+  text-align: left; text-decoration: none; cursor: pointer;
+}
+html body .nav-profile-dropdown .nav-profile-item[hidden] { display: none !important; }
+html body .nav-profile-dropdown .nav-profile-item:hover,
+html body .nav-profile-dropdown .nav-profile-item:focus-visible { background: #fdf3f2 !important; color: #781724 !important; }
+html body .nav-profile-dropdown .nav-profile-item::before {
+  content: ""; flex: none; width: 30px; height: 30px; border-radius: 9px;
+  background: #f9edeb var(--menu-icon) center / 16px no-repeat;
+}
+html body .nav-profile-dropdown .nav-profile-item[aria-current="page"] { background: #fdf3f2 !important; color: #781724 !important; }
+html body .nav-profile-dropdown .nav-profile-item[aria-current="page"]::after { content: "Current"; margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #edf6eb; color: #285638; font-size: .66rem; font-weight: 750; }
+html body .nav-profile-dropdown .nav-profile-dashboard-choices { margin: 4px 0 !important; padding: 6px 0 !important; border-top: 1px solid #f3e4e4; border-bottom: 1px solid #f3e4e4; }
+html body .nav-profile-dropdown .nav-profile-dashboard-label { display: block; padding: 4px 10px 6px; color: var(--text-muted); font-size: .68rem !important; font-weight: 800 !important; letter-spacing: .08em; text-transform: uppercase; }
+html body .nav-profile-dropdown #headerStudentSignoutBtn { margin-top: 4px !important; border-top: 1px solid #f3e4e4 !important; border-radius: 0 0 12px 12px !important; color: #b3222f !important; }
+html body .nav-profile-dropdown #headerStudentSignoutBtn:hover { background: #fdecec !important; }
+html body .nav-profile-dropdown .nav-profile-notice { display: block; padding: 2px 10px 6px 50px; color: var(--text-muted); font-size: .74rem; }
+html body .nav-profile-dropdown .nav-profile-notice[hidden] { display: none; }
+
+/* Icons (stroke #8e1b2c) */
+html body .nav-profile-dropdown #headerAccountPhotoButton { --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E"); }
+html body .nav-profile-dropdown #headerAccountPhotoDeleteButton { --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E"); }
+html body .nav-profile-dropdown :is(.nav-profile-dashboard-option, #headerAccountDashboardLink) { --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='9' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='5' rx='1.5'/%3E%3Crect x='14' y='12' width='7' height='9' rx='1.5'/%3E%3Crect x='3' y='16' width='7' height='5' rx='1.5'/%3E%3C/svg%3E"); }
+html body .nav-profile-dropdown #headerStudentFormsLink { --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/svg%3E"); }
+html body .nav-profile-dropdown :is(#headerPersonalAttendanceLink, #headerAttendanceScannerLink, #headerAttendanceUsherTaskLink) { --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E"); }
+html body .nav-profile-dropdown :is(#headerNotificationToggle, #headerEmailNotificationToggle) { --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E"); }
+html body .nav-profile-dropdown #headerStudentSignoutBtn { --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3222f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11'/%3E%3C/svg%3E"); }
+html body .nav-profile-dropdown #headerStudentSignoutBtn::before { background-color: #fdecec; }
+
+/* Dark mode */
+:root[data-theme="dark"] body .nav-profile-dropdown { border-color: rgba(255,255,255,.1) !important; }
+:root[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item { color: #eef1f7 !important; }
+:root[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item::before { background-color: rgba(255,255,255,.92); }
+:root[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item:hover,
+:root[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-current="page"] { background: rgba(180,42,58,.18) !important; color: #ffd6dc !important; }
+:root[data-theme="dark"] body .nav-profile-dropdown :is(.nav-profile-dashboard-choices, #headerStudentSignoutBtn) { border-color: rgba(255,255,255,.1) !important; }
+:root[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn { color: #ff8f9c !important; }

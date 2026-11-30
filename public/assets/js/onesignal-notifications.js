@@ -115,7 +115,7 @@
 
   function announce(message, visible = false) {
     status.textContent = message;
-    status.hidden = !message || !visible;
+    status.hidden = !message || !visible || toggle.hidden;
   }
 
   function render() {
