@@ -4873,3 +4873,16 @@ html body #boothDetail .booth-sheet .booth-sheet-close { transform: none !import
 html body #boothDetail .booth-sheet > .modal-close-rail { position: sticky !important; top: 0 !important; z-index: 3; height: 0 !important; min-height: 0 !important; padding: 0 !important; overflow: visible !important; background: none !important; border: 0 !important; }
 html body #boothDetail .booth-sheet > .modal-close-rail .booth-sheet-close { top: 16px !important; right: 16px !important; }
 html body #boothDetail .booth-sheet.event-modal-panel { gap: 0 !important; row-gap: 0 !important; } html body #boothDetail .booth-sheet > .modal-close-rail { margin: 0 !important; }
+/* Filter pills: one swipeable line on phones (Events, MIU Hub, Sponsors, Booths) */
+@media (max-width: 640px) {
+  html body .miu-ref-pills { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; max-width: 100%; padding-bottom: 2px; }
+  html body .miu-ref-pills::-webkit-scrollbar { display: none; }
+  html body .miu-ref-pills > * { flex: none !important; white-space: nowrap !important; }
+  html body .miu-ref-toolbar { min-width: 0; }
+}
+html body :is(.miu-ref-sponsor-card, .miu-ref-booth-card) { cursor: pointer; }
+/* Booth popup stays a centred popup on phones too */
+@media (max-width: 640px) {
+  html body #boothDetail.event-modal { align-items: center !important; padding: 12px !important; }
+  html body #boothDetail .booth-sheet { width: 100% !important; max-height: calc(100dvh - 24px) !important; border-radius: 22px !important; padding-bottom: 0 !important; }
+}
