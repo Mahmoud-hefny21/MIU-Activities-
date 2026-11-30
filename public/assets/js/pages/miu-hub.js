@@ -101,6 +101,7 @@
         </div>
         ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
         ${interaction}
+        <div class="miu-hub-card-footer">${publisherLine(publisher, label)}</div>
       </div>
     </article>`;
   }

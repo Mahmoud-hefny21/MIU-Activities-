@@ -174,3 +174,23 @@
 .miu-hub-event { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
 .miu-hub-event:hover { transform: translateY(-2px); box-shadow: var(--miu-card-shadow-hover); }
 @media (prefers-reduced-motion: reduce) { .miu-hub-event:hover { transform: none; } }
+
+/* Every MIU Hub card has the same shape and size (photo, title, text, footer),
+   whether it uses the campus photo or an uploaded picture. */
+.miu-hub-list { align-items: stretch; }
+.miu-hub-cover { aspect-ratio: 16 / 9; height: auto; }
+.miu-hub-cover > .miu-hub-media,
+.miu-hub-cover img,
+.miu-hub-cover video { width: 100%; height: 100%; object-fit: cover; }
+.miu-hub-card h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 2.48em;
+}
+.miu-hub-card .miu-hub-description { min-height: 3em; }
+.miu-hub-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.miu-hub-publisher strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.miu-hub-card-footer { min-height: 48px; }
+.miu-hub-meta-list { min-height: calc(2 * 1.35em * .8 / .8 + 6px); align-content: start; }
