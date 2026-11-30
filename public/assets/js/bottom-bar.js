@@ -291,9 +291,8 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     if (wasVisible && !footerVisible) show();
     if (bar.classList.contains('is-inline')) return;
     const atEnd = footerVisible && y + window.innerHeight >= document.documentElement.scrollHeight - 8;
-    // The bar stays on screen the whole time (it used to slide away near the footer).
-    void atEnd; void hide;
-    show();
+    if (atEnd || (y > lastY + 4 && footerVisible)) hide();
+    else if (y < lastY - 4) show();
     lastY = y;
   }, { passive: true });
 })();
