@@ -283,7 +283,7 @@
 :root[data-theme="dark"] body .req-actions :is(.changes, .return-review),
 :root[data-theme="dark"] body .dialog-actions :is(.changes, .return-review) { background: var(--warning-bg) !important; color: #ffd279 !important; border-color: var(--warning-border) !important; }
 :root[data-theme="dark"] body .req-actions :is(.reopen-review, .view-details),
-:root[data-theme="dark"] body .dialog-actions .reopen-review { background: var(--bg-soft) !important; color: #b8caff !important; border-color: #405477 !important; }
+:root[data-theme="dark"] body .dialog-actions .reopen-review { background: var(--bg-soft) !important; color: #ffadb5 !important; border-color: rgba(255, 173, 181, .3) !important; }
 :root[data-theme="dark"] body .request-dialog-close { background: var(--bg-soft) !important; color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.detail-item, .review-history-entry, .history-return-panel) { background: var(--bg-soft) !important; color: var(--text-main) !important; border-color: var(--border-color) !important; }
 :root[data-theme="dark"] body :is(.detail-item h3, .status-overview-meta) { color: var(--text-muted) !important; }

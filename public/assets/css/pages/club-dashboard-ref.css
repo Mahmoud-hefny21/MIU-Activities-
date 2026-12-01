@@ -110,7 +110,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 @media (max-width: 1024px) { .president-sidebar-brand { display: none; } #headDashboardView .president-sidebar .president-sidebar-title { display: block; } }
 
 /* ---------- Header card with campus photo ---------- */
-#headDashboardView .committee-top {
+:is(#headDashboardView, .staff-dashboard) .committee-top {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -122,10 +122,10 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   background: linear-gradient(180deg, #fff 0%, #fff7f6 100%);
   box-shadow: var(--cd-shadow);
 }
-:root[data-theme="dark"] #headDashboardView .committee-top { background: var(--bg-panel); border-color: var(--border-color); }
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top { background: var(--bg-panel); border-color: var(--border-color); }
 @media (min-width: 1025px) {
-  #headDashboardView .committee-top::before,
-  #headDashboardView .committee-top::after {
+  :is(#headDashboardView, .staff-dashboard) .committee-top::before,
+  :is(#headDashboardView, .staff-dashboard) .committee-top::after {
     content: "";
     position: absolute;
     inset: 0 0 0 52%;
@@ -133,13 +133,13 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
     clip-path: ellipse(100% 150% at 100% 100%);
   }
   /* pink ribbon edge */
-  #headDashboardView .committee-top::before {
+  :is(#headDashboardView, .staff-dashboard) .committee-top::before {
     left: calc(52% - 22px);
     z-index: -2;
     background: linear-gradient(165deg, #f7dadf, #d9808e);
   }
   /* campus photo */
-  #headDashboardView .committee-top::after {
+  :is(#headDashboardView, .staff-dashboard) .committee-top::after {
     /* the club logo as a waving flag: soft light/dark folds blended over the logo */
     background:
       linear-gradient(100deg, rgba(0, 0, 0, .3) 0%, rgba(255, 255, 255, .18) 14%, rgba(0, 0, 0, .32) 30%, rgba(255, 255, 255, .16) 47%, rgba(0, 0, 0, .28) 63%, rgba(255, 255, 255, .14) 79%, rgba(0, 0, 0, .36) 100%),
@@ -148,7 +148,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
     background-blend-mode: soft-light, normal, normal;
   }
   #headDashboardView .club-dashboard-identity { max-width: 52%; }
-  #headDashboardView .committee-top .top-actions { position: relative; z-index: 1; align-self: flex-end; }
+  :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions { position: relative; z-index: 1; align-self: flex-end; }
 }
 #headDashboardView .club-dashboard-logo {
   width: 76px !important;
@@ -158,11 +158,11 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   box-shadow: 0 8px 20px -10px rgba(27, 35, 64, .45);
   object-fit: cover;
 }
-#headDashboardView .committee-label { color: var(--cd-burgundy); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
-:root[data-theme="dark"] #headDashboardView .committee-label { color: #ffadb5; }
+:is(#headDashboardView, .staff-dashboard) .committee-label { color: var(--cd-burgundy); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-label { color: #ffadb5; }
 #headDashboardView #clubDashboardName { color: var(--cd-navy); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 850; letter-spacing: -.02em; }
 :root[data-theme="dark"] #headDashboardView #clubDashboardName { color: var(--text-main); }
-#headDashboardView .committee-top .top-actions > :is(a, button) {
+:is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) {
   min-height: 38px;
   padding: 7px 16px;
   border: 1px solid rgba(142, 27, 44, .18);
@@ -174,7 +174,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   box-shadow: 0 6px 16px -10px rgba(27, 16, 20, .45);
   backdrop-filter: blur(6px);
 }
-:root[data-theme="dark"] #headDashboardView .committee-top .top-actions > :is(a, button) { background: var(--bg-soft); color: #ffadb5; }
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { background: var(--bg-soft); color: #ffadb5; }
 
 /* ---------- Request timeline card ---------- */
 #headDashboardView .approval-checkpoints {
@@ -334,7 +334,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   #headDashboardView .president-recent-applicant { grid-template-columns: 34px minmax(0, 1fr) auto; }
   #headDashboardView .president-recent-applicant::before { width: 34px; height: 34px; }
   #headDashboardView .president-recent-applicant .secondary-btn { grid-column: 2 / -1; justify-self: start; }
-  #headDashboardView .committee-top { padding: 16px !important; }
+  :is(#headDashboardView, .staff-dashboard) .committee-top { padding: 16px !important; }
   #headDashboardView .club-dashboard-logo { width: 60px !important; height: 60px !important; }
 }
 
@@ -359,13 +359,13 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 #headDashboardView > .club-dashboard-back:hover { border-color: var(--cd-burgundy); color: var(--cd-burgundy); }
 
 /* Approval requests + Open Content Studio: small, quiet, side by side under the club name */
-#headDashboardView .committee-top {
+:is(#headDashboardView, .staff-dashboard) .committee-top {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 10px !important;
 }
-#headDashboardView .committee-top .top-actions {
+:is(#headDashboardView, .staff-dashboard) .committee-top .top-actions {
   display: flex !important;
   flex-wrap: wrap;
   justify-content: flex-start !important;
@@ -374,7 +374,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   margin: 0 !important;
   padding-inline-start: 90px; /* lines up with the club name, after the logo */
 }
-#headDashboardView .committee-top .top-actions > :is(a, button) {
+:is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) {
   flex: 0 0 auto !important;
   width: auto !important;
   min-height: 28px !important;
@@ -387,15 +387,15 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   font-weight: 650 !important;
   box-shadow: none !important;
 }
-#headDashboardView .committee-top .top-actions > :is(a, button):hover { background: var(--cd-blush) !important; }
-#headDashboardView .committee-top .top-actions > #workflowDashboardShortcut { order: 1; }
-#headDashboardView .committee-top .top-actions > #openContentStudioBtn { order: 2; }
-:root[data-theme="dark"] #headDashboardView .committee-top .top-actions > :is(a, button) { background: var(--bg-soft) !important; color: #ffadb5 !important; }
+:is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button):hover { background: var(--cd-blush) !important; }
+:is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > #workflowDashboardShortcut { order: 1; }
+:is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > #openContentStudioBtn { order: 2; }
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { background: var(--bg-soft) !important; color: #ffadb5 !important; }
 @media (min-width: 1025px) {
-  #headDashboardView .committee-top .top-actions { max-width: 52%; }
+  :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions { max-width: 52%; }
 }
 @media (max-width: 640px) {
-  #headDashboardView .committee-top .top-actions { padding-inline-start: 0; }
+  :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions { padding-inline-start: 0; }
 }
 
 /* ==========================================================================
@@ -645,7 +645,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   #headDashboardView .president-dashboard-section .stats-row .stat-box span { font-size: .72rem !important; }
   #headDashboardView .president-quick-actions .president-quick-card { min-height: 0; }
   #headDashboardView .approval-checkpoints { padding: 12px; border-radius: 16px; }
-  #headDashboardView .committee-top { min-height: 0; border-radius: 18px; }
+  :is(#headDashboardView, .staff-dashboard) .committee-top { min-height: 0; border-radius: 18px; }
   #headDashboardView .club-dashboard-identity { max-width: 100%; }
 
   /* Student dashboard */
@@ -663,7 +663,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) .sidebar-icon { color: #9ca3af !important; }
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]):hover { color: #fff !important; background: rgb(255 255 255 / .06) !important; }
 /* Dark mode: the curved edge beside the header photo in burgundy instead of bright pink */
-:root[data-theme="dark"] body #headDashboardView .committee-top::before,
+:root[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top::before,
 :root[data-theme="dark"] body #myFormsView .my-forms-panel > .admin-header::before { background: linear-gradient(165deg, #6b1f30, #a0283c) !important; }
 
 /* Keep the student dashboard on the same centered rail as committee dashboards. */
@@ -743,3 +743,85 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   :root:not([data-theme="dark"]) body.home-page #myFormsView .student-dashboard-sidebar .student-sidebar-brand :is(strong, small) { color: #fff !important; }
   :root:not([data-theme="dark"]) body.home-page #myFormsView .student-dashboard-sidebar .student-sidebar-brand small { opacity: .75; }
 }
+
+/* ==========================================================================
+   Staff dashboards (PR, English, Security, SSO, Dean, MIU Events, Supervisor):
+   the same header card, tiles and "Needs your attention" as the club dashboard.
+   The header card rules above are shared through :is(#headDashboardView, .staff-dashboard).
+   ========================================================================== */
+.staff-dashboard { --cd-burgundy: #8e1b2c; --cd-blush: #fbe9eb; --cd-navy: #1b2340; --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45); }
+.staff-dashboard .committee-top h2 { margin: 2px 0 0; color: var(--cd-navy); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 850; letter-spacing: -.02em; }
+:root[data-theme="dark"] .staff-dashboard .committee-top h2 { color: var(--text-main); }
+.staff-dashboard .committee-top .top-actions { padding-inline-start: 0 !important; }
+@media (min-width: 1025px) { .staff-dashboard .committee-top > div:first-child { max-width: 52%; } }
+
+/* Tiles: icon on the left, number above the label, a soft colour per kind of work. */
+.staff-dashboard .committee-overview-stats { gap: 12px; }
+.staff-dashboard .overview-stat-card {
+  --tile-bg: var(--cd-blush);
+  --tile-fg: var(--cd-burgundy);
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E");
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 0;
+  padding: 14px 16px !important;
+  border: 1px solid color-mix(in srgb, var(--tile-fg) 14%, transparent) !important;
+  border-radius: 16px !important;
+  background: var(--tile-bg) !important;
+  box-shadow: none !important;
+  text-align: left;
+}
+.staff-dashboard .overview-stat-card::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 34px;
+  height: 34px;
+  background: var(--tile-fg);
+  -webkit-mask: var(--tile-icon) center / contain no-repeat;
+  mask: var(--tile-icon) center / contain no-repeat;
+}
+.staff-dashboard .overview-stat-card strong { grid-column: 2; grid-row: 1; justify-self: start !important; color: var(--cd-navy) !important; font-size: clamp(1.4rem, 2vw, 1.8rem) !important; line-height: 1.05; }
+.staff-dashboard .overview-stat-card span { grid-column: 2; grid-row: 2; color: var(--text-main) !important; font-size: .8rem !important; font-weight: 700; }
+.staff-dashboard .overview-stat-card small { grid-column: 2; grid-row: 3; color: var(--text-muted) !important; font-size: .74rem; }
+.staff-dashboard .overview-stat-card:hover { border-color: color-mix(in srgb, var(--tile-fg) 40%, transparent) !important; }
+/* Permits and stuck items */
+.staff-dashboard .overview-stat-card:is([data-entry-permit-overview], #overviewRestartsBtn) {
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z'/%3E%3C/svg%3E");
+}
+/* Reviews waiting: amber clock */
+.staff-dashboard .overview-stat-card#overviewReviewsBtn {
+  --tile-bg: #fdf4e3; --tile-fg: #c27a12;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+/* Attendance and students: green */
+.staff-dashboard .overview-stat-card:is(#overviewAttendanceBtn, [data-dashboard-panel="studentAttendancePanel"]) {
+  --tile-bg: #e9f6ee; --tile-fg: #16794c;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
+}
+/* MIU events and posts: calendar */
+.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"] {
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card { --tile-bg: var(--bg-soft) !important; }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card strong { color: var(--text-main) !important; }
+.staff-dashboard .staff-todo { margin-top: 18px; }
+.staff-dashboard .staff-todo .president-quick-title { margin: 0 0 10px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; }
+:root[data-theme="dark"] .staff-dashboard .staff-todo .president-quick-title { color: var(--text-main); }
+/* The overview panel is a flex column that orders the tiles 4th; the list follows them. */
+.staff-dashboard .staff-todo { order: 5; }
+@media (max-width: 640px) {
+  .staff-dashboard .overview-stat-card { grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; padding: 12px !important; }
+  .staff-dashboard .overview-stat-card::before { width: 22px; height: 22px; }
+  .staff-dashboard .overview-stat-card strong { font-size: 1.4rem !important; }
+}
+/* A hero button placed directly in the header (Supervisor "Refresh") gets the same small pill as the header actions. */
+.staff-dashboard .committee-top > :is(a, button) {
+  position: relative; z-index: 1; justify-self: start; width: auto !important; min-height: 28px !important; padding: 3px 12px !important;
+  border: 1px solid rgba(142, 27, 44, .18) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .7) !important;
+  color: var(--cd-burgundy) !important; font-size: .72rem !important; font-weight: 650 !important; box-shadow: none !important;
+}
+:root[data-theme="dark"] .staff-dashboard .committee-top > :is(a, button) { background: var(--bg-soft) !important; color: #ffadb5 !important; }
