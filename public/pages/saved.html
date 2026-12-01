@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Saved · MIU Activities</title>
+  <link rel="stylesheet" href="/assets/css/base.css?v=20261201rose1">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+  <link rel="stylesheet" href="/assets/css/dark.css?v=20261201rose1">
+  <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261202popup1">
+  <link rel="stylesheet" href="/assets/css/pages/saved.css?v=20261202saved1">
+  <script src="/assets/js/shared.js?v=20261201eventmedia2"></script>
+  <script src="/assets/js/theme.js?v=20261201darklogo2" defer></script>
+  <script src="/assets/js/layout.js?v=20261202menus1" defer></script>
+  <script src="/assets/js/saved-content.js?v=20261202saved1" defer></script>
+  <script src="/assets/js/pages/saved.js?v=20261202saved1" defer></script>
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="app-container saved-page">
+    <header class="saved-heading">
+      <h1>Saved</h1>
+      <p>Find the posts and events you bookmarked.</p>
+    </header>
+    <p id="savedFeedback" role="status" aria-live="polite">Loading saved items…</p>
+    <button id="importDeviceBookmarks" class="secondary-btn" type="button" hidden>Copy device bookmarks to my account</button>
+    <div class="saved-groups" id="savedGroups" hidden>
+      <section class="saved-group" aria-labelledby="saved-feed-title">
+        <h2 id="saved-feed-title">Feed posts</h2>
+        <ul id="savedFeed"></ul>
+        <p id="savedFeedEmpty" class="saved-empty">No saved posts yet. <a href="/pages/feed.html">Browse Feed</a></p>
+      </section>
+      <section class="saved-group" aria-labelledby="saved-events-title">
+        <h2 id="saved-events-title">Events</h2>
+        <ul id="savedEvents"></ul>
+        <p id="savedEventsEmpty" class="saved-empty">No saved events yet. <a href="/pages/events.html">Browse Events</a></p>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+</body>
+</html>

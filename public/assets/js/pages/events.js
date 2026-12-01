@@ -5,7 +5,9 @@
   const listEl = document.getElementById('eventsList');
   const upcomingEl = document.getElementById('upcomingEventsGrid');
   const featuredEl = document.getElementById('featuredEventBanner');
-  const upcomingHeadEl = document.getElementById('upcomingEventsHead');
+  const saveFeedback = document.getElementById('eventSavedFeedback');
+  const saved = window.MiuSaved;
+  const upcomingSection = document.getElementById('upcomingEventsSection');
   const allHeadEl = document.getElementById('allEventsHead');
   const sortEl = document.getElementById('eventsSort');
   const search = document.getElementById('miuEventSearch');
@@ -23,8 +25,9 @@
   const image = (value, width) => (window.miuImage || String)(value, width);
 
   let eventItems = [];
+  let upcomingItems = [];
   const flatten = row => ({ ...row.item, clubId: row.club.id, clubName: row.item.organization?.name || row.club.name,
-    clubImage: row.item.organization?.image || row.club.image,
+    clubImage: row.item.organization?.image || row.club.image, feedKey: row.feedKey,
     eventIndex: row.index, university: row.university, universityContentId: row.university ? row.item.id : undefined });
 
   function formatDateForTimeline(dateStr) {
@@ -57,25 +60,47 @@
   }
   const timeOf = event => event.time && (window.formatSiteTime?.(event.time) || event.time);
 
-  // Upcoming = dated today or later, soonest first.
-  function upcomingOf(events) {
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    return events
-      .map((event, index) => ({ event, index, date: parseDate(event.date) }))
-      .filter(entry => entry.date && entry.date >= today)
-      .sort((a, b) => a.date - b.date);
+  const campusDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' });
+  const eventDay = (event, date) => /^\d{4}-\d{2}-\d{2}$/.test(event.date) ? event.date : campusDate.format(date);
+  let upcomingRequest;
+  let upcomingSignature;
+  function loadUpcoming() {
+    if (upcomingRequest) return upcomingRequest;
+    upcomingRequest = fetch('/api/public-content/events?filter=upcoming&pageSize=12')
+      .then(async response => {
+        if (!response.ok) return;
+        const { items } = await response.json();
+        const today = campusDate.format(new Date());
+        const events = items.map(flatten).filter(event => {
+          const date = parseDate(event.date);
+          return date && eventDay(event, date) >= today;
+        });
+        const signature = JSON.stringify(events);
+        if (signature === upcomingSignature) return;
+        upcomingItems = events;
+        upcomingSignature = signature;
+        renderUpcoming();
+      })
+      .catch(() => {})
+      .finally(() => { upcomingRequest = null; });
+    return upcomingRequest;
   }
 
   function sortAll(entries) {
     const mode = sortEl?.value || 'upcoming';
-    const time = entry => parseDate(entry.event.date)?.getTime();
+    const today = campusDate.format(new Date());
+    const date = entry => parseDate(entry.event.date);
     return [...entries].sort((a, b) => {
       if (mode === 'title') return String(a.event.title || '').localeCompare(String(b.event.title || ''));
-      const ta = time(a), tb = time(b);
+      const ta = date(a), tb = date(b);
       if (ta == null && tb == null) return 0;
       if (ta == null) return 1;
       if (tb == null) return -1;
-      return mode === 'latest' ? tb - ta : ta - tb;
+      if (mode === 'latest') return tb - ta;
+      const aUpcoming = eventDay(a.event, ta) >= today;
+      const bUpcoming = eventDay(b.event, tb) >= today;
+      if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+      return aUpcoming ? ta - tb : tb - ta;
     });
   }
 
@@ -101,10 +126,9 @@
       </article>`;
   }
 
-  // Bookmarks are kept on this device only.
-  const SAVED_KEY = 'miu-saved-events';
-  const saveKey = event => event.university ? `u${event.universityContentId || event.id}` : `${event.clubId}-${event.eventIndex}`;
-  const savedEvents = () => { try { const v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const legacyKey = event => `event:${event.clubId}-${event.eventIndex}`;
+  const saveKey = event => event.university ? `event:u${event.universityContentId || event.id}` : event.feedKey ? 'event:' + event.feedKey : legacyKey(event);
+  const aliases = event => event.university ? [] : [legacyKey(event)];
 
   // All Events: navy cover with the club logo, white details panel, View Details button.
   function allCard({ event, index }) {
@@ -120,7 +144,7 @@
         <div class="ev-card-cover">
           ${eventImage(pictures, 'ev-card-cover-bg')}
           ${pictures.length ? `<button type="button" class="ev-card-cover-logo ev-event-image-trigger${pictures[0].isLogo ? '' : ' is-event-photo'}" data-event-photo="${index}" aria-label="Enlarge event image" aria-haspopup="dialog">${eventImage(pictures, 'ev-event-picture')}</button>` : ''}
-          <button type="button" class="ev-card-save" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${savedEvents().includes(saveKey(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+          <button type="button" class="ev-card-save" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${saved.has(saveKey(event), aliases(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
         </div>
         <div class="ev-card-body">
           <span class="ev-card-type">${calendarIcon}${kind}</span>
@@ -157,13 +181,17 @@
       const pictures = window.miuEventPictures(event, 1400);
       window.openMiuEventPhoto(pictures[button.dataset.showingFallback === 'true' ? 1 : 0], event.title);
     }));
-    host.querySelectorAll('[data-event-save]').forEach(button => button.addEventListener('click', (clickEvent) => {
+    host.querySelectorAll('[data-event-save]').forEach(button => button.addEventListener('click', async clickEvent => {
       clickEvent.stopPropagation();
-      const key = button.dataset.eventSave;
-      const list = savedEvents();
-      const next = list.includes(key) ? list.filter(item => item !== key) : [...list, key];
-      try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch {}
-      button.setAttribute('aria-pressed', String(next.includes(key)));
+      const event = events[Number(button.closest('[data-event-card]').dataset.eventCard)];
+      const id = button.dataset.eventSave;
+      button.disabled = true;
+      try {
+        await saved.set(id, !saved.has(id, aliases(event)), aliases(event));
+        saveFeedback.textContent = '';
+        saveFeedback.hidden = true;
+      } catch (error) { saveFeedback.textContent = error.message; saveFeedback.hidden = false; }
+      finally { button.disabled = false; }
     }));
     host.querySelectorAll('[data-event-open]').forEach(button => button.addEventListener('click', (clickEvent) => {
       clickEvent.stopPropagation();
@@ -180,6 +208,7 @@
   let upcomingTimer = null;
   function setupUpcomingTimeline() {
     clearInterval(upcomingTimer);
+    if (upcomingSection.hidden) return;
     const dots = document.getElementById('upcomingDots');
     const cards = [...upcomingEl.querySelectorAll('.ev-feat-card')];
     const pages = () => { const perView = Math.max(1, Math.round(upcomingEl.clientWidth / (cards[0]?.offsetWidth || 1))); return Math.max(1, Math.ceil(cards.length / perView)); };
@@ -188,6 +217,7 @@
     const sync = () => {
       if (!dots) return;
       const n = pages();
+      dots.parentElement.hidden = n < 2;
       if (dots.childElementCount !== n) dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => `<button type="button" aria-label="Show page ${i + 1} of ${n}"></button>`).join('') : '';
       [...dots.children].forEach((dot, i) => { dot.setAttribute('aria-current', String(i === current())); dot.onclick = () => go(i); });
       document.querySelectorAll('[data-upcoming-step]').forEach(b => { b.hidden = n < 2; });
@@ -203,29 +233,25 @@
   }
   addEventListener('resize', () => setupUpcomingTimeline());
 
+  function renderUpcoming() {
+    const events = search?.value.trim() ? [] : upcomingItems;
+    upcomingSection.hidden = !events.length;
+    upcomingEl.innerHTML = events.map((event, index) => upcomingCard({ event, index }, index)).join('');
+    setupUpcomingTimeline();
+    bindOpeners(upcomingEl, events);
+  }
+  search?.addEventListener('input', renderUpcoming);
+
   function renderList() {
     const events = eventItems;
     const searching = Boolean(search?.value.trim());
     if (!events.length) {
-      if (upcomingHeadEl) upcomingHeadEl.hidden = true;
-      if (upcomingEl) { upcomingEl.innerHTML = ''; upcomingEl.hidden = true; }
       if (allHeadEl) allHeadEl.hidden = true;
       listEl.innerHTML = `<p class="events-empty">${searching ? 'No events match your search.' : 'No events are available right now.'}</p>`;
       return;
     }
 
-    // Upcoming cards are hidden while searching, so the results appear in one list.
-    const upcoming = searching ? [] : upcomingOf(events).slice(0, 12);
-    if (upcomingHeadEl) upcomingHeadEl.hidden = !upcoming.length;
-    if (upcomingEl) {
-      upcomingEl.hidden = !upcoming.length;
-      upcomingEl.innerHTML = upcoming.map(upcomingCard).join('');
-      setupUpcomingTimeline();
-      bindOpeners(upcomingEl, events);
-    }
-
     // All Events: every event (the timeline above only highlights the next ones).
-    const shown = new Set(upcoming.map(entry => entry.index));
     const rest = sortAll(events.map((event, index) => ({ event, index })));
     if (allHeadEl) {
       allHeadEl.hidden = !rest.length && !searching;
@@ -238,11 +264,19 @@
   }
 
   sortEl?.addEventListener('change', renderList);
+  window.addEventListener('miu:saved-changed', () => {
+    listEl.querySelectorAll('[data-event-save]').forEach(button => {
+      const event = eventItems[Number(button.closest('[data-event-card]').dataset.eventCard)];
+      if (event) button.setAttribute('aria-pressed', String(saved.has(button.dataset.eventSave, aliases(event))));
+    });
+  });
+  void saved.load().catch(() => {});
 
   const pager = window.MiuPagination.create({ section: 'events', list: listEl, search,
     render(rows) { eventItems = rows.map(flatten); renderList(); },
     onError(error) { if (!eventItems.length) listEl.textContent = error.message; }
   });
   void pager.load();
-  window.siteStartup.watch(() => pager.load());
+  void loadUpcoming();
+  window.siteStartup.watch(() => Promise.all([pager.load(), loadUpcoming()]));
 })();

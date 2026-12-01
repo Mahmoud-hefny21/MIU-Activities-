@@ -26,9 +26,8 @@
     bookmark: '<path d="M6 3h12v18l-6-4-6 4V3Z"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>'
   };
-  // Saved posts are kept on this device only.
-  const SAVED_KEY = 'miu-saved-posts';
-  const savedPosts = () => { try { const v = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const saved = window.MiuSaved;
+  const saveKey = entry => (entry.isEvent ? 'event:' : 'feed:') + entry.feedKey;
   const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[name] + '</svg>';
   const parseDate = (value) => {
     if (!value) return null;
@@ -51,6 +50,10 @@
     const galleryImages = Array.isArray(item.images) ? item.images : [];
     const cover = item.image === row.club.image || (isEvent && !row.university && window.isMiuEventLogo(item.image)) ? [] : [item.image];
     const media = [...new Set([...cover, ...galleryImages].filter(Boolean))];
+    if (!media.length) {
+      const fallback = isEvent ? window.miuEventPictures({ ...item, university: row.university, clubImage: row.club.image }, 1400)[0]?.src : row.club.image;
+      if (fallback) media.push(fallback);
+    }
     const announcement = row.university || /announcement|notice/.test(String(item.type || item.category || item.kind || '').toLowerCase());
     return {
       ...row, isEvent, media,
@@ -62,18 +65,11 @@
 
   function renderMedia(entry, title) {
     const sources = entry.media;
-    // Posts without photos still get a picture area, like Instagram: club logo on the MIU gradient.
-    if (!sources.length) {
-      if (entry.isEvent) {
-        const picture = window.miuEventPictures({ ...entry.item, university: entry.university, clubImage: entry.club.image }, 320)[0];
-        return picture ? '<div class="feed-brand-media" aria-hidden="true"><img src="' + escapeHtml(picture.src) + '" alt="" loading="lazy" decoding="async" /></div>' : '';
-      }
-      const logo = entry.club.image ? window.miuImage(entry.club.image, 320) : 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
-      return '<div class="feed-brand-media" aria-hidden="true"><img src="' + escapeHtml(logo) + '" alt="" loading="lazy" decoding="async" /></div>';
-    }
-    if (sources.some(window.FeedMedia.isVideo)) return sources.map(source => window.FeedMedia.render(source, title, 'feed-timeline-image')).join('');
+    if (!sources.length) return '';
     // Instagram-style carousel: one photo at a time, swipe sideways, dots and a 1/N counter.
-    const slides = sources.map((source, index) => '<button class="feed-photo" type="button" data-feed-photo="' + index +
+    const slides = sources.map((source, index) => window.FeedMedia.isVideo(source)
+      ? window.FeedMedia.render(source, title, 'feed-photo')
+      : '<button class="feed-photo" type="button" data-feed-photo="' + index +
       '" aria-label="View photo ' + (index + 1) + ' of ' + sources.length + '"><img src="' +
       escapeHtml((window.miuImage || String)(source, 1000)) + '" alt="" loading="lazy" decoding="async" /></button>').join('');
     if (sources.length === 1) return '<div class="feed-carousel"><div class="feed-carousel-track">' + slides + '</div></div>';
@@ -97,13 +93,13 @@
     const meta = isEvent ? [eventDate, item.time && (window.formatSiteTime?.(item.time) || item.time), item.location].filter(Boolean).join(' · ') : '';
     const menu = feedKey ? '<details class="feed-post-menu"><summary aria-label="Post options">' + icon('menu') +
       '</summary><button type="button" data-feed-action="copy">Copy post link</button></details>' : '';
-    const saveKey = feedKey || ('u' + item.id);
-    const saved = savedPosts().includes(saveKey);
+    const savedKey = feedKey ? saveKey(entry) : '';
+    const isSaved = saved.has(savedKey, isEvent ? ['event:' + club.id + '-' + entry.index] : []);
     const actions = feedKey ? '<div class="feed-social-actions">' +
       '<button class="feed-like" type="button" aria-label="Like post" aria-pressed="false" data-feed-action="like">' + icon('heart') + '<span>0</span></button>' +
       '<button type="button" data-feed-action="comments" aria-haspopup="dialog" aria-label="Comments">' + icon('comments') + '<span data-comment-count>0</span></button>' +
       '<button class="feed-share" type="button" data-feed-action="share" aria-label="Share post">' + icon('send') + '</button>' +
-      '<button class="feed-save" type="button" data-feed-save="' + escapeHtml(saveKey) + '" aria-pressed="' + saved + '" aria-label="Save post">' + icon('bookmark') + '</button>' +
+      '<button class="feed-save" type="button" data-feed-save="' + escapeHtml(savedKey) + '" aria-pressed="' + isSaved + '" aria-label="Save post">' + icon('bookmark') + '</button>' +
       '</div><p class="feed-interaction-status" role="status"></p>' : '';
     const interaction = entry.university && window.studentFeedbackForm ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
     const postDate = publishedAt ? '<span class="feed-author-date">' + icon('calendar') + '<time datetime="' + publishedAt.toISOString() + '">' +
@@ -152,6 +148,7 @@
     document.getElementById('feedGalleryPosition').textContent = (photoIndex + 1) + ' / ' + photos.length;
     document.getElementById('feedGalleryPrevious').disabled = photoIndex === 0;
     document.getElementById('feedGalleryNext').disabled = photoIndex === photos.length - 1;
+    gallery.querySelector('.feed-gallery-controls').hidden = photos.length < 2;
   }
 
   list.addEventListener('click', async event => {
@@ -160,11 +157,13 @@
     if (!entry) return;
     const save = event.target.closest('[data-feed-save]');
     if (save) {
-      const key = save.dataset.feedSave;
-      const list = savedPosts();
-      const next = list.includes(key) ? list.filter(value => value !== key) : [...list, key];
-      try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch {}
-      save.setAttribute('aria-pressed', String(next.includes(key)));
+      const feedback = card.querySelector('.feed-interaction-status');
+      const id = save.dataset.feedSave;
+      const aliases = entry.isEvent ? ['event:' + entry.club.id + '-' + entry.index] : [];
+      save.disabled = true;
+      try { await saved.set(id, !saved.has(id, aliases), aliases); feedback.textContent = ''; }
+      catch (error) { feedback.textContent = error.message; }
+      finally { save.disabled = false; }
       return;
     }
     const step = event.target.closest('[data-carousel-step]');
@@ -181,8 +180,8 @@
     }
     const photo = event.target.closest('[data-feed-photo]');
     if (photo) {
-      photos = entry.media;
-      photoIndex = Number(photo.dataset.feedPhoto);
+      photos = entry.media.filter(source => !window.FeedMedia.isVideo(source));
+      photoIndex = photos.indexOf(entry.media[Number(photo.dataset.feedPhoto)]);
       showPhoto();
       gallery.showModal();
       return;
@@ -211,6 +210,14 @@
   }, true);
   document.getElementById('feedGalleryPrevious').onclick = () => { photoIndex--; showPhoto(); };
   document.getElementById('feedGalleryNext').onclick = () => { photoIndex++; showPhoto(); };
+  window.addEventListener('miu:saved-changed', () => {
+    list.querySelectorAll('[data-feed-save]').forEach(button => {
+      const entry = displayed[Number(button.closest('[data-feed-index]').dataset.feedIndex)];
+      const aliases = entry?.isEvent ? ['event:' + entry.club.id + '-' + entry.index] : [];
+      button.setAttribute('aria-pressed', String(saved.has(button.dataset.feedSave, aliases)));
+    });
+  });
+  void saved.load().catch(() => {});
 
   function markFilter() {
     filters.forEach(button => {

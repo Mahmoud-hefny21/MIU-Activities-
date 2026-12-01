@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261201eventbrand1';
   const drawerScript = document.createElement('script'); drawerScript.src = '/assets/js/mobile-sidebars.js?v=20261201close1';
   let drawerStarted = false;
-  const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261201menu7';
+  const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261202menus1';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
   const swipeBackScript = document.createElement('script'); swipeBackScript.src = '/assets/js/swipe-back.js?v=20261119bar3';
   drawerScript.addEventListener('load', () => { document.head.append(bottomBarScript); document.head.append(swipeBackScript); }, { once: true });
@@ -280,6 +280,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isOpen) announceMenuOpen('nav');
       };
       mobileToggle.addEventListener('click', () => setNavOpen(!navMenu.classList.contains('open')));
+      const closeMobileNav = () => { setNavOpen(false); mobileToggle.focus({ preventScroll: true }); };
+      window.matchMedia('(max-width: 1024px)').addEventListener('change', event => {
+        if (!event.matches) setNavOpen(false);
+      });
+      const closeNavButton = navMenu.querySelector('[data-close-mobile-nav]');
+      if (closeNavButton) closeNavButton.parentElement.hidden = false;
+      closeNavButton?.addEventListener('click', closeMobileNav);
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && navMenu.classList.contains('open')) closeMobileNav();
+      });
       navMenu.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', () => setNavOpen(false)));
       onOtherMenuOpen('nav', () => { if (navMenu.classList.contains('open')) setNavOpen(false); });
       // Tapping anywhere outside the open menu closes it.
@@ -728,8 +738,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  inject('site-header', '/components/site-header.html?v=20261201nobell1');
-  inject('site-footer', '/components/site-footer.html?v=20261201brand3');
+  inject('site-header', '/components/site-header.html?v=20261202saved1');
+  inject('site-footer', '/components/site-footer.html?v=20261202saved1');
   const workflowShortcuts = document.createElement('script');
   workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261018workflowNavigation1';
   document.head.appendChild(workflowShortcuts);

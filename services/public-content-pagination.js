@@ -10,7 +10,8 @@ function positive(value, fallback, maximum = 1000000000) {
 function options(section, query = {}) {
   if (!Object.hasOwn(pageSizes, section)) return null;
   return { section, page: positive(query.page, 1), pageSize: positive(query.pageSize, pageSizes[section], 50),
-    filter: (section === 'feed' && query.filter === 'my-clubs') || ['all', 'events', 'announcements', 'activities'].includes(query.filter) ? query.filter : 'all',
+    filter: (section === 'feed' && query.filter === 'my-clubs') || (section === 'events' && query.filter === 'upcoming')
+      || ['all', 'events', 'announcements', 'activities'].includes(query.filter) ? query.filter : 'all',
     q: String(query.q || '').trim().slice(0, 200), clubId: positive(query.clubId, 0, Number.MAX_SAFE_INTEGER),
     post: positive(query.post, 0, Number.MAX_SAFE_INTEGER), today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()) };
 }
@@ -37,7 +38,7 @@ function serialize(row, section) {
   };
   return { club, item,
     index: Number(row.index), collection: row.collection, university: Boolean(row.university),
-    ...(section === 'feed' && !row.university ? { feedKey: feedEntryKey(row.clubId, row.collection, item) } : {}) };
+    ...(['feed', 'events'].includes(section) && !row.university ? { feedKey: feedEntryKey(row.clubId, row.collection, item) } : {}) };
 }
 
 function registerPublicContentPagination(app, { readPage = require('../database/public-content-pagination').readPublicContentPage, ensureReady, requireLiveDatabase, getMemberClubIds, errorReason = error => error?.name || 'Database operation failed' }) {

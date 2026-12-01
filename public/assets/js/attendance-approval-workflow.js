@@ -30,8 +30,6 @@
   }
 
   function renderReviews(reviews, stage) {
-    const openSheets = new Set([...list.querySelectorAll('.attendance-review-sheet[open]')]
-      .map((sheet) => sheet.dataset.reviewKey));
     list.replaceChildren();
     if (!reviews.length) {
       const empty = document.createElement('p');
@@ -82,34 +80,12 @@
         note.textContent = `${String(entry.role || 'Reviewer').toUpperCase()} ${actionLabel}: ${entry.text}`;
         notes.append(note);
       });
-      const people = document.createElement('div');
-      people.className = 'attendance-review-people';
-      review.records.forEach((person) => {
-        const row = document.createElement('div');
-        row.className = 'attendance-review-person';
-        const identity = document.createElement('strong');
-        identity.textContent = person.name || 'Student';
-        const email = document.createElement('small');
-        email.textContent = person.email || 'No email';
-        const membership = document.createElement('small');
-        if (person.membershipStatus) membership.textContent = person.membershipStatus === 'member'
-          ? `Member · ${(person.memberClubNames || []).join(', ') || 'club membership'}` : 'Non-member';
-        const note = document.createElement('small');
-        note.textContent = person.note ? `Note: ${person.note}` : 'No note';
-        const checkin = document.createElement('small');
-        checkin.textContent = `Checked in: ${htmlDate(person.attendedAt)}`;
-        const eventRole = document.createElement('small');
-        eventRole.textContent = window.MiuUI.attendanceEventRoleLabel(person);
-        row.append(identity, email, eventRole, ...(person.membershipStatus ? [membership] : []), note, checkin);
-        people.append(row);
-      });
-      const sheet = document.createElement('details');
-      sheet.className = 'attendance-review-sheet';
-      sheet.dataset.reviewKey = `${review.clubId}:${review.itemType}:${review.eventRequestId}:${review.attendanceAudience || 'members'}`;
-      sheet.open = openSheets.has(sheet.dataset.reviewKey);
-      const sheetSummary = document.createElement('summary');
-      sheetSummary.textContent = `View all attendance sheet · ${review.records.length} attendee${review.records.length === 1 ? '' : 's'}`;
-      sheet.append(sheetSummary, people);
+      const sheet = window.MiuUI.button(
+        `View attendance sheet · ${review.records.length} attendee${review.records.length === 1 ? '' : 's'}`,
+        'attendance-review-sheet',
+        () => window.MiuUI.openListDialog('Attendance sheet', review.eventTitle || 'Untitled activity', renderPeople(review.records))
+      );
+      sheet.setAttribute('aria-haspopup', 'dialog');
       const controls = document.createElement('div');
       controls.className = 'attendance-review-card-actions';
       const noteField = document.createElement('textarea');
@@ -118,26 +94,40 @@
       noteField.rows = 2;
       noteField.placeholder = 'Add a note, or explain why you are rejecting this list';
       noteField.setAttribute('aria-label', `Note for ${review.eventTitle || 'this activity'}`);
-      const approve = document.createElement('button');
-      approve.type = 'button';
-      approve.className = 'attendance-review-approve';
-      approve.textContent = 'Approve all and forward';
-      const reject = document.createElement('button');
-      reject.type = 'button';
-      reject.className = 'attendance-review-reject';
-      reject.textContent = 'Reject';
-      const saveNote = document.createElement('button');
-      saveNote.type = 'button';
-      saveNote.className = 'attendance-review-note';
-      saveNote.textContent = 'Save note';
+      const approve = window.MiuUI.button('Approve all and forward', 'attendance-review-approve', () => decideReview(review, 'approve', buttons, noteField));
+      const reject = window.MiuUI.button('Reject', 'attendance-review-reject', () => decideReview(review, 'reject', buttons, noteField));
+      const saveNote = window.MiuUI.button('Save note', 'attendance-review-note', () => decideReview(review, 'note', buttons, noteField));
       const buttons = [approve, reject, saveNote];
-      approve.addEventListener('click', () => decideReview(review, 'approve', buttons, noteField));
-      reject.addEventListener('click', () => decideReview(review, 'reject', buttons, noteField));
-      saveNote.addEventListener('click', () => decideReview(review, 'note', buttons, noteField));
-      controls.append(noteField, approve, reject, saveNote);
+      controls.append(noteField, ...buttons);
       card.append(heading, notes, sheet, controls);
       list.append(card);
     });
+  }
+
+  function renderPeople(records) {
+    const people = document.createElement('div');
+    people.className = 'attendance-review-people';
+    if (!records.length) people.textContent = 'No attendees recorded.';
+    records.forEach((person) => {
+      const row = document.createElement('div');
+      row.className = 'attendance-review-person';
+      const identity = document.createElement('strong');
+      identity.textContent = person.name || 'Student';
+      const email = document.createElement('small');
+      email.textContent = person.email || 'No email';
+      const membership = document.createElement('small');
+      if (person.membershipStatus) membership.textContent = person.membershipStatus === 'member'
+        ? `Member · ${(person.memberClubNames || []).join(', ') || 'club membership'}` : 'Non-member';
+      const note = document.createElement('small');
+      note.textContent = person.note ? `Note: ${person.note}` : 'No note';
+      const checkin = document.createElement('small');
+      checkin.textContent = `Checked in: ${htmlDate(person.attendedAt)}`;
+      const eventRole = document.createElement('small');
+      eventRole.textContent = window.MiuUI.attendanceEventRoleLabel(person);
+      row.append(identity, email, eventRole, ...(person.membershipStatus ? [membership] : []), note, checkin);
+      people.append(row);
+    });
+    return people;
   }
 
   async function loadReviews() {

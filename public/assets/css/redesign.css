@@ -7740,7 +7740,7 @@ body.home-page:has(#clubView.active) .app-container {
   flex: 0 0 100%;
   padding: 0;
   border: 0;
-  background: #111;
+  background: transparent;
   scroll-snap-align: start;
   cursor: zoom-in
 }
@@ -7749,7 +7749,7 @@ body.home-page:has(#clubView.active) .app-container {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover
+  object-fit: contain
 }
 
 #communityFeedList .feed-carousel-count {
@@ -7865,7 +7865,7 @@ body.home-page:has(#clubView.active) .app-container {
 
 #communityFeedList .feed-carousel-track {
   border-radius: 16px;
-  background: #111
+  background: transparent
 }
 
 #communityFeedList .feed-carousel .feed-photo {
@@ -10703,6 +10703,71 @@ html body .approval-checkpoint-history-heading {
     line-height: 1;
     box-shadow: none !important
   }
+
+  html body #bottomBarMenu.bottom-bar-menu:not([hidden]),
+  html body #topbarNav #navLinks.nav-links {
+    position: fixed;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(310px, 78vw) !important;
+    margin: 0;
+    padding: 0 9px 9px !important;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border-color);
+    border-radius: 18px !important;
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-xl);
+    transform: translateX(calc(100% + 12px));
+    visibility: hidden;
+    animation: none;
+    transition: transform .24s ease, visibility .24s;
+  }
+  html body #topbarNav #navLinks.nav-links {
+    inset: max(16px, calc(var(--sticky-site-header-height, 63px) + 8px)) 10px auto auto !important;
+    max-height: calc(100dvh - max(16px, calc(var(--sticky-site-header-height, 63px) + 8px)) - 80px);
+  }
+  html body #bottomBarMenu.bottom-bar-menu:not([hidden]) {
+    inset: auto var(--site-menu-right, 10px) var(--site-menu-bottom, 76px) auto !important;
+    max-height: calc(100dvh - var(--site-menu-bottom, 76px) - var(--sticky-site-header-height, 63px) - 8px);
+  }
+  html body #bottomBarMenu.bottom-bar-menu.opens-down:not([hidden]) {
+    inset: var(--site-menu-top) var(--site-menu-right, 10px) auto auto !important;
+    max-height: calc(100dvh - var(--site-menu-top) - 10px);
+  }
+  html body #bottomBarMenu.bottom-bar-menu.is-open,
+  html body #topbarNav #navLinks.nav-links.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  #topbarNav .mobile-nav-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 5px;
+  }
+  #topbarNav .mobile-nav-heading button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+}
+@media (min-width: 1025px) {
+  #topbarNav .mobile-nav-heading, #bottomBarMenu.bottom-bar-menu { display: none !important; }
+}
+@media (max-width: 1024px) and (prefers-reduced-motion: reduce) {
+  html body #bottomBarMenu.bottom-bar-menu:not([hidden]), html body #topbarNav #navLinks.nav-links { transition: none; }
 }
 
 html body .committee-overview-stats {
@@ -10898,7 +10963,7 @@ body.modal-open,
 html:has(dialog[open]:modal),
 html:has(body.dashboard-drawer-open),
 html:has(#navLinks.open),
-html:has(.bottom-bar-menu:not([hidden])) {
+html:has(.bottom-bar-menu.is-open) {
   overflow: hidden !important;
   overscroll-behavior: none
 }
@@ -11430,4 +11495,28 @@ html:has(.bottom-bar-menu:not([hidden])) {
     grid-column: 2 !important;
     margin-block: 0 !important;
   }
+}
+
+@media (max-width: 640px) {
+  html body #eventModal .booth-sheet.event-modal-panel {
+    max-height: min(80dvh, 640px) !important;
+    align-content: start;
+    overscroll-behavior: contain;
+  }
+  html body #eventModal .booth-sheet-head {
+    grid-template-columns: 44px minmax(0, 1fr) !important;
+    gap: 9px;
+    padding: 12px 54px 12px 12px !important;
+  }
+  html body #eventModal .booth-sheet-logo { width: 44px; height: 44px; }
+  html body #eventModal .booth-sheet-heading h2 { font-size: 1rem; }
+  html body #eventModal .booth-sheet-body { padding: 12px; gap: 10px; }
+  html body #eventModal .booth-sheet-facts { gap: 6px; }
+  html body #eventModal .booth-sheet-facts > div { padding: 6px 8px; gap: 6px; min-height: 0; }
+  html body #eventModal .booth-sheet-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html body #eventModal .booth-sheet-facts dd,
+  html body #eventModal .booth-sheet-about p { font-size: .85rem; line-height: 1.4; }
+  html body #eventModal .booth-sheet-about p { margin-bottom: 0; }
+  html body #eventModal .booth-sheet-body form:not([hidden]) { padding: 8px; }
+  html body #eventModal .booth-sheet-cta { min-height: 40px; }
 }

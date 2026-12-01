@@ -54,6 +54,15 @@ test('event pages rank newest publications before paging, with deterministic tie
   assert.match(sql, /ROW_NUMBER\(\) OVER \(ORDER BY published DESC, university, clubId, collection, \[index\]\)/);
   assert.match(sql, /WHERE position>\(CAST\(@current AS BIGINT\)-1\)\*@pageSize/);
 });
+
+test('upcoming events are filtered and sorted before paging across all publications', () => {
+  const opts = P.options('events', { filter: 'upcoming', pageSize: 12 });
+  assert.equal(opts.filter, 'upcoming');
+  assert.equal(P.options('feed', { filter: 'upcoming' }).filter, 'all');
+  const sql = require('../database/public-content-pagination').pageQuery(opts);
+  assert.match(sql, /CONVERT\(DATE,eventDate\) BETWEEN CONVERT\(DATE,@today\) AND DATEADD\(day,30,CONVERT\(DATE,@today\)\)/);
+  assert.match(sql, /ROW_NUMBER\(\) OVER \(ORDER BY eventDate, published DESC, university, clubId, collection, \[index\]\)/);
+});
 test('public output strips private fields and preserves original indexes for media links', () => {
   const row = P.serialize({ clubId: 4, clubName: 'Club', collection: 'sponsors', index: 21, updatedAt: '2026-10-19',
     item: { title: 'Sponsor', sponsorLogo: 'data:image/png;base64,YQ==', staffEmail: 'secret', privateBudget: 10 } });

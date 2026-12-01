@@ -2323,6 +2323,16 @@ require('./services/public-content-pagination').registerPublicContentPagination(
 require('./services/feed-interactions').registerFeedInteractions(app, {
   Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest
 });
+require('./services/saved-content').registerSavedContent(app, {
+  Club, UniversityContent, ensureReady, requireLiveDatabase, sameOrigin: isSameOriginRequest,
+  getEmail: async (req, res) => {
+    const student = await getStudentAccountFromRequest(req, res, false);
+    if (student) return student.email;
+    const staff = await getClubAccountFromRequest(req, res);
+    if (staff) return staff.email;
+    return await isAdminSessionValid(req, res) ? getConfiguredAdminEmail() : '';
+  }
+});
 require('./services/public-data-stream').registerPublicDataStream(app, {
   database: persistence, ready: () => dbReady,
   collections: {

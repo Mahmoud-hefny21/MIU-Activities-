@@ -319,12 +319,6 @@
 .attendance-activity-status.is-rejected { background: #ffe4e6; color: #b91c1c; }
 .committee-attendance-records .attendance-activity-card > .attendance-activity-status { grid-column: 1 / -1; justify-self: start; max-width: 100%; box-sizing: border-box; border-radius: 8px; line-height: 1.5; overflow-wrap: normal; word-break: normal; }
 .attendance-activity-sheet, .attendance-activity-notes, .attendance-activity-actions { grid-column: 1 / -1; }
-.attendance-activity-sheet { border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
-.attendance-activity-sheet > summary { padding: 9px 12px; color: var(--primary-700); font-size: .94rem; font-weight: 700; cursor: pointer; }
-.attendance-activity-sheet[open] > summary { border-bottom: 1px solid var(--border-color); }
-.attendance-activity-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 8px; max-height: 220px; overflow: auto; padding: 8px; }
-.attendance-activity-person { display: grid; gap: 1px; min-width: 0; padding: 6px 9px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-panel); overflow-wrap: anywhere; font-size: .9rem; }
-.attendance-activity-person small { color: var(--text-muted); }
 .attendance-activity-notes { display: grid; gap: 6px; }
 .attendance-activity-notes p { margin: 0; padding: 9px 12px; border-left: 3px solid #d97706; border-radius: 6px; background: #fffbeb; color: #78350f; }
 .attendance-activity-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; }
@@ -515,10 +509,42 @@
 .attendance-review-people { display: grid; gap: 8px; margin: 12px 0; }
 .attendance-review-person { padding: 9px 11px; border-radius: 10px; background: var(--bg-soft); overflow-wrap: anywhere; }
 .attendance-review-person small { display: block; color: var(--text-muted); }
-.attendance-review-sheet { margin: 10px 0 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); }
-.attendance-review-sheet > summary { padding: 10px 12px; color: var(--primary-700); font-weight: 700; cursor: pointer; }
-.attendance-review-sheet[open] > summary { border-bottom: 1px solid var(--border-color); }
-.attendance-review-sheet .attendance-review-people { max-height: 320px; overflow: auto; padding: 0 12px 12px; }
+.attendance-review-sheet { width: 100%; margin: 10px 0 14px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--primary-700); font-weight: 700; text-align: start; cursor: pointer; }
+.attendance-review-sheet:hover { background: var(--bg-soft); }
+.attendance-activity-sheet.attendance-review-sheet { margin: 0; }
+:root[data-theme="dark"] .attendance-review-sheet { color: var(--miu-dark-accent); }
+
+.miu-list-dialog {
+  box-sizing: border-box;
+  width: min(540px, calc(100% - 24px));
+  max-height: min(560px, 80dvh);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: var(--shadow-xl);
+}
+.miu-list-dialog[open] { display: flex; flex-direction: column; }
+.miu-list-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-color); }
+.miu-list-dialog-header h2 { margin: 0; font-size: 1.15rem; }
+.miu-list-dialog-header p { margin: 3px 0 0; color: var(--text-muted); font-size: .86rem; }
+.miu-list-dismiss {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.miu-list-dialog-body { min-height: 0; padding: 12px; overflow: auto; overscroll-behavior: contain; }
+.miu-list-dialog-body .attendance-review-people { margin: 0; }
 .attendance-review-notes { display: grid; gap: 6px; }
 .attendance-review-notes p { margin: 4px 0; padding: 9px 12px; border-left: 3px solid #d97706; border-radius: 6px; background: #fffbeb; color: #78350f; }
 .attendance-review-card-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 9px; }
@@ -542,8 +568,6 @@
   .committee-attendance-records .attendance-activity-avatar { width: 64px; height: 64px; }
   .committee-attendance-records .attendance-activity-content { width: 100%; }
   .committee-attendance-records .attendance-activity-meta { font-size: .875rem; line-height: 1.7; overflow-wrap: normal; word-break: normal; }
-  .committee-attendance-records .attendance-activity-sheet > summary { font-size: .875rem; line-height: 1.6; padding: 10px 12px; }
-  .committee-attendance-records .attendance-activity-people { grid-template-columns: minmax(0, 1fr); }
   .attendance-review-panel { padding: 15px; }
   .attendance-review-actions { width: 100%; justify-content: space-between; }
   .attendance-review-panel > header { position: relative; display: block; padding-right: 50px; }
@@ -561,7 +585,7 @@
   .attendance-review-meta { line-height: 1.45; overflow-wrap: break-word; word-break: normal; }
   .attendance-review-processing { max-width: 100%; white-space: normal; overflow-wrap: break-word; word-break: normal; }
   .attendance-review-sheet { min-width: 0; }
-  .attendance-review-sheet > summary { overflow-wrap: break-word; word-break: normal; }
+  .attendance-review-sheet { overflow-wrap: break-word; word-break: normal; }
   .attendance-review-notes { min-width: 0; }
   .attendance-review-notes p { overflow-wrap: anywhere; }
 }

@@ -51,7 +51,7 @@
     records.forEach((record) => {
       const key = groupKey(record);
       if (!groups.has(key)) groups.set(key, {
-        key, clubId: record.clubId, clubName: record.clubName || `Club ${record.clubId}`,
+        clubId: record.clubId, clubName: record.clubName || `Club ${record.clubId}`,
         clubImage: record.clubImage || '', itemType: record.itemType === 'booth' ? 'booth' : 'event',
         eventRequestId: record.eventRequestId, attendanceAudience: record.attendanceAudience === 'all_students' ? 'all_students' : 'members', eventTitle: record.eventTitle || 'Untitled activity',
         eventDate: record.eventDate || '', eventTime: record.eventTime || '', attendanceEnded: false, records: [], notes: []
@@ -95,8 +95,6 @@
 
   function renderRecords() {
     const query = String(searchInput?.value || '').trim().toLowerCase();
-    const openSheets = new Set([...recordsList.querySelectorAll('.attendance-activity-sheet[open]')]
-      .map((sheet) => sheet.dataset.attendanceGroup));
     const groups = makeGroups(attendanceRecords).filter((group) => !query || [
       group.clubName, group.eventTitle, group.itemType,
       ...group.records.flatMap((record) => [record.name, record.email])
@@ -158,29 +156,12 @@
         card.append(notes);
       }
 
-      const sheet = document.createElement('details');
-      sheet.className = 'attendance-activity-sheet';
-      sheet.dataset.attendanceGroup = group.key;
-      sheet.open = openSheets.has(group.key);
-      const sheetSummary = document.createElement('summary');
-      sheetSummary.textContent = `Attendance sheet · ${group.records.length} attendee${group.records.length === 1 ? '' : 's'}`;
-      const people = document.createElement('div');
-      people.className = 'attendance-activity-people';
-      group.records.forEach((record) => {
-        const person = document.createElement('div');
-        person.className = 'attendance-activity-person';
-        const name = document.createElement('strong');
-        name.textContent = record.name || 'Student';
-        const email = document.createElement('small');
-        email.textContent = record.email || 'No email';
-        const membership = document.createElement('small');
-        membership.textContent = record.membershipStatus === 'member' ? `Member · ${(record.memberClubNames || []).join(', ') || 'club membership'}` : record.membershipStatus === 'non_member' ? 'Non-member' : 'Club member';
-        const checkin = document.createElement('small');
-        checkin.textContent = `Checked in ${formatDateTime(record.attendedAt)}`;
-        person.append(name, email, ...(group.attendanceAudience === 'all_students' ? [membership] : []), checkin);
-        people.append(person);
-      });
-      sheet.append(sheetSummary, people);
+      const sheet = window.MiuUI.button(
+        `View attendance sheet · ${group.records.length} attendee${group.records.length === 1 ? '' : 's'}`,
+        'attendance-activity-sheet attendance-review-sheet',
+        () => openAttendanceSheet(group)
+      );
+      sheet.setAttribute('aria-haspopup', 'dialog');
       card.append(sheet);
 
       const currentStage = approvalStages[currentRole];
@@ -256,6 +237,26 @@
       feedback.textContent = error.message;
       feedback.classList.add('is-error');
     }
+  }
+
+  function openAttendanceSheet(group) {
+    const people = document.createElement('div');
+    people.className = 'attendance-review-people';
+    group.records.forEach((record) => {
+      const person = document.createElement('div');
+      person.className = 'attendance-review-person';
+      const name = document.createElement('strong');
+      name.textContent = record.name || 'Student';
+      const email = document.createElement('small');
+      email.textContent = record.email || 'No email';
+      const membership = document.createElement('small');
+      membership.textContent = record.membershipStatus === 'member' ? `Member · ${(record.memberClubNames || []).join(', ') || 'club membership'}` : record.membershipStatus === 'non_member' ? 'Non-member' : 'Club member';
+      const checkin = document.createElement('small');
+      checkin.textContent = `Checked in ${formatDateTime(record.attendedAt)}`;
+      person.append(name, email, ...(group.attendanceAudience === 'all_students' ? [membership] : []), checkin);
+      people.append(person);
+    });
+    window.MiuUI.openListDialog('Attendance sheet', group.eventTitle, people);
   }
 
   async function loadRecords(showLoading = false, force = false) {

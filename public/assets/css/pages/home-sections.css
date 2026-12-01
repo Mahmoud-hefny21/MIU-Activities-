@@ -879,3 +879,13 @@
   .student-attendance-signin .primary-btn { grid-column: 1 / -1; justify-content: center; }
 }
 :root[data-theme="dark"] .student-attendance-signin { border-color: var(--border-color); background: var(--bg-soft); }
+
+/* The campus banner keeps its existing artwork and shape without the text wash. */
+#homeView .miu-campus-banner:empty {
+  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") center 34% / cover no-repeat !important;
+}
+@media (max-width: 740px) {
+  #homeView .miu-campus-banner:empty {
+    background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center 52% / cover no-repeat !important;
+  }
+}

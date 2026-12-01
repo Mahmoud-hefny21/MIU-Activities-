@@ -16,7 +16,10 @@ function pageQuery(o) {
     NULL, u._version, CAST(1 AS BIT), CASE WHEN JSON_VALUE(u._payload,'$.type')='event' THEN 'events' ELSE 'posts' END, u.id, u._payload
     FROM dbo.UniversityContent u WHERE u.[type] ${o.section === 'events' ? "= 'event'" : o.section === 'updates' ? "= 'announcement'" : "IN ('event','announcement')"}`);
   const where = [];
-  if (o.section === 'events') where.push('(university=1 OR eventDate IS NOT NULL)');
+  const upcomingEvents = o.section === 'events' && o.filter === 'upcoming';
+  if (o.section === 'events') where.push(upcomingEvents
+    ? 'CONVERT(DATE,eventDate) BETWEEN CONVERT(DATE,@today) AND DATEADD(day,30,CONVERT(DATE,@today))'
+    : '(university=1 OR eventDate IS NOT NULL)');
   if (o.section === 'feed') {
     where.push(`(university=1 OR (collection='events' AND eventDate IS NOT NULL AND LEN(LTRIM(RTRIM(ISNULL(title,''))))>0)
       OR (collection='posts' AND LEN(LTRIM(RTRIM(CONCAT(title,bodyText,description))))>0))`);
@@ -26,7 +29,7 @@ function pageQuery(o) {
   }
   if (o.section === 'updates') where.push('published IS NOT NULL');
   where.push("(@q=N'' OR CHARINDEX(LOWER(@q), LOWER(CONCAT(title,N' ',bodyText,N' ',description,N' ',clubName)))>0)");
-  const ordering = o.section === 'events' ? 'published DESC'
+  const ordering = upcomingEvents ? 'eventDate, published DESC'
     : o.section === 'booths' ? 'CASE WHEN opening IS NULL THEN 1 ELSE 0 END, opening, created DESC, requestId DESC'
       : o.section === 'sponsors' ? 'created DESC, requestId DESC' : 'published DESC';
   // JSON cardinality estimates can request excessive workspace memory on small

@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/assets/css/dark.css?v=20261201rose1" />
     <link rel="stylesheet" href="/assets/css/features.css?v=20261123qrbtn1" />
     <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261201rose1" />
-    <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261201eventbadge1" />
+    <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261202sort2" />
     <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261117catalogmatch1" />
     <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
     <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -29,7 +29,7 @@
     <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261116closeunify2">
   <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261019pagination1">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201menucircle1" />
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261202popup1" />
   <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261201eventbrand1">
 </head>
   <body>
@@ -66,16 +66,18 @@
 
           <div id="featuredEventBanner" class="miu-featured-event-wrap" hidden></div>
 
-          <header class="miu-ref-section-head" id="upcomingEventsHead">
-            <h2>Upcoming Events</h2>
-            <a class="miu-ref-section-meta" href="/#calendar">View All <span aria-hidden="true">→</span></a>
-          </header>
-          <div id="upcomingEventsGrid" class="miu-up-grid ev-timeline" aria-live="polite"></div>
-          <div class="ev-timeline-nav"><div id="upcomingDots" class="ev-timeline-dots" aria-label="Upcoming events pages"></div><button type="button" class="ev-timeline-arrow" data-upcoming-step="-1" aria-label="Previous events">&lsaquo;</button><button type="button" class="ev-timeline-arrow" data-upcoming-step="1" aria-label="Next events">&rsaquo;</button></div>
+          <section id="upcomingEventsSection" aria-labelledby="upcomingEventsTitle" hidden>
+            <header class="miu-ref-section-head">
+              <h2 id="upcomingEventsTitle">Upcoming Events</h2>
+              <a class="miu-ref-section-meta" href="/#calendar">View All <span aria-hidden="true">→</span></a>
+            </header>
+            <div id="upcomingEventsGrid" class="miu-up-grid ev-timeline" aria-live="polite"></div>
+            <div class="ev-timeline-nav"><div id="upcomingDots" class="ev-timeline-dots" aria-label="Upcoming events pages"></div><button type="button" class="ev-timeline-arrow" data-upcoming-step="-1" aria-label="Previous events">&lsaquo;</button><button type="button" class="ev-timeline-arrow" data-upcoming-step="1" aria-label="Next events">&rsaquo;</button></div>
+          </section>
 
           <header class="miu-ref-section-head miu-all-events-head" id="allEventsHead">
             <h2>All Events</h2>
-            <label class="miu-events-sort">Sort by:
+            <label class="miu-events-sort"><span aria-hidden="true">Sort by:</span>
               <select id="eventsSort" aria-label="Sort events">
                 <option value="upcoming">Upcoming</option>
                 <option value="latest">Latest date</option>
@@ -83,6 +85,7 @@
               </select>
             </label>
           </header>
+          <p id="eventSavedFeedback" role="status" hidden></p>
           <div id="eventsList" class="events-timeline miu-ref-events-grid miu-all-grid" aria-live="polite"></div>
         </section>
       </main>
@@ -118,8 +121,9 @@
     <script src="/assets/js/event-modal.js?v=20261201eventmedia2" defer></script>
     <script src="/assets/js/public-data-cache.js?v=20261014persistent1" defer></script>
     <script src="/assets/js/content-pagination.js?v=20261130nomyclubs1" defer></script>
-    <script src="/assets/js/pages/events.js?v=20261201eventbadge1" defer></script>
-    <script src="/assets/js/layout.js?v=20261201eventbrand1" defer></script>
+    <script src="/assets/js/saved-content.js?v=20261202saved1" defer></script>
+    <script src="/assets/js/pages/events.js?v=20261202upcoming1" defer></script>
+    <script src="/assets/js/layout.js?v=20261202menus1" defer></script>
     <script src="/assets/js/theme.js?v=20261201darklogo2" defer></script>
   </body>
 </html>

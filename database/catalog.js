@@ -6,6 +6,7 @@ function catalog() {
     EventEvaluation: require('../services/post-event-reports').EventEvaluation,
     StudentFeedback: require('../services/student-feedback').StudentFeedback,
     FeedInteraction: require('../services/feed-interactions').FeedInteraction,
+    SavedContent: require('../services/saved-content').SavedContent,
     QuizSubmission: require('../services/quiz-analytics').QuizSubmission,
     ...require('../services/workflow-models'),
     ...require('../services/attendance-device-model'),

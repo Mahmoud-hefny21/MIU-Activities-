@@ -595,6 +595,20 @@ CREATE TABLE [dbo].[FeedInteraction] (
 CREATE NONCLUSTERED INDEX [IX_FeedInteraction_0_3331af] ON [dbo].[FeedInteraction] ([entryKey] ASC, [kind] ASC, [createdAt] DESC, [_id] DESC);
 CREATE NONCLUSTERED INDEX [IX_FeedInteraction_1_fd657d] ON [dbo].[FeedInteraction] ([accountKey] ASC, [kind] ASC, [entryKey] ASC);
 
+CREATE TABLE [dbo].[SavedContent] (
+  [accountKey] NVARCHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [entryKey] NVARCHAR(80) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_SavedContent] PRIMARY KEY ([_id]),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
+CREATE NONCLUSTERED INDEX [IX_SavedContent_0_e9fba8] ON [dbo].[SavedContent] ([accountKey] ASC, [createdAt] DESC, [_id] DESC);
+
 CREATE TABLE [dbo].[LoginAttempt] (
   [sourceHash] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [windowStart] DATETIME2(3) NOT NULL,

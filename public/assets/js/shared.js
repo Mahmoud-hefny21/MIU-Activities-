@@ -42,6 +42,33 @@
     open(element) { element.classList.remove('hidden'); },
     close(element) { element.classList.add('hidden'); }
   });
+  function openListDialog(title, subtitle, content) {
+    let dialog = document.getElementById('miuListDialog');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.id = 'miuListDialog';
+      dialog.className = 'miu-list-dialog';
+      dialog.setAttribute('aria-labelledby', 'miuListDialogTitle');
+      dialog.innerHTML = `<header class="miu-list-dialog-header">
+        <div><h2 id="miuListDialogTitle"></h2><p></p></div>
+        <button type="button" class="miu-list-dismiss" aria-label="Close" autofocus>&times;</button>
+      </header><div class="miu-list-dialog-body" tabindex="0" role="region" aria-labelledby="miuListDialogTitle"></div>`;
+      dialog.querySelector('button').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        if (!dialog.open) dialog.lastElementChild.replaceChildren();
+      });
+      document.body.append(dialog);
+    }
+    dialog.querySelector('h2').textContent = title;
+    const caption = dialog.querySelector('p');
+    caption.textContent = subtitle;
+    caption.hidden = !subtitle;
+    const body = dialog.lastElementChild;
+    body.replaceChildren(content);
+    body.scrollTop = 0;
+    if (!dialog.open) dialog.showModal();
+    return dialog;
+  }
   // Plain words for internal codes, so pages never show values like "pending_pr" or "changes_requested".
   const PLAIN_WORDS = {
     draft: 'Draft', submitted: 'Submitted', pending: 'Pending', processing: 'Interviewed', new: 'New', review: 'Awaiting review', resubmitted: 'Resubmitted',
@@ -62,7 +89,7 @@
     return words.charAt(0).toUpperCase() + words.slice(1);
   };
   window.MiuUI = Object.freeze({
-    escapeHtml, createJsonClient, button, modals, plainWords,
+    escapeHtml, createJsonClient, button, modals, openListDialog, plainWords,
     attendanceEventRoleLabel(record) {
       return ({ organizer: 'Organizer', usher: 'Usher', president: 'President', head: 'Head' })[record?.eventParticipation?.role] || 'Attendee';
     },

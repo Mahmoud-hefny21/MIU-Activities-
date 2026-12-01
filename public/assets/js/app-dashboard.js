@@ -126,6 +126,25 @@ function nextSlotDate(slot) {
   return { date, day: match[1][0].toUpperCase() + match[1].slice(1).toLowerCase(), time: `${match[2]}:${match[3]} ${match[4].toUpperCase()}` };
 }
 
+function upcomingInterviews(applications) {
+  return applications.filter(app => app.status === 'pending' && !app.interviewed)
+    .map(app => ({ app, slot: nextSlotDate(app.slot) })).filter(item => item.slot)
+    .sort((left, right) => left.slot.date - right.slot.date);
+}
+
+function renderInterviewRows(list, upcoming, onSelect) {
+  const committee = state.clubAccount?.committee || '';
+  const today = new Date().toDateString();
+  list.innerHTML = upcoming.length ? upcoming.map(({ app, slot }) => `
+    <button type="button" class="head-next-item" data-head-interview="${Number(app.id)}">
+      <span class="head-next-time">${escapeHtml(slot.time)}</span>
+      <span class="head-next-copy"><strong>${escapeHtml(app.studentName || 'Candidate Interview')}</strong><span>${escapeHtml([slot.day, (app.committee || committee) && `${app.committee || committee} Committee`].filter(Boolean).join(' · '))}</span></span>
+      <span class="head-next-pill">${slot.date.toDateString() === today ? 'Today' : 'Upcoming'}</span>
+    </button>`).join('')
+    : '<p class="head-empty">No interviews scheduled yet. Applicants choose an interview time when they apply.</p>';
+  list.querySelectorAll('[data-head-interview]').forEach(button => button.addEventListener('click', () => onSelect(Number(button.dataset.headInterview))));
+}
+
 function renderHeadInterviewOverview(applications) {
   const count = test => applications.filter(test).length;
   const accepted = count(app => app.status === 'accepted');
@@ -143,21 +162,8 @@ function renderHeadInterviewOverview(applications) {
   const bar = document.getElementById('headCompletionBar');
   if (bar) { bar.setAttribute('aria-valuenow', String(percent)); bar.firstElementChild?.style.setProperty('--head-completion', `${percent}%`); }
 
-  const committee = state.clubAccount?.committee || '';
-  const upcoming = applications.filter(app => app.status === 'pending' && !app.interviewed)
-    .map(app => ({ app, slot: nextSlotDate(app.slot) })).filter(item => item.slot)
-    .sort((left, right) => left.slot.date - right.slot.date).slice(0, 3);
   const list = document.getElementById('headNextInterviewsList');
-  if (!list) return;
-  const today = new Date().toDateString();
-  list.innerHTML = upcoming.length ? upcoming.map(({ app, slot }) => `
-    <button type="button" class="head-next-item" data-head-interview="${Number(app.id)}">
-      <span class="head-next-time">${escapeHtml(slot.time)}</span>
-      <span class="head-next-copy"><strong>${escapeHtml(app.studentName || 'Candidate Interview')}</strong><span>${escapeHtml([slot.day, (app.committee || committee) && `${app.committee || committee} Committee`].filter(Boolean).join(' · '))}</span></span>
-      <span class="head-next-pill">${slot.date.toDateString() === today ? 'Today' : 'Upcoming'}</span>
-    </button>`).join('')
-    : '<p class="head-empty">No interviews scheduled yet. Applicants choose an interview time when they apply.</p>';
-  list.querySelectorAll('[data-head-interview]').forEach(button => button.addEventListener('click', () => openReviewModal(Number(button.dataset.headInterview))));
+  if (list) renderInterviewRows(list, upcomingInterviews(applications).slice(0, 3), openReviewModal);
 }
 
 let headApplicantsExpanded = false;
@@ -189,10 +195,13 @@ function renderHeadApplicantRows(applications, filtered) {
 }
 document.getElementById('headApplicantsViewAll')?.addEventListener('click', () => { headApplicantsExpanded = !headApplicantsExpanded; renderHeadDashboard(); });
 document.getElementById('headViewScheduleBtn')?.addEventListener('click', () => {
-  const status = document.getElementById('applicantStatusFilter');
-  if (status) status.value = 'pending';
-  renderHeadDashboard();
-  document.getElementById('presidentApplicantsPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const list = document.createElement('div');
+  list.className = 'head-next-list';
+  renderInterviewRows(list, upcomingInterviews(state.applications), appId => {
+    dialog.close();
+    openReviewModal(appId);
+  });
+  const dialog = window.MiuUI.openListDialog('Interview schedule', state.clubAccount?.name || '', list);
 });
 
 document.getElementById('applicantSearchFilter')?.addEventListener('input', renderHeadDashboard);

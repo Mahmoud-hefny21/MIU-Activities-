@@ -198,7 +198,8 @@
   background: var(--bg-panel);
   color: var(--text-main);
 }
-.feed-gallery-dialog { width: min(850px, calc(100% - 24px)); }
+.feed-gallery-dialog { width: min(1120px, calc(100% - 20px)); padding: 10px 12px; border-radius: 16px; }
+.feed-gallery-dialog::backdrop { background: rgb(10 8 16 / .86); }
 .feed-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .feed-dialog-heading h2 { margin: 0; font-size: 1.18rem; }
 .feed-dialog-close { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-soft); color: var(--text-main); font-size: 1.4rem; cursor: pointer; }
@@ -212,8 +213,9 @@
 .feed-comment-form:not([hidden]) { display: flex; align-items: end; gap: 7px; margin-top: 9px; }
 .feed-comment-form textarea { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; font: inherit; }
 .feed-comment-form .primary-btn { min-height: 40px; padding: 6px 14px; }
-#feedGalleryImage { display: block; width: 100%; max-height: calc(100dvh - 158px); border-radius: 10px; background: var(--bg-soft); object-fit: contain; }
+#feedGalleryImage { display: block; width: 100%; max-height: calc(100dvh - 128px); object-fit: contain; }
 .feed-gallery-controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; font-size: .81rem; }
+.feed-gallery-controls[hidden] { display: none; }
 .feed-gallery-controls button { min-width: 41px; min-height: 36px; padding: 5px; }
 .feed-gallery-controls button:disabled { opacity: .48; }
 

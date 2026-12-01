@@ -16,6 +16,7 @@
     events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
     calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+    saved: '<path d="M6 3h12v18l-6-4-6 4z"/>',
     overview: '<rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>',
     inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
@@ -151,13 +152,11 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
         // Drop headings that ended up with no items under them.
         // The header menu is hidden next to the bottom bar, so the site's pages are listed here too.
         const siteHeading = document.createElement('span'); siteHeading.className = 'bottom-bar-menu-heading'; siteHeading.textContent = 'Website';
-        const home = document.createElement('a'); home.className = 'bottom-bar-menu-item'; home.setAttribute('role', 'menuitem'); home.href = '/';
-        home.innerHTML = `${svg('home')}<span>Home</span>`;
-        entries.push(siteHeading, home, ...siteMenuEntries());
+        entries.push(siteHeading, ...siteMenuEntries());
         siteMenu.replaceChildren(menuHeader(), ...entries.filter((el, i) => !el.matches('.bottom-bar-menu-heading') || (entries[i + 1] && !entries[i + 1].matches('.bottom-bar-menu-heading'))));
         if (!siteMenu.isConnected) document.body.append(siteMenu);
-        siteMenu.hidden = false; event.currentTarget.setAttribute('aria-expanded', 'true'); event.currentTarget.dataset.siteMenu = ''; announceMenuOpen();
-        siteMenu.querySelector('button')?.focus({ preventScroll: true });
+        event.currentTarget.dataset.siteMenu = '';
+        openSiteMenu(event.currentTarget);
         return;
       }
       prioritise(); sidebar.classList.add('as-sheet');
@@ -183,34 +182,75 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
   // Primary pages share the same tab order. The menu holds the other destinations.
   const siteMenu = document.createElement('div');
   siteMenu.className = 'bottom-bar-menu'; siteMenu.hidden = true; siteMenu.id = 'bottomBarMenu';
-  siteMenu.setAttribute('role', 'menu'); siteMenu.setAttribute('aria-label', 'More pages');
+  siteMenu.setAttribute('role', 'navigation'); siteMenu.setAttribute('aria-label', 'Mobile navigation');
+  let siteMenuTrigger, hideMenuTimer, menuFrame;
   // Title row at the top of every pop-up menu, with its own close button.
   const menuHeader = () => {
     const head = document.createElement('div'); head.className = 'bottom-bar-menu-head';
     head.innerHTML = '<strong>Menu</strong><button type="button" class="bottom-bar-menu-close" aria-label="Close menu">&times;</button>';
-    head.querySelector('button').addEventListener('click', () => closeSiteMenu());
+    head.querySelector('button').addEventListener('click', () => closeSiteMenu(true));
     return head;
   };
-  const closeSiteMenu = () => { siteMenu.hidden = true; bar.querySelector('[data-site-menu]')?.setAttribute('aria-expanded', 'false'); bar.querySelector('[data-site-menu]')?.classList.remove('is-active'); };
+  const closeSiteMenu = (restoreFocus = false) => {
+    cancelAnimationFrame(menuFrame);
+    clearTimeout(hideMenuTimer);
+    siteMenu.classList.remove('is-open');
+    siteMenu.inert = true;
+    siteMenuTrigger?.setAttribute('aria-expanded', 'false');
+    siteMenuTrigger?.classList.remove('is-active');
+    if (restoreFocus) siteMenuTrigger?.focus({ preventScroll: true });
+    hideMenuTimer = setTimeout(() => { siteMenu.hidden = true; }, 240);
+  };
+  function positionSiteMenu() {
+    const trigger = siteMenuTrigger.getBoundingClientRect();
+    const opensDown = bar.classList.contains('is-inline');
+    siteMenu.classList.toggle('opens-down', opensDown);
+    siteMenu.style.setProperty('--site-menu-right', `${Math.max(10, document.documentElement.clientWidth - trigger.right)}px`);
+    if (opensDown) {
+      siteMenu.style.setProperty('--site-menu-top', `${Math.max(10, trigger.bottom + 8)}px`);
+    } else {
+      siteMenu.style.setProperty('--site-menu-bottom', `${window.innerHeight - bar.getBoundingClientRect().top + 8}px`);
+    }
+  }
+  const openSiteMenu = trigger => {
+    clearTimeout(hideMenuTimer);
+    siteMenuTrigger = trigger;
+    positionSiteMenu();
+    siteMenu.hidden = false;
+    siteMenu.inert = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.classList.add('is-active');
+    announceMenuOpen();
+    menuFrame = requestAnimationFrame(() => {
+      siteMenu.classList.add('is-open');
+      siteMenu.querySelector('.bottom-bar-menu-close')?.focus({ preventScroll: true });
+    });
+  };
   // Only one menu open at a time (see layout.js): close this one when another opens, and announce when it opens.
   const announceMenuOpen = () => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'bottom-bar' }));
   window.addEventListener('miu:menu-open', (event) => { if (event.detail !== 'bottom-bar' && !siteMenu.hidden) closeSiteMenu(); });
+  small.addEventListener('change', event => { if (!event.matches && !siteMenu.hidden) closeSiteMenu(); });
+  window.addEventListener('resize', () => {
+    if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') positionSiteMenu();
+  });
   document.addEventListener('click', (event) => { if (!siteMenu.hidden && !siteMenu.contains(event.target) && !event.target.closest('[data-site-menu]')) closeSiteMenu(); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !siteMenu.hidden) closeSiteMenu(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !siteMenu.hidden) closeSiteMenu(true); });
   function siteMenuEntries() {
     const entry = (label, icon, href, onClick) => {
       const el = document.createElement(href ? 'a' : 'button');
-      el.className = 'bottom-bar-menu-item'; el.setAttribute('role', 'menuitem');
+      el.className = 'bottom-bar-menu-item';
       if (href) { el.href = href; if (location.pathname === href.split('#')[0] && !href.includes('#')) el.setAttribute('aria-current', 'page'); } else el.type = 'button';
       el.innerHTML = `${svg(icon)}<span>${label}</span>`;
       el.addEventListener('click', () => { closeSiteMenu(); onClick?.(); });
       return el;
     };
     const askAi = document.querySelector('#navLinks a[href="/pages/ask-ai.html"]');
-    const onBar = new Set([...bar.querySelectorAll('a[href]')].map((el) => new URL(el.href).pathname));
     return [
-      ...[['MIU Hub', 'hub', '/pages/miu-hub.html'], ['Events', 'events', '/pages/events.html'], ['Feed', 'feed', '/pages/feed.html']]
-        .filter(([, , href]) => !onBar.has(href)).map(([label, icon, href]) => entry(label, icon, href)),
+      entry('Home', 'home', '/'),
+      entry('MIU Hub', 'hub', '/pages/miu-hub.html'),
+      entry('Events', 'events', '/pages/events.html'),
+      entry('Feed', 'feed', '/pages/feed.html'),
+      entry('Saved', 'saved', '/pages/saved.html'),
       entry('Explore Clubs', 'users', '/clubs'),
       entry('Calendar', 'calendar', '/#calendar'),
       entry('Sponsors', 'sponsors', '/pages/sponsors.html'),
@@ -224,12 +264,11 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     const calendarOpen = homeRoute && (location.hash === '#calendar' || document.querySelector('#calendarModal:not(.hidden)'));
     const onHome = homeRoute && Boolean(document.querySelector('#homeView.active'));
     const menuButton = makeItem({ label: 'Menu', icon: 'menu', onClick: () => {
-      if (!siteMenu.hidden) { closeSiteMenu(); return; }
+      if (menuButton.getAttribute('aria-expanded') === 'true') { closeSiteMenu(); return; }
       siteMenu.replaceChildren(menuHeader(), ...siteMenuEntries());
-      siteMenu.hidden = false; menuButton.setAttribute('aria-expanded', 'true'); menuButton.classList.add('is-active'); announceMenuOpen();
-      siteMenu.querySelector('a, button')?.focus({ preventScroll: true });
+      openSiteMenu(menuButton);
     } });
-    menuButton.dataset.siteMenu = ''; menuButton.setAttribute('aria-haspopup', 'menu'); menuButton.setAttribute('aria-controls', siteMenu.id); menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.dataset.siteMenu = ''; menuButton.setAttribute('aria-controls', siteMenu.id); menuButton.setAttribute('aria-expanded', 'false');
     if (!siteMenu.isConnected) document.body.append(siteMenu);
     const pages = {
       '/pages/miu-hub.html': ['MIU Hub', 'hub'], '/pages/events.html': ['Events', 'events'], '/pages/feed.html': ['Feed', 'feed'],
@@ -247,6 +286,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
   }
 
   function build() {
+    if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') closeSiteMenu();
     const onStudentProfile = document.querySelector('#myFormsView.active .portal-profile:not([hidden])');
     const sidebar = [...document.querySelectorAll('.committee-sidebar, #presidentSidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .v2-sidebar #dashboardNavigation')]
       .find((el) => el.querySelector('a, button') && !el.closest('[hidden], .view:not(.active)') && !(onStudentProfile && el.matches('.student-dashboard-sidebar')));
@@ -324,6 +364,11 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     const wasVisible = footerVisible;
     footerVisible = !!footer && footer.getBoundingClientRect().top < window.innerHeight - 40;
     if (wasVisible && !footerVisible) show();
+    if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') {
+      lastY = y;
+      if (bar.classList.contains('is-inline')) positionSiteMenu();
+      return;
+    }
     if (bar.classList.contains('is-inline')) return;
     const atEnd = footerVisible && y + window.innerHeight >= document.documentElement.scrollHeight - 8;
     if (atEnd || (y > lastY + 4 && footerVisible)) hide();
