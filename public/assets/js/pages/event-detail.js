@@ -99,9 +99,9 @@
     const interaction = document.createElement('div');
     contentEl.append(interaction);
     function renderUniversityEvent(event) {
-      imageEl.src = event.image || event.organization?.image || '/assets/img/pics/logo.svg.png';
+      imageEl.src = event.image || event.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
       imageEl.alt = event.title || 'University event';
-      imageEl.classList.toggle('university-brand-image', !event.image || event.image === '/assets/img/pics/logo.svg.png');
+      imageEl.classList.toggle('university-brand-image', !event.image || event.image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png');
       clubEl.textContent = event.organization?.name || 'Misr International University';
       titleEl.textContent = event.title || 'University event';
       renderDetails(event);

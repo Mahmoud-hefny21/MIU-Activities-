@@ -30,7 +30,6 @@ const publicDataCacheKeys = {
   clubs: 'miu-public-clubs-v1',
   universityContent: 'miu-public-university-content-v1',
 };
-const localClubCardImages = new Set(['utopia.jpg', 'mun.jpg', 'cdc.jpg', 'dimas.jpg', 'ieee.jpg', 'msp.jpg', 'theater.jpg', 'tuners.jpg', 'gamerslegacy.jpg', 'ihepc.jpg', 'acpc.jpg', 'tedx.jpg']);
 
 function readPublicDataCache(key) {
   try {
@@ -206,7 +205,7 @@ function renderMyForms() {
     logo.className = 'my-form-logo';
     logo.alt = '';
     logo.loading = 'lazy';
-    logo.src = (window.miuImage || String)(club?.image || '/assets/img/brand/miu-logo.webp', 120);
+    logo.src = (window.miuImage || String)(club?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 120);
     const title = document.createElement('h3');
     title.textContent = club?.name || 'Club';
     const info = document.createElement('p');
@@ -400,21 +399,16 @@ async function loadHomepageSettings(force = false) {
 function getClubCardImageUrl(imageUrl) {
   if (typeof imageUrl !== 'string' || !imageUrl) return imageUrl;
   try {
-    const url = new URL(imageUrl, window.location.origin);
+    let url = new URL(imageUrl, window.location.origin);
+    // Old records may still point at images that used to live in the code; use their Cloudinary copy.
+    const legacy = url.origin === window.location.origin && window.MIU_LEGACY_IMAGES?.[url.pathname.toLowerCase()];
+    if (legacy) url = new URL(legacy);
     if (url.hostname === 'res.cloudinary.com' && /\/image\/upload\/v\d+\//.test(url.pathname)) {
       // Club cards render at 120 px; 480 px keeps a 2× source for high-density screens.
       url.pathname = url.pathname.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_480,c_limit/');
       return url.href;
     }
-    if (url.origin === window.location.origin && /^\/assets\/img\/pics\//i.test(url.pathname)) {
-      const filename = url.pathname.split('/').pop().toLowerCase();
-      if (localClubCardImages.has(filename)) {
-        const stem = filename.slice(0, filename.lastIndexOf('.'));
-        url.pathname = `/assets/img/pics/club-thumbnails/${stem}-480.jpg`;
-        return url.href;
-      }
-    }
-    return imageUrl;
+    return legacy || imageUrl;
   } catch {
     return imageUrl;
   }
@@ -972,7 +966,7 @@ async function openClubPortal(initialSession = null) {
     }
     // Sidebar header: the club's logo, name and dashboard type.
     const sidebarLogo = document.getElementById('presidentSidebarLogo');
-    if (sidebarLogo) { sidebarLogo.src = club.image || '/assets/img/brand/miu-logo.webp'; sidebarLogo.alt = `${club.name} logo`; }
+    if (sidebarLogo) { sidebarLogo.src = club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp'; sidebarLogo.alt = `${club.name} logo`; }
     const sidebarName = document.getElementById('presidentSidebarName');
     if (sidebarName) sidebarName.textContent = club.name;
     const sidebarRole = document.getElementById('presidentSidebarRole');
@@ -1446,7 +1440,7 @@ function getAllEvents() {
   );
   const universityEvents = (state.universityContent || []).filter((item) => item.type === 'event').map((event, index) => ({
     ...event, clubId: 0, clubName: event.organization?.name || 'Misr International University',
-    clubImage: event.organization?.image || '/assets/img/pics/logo.svg.png', eventIndex: event.id, university: true,
+    clubImage: event.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', eventIndex: event.id, university: true,
     universityContentId: event.id
   }));
   return [...clubEvents, ...universityEvents];
@@ -1517,11 +1511,11 @@ function renderTodayEvents() {
       <span class="today-events-heading"><span class="today-events-label" id="todayEventsLabel">Happening Today</span><span class="today-events-sub">Don’t miss today’s events and activities at MIU.</span></span>
       <a class="today-events-all" href="/pages/events.html">View All <span aria-hidden="true">→</span></a>
     </div><div class="today-events-viewport" tabindex="0" role="region" aria-labelledby="todayEventsLabel" aria-roledescription="carousel">${events.map((event) => {
-    const image = event.image || event.clubImage || '/assets/img/pics/logo.svg.png';
+    const image = event.image || event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
     const time = event.time ? formatHomeTime(event.time) : 'Today';
     return `
       <a class="today-event-chip" href="${event.university ? `/pages/event.html?university=${event.id}` : `/pages/event.html?club=${event.clubId}&event=${event.eventIndex}`}" data-club="${event.clubId}" data-idx="${event.eventIndex}">
-        <img class="${image === '/assets/img/pics/logo.svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async" />
+        <img class="${image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async" />
         <span class="today-event-title">${escapeHtml(event.title || 'Event')}</span>
         <span class="today-event-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${escapeHtml(time)}</span>
         <span class="today-event-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m10 6 6 6-6 6"/></svg></span>
@@ -1737,7 +1731,7 @@ function renderEventsSlideshow() {
   const universityItems = (state.universityContent || []).map((item) => ({
     ...item, contentType: item.type === 'event' ? 'event' : 'feed',
     clubId: 0, clubName: item.organization?.name || 'Misr International University',
-    clubImage: item.organization?.image || '/assets/img/pics/logo.svg.png', university: true,
+    clubImage: item.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', university: true,
     universityContentId: item.id, index: item.id,
     parsedDate: parseEventDate(item.date || item.createdAt) || todayStart
   }));
@@ -1782,8 +1776,8 @@ function renderEventsSlideshow() {
       || (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
     const metaLine = [item.location, item.time && formatHomeTime(item.time)].filter(Boolean).join(' · ');
     const date = item.parsedDate;
-    const image = item.image || item.clubImage || (item.university ? '/assets/img/pics/logo.svg.png' : '');
-    const isBrandLogo = image === '/assets/img/pics/logo.svg.png';
+    const image = item.image || item.clubImage || (item.university ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : '');
+    const isBrandLogo = image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
     return `
     <div class="event-slide${isActive ? ' active' : ''}" data-club="${item.clubId}" data-idx="${item.index}" data-type="${item.contentType}">
       ${image ? `<img class="miu-slide-image${isBrandLogo ? ' university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="${isActive ? 'eager' : 'lazy'}" decoding="async" />` : ''}
@@ -1970,7 +1964,7 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let i = 0; i < firstDay; i++) html += '<span></span>';
     for (let day = 1; day <= daysInMonth; day++) {
       const dayEvents = events.filter((e) => e.parsed.getFullYear() === year && e.parsed.getMonth() === month && e.parsed.getDate() === day);
-      html += `<div class="calendar-day${selectedCalendarDay === day ? ' is-selected' : ''}" data-day="${day}"><strong>${day}</strong>${dayEvents.map((e, i) => `<button type="button" class="calendar-event${i >= 1 ? ' extra' : ''}" data-idx="${events.indexOf(e)}" data-day="${day}" title="${escapeHtml(e.title || '')}"><img class="${e.university && e.image === '/assets/img/pics/logo.svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(e.image || e.clubImage)}" alt="" loading="lazy" decoding="async" />${escapeHtml(e.title || '')}</button>`).join('')}${dayEvents.length > 1 ? `<button type="button" class="calendar-more" data-more="${dayEvents.length - 1}" aria-expanded="false">See ${dayEvents.length - 1} more</button>` : ''}</div>`;
+      html += `<div class="calendar-day${selectedCalendarDay === day ? ' is-selected' : ''}" data-day="${day}"><strong>${day}</strong>${dayEvents.map((e, i) => `<button type="button" class="calendar-event${i >= 1 ? ' extra' : ''}" data-idx="${events.indexOf(e)}" data-day="${day}" title="${escapeHtml(e.title || '')}"><img class="${e.university && e.image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(e.image || e.clubImage)}" alt="" loading="lazy" decoding="async" />${escapeHtml(e.title || '')}</button>`).join('')}${dayEvents.length > 1 ? `<button type="button" class="calendar-more" data-more="${dayEvents.length - 1}" aria-expanded="false">See ${dayEvents.length - 1} more</button>` : ''}</div>`;
     }
     html += '</div>';
     if (calendarGrid) calendarGrid.innerHTML = `${monthNavigation}${html}`;

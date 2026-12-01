@@ -52,10 +52,10 @@
     }
     listEl.innerHTML = booths.map((booth) => {
       const status = boothStatus(booth);
-      const clubImg = (window.miuImage || String)(booth.clubImage || '/assets/img/brand/miu-logo.webp', 160);
+      const clubImg = (window.miuImage || String)(booth.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 160);
       const previewImg = booth.image && booth.image !== booth.clubImage
         ? (window.miuImage || String)(booth.image, 900)
-        : '/assets/img/brand/miu-campus.webp';
+        : 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp';
       return `
       <button type="button" class="miu-ref-booth-card booth-timeline-item" data-club="${booth.clubId}" data-idx="${booth.index}" aria-haspopup="dialog">
         <span class="miu-ref-booth-top">

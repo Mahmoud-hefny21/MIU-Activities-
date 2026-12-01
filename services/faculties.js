@@ -1,7 +1,7 @@
 // Faculties that MIU Events can publish as. The project had no faculty records, so this list is the
 // single source: edit names here, and add a logo path (under /public) when a faculty logo is available.
 // Content published as a faculty without a logo shows the MIU logo with the faculty name.
-const MIU_LOGO = '/assets/img/pics/logo.svg.png';
+const MIU_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
 const faculties = Object.freeze([
   { key: 'pharmacy', name: 'Faculty of Pharmacy', image: '' },
   { key: 'dentistry', name: 'Faculty of Oral and Dental Medicine', image: '' },

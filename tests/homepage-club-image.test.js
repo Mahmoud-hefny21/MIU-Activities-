@@ -9,9 +9,8 @@ const source = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'
 const start = source.indexOf('function getClubCardImageUrl(');
 const end = source.indexOf('\nasync function loadApplications()', start);
 const sandbox = {
-  window: { location: { origin: 'https://miu.example' } },
-  URL,
-  localClubCardImages: new Set(['utopia.jpg', 'mun.jpg', 'cdc.jpg', 'dimas.jpg', 'ieee.jpg', 'msp.jpg', 'theater.jpg', 'tuners.jpg', 'gamerslegacy.jpg', 'ihepc.jpg', 'acpc.jpg', 'tedx.jpg'])
+  window: { location: { origin: 'https://miu.example' }, MIU_LEGACY_IMAGES: { '/assets/img/pics/tedx.jpg': 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119913/miu-activities/static/pics/tedx.jpg' } },
+  URL
 };
 vm.createContext(sandbox);
 vm.runInContext(source.slice(start, end), sandbox);
@@ -22,15 +21,15 @@ test('resizes Cloudinary club-card images with automatic format and quality', ()
 });
 
 test('leaves local, non-Cloudinary and non-versioned images unchanged', () => {
-  for (const value of ['/assets/clubs/example.jpg', '/assets/img/pics/logo.svg.png', '/assets/img/pics/unknown.jpg', 'https://images.example/clubs/example.jpg', 'https://res.cloudinary.com/demo/image/upload/clubs/example.jpg']) {
+  for (const value of ['/assets/clubs/example.jpg', '/assets/img/pics/unknown.jpg', 'https://images.example/clubs/example.jpg', 'https://res.cloudinary.com/demo/image/upload/clubs/example.jpg']) {
     assert.equal(sandbox.getClubCardImageUrl(value), value);
   }
 });
 
-test('uses a preserved local derivative for known club-card photos only', () => {
+test('old local club photos resolve to their resized Cloudinary copy', () => {
   assert.equal(
     sandbox.getClubCardImageUrl('/assets/img/pics/tedx.jpg'),
-    'https://miu.example/assets/img/pics/club-thumbnails/tedx-480.jpg'
+    'https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto,w_480,c_limit/v1796119913/miu-activities/static/pics/tedx.jpg'
   );
 });
 

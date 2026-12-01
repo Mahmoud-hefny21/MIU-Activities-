@@ -543,7 +543,7 @@
 .ev-hub-cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-soft); }
 .ev-hub-cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .ev-hub-cover.is-campus {
-  background: linear-gradient(112deg, rgb(98 18 31 / .52), rgb(98 18 31 / .12)), url("/assets/img/brand/miu-campus.webp") center 57% / cover;
+  background: linear-gradient(112deg, rgb(98 18 31 / .52), rgb(98 18 31 / .12)), url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center 57% / cover;
 }
 .ev-hub-type, .ev-hub-upcoming {
   position: absolute;

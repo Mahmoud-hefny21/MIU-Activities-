@@ -49,7 +49,7 @@ function registerReverseAttendance(app, deps) {
     }
     return items;
   }
-  const listItem = (reference, ctx) => ({ ...reference, eventRequestId: ctx.eventRequestId, title: ctx.event.title, date: ctx.event.date, time: ctx.event.time, source: ctx.source, logo: ctx.source === 'miu' ? '/assets/img/pics/logo.svg.png' : ctx.club.image, logoLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, checkIn: checkInWindow(ctx.event) });
+  const listItem = (reference, ctx) => ({ ...reference, eventRequestId: ctx.eventRequestId, title: ctx.event.title, date: ctx.event.date, time: ctx.event.time, source: ctx.source, logo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, logoLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, checkIn: checkInWindow(ctx.event) });
   app.get('/api/reverse-attendance/my-events', requireStudentAuth, safe('student', async (req, res, student) => {
     res.json({ items: await registeredEvents(student) });
   }));
@@ -77,7 +77,7 @@ function registerReverseAttendance(app, deps) {
   }));
   app.get('/api/reverse-attendance/managed-events', safe('scanner', async (req, res, actor) => {
     const [clubs, university] = await Promise.all([Club.find({ archivedAt: null }).select('id name image events').lean(), UniversityContent.find({ type: 'event' }).select('id title date time').lean()]);
-    const candidates = [...clubs.flatMap(club => (club.events || []).map((event, eventIndex) => ({ source: 'club', clubId: club.id, eventIndex, title: event.title, date: event.date, time: event.time, logo: club.image, logoLabel: club.name }))), ...university.map(event => ({ source: 'miu', clubId: 0, eventIndex: event.id, title: event.title, date: event.date, time: event.time, logo: '/assets/img/pics/logo.svg.png', logoLabel: 'MIU' }))], items = [];
+    const candidates = [...clubs.flatMap(club => (club.events || []).map((event, eventIndex) => ({ source: 'club', clubId: club.id, eventIndex, title: event.title, date: event.date, time: event.time, logo: club.image, logoLabel: club.name }))), ...university.map(event => ({ source: 'miu', clubId: 0, eventIndex: event.id, title: event.title, date: event.date, time: event.time, logo: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', logoLabel: 'MIU' }))], items = [];
     for (const item of candidates) { try { const ctx = await service.context.resolve(item); const access = await service.permission(ctx, actor, req, res); items.push({ ...item, eventRequestId: ctx.eventRequestId, ...access }); } catch (error) { if (![403, 404].includes(error.status) && error.code !== 'EVENT_ID_MIGRATION_REQUIRED') throw error; } }
     res.json({ items });
   }));

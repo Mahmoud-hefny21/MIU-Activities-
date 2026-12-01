@@ -64,7 +64,7 @@
     const sources = entry.media;
     // Posts without photos still get a picture area, like Instagram: club logo on the MIU gradient.
     if (!sources.length) {
-      const logo = entry.club.image ? (window.miuImage || String)(entry.club.image, 320) : '/assets/img/pics/logo.svg.png';
+      const logo = entry.club.image ? (window.miuImage || String)(entry.club.image, 320) : 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
       return '<div class="feed-brand-media" aria-hidden="true"><img src="' + escapeHtml(logo) + '" alt="" loading="lazy" decoding="async" /></div>';
     }
     if (sources.some(window.FeedMedia.isVideo)) return sources.map(source => window.FeedMedia.render(source, title, 'feed-timeline-image')).join('');

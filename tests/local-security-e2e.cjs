@@ -41,7 +41,7 @@ function client() {
   const today = cairo(0).date, start = cairo(10).time, tomorrow = cairo(24 * 60).date;
   const studentA = new ObjectId(), studentB = new ObjectId();
   const codes = { app1: code(), app21: code(), app22: code() };
-  const clubBase = (id, name, extra) => ({ id, sortOrder: id, name, committee: 'General', category: 'Test', tagline: 'Test club', image: '/assets/img/pics/logo.svg.png', imagePublicId: '', imageFit: 'contain', status: 'open', seats: 0, members: 0, description: 'Local test club', requirements: 'None', archivedAt: null, memberRoster: [], committeeAvailability: [], applicationFields: [], events: [], posts: [], sponsors: [], booths: [], registrationRevision: 0, createdAt: new Date(), updatedAt: new Date(), ...extra });
+  const clubBase = (id, name, extra) => ({ id, sortOrder: id, name, committee: 'General', category: 'Test', tagline: 'Test club', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', imagePublicId: '', imageFit: 'contain', status: 'open', seats: 0, members: 0, description: 'Local test club', requirements: 'None', archivedAt: null, memberRoster: [], committeeAvailability: [], applicationFields: [], events: [], posts: [], sponsors: [], booths: [], registrationRevision: 0, createdAt: new Date(), updatedAt: new Date(), ...extra });
   await db.collection('clubs').insertMany([
     clubBase(1, 'Club A', { profile: { socialLinks: ['javascript:alert(1)', 'https://ok.example/club-a'] },
       memberRoster: [{ name: 'Student A', email: 'student.a@miuegypt.edu.eg', committee: 'IT', memberType: 'new', createdAt: new Date(), updatedAt: new Date() }],

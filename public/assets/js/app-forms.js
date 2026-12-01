@@ -590,7 +590,7 @@ function renderClubContentSections(club) {
       }
 
       if (section.type === 'sponsor') {
-        const logoSrc = (window.miuImage || String)(item.sponsorLogo || club.image || '/assets/img/brand/miu-logo.webp', 180);
+        const logoSrc = (window.miuImage || String)(item.sponsorLogo || club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 180);
         const badgeText = item.sponsorCompany || 'Sponsor';
         return `
           <article class="club-card club-content-card club-ref-mini-card">
@@ -604,7 +604,7 @@ function renderClubContentSections(club) {
       }
 
       if (section.type === 'booth') {
-        const logoSrc = (window.miuImage || String)(club.image || '/assets/img/brand/miu-logo.webp', 180);
+        const logoSrc = (window.miuImage || String)(club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 180);
         const status = clubBoothLiveStatus(item);
         return `
           <article class="club-card club-content-card club-ref-mini-card">
@@ -668,7 +668,7 @@ function openClubDetail(clubId) {
   fetch(`/api/clubs/${encodeURIComponent(normalizedClubId)}/view`, { method: 'POST', cache: 'no-store' }).catch(() => {});
   const canApply = club.status === 'open';
   // The header shows the club's own logo as a waving flag; the campus photo is the fallback.
-  const cover = club.image || '/assets/img/brand/miu-campus.webp';
+  const cover = club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp';
 
   state.selectedClub = club;
   clubDetail.innerHTML = `

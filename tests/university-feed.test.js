@@ -22,7 +22,7 @@ function fixture({ university, search = '', failRefresh = false }) {
       calls.push({ endpoint: '/api/public-content/feed', post: targetPost });
       if (loaded && failRefresh) { onError(new Error('Content unavailable')); return; }
       const items = await university();
-      render(items.map(item => ({ club: { id: 0, name: 'Misr International University', image: '/assets/img/pics/logo.svg.png' }, item,
+      render(items.map(item => ({ club: { id: 0, name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' }, item,
         index: item.id, collection: item.type === 'event' ? 'events' : 'posts', university: true })));
       loaded = true;
     } };

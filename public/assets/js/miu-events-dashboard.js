@@ -33,7 +33,7 @@
     $('universityOptions').required = $('universityInteraction').value === 'poll';
   }
   // "Published as": MIU or one faculty; the preview shows the name and logo students will see.
-  const MIU = { key: 'miu', name: 'Misr International University', image: '/assets/img/pics/logo.svg.png' };
+  const MIU = { key: 'miu', name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
   const publisherOf = key => faculties.find(faculty => faculty.key === key) || MIU;
   function showPublisher() {
     const publisher = publisherOf($('universityPublishedAs').value);
@@ -77,10 +77,10 @@
       // The publisher stays the same when editing, so links and identity do not change.
       $('universityPublishedAs').value = editing.organization?.type === 'faculty' ? editing.organization.key : 'miu';
       $('universityPublishedAs').disabled = true; showPublisher();
-      const customImage = editing.image && editing.image !== '/assets/img/pics/logo.svg.png';
+      const customImage = editing.image && editing.image !== 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
       form.elements.imageChoice.value = customImage ? 'custom' : 'logo';
       imageInput.value = ''; uploadedFile = uploadedImage = null;
-      preview.src = editing.image || '/assets/img/pics/logo.svg.png';
+      preview.src = editing.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
       $('universityImageField').hidden = !customImage;
       $('universityPostFormTitle').textContent = 'Edit university update';
       submit.textContent = 'Save changes'; cancelEdit.hidden = false;
@@ -136,7 +136,7 @@
   document.querySelectorAll('input[name="imageChoice"]').forEach(radio => radio.addEventListener('change', () => {
     const custom = form.elements.imageChoice.value === 'custom';
     $('universityImageField').hidden = !custom;
-    if (!custom) { imageInput.value = ''; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; preview.src = '/assets/img/pics/logo.svg.png'; }
+    if (!custom) { imageInput.value = ''; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; preview.src = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png'; }
   }));
   imageInput.addEventListener('change', () => {
     const file = imageInput.files?.[0]; if (!file) return;
@@ -149,7 +149,7 @@
     setTimeout(showPublisher, 0); cancelEdit.hidden = true;
     $('universityPostFormTitle').textContent = 'New university update';
     form.dataset.miuDirty = 'false';
-    setTimeout(() => { updateFields(); $('universityImageField').hidden = true; preview.src = '/assets/img/pics/logo.svg.png'; }, 0);
+    setTimeout(() => { updateFields(); $('universityImageField').hidden = true; preview.src = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png'; }, 0);
   });
   form.addEventListener('submit', async event => {
     event.preventDefault(); submit.disabled = true; showMessage(formMessage, editing ? 'Saving changes…' : 'Publishing…');
@@ -168,7 +168,7 @@
       const body = JSON.stringify(payload);
       if (publishSignature !== body) { publishKey = crypto.randomUUID(); publishSignature = body; }
       await request(editing ? `/api/miu-events/content/${editing.id}` : '/api/miu-events/content', { method: editing ? 'PUT' : 'POST', headers: { 'Idempotency-Key': publishKey }, body });
-      form.reset(); updateFields(); $('universityImageField').hidden = true; preview.src = '/assets/img/pics/logo.svg.png'; showMessage(formMessage, wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.');
+      form.reset(); updateFields(); $('universityImageField').hidden = true; preview.src = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png'; showMessage(formMessage, wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.');
       window.miuLiveData?.invalidate(['universityContent']); await loadPosts();
     } catch (error) { showMessage(formMessage, error.message, true); }
     finally { submit.disabled = false; }

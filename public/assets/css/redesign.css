@@ -328,7 +328,7 @@ h1, h2 {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url(/assets/img/brand/miu-campus.webp)right 30%center/cover no-repeat
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 30%center/cover no-repeat
 }
 
 .welcome-box.hero-panel::after {
@@ -505,7 +505,7 @@ dialog::backdrop {
 }
 
 :root:not([data-theme=dark]) body:has(.admin-login-panel):not(:has(#signInView:not(.active))) {
-  background: linear-gradient(180deg, rgba(253, 246, 245, .9)0, rgba(253, 246, 245, .97) 55%, #fdf8f6 100%), url(/assets/img/brand/miu-campus.webp)center top/cover no-repeat fixed
+  background: linear-gradient(180deg, rgba(253, 246, 245, .9)0, rgba(253, 246, 245, .97) 55%, #fdf8f6 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)center top/cover no-repeat fixed
 }
 
 .admin-login-panel {
@@ -587,7 +587,7 @@ dialog::backdrop {
 
 @media (min-width:760px) {
   :root:not([data-theme=dark]) body.admin-v2 .v2-sidebar {
-    background: linear-gradient(180deg, rgba(110, 18, 34, 0) 55%, rgba(110, 18, 34, .55) 78%, rgba(90, 14, 28, .92) 100%), url(/assets/img/brand/miu-campus.webp)30% 100%/auto 34%no-repeat, linear-gradient(180deg, #8e1b2c 0, #741526 60%, #5e1020 100%);
+    background: linear-gradient(180deg, rgba(110, 18, 34, 0) 55%, rgba(110, 18, 34, .55) 78%, rgba(90, 14, 28, .92) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)30% 100%/auto 34%no-repeat, linear-gradient(180deg, #8e1b2c 0, #741526 60%, #5e1020 100%);
     color: #fff;
     border-right: 0
   }
@@ -672,7 +672,7 @@ body.admin-v2 .v2-nav button {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url(/assets/img/brand/miu-campus.webp)right 30%center/cover no-repeat
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 30%center/cover no-repeat
 }
 
 :root:not([data-theme=dark]) .my-forms-panel>.admin-header::after {
@@ -1354,7 +1354,7 @@ body.admin-v2 .v2-nav button {
   margin: 14px 0 22px;
   padding: 12px clamp(16px, 4vw, 44px);
   border-radius: 19px;
-  background: linear-gradient(94deg, #f5cecd 0, #f5cecd 43%, rgb(247 211 208/.61) 68%, rgb(138 25 41/.34)), url(/assets/img/brand/miu-campus.webp)right 53%/auto 280%no-repeat, #f5cecd;
+  background: linear-gradient(94deg, #f5cecd 0, #f5cecd 43%, rgb(247 211 208/.61) 68%, rgb(138 25 41/.34)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 53%/auto 280%no-repeat, #f5cecd;
   color: #7b1222
 }
 
@@ -1841,7 +1841,7 @@ body.admin-v2 .v2-nav button {
     gap: clamp(15px, 3.4vw, 55px);
     min-height: clamp(90px, 9vw, 126px);
     margin: 16px 0 23px;
-    background: linear-gradient(95deg, #f5cecd 0, #f5cecd 55%, rgb(247 211 208/.66) 77%, rgb(138 25 41/.35)), url(/assets/img/brand/miu-campus.webp)right 47%/auto 330%no-repeat, #f5cecd
+    background: linear-gradient(95deg, #f5cecd 0, #f5cecd 55%, rgb(247 211 208/.66) 77%, rgb(138 25 41/.35)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 47%/auto 330%no-repeat, #f5cecd
   }
 
   .miu-banner-heading {
@@ -2678,7 +2678,7 @@ html.clubs-page #browseClubs>.miu-section-heading {
 
 @media (min-width:741px) {
   #homeView>.miu-home-hero::before {
-    background-image: url(/assets/img/brand/miu-campus-wide.webp) !important;
+    background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important;
     background-size: cover !important;
     background-position: 75% 60% !important
   }
@@ -2982,7 +2982,7 @@ html.clubs-page #browseClubs>.miu-section-heading {
   flex: 0 0 auto;
   height: clamp(125px, 14vw, 175px);
   border-bottom: 1px solid var(--border-color);
-  background: linear-gradient(112deg, rgb(98 18 31/.62), rgb(98 18 31/.12)), url(/assets/img/brand/miu-campus.webp)center 60%/cover
+  background: linear-gradient(112deg, rgb(98 18 31/.62), rgb(98 18 31/.12)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)center 60%/cover
 }
 
 @media (min-width:741px) {
@@ -3011,11 +3011,11 @@ html.clubs-page #browseClubs>.miu-section-heading {
   border: 1px solid var(--border-color);
   border-radius: var(--miu-radius-card, 18px);
   box-shadow: var(--miu-card-shadow);
-  background: linear-gradient(90deg, #fff4f3 30%, rgb(255 244 243/.88) 55%, rgb(255 244 243/.22)), url(/assets/img/brand/miu-campus.webp)right 57%/cover
+  background: linear-gradient(90deg, #fff4f3 30%, rgb(255 244 243/.88) 55%, rgb(255 244 243/.22)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover
 }
 
 :root[data-theme=dark] .social-feed-page>.miu-page-intro {
-  background: linear-gradient(90deg, #271a22 30%, rgb(39 26 34/.88) 55%, rgb(39 26 34/.3)), url(/assets/img/brand/miu-campus.webp)right 57%/cover
+  background: linear-gradient(90deg, #271a22 30%, rgb(39 26 34/.88) 55%, rgb(39 26 34/.3)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover
 }
 
 .social-feed-page>.miu-page-intro h1 {
@@ -3095,11 +3095,11 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
   padding: 22px clamp(18px, 3vw, 34px) !important;
   border: 1px solid var(--border-color) !important;
   border-radius: var(--miu-radius-card, 18px) !important;
-  background: linear-gradient(90deg, #fff4f3 32%, rgb(255 244 243/.9) 52%, rgb(255 244 243/.25)), url(/assets/img/brand/miu-campus.webp)right 57%/cover !important
+  background: linear-gradient(90deg, #fff4f3 32%, rgb(255 244 243/.9) 52%, rgb(255 244 243/.25)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
 }
 
 :root[data-theme=dark] main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel {
-  background: linear-gradient(90deg, #271a22 32%, rgb(39 26 34/.9) 52%, rgb(39 26 34/.3)), url(/assets/img/brand/miu-campus.webp)right 57%/cover !important
+  background: linear-gradient(90deg, #271a22 32%, rgb(39 26 34/.9) 52%, rgb(39 26 34/.3)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
 }
 
 main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel::after, main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel::before {
@@ -3175,11 +3175,11 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
   aspect-ratio: 16/10;
   margin-top: 6px;
   border-radius: 14px;
-  background: linear-gradient(112deg, rgb(98 18 31/.55), rgb(98 18 31/.1)), url(/assets/img/brand/miu-campus.webp)center 60%/cover
+  background: linear-gradient(112deg, rgb(98 18 31/.55), rgb(98 18 31/.1)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)center 60%/cover
 }
 
 .miu-events-listing>.portal-heading {
-  background: linear-gradient(90deg, var(--portal-wash, #fff4f3) 30%, rgb(var(--portal-wash-rgb, 255 244 243)/.88) 55%, rgb(var(--portal-wash-rgb, 255 244 243)/.22)), url(/assets/img/brand/miu-campus.webp)right 57%/cover !important
+  background: linear-gradient(90deg, var(--portal-wash, #fff4f3) 30%, rgb(var(--portal-wash-rgb, 255 244 243)/.88) 55%, rgb(var(--portal-wash-rgb, 255 244 243)/.22)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
 }
 
 @media (min-width:741px) {
@@ -3242,7 +3242,7 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
 }
 
 #eventsList .miu-event-cover:not(:has(img)) {
-  background: url(/assets/img/brand/miu-campus.webp)center/cover !important
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)center/cover !important
 }
 
 #eventsList .miu-event-card-body {
@@ -3389,7 +3389,7 @@ footer.site-footer .footer-bottom {
   position: absolute;
   inset: 0 0 0 28%;
   z-index: -2;
-  background: url(/assets/img/brand/miu-campus-wide.webp)right 58%/cover no-repeat
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)right 58%/cover no-repeat
 }
 
 .miu-ref-hero::after {
@@ -5699,7 +5699,7 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 .miu-ref-hero.miu-hero-wide::before {
-  background: url(/assets/img/brand/miu-campus-wide.webp)100% 12%/cover no-repeat
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)100% 12%/cover no-repeat
 }
 
 .miu-ref-hero.miu-hero-wide::after {
@@ -7180,7 +7180,7 @@ body.home-page:has(#clubView.active) .app-container {
 
 .miu-ref-hero:not(.miu-hero-wide)::before {
   inset: 0;
-  background: url(/assets/img/brand/miu-campus-wide.webp)right 30%/cover no-repeat
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)right 30%/cover no-repeat
 }
 
 .miu-ref-hero:not(.miu-hero-wide)::after {
@@ -10163,7 +10163,7 @@ html body #myFormsView .portal-profile .portal-heading {
   padding: 26px 28px !important;
   border: 1px solid #f1dcdc !important;
   border-radius: 22px !important;
-  background: linear-gradient(90deg, #fdf3f2 38%, rgba(253, 243, 242, .6) 60%, rgba(253, 243, 242, 0) 80%), url(/assets/img/brand/miu-campus.webp)right center/cover no-repeat !important
+  background: linear-gradient(90deg, #fdf3f2 38%, rgba(253, 243, 242, .6) 60%, rgba(253, 243, 242, 0) 80%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
 }
 
 html body #myFormsView .portal-profile .portal-heading h2 {
@@ -10215,7 +10215,7 @@ html body #myFormsView .portal-profile-actions {
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
   border-color: rgba(255, 255, 255, .1) !important;
-  background: linear-gradient(90deg, #1a1220 38%, rgba(26, 18, 32, .65) 60%, rgba(26, 18, 32, .1) 85%), url(/assets/img/brand/miu-campus.webp)right center/cover no-repeat !important
+  background: linear-gradient(90deg, #1a1220 38%, rgba(26, 18, 32, .65) 60%, rgba(26, 18, 32, .1) 85%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
 }
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading h2 {
@@ -10230,7 +10230,7 @@ html body #myFormsView .portal-profile-actions {
   html body #myFormsView .portal-profile .portal-heading {
     min-height: 108px !important;
     padding: 18px !important;
-    background: linear-gradient(90deg, #fdf3f2 45%, rgba(253, 243, 242, .55) 70%, rgba(253, 243, 242, 0)), url(/assets/img/brand/miu-campus.webp)right center/cover no-repeat !important
+    background: linear-gradient(90deg, #fdf3f2 45%, rgba(253, 243, 242, .55) 70%, rgba(253, 243, 242, 0)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
   }
 
   html body #myFormsView .portal-profile-identity {
@@ -10955,7 +10955,7 @@ html body #headDashboardView .president-quick-grid {
 
 @media (min-width:1025px) {
   html body #headDashboardView .committee-top::after {
-    background: linear-gradient(90deg, rgba(253, 243, 242, .35), transparent 40%), url(/assets/img/brand/miu-campus-wide.webp)center/cover no-repeat !important;
+    background: linear-gradient(90deg, rgba(253, 243, 242, .35), transparent 40%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)center/cover no-repeat !important;
     background-blend-mode: normal !important
   }
 }

@@ -15,10 +15,8 @@ const PRECACHE_URLS = [
   '/assets/js/site-loading.js',
   '/assets/js/theme.js',
   '/assets/js/offline-theme.js?v=20261122csp1',
-  '/assets/js/inline-actions.js?v=20261122csp1',
-  '/assets/img/brand/miu-logo.webp',
-  '/assets/img/pics/pwa-icon-192.png?v=20261130brand2',
-  '/assets/img/pics/pwa-icon-512.png?v=20261130brand2'
+  '/assets/js/inline-actions.js?v=20261122csp1'
+  // Images live on Cloudinary (not in the code), so they are cached at runtime, not precached here.
 ];
 
 self.addEventListener('install', (event) => {

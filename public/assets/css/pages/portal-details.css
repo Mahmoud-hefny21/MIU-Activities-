@@ -80,7 +80,7 @@ body.has-bottom-bar .portal-heading a.portal-back.page-back-control { display: g
 body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !important; }
 .portal-hub-heading {
   background: linear-gradient(90deg, var(--portal-wash) 30%, rgb(var(--portal-wash-rgb) / .88) 55%, rgb(var(--portal-wash-rgb) / .22)),
-    url("/assets/img/brand/miu-campus.webp") right 57% / cover;
+    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") right 57% / cover;
 }
 .portal-hub-search { max-width: 580px; margin-bottom: 13px; }
 .miu-hub-toolbar .miu-hub-filters button, .miu-listing-nav .miu-intro-link { box-shadow: var(--shadow-sm); }

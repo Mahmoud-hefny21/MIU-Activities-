@@ -293,7 +293,7 @@ const defaultClubs = [
     committee: 'Utopia Club',
     category: 'Innovation',
     tagline: 'Creative projects and student initiatives',
-    image: '/assets/img/pics/Utopia.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119918/miu-activities/static/pics/Utopia.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -313,7 +313,7 @@ const defaultClubs = [
     committee: 'Model United Nations',
     category: 'Debate & Leadership',
     tagline: 'Diplomacy, debate, and public speaking',
-    image: '/assets/img/pics/mun.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119909/miu-activities/static/pics/mun.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -333,7 +333,7 @@ const defaultClubs = [
     committee: 'Career Development Club',
     category: 'Career Growth',
     tagline: 'Career skills and professional growth',
-    image: '/assets/img/pics/cdc.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/cdc.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -353,7 +353,7 @@ const defaultClubs = [
     committee: 'Dimas Club',
     category: 'Media & Content',
     tagline: 'Media production and creative content',
-    image: '/assets/img/pics/dimas.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119900/miu-activities/static/pics/dimas.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'full',
@@ -373,7 +373,7 @@ const defaultClubs = [
     committee: 'IEEE Student Chapter',
     category: 'Technology',
     tagline: 'Engineering, technology, and innovation',
-    image: '/assets/img/pics/ieee.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119902/miu-activities/static/pics/ieee.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -393,7 +393,7 @@ const defaultClubs = [
     committee: 'ACPC Club',
     category: 'Programming',
     tagline: 'Competitive programming and problem-solving',
-    image: '/assets/img/pics/acpc.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/acpc.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -413,7 +413,7 @@ const defaultClubs = [
     committee: 'Tunners Club',
     category: 'Sports',
     tagline: 'Fitness, sports, and team activities',
-    image: '/assets/img/pics/tuners.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119917/miu-activities/static/pics/tuners.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -433,7 +433,7 @@ const defaultClubs = [
     committee: 'Theater Club',
     category: 'Arts & Performance',
     tagline: 'Acting, stage performance, and storytelling',
-    image: '/assets/img/pics/theater.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119915/miu-activities/static/pics/theater.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'full',
@@ -453,7 +453,7 @@ const defaultClubs = [
     committee: 'MSP Club',
     category: 'Student Life',
     tagline: 'Campus events and student community',
-    image: '/assets/img/pics/msp.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119906/miu-activities/static/pics/msp.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -473,7 +473,7 @@ const defaultClubs = [
     committee: 'Gamers Legacy Club',
     category: 'Gaming & Esports',
     tagline: 'Gaming, competition, and community',
-    image: '/assets/img/pics/gamerslegacy.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119901/miu-activities/static/pics/gamerslegacy.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -493,7 +493,7 @@ const defaultClubs = [
     committee: 'International Hepatitis Club',
     category: 'Health Awareness',
     tagline: 'Hepatitis awareness and education',
-    image: '/assets/img/pics/ihepc.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119903/miu-activities/static/pics/ihepc.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -513,7 +513,7 @@ const defaultClubs = [
     committee: 'TEDx MIU',
     category: 'Ideas & Events',
     tagline: 'Ideas worth sharing through campus events',
-    image: '/assets/img/pics/tedx.jpg',
+    image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119913/miu-activities/static/pics/tedx.jpg',
     imagePublicId: '',
     imageFit: 'contain',
     status: 'open',
@@ -541,7 +541,7 @@ const eventViewsFile = path.join(dataDirectory, 'event-views.json');
 const picsDirectory = path.join(__dirname, 'public', 'assets', 'img', 'pics');
 
 fs.mkdirSync(dataDirectory, { recursive: true });
-if (!process.env.VERCEL) fs.mkdirSync(picsDirectory, { recursive: true });
+// Images are stored on Cloudinary only; no image folder is created inside the code.
 
 function readJsonFile(filePath, fallback) {
   try {
@@ -2164,7 +2164,12 @@ function toApiRecord(record) {
 }
 
 function toPublicClubRecord(record) {
-  return sanitizePublicClub(toApiRecord(record));
+  const club = sanitizePublicClub(toApiRecord(record));
+  // Old records may still hold /assets/img/... paths; those images now live on Cloudinary.
+  if (club?.image && typeof club.image === 'string' && club.image.includes('/assets/img/')) {
+    try { club.image = require('./services/legacy-images').resolveLegacyImage(club.image); } catch { /* keep the stored value */ }
+  }
+  return club;
 }
 
 app.use('/api/ask-ai', createAskAiRouter({
@@ -2968,7 +2973,7 @@ app.get('/api/club-auth/session', async (req, res) => {
     return res.json({
       configured: clubAccounts.length > 0,
       authenticated: true,
-      club: { id: 0, name: dashboardName, image: '/assets/img/pics/logo.svg.png', role: account.role, committee: '' }
+      club: { id: 0, name: dashboardName, image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', role: account.role, committee: '' }
     });
   }
   const club = account && clubs.find((item) => item.id === account.clubId);

@@ -18,7 +18,7 @@ function initialize(env) {
 test('Vercel initializes local caches only in writable temporary storage and never creates public asset directories', () => {
   assert.deepEqual(initialize({ VERCEL: '1' }), ['/tmp/miu-clubs-data']);
 });
-test('local development retains its existing data and image directories and supports an explicit cache path', () => {
-  assert.deepEqual(initialize({}), ['/var/task/data', '/var/task/public/assets/img/pics']);
+test('local development keeps its data directory (images live on Cloudinary) and supports an explicit cache path', () => {
+  assert.deepEqual(initialize({}), ['/var/task/data']);
   assert.equal(initialize({ LOCAL_DATA_DIRECTORY: '/tmp/custom-cache' })[0], '/tmp/custom-cache');
 });

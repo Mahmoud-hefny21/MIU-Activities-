@@ -40,7 +40,7 @@ test('real HTTP route auth, CSRF, scope, validation and failures never return an
   const myEvents=(await f.request('/api/reverse-attendance/my-events')).data.items;assert.equal(myEvents.length,1);assert.equal(myEvents[0].time,'12:00');assert.equal(myEvents[0].logo,'/club.png');assert.equal(myEvents[0].logoLabel,'Test Club');
   assert.equal((await f.request(base,'GET',null,{'x-admin':'true'})).data.time,'12:00');
   assert.equal((await f.request('/api/reverse-attendance/managed-events')).data.items.length,0);
-  const managed=(await f.request('/api/reverse-attendance/managed-events','GET',null,{'x-admin':'true'})).data.items;assert.equal(managed.length,2);assert.ok(managed.every(item=>item.time==='12:00'));assert.equal(managed[0].logo,'/club.png');assert.equal(managed[1].logo,'/assets/img/pics/logo.svg.png');
+  const managed=(await f.request('/api/reverse-attendance/managed-events','GET',null,{'x-admin':'true'})).data.items;assert.equal(managed.length,2);assert.ok(managed.every(item=>item.time==='12:00'));assert.equal(managed[0].logo,'/club.png');assert.equal(managed[1].logo,'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png');
   const qr=await f.request(base+'/qr');assert.equal(qr.data.qrLogo,'/club.png');assert.equal(qr.data.qrLabel,'Test Club');f.store.faults.commit=true;
   const result=await f.request(base+'/scan','POST',{token:qr.data.token},{'x-admin':'true'});assert.equal(result.status,503);assert.equal(result.data.savedToDatabase,false);assert.equal(result.data.color,'red');assert.equal(f.store.rows.AttendanceRecord.length,0);
   f.setReady(false);assert.equal((await f.request(base+'/qr')).status,503);

@@ -34,11 +34,11 @@
       return;
     }
     listEl.innerHTML = sponsors.map((sponsor) => {
-      const logo = sponsor.sponsorLogo || sponsor.clubImage || '/assets/img/brand/miu-logo.webp';
+      const logo = sponsor.sponsorLogo || sponsor.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
       const title = sponsor.title || sponsor.sponsorName || 'Sponsor';
       const desc = sponsorDescription(sponsor) || sponsor.sponsorCompany || `Supporting ${sponsor.clubName || 'MIU student activities'}.`;
       const company = String(sponsor.sponsorCompany || '').trim();
-      const clubImg = (window.miuImage || String)(sponsor.clubImage || '/assets/img/brand/miu-logo.webp', 160);
+      const clubImg = (window.miuImage || String)(sponsor.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 160);
       const icon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">${path}</svg>`;
       // Same card as the Booths page so the whole site reads as one design.
       return `

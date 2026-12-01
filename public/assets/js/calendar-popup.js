@@ -5,7 +5,7 @@
   if (window.openSiteCalendar) return;
   const escapeHtml = value => window.MiuUI?.escapeHtml ? window.MiuUI.escapeHtml(value)
     : String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  const MIU_LOGO = '/assets/img/pics/logo.svg.png';
+  const MIU_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
 
   let modal, grid, title, dayModal, dayTitle, dayList, events = null, loading = null, year, month, selectedDay = null;
 

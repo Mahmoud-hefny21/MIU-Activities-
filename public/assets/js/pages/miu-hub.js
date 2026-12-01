@@ -10,7 +10,7 @@
   const search = document.getElementById('miuHubSearch');
   const filters = [...document.querySelectorAll('[data-hub-filter]')];
   const escapeHtml = window.MiuUI.escapeHtml;
-  const defaultPublisher = { name: 'Misr International University', image: '/assets/img/pics/logo.svg.png' };
+  const defaultPublisher = { name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
 
   let type = '';
   let nextPage = 1;

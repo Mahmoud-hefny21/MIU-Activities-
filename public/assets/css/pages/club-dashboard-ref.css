@@ -46,7 +46,7 @@
     border-radius: 22px !important;
     background:
       linear-gradient(180deg, #8e1b2c 0%, #761627 58%, rgba(118, 22, 39, .9) 70%, rgba(110, 20, 36, .45) 84%, rgba(90, 14, 28, .75) 100%),
-      url("/assets/img/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
+      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
       #6e1222 !important;
     box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
     color: #fff;
@@ -116,7 +116,7 @@
     /* the club logo as a waving flag: soft light/dark folds blended over the logo */
     background:
       linear-gradient(100deg, rgba(0, 0, 0, .3) 0%, rgba(255, 255, 255, .18) 14%, rgba(0, 0, 0, .32) 30%, rgba(255, 255, 255, .16) 47%, rgba(0, 0, 0, .28) 63%, rgba(255, 255, 255, .14) 79%, rgba(0, 0, 0, .36) 100%),
-      var(--club-flag, url("/assets/img/brand/miu-campus-wide.webp")) center / cover no-repeat,
+      var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / cover no-repeat,
       #1b2340;
     background-blend-mode: soft-light, normal, normal;
   }
@@ -441,7 +441,7 @@
 }
 #myFormsView .my-forms-panel > .admin-header::after {
   z-index: -1;
-  background: url("/assets/img/brand/miu-campus-wide.webp") 100% 30% / cover no-repeat !important;
+  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 100% 30% / cover no-repeat !important;
 }
 @media (max-width: 640px) {
   #myFormsView .my-forms-panel > .admin-header { padding: 18px !important; }
@@ -485,7 +485,7 @@
     border-radius: 22px !important;
     background:
       linear-gradient(180deg, #8e1b2c 0%, #761627 58%, rgba(118, 22, 39, .9) 70%, rgba(110, 20, 36, .45) 84%, rgba(90, 14, 28, .75) 100%),
-      url("/assets/img/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
+      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
       #6e1222 !important;
     box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
     color: #fff;

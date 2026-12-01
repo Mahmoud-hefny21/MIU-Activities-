@@ -44,7 +44,7 @@
     const badge = QR * 0.22, center = offset + QR / 2;
     context.fillStyle = '#ffffff';
     roundRect(context, center - badge / 2 - 10, center + 10 - badge / 2 - 10, badge + 20, badge + 20, 26); context.fill();
-    const logo = await loadImage(club.image) || await loadImage('/assets/img/pics/logo.svg.png');
+    const logo = await loadImage(club.image) || await loadImage('https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png');
     if (logo) {
       context.save(); roundRect(context, center - badge / 2, center + 10 - badge / 2, badge, badge, 20); context.clip();
       const scale = Math.min(badge / logo.width, badge / logo.height);

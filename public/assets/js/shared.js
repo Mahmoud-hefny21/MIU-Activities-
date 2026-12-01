@@ -192,18 +192,21 @@
   });
 })();
 
+// Images that used to live in the code are now on Cloudinary; old records may still hold the local path.
+window.MIU_LEGACY_IMAGES = {"/assets/img/brand/miu-campus-wide.webp":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp","/assets/img/brand/miu-campus.webp":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp","/assets/img/brand/miu-logo.webp":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp","/assets/img/pics/acpc.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/acpc.jpg","/assets/img/pics/cdc.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119898/miu-activities/static/pics/cdc.jpg","/assets/img/pics/dimas.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119900/miu-activities/static/pics/dimas.jpg","/assets/img/pics/gamerslegacy.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119901/miu-activities/static/pics/gamerslegacy.jpg","/assets/img/pics/ieee.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119902/miu-activities/static/pics/ieee.jpg","/assets/img/pics/ihepc.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119903/miu-activities/static/pics/ihepc.jpg","/assets/img/pics/logo.svg.png":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png","/assets/img/pics/msp.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119906/miu-activities/static/pics/msp.jpg","/assets/img/pics/mun.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119909/miu-activities/static/pics/mun.jpg","/assets/img/pics/tedx.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119913/miu-activities/static/pics/tedx.jpg","/assets/img/pics/theater.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119915/miu-activities/static/pics/theater.jpg","/assets/img/pics/tuners.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119917/miu-activities/static/pics/tuners.jpg","/assets/img/pics/utopia.jpg":"https://res.cloudinary.com/dksecydgj/image/upload/v1796119918/miu-activities/static/pics/Utopia.jpg"};
 // Smaller images for lists and cards: Cloudinary pictures are resized and compressed on the fly
-// (f_auto,q_auto,w_N), and the built-in club pictures use their 480 px thumbnails. Full-size views keep the original.
+// (f_auto,q_auto,w_N). Full-size views keep the original.
 window.miuImage = function miuImage(value, width = 480) {
   if (typeof value !== 'string' || !value) return value;
   try {
-    const url = new URL(value, location.origin);
+    let url = new URL(value, location.origin);
+    const legacy = url.origin === location.origin && window.MIU_LEGACY_IMAGES[url.pathname.toLowerCase()];
+    if (legacy) url = new URL(legacy);
     if (url.hostname === 'res.cloudinary.com' && /\/image\/upload\/v\d+\//.test(url.pathname)) {
       url.pathname = url.pathname.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
       return url.href;
     }
-    const file = url.origin === location.origin && url.pathname.match(/^\/assets\/img\/pics\/(utopia|mun|cdc|dimas|ieee|msp|theater|tuners|gamerslegacy|ihepc|acpc|tedx)\.jpg$/i);
-    if (file && width <= 480) return `/assets/img/pics/club-thumbnails/${file[1].toLowerCase()}-480.jpg`;
+    if (legacy) return legacy;
   } catch { /* keep the original */ }
   return value;
 };

@@ -72,7 +72,7 @@
   // Upcoming Events: same card as "What's Happening at MIU?" on the home page.
   function upcomingCard({ event, index }, position) {
     const time = timeOf(event);
-    const logo = image(event.clubImage || '/assets/img/pics/logo.svg.png', 200);
+    const logo = image(event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', 200);
     const meta = [event.location, time].filter(Boolean).join(' · ');
     const membersOnly = event.registrationEnabled !== false && event.attendanceAudience === 'members';
     return `
@@ -103,8 +103,8 @@
     const date = parseDate(event.date);
     const kind = event.university ? (/faculty/i.test(event.clubName || '') ? 'Faculty Event' : 'MIU Event') : 'Club Event';
     const dateText = date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Date to be announced';
-    const logo = image(event.clubImage || '/assets/img/pics/logo.svg.png', 200);
-    const cover = image(photo || event.clubImage || '/assets/img/pics/logo.svg.png', 480);
+    const logo = image(event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', 200);
+    const cover = image(photo || event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', 480);
     const calendarIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
     return `
       <article class="ev-card" data-event-card="${index}">

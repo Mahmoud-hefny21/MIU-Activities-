@@ -309,7 +309,7 @@
         rgba(112, 20, 37, .55) 72%,
         rgba(104, 18, 34, .35) 84%,
         rgba(90, 14, 28, .7) 100%),
-      url("/assets/img/brand/miu-campus.webp") center bottom / auto 46% no-repeat,
+      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center bottom / auto 46% no-repeat,
       #6e1222;
   }
 }

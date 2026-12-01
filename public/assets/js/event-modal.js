@@ -94,7 +94,7 @@
     if (fullPageParams) eventPageLink.href = '/pages/event.html?' + new URLSearchParams(fullPageParams);
     image.src = event.image || event.clubImage || '';
     image.alt = event.title || 'Event';
-    image.classList.toggle('university-brand-image', event.university === true && (event.image || '/assets/img/pics/logo.svg.png') === '/assets/img/pics/logo.svg.png');
+    image.classList.toggle('university-brand-image', event.university === true && (event.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png') === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png');
     club.textContent = event.university ? (event.organization?.name || 'Misr International University') : event.clubName || '';
     title.textContent = event.title || 'Event';
     meta.textContent = [event.date ? formatDate(event.date) : 'Date to be announced', window.formatSiteTime ? window.formatSiteTime(event.time) : event.time, event.location].filter(Boolean).join(' · ');
@@ -150,7 +150,7 @@
         const event = await response.json();
         if (activeEvent !== previous || modal.classList.contains('hidden')) return;
         const next = { ...event, university: true, universityContentId: event.id, clubId: 0,
-          clubName: event.organization?.name || 'Misr International University', clubImage: event.organization?.image || '/assets/img/pics/logo.svg.png' };
+          clubName: event.organization?.name || 'Misr International University', clubImage: event.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
         const registrationChanged = event.registrationEnabled !== previous.registrationEnabled || event.attendanceAudience !== previous.attendanceAudience;
         if (registrationChanged) {
           const nameInput = document.getElementById('eventModalName'), emailInput = document.getElementById('eventModalEmail');

@@ -949,7 +949,7 @@ async function loadStudentClubs(force = false) {
   setCount(String(clubs.length));
   const cards = clubs.map((club) => `
     <button type="button" class="student-club-card" data-open-club="${escapeHtml(String(club.id))}">
-      <img src="${escapeHtml(club.image || '/assets/img/pics/logo.svg.png')}" alt="" loading="lazy" decoding="async">
+      <img src="${escapeHtml(club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png')}" alt="" loading="lazy" decoding="async">
       <span class="student-club-copy">
         <strong>${escapeHtml(club.name)}</strong>
         <span>${escapeHtml([club.committee, club.position].filter(Boolean).join(' · ') || 'Member')}</span>

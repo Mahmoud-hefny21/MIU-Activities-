@@ -1,6 +1,6 @@
 // UniversityContent is the existing organization source. Its registration scope
 // is clubId=0; there is no separate organization table or student Club record.
-const organization = Object.freeze({ id: 0, type: 'university', name: 'Misr International University', image: '/assets/img/pics/logo.svg.png' });
+const organization = Object.freeze({ id: 0, type: 'university', name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' });
 const publicFields = 'id type title description interaction question options date time location image registrationEnabled attendanceEnabled attendanceAudience publisherType publisherKey createdAt updatedAt';
 const { facultyByKey, MIU_LOGO } = require('./faculties');
 // Records without a publisher (all content made before faculties existed) belong to MIU.
