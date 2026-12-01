@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201menucircle1" />
   <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261201eventbrand1">
   <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261130att2">
-  <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261201clean1">
+  <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261201quick1">
   <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261201c">
 </head>
   <body class="home-page">
@@ -658,6 +658,17 @@
                   Manage interview questions
                 </button>
               </div>
+              <!-- Quick actions first: the club's main jobs, one tap away. -->
+              <section class="president-quick-actions" aria-labelledby="presidentQuickActionsTitle">
+                <h4 id="presidentQuickActionsTitle" class="president-quick-title">Quick actions</h4>
+                <div class="president-quick-grid">
+                  <a class="president-quick-card" href="/pages/event-form.html" data-president-only><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4"/></svg><span class="president-quick-text"><strong>Create an event</strong><span>Send a new event for approval</span></span></a>
+                  <a class="president-quick-card" href="/pages/club-content.html"><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="president-quick-text"><strong>Content Studio</strong><span>Posts, sponsors, booths and the year plan</span></span></a>
+                  <button class="president-quick-card" type="button" data-quick-section="presidentApplicantsPanel"><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="8" r="4"/><path d="m17 11 2 2 4-4"/></svg><span class="president-quick-text"><strong>Review applicants</strong><span>Accept or reject new applications</span></span></button>
+                  <a class="president-quick-card" href="/pages/post-event-reports.html" data-president-only><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg><span class="president-quick-text"><strong>Post-event reports</strong><span>Report on events that have ended</span></span></a>
+                  <button class="president-quick-card" type="button" data-president-only data-club-qr-open><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="president-quick-text"><strong>Club QR code</strong><span>Download a QR with your logo; students scan it to apply</span></span></button>
+                </div>
+              </section>
               <div class="stats-row">
                 <div class="stat-box">
                   <span>Total applicants</span>
@@ -679,16 +690,6 @@
               <section id="presidentTodo" class="president-todo" aria-labelledby="presidentTodoTitle">
                 <h4 id="presidentTodoTitle" class="president-quick-title">Needs your attention</h4>
                 <ul id="presidentTodoList" class="president-todo-list" aria-live="polite"><li class="president-todo-loading">Checking your club…</li></ul>
-              </section>
-              <section class="president-quick-actions" aria-labelledby="presidentQuickActionsTitle">
-                <h4 id="presidentQuickActionsTitle" class="president-quick-title">Quick actions</h4>
-                <div class="president-quick-grid">
-                  <a class="president-quick-card" href="/pages/event-form.html" data-president-only><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4"/></svg><span class="president-quick-text"><strong>Create an event</strong><span>Send a new event for approval</span></span></a>
-                  <a class="president-quick-card" href="/pages/club-content.html"><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="president-quick-text"><strong>Content Studio</strong><span>Posts, sponsors, booths and the year plan</span></span></a>
-                  <button class="president-quick-card" type="button" data-quick-section="presidentApplicantsPanel"><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"/><circle cx="9" cy="8" r="4"/><path d="m17 11 2 2 4-4"/></svg><span class="president-quick-text"><strong>Review applicants</strong><span>Accept or reject new applications</span></span></button>
-                  <a class="president-quick-card" href="/pages/post-event-reports.html" data-president-only><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg><span class="president-quick-text"><strong>Post-event reports</strong><span>Report on events that have ended</span></span></a>
-                  <button class="president-quick-card" type="button" data-president-only data-club-qr-open><svg class="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span class="president-quick-text"><strong>Club QR code</strong><span>Download a QR with your logo; students scan it to apply</span></span></button>
-                </div>
               </section>
               <section id="presidentRecentApplicants" class="president-recent-applicants" aria-labelledby="presidentRecentApplicantsTitle">
                 <div class="president-recent-heading"><div><span class="admin-eyebrow">LATEST ACTIVITY</span><h4 id="presidentRecentApplicantsTitle">Recent applicants</h4></div><button id="presidentOverviewApplicantsBtn" class="secondary-btn" type="button">View applicants</button></div>

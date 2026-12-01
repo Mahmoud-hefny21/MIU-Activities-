@@ -629,7 +629,14 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   #headDashboardView .president-dashboard-section .stats-row .stat-box { grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; padding: 10px 12px !important; }
   #headDashboardView .president-dashboard-section .stats-row .stat-box::before { width: 26px; height: 26px; }
   #headDashboardView .president-dashboard-section .stats-row .stat-box span { font-size: .72rem !important; }
-  #headDashboardView .president-quick-actions .president-quick-card { min-height: 0; }
+  /* Quick actions: one swipeable row of compact burgundy cards at the top of the overview. */
+  #headDashboardView .president-quick-actions .president-quick-grid { display: flex !important; gap: 10px !important; margin: 0 -14px; padding: 2px 14px 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; }
+  #headDashboardView .president-quick-actions .president-quick-grid::-webkit-scrollbar { display: none; }
+  #headDashboardView .president-quick-actions .president-quick-card { flex: 0 0 152px; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 0; padding: 12px !important; scroll-snap-align: start; }
+  #headDashboardView .president-quick-actions .president-quick-card.hidden, #headDashboardView .president-quick-actions .president-quick-card[hidden] { display: none !important; }
+  #headDashboardView .president-quick-actions .president-quick-icon { flex: 0 0 auto; width: 36px !important; height: 36px !important; padding: 8px; }
+  #headDashboardView .president-quick-actions .president-quick-text > strong { font-size: .84rem; }
+  #headDashboardView .president-quick-actions .president-quick-text > span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: .7rem; }
   #headDashboardView .approval-checkpoints { padding: 12px; border-radius: 16px; }
   :is(#headDashboardView, .staff-dashboard) .committee-top { min-height: 0; border-radius: 18px; }
   #headDashboardView .club-dashboard-identity { max-width: 100%; }
