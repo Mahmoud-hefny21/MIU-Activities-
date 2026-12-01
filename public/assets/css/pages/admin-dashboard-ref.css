@@ -112,14 +112,24 @@
 .admin-v2 .v2-summary-more strong { color: var(--text-main); font-weight: 800; }
 
 /* ---------- Panels grid ---------- */
+/* Overview cards share one grid so rows line up and no column ends early.
+   Desktop: approvals (2/3) beside clubs to check; charts and recent activity below. */
 .admin-v2 .v2-dash-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "approvals approvals clubs" "events status activity";
   gap: 16px;
+  align-items: stretch;
   margin-top: 16px;
 }
-.admin-v2 .v2-dash-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.admin-v2 .v2-dash-pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.admin-v2 .v2-dash-grid :is(.v2-dash-col, .v2-dash-pair) { display: contents; }
+.admin-v2 .v2-dash-grid [aria-labelledby="pendingReviewsTitle"] { grid-area: approvals; }
+.admin-v2 .v2-dash-grid [aria-labelledby="clubManagementTitle"] { grid-area: clubs; }
+.admin-v2 .v2-dash-grid [aria-labelledby="eventsChartTitle"] { grid-area: events; }
+.admin-v2 .v2-dash-grid [aria-labelledby="clubStatusTitle"] { grid-area: status; }
+.admin-v2 .v2-dash-grid [aria-labelledby="recentActivityTitle"] { grid-area: activity; }
+/* No recent activity: the events chart takes its place. */
+.admin-v2 .v2-dash-grid:has([aria-labelledby="recentActivityTitle"][hidden]) { grid-template-areas: "approvals approvals clubs" "events events status"; }
 .admin-v2 .v2-dash-grid .v2-overview-panel {
   padding: 16px 18px;
   border: 1px solid rgba(142, 27, 44, .08);
@@ -284,14 +294,25 @@
 .admin-v2 .v2-dash-grid .v2-club-status-chart li::before { width: 9px; height: 9px; margin-inline-end: 6px; }
 
 /* ---------- Responsive ---------- */
+/* Tablet: approvals and clubs full width, the two charts side by side. */
 @media (max-width: 1180px) {
-  .admin-v2 .v2-dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .v2-dash-grid,
+  .admin-v2 .v2-dash-grid:has([aria-labelledby="recentActivityTitle"][hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "approvals approvals" "clubs clubs" "events status" "activity activity";
+  }
 }
 @media (max-width: 1099px) {
   .admin-v2 .v2-stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .admin-v2 .v2-dash-pair { grid-template-columns: minmax(0, 1fr); }
+  /* Phone: one column, in reading order. */
+  .admin-v2 .v2-dash-grid,
+  .admin-v2 .v2-dash-grid:has([aria-labelledby="recentActivityTitle"][hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "approvals" "clubs" "events" "status" "activity";
+    gap: 12px;
+  }
   .admin-v2 .v2-stat-cards > a { padding: 12px; gap: 10px; }
   .admin-v2 .v2-stat-cards .v2-summary-icon { flex-basis: 40px; width: 40px; height: 40px; }
   .admin-v2 .v2-dash-grid .v2-overview-panel { padding: 14px; }
@@ -389,7 +410,7 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
 .admin-v2 .v2-attention { margin: 18px 0 4px; padding: 18px 20px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); box-shadow: 0 10px 28px -22px rgba(52, 24, 36, .45); }
 .admin-v2 .v2-attention .miu-section-heading { margin-bottom: 12px; }
 .admin-v2 .v2-attention h2 { margin: 0; font-size: 1.05rem; }
-.admin-v2 .v2-attention-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.admin-v2 .v2-attention-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
 .admin-v2 .v2-attention-item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-soft, #faf6f6); color: var(--text-main); text-decoration: none; transition: border-color .15s, transform .15s; }
 .admin-v2 .v2-attention-item:hover { border-color: var(--ref-burgundy, #8e1b2c); transform: translateY(-1px); }
 .admin-v2 .v2-attention-item.is-urgent { border-color: rgba(142, 27, 44, .35); background: #fdf1f2; }
@@ -401,3 +422,8 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
 :root[data-theme="dark"] .admin-v2 .v2-attention-clear { color: #86efac; }
 @media (prefers-reduced-motion: reduce) { .admin-v2 .v2-attention-item { transition: none; } .admin-v2 .v2-attention-item:hover { transform: none; } }
 @media (max-width: 640px) { .admin-v2 .v2-attention { padding: 14px; } .admin-v2 .v2-attention-list { grid-template-columns: 1fr; } }
+/* Phones: quick actions stay one swipeable line, like the filter pills, without a visible scrollbar. */
+@media (max-width: 640px) {
+  .admin-v2 .v2-shortcut-row { scrollbar-width: none; }
+  .admin-v2 .v2-shortcut-row::-webkit-scrollbar { display: none; }
+}
