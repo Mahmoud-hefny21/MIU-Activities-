@@ -92,9 +92,19 @@
       : (clubId > 0 && Number.isInteger(index) && index >= 0 ? { club: clubId, event: index } : null);
     eventPageLink.hidden = !fullPageParams;
     if (fullPageParams) eventPageLink.href = '/pages/event.html?' + new URLSearchParams(fullPageParams);
-    image.src = event.image || event.clubImage || '';
+    // Picture order: the event's own upload, then the club logo, then the MIU logo.
+    // A missing or broken picture moves on to the next one, so the box is never empty.
+    const miuLogo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
+    // Old /assets/img/... paths now live on Cloudinary; miuImage maps them to their current address.
+    const current = value => { const raw = String(value || '').trim(); return raw && window.miuImage ? window.miuImage(raw, 480) : raw; };
+    const pictures = [...new Set([event.image, event.clubImage].map(current).concat(miuLogo).filter(Boolean))];
+    const showPicture = index => {
+      image.src = pictures[index];
+      image.classList.toggle('university-brand-image', pictures[index] === miuLogo);
+    };
+    image.onerror = () => { const next = pictures.indexOf(image.getAttribute('src')) + 1; if (next > 0 && next < pictures.length) showPicture(next); };
+    showPicture(0);
     image.alt = event.title || 'Event';
-    image.classList.toggle('university-brand-image', event.university === true && (event.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png') === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png');
     club.textContent = event.university ? (event.organization?.name || 'Misr International University') : event.clubName || '';
     title.textContent = event.title || 'Event';
     meta.textContent = [event.date ? formatDate(event.date) : 'Date to be announced', window.formatSiteTime ? window.formatSiteTime(event.time) : event.time, event.location].filter(Boolean).join(' · ');

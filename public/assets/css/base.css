@@ -288,7 +288,7 @@ html.site-startup-pending::after {
   border-top: 3px solid var(--primary-700);
   border-radius: 24px;
   background-color: var(--bg-panel);
-  background-image: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png");
+  background-image: url("https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png");
   background-repeat: no-repeat;
   background-position: center 53px;
   background-size: 96px auto;
@@ -2735,18 +2735,9 @@ html.quiz-scroll-lock {
 
 /* Compact floating launcher with a rotating petal icon. */
 .quiz-launcher {
-  /* Stay fixed during page content, then settle above the footer as it enters view. */
-  position: -webkit-sticky;
-  position: sticky;
-  bottom: 0;
+  position: fixed;
   z-index: 900;
-  height: 0;
-  flex: none;
-  align-self: stretch;
 }
-
-body > .quiz-launcher { margin-top: auto; }
-body > .quiz-launcher + #site-footer { margin-top: 0; }
 
 :root {
   --quiz-launcher-right: 24px;
@@ -2754,9 +2745,11 @@ body > .quiz-launcher + #site-footer { margin-top: 0; }
 }
 
 .quiz-launcher-circle {
-  position: absolute;
+  position: fixed;
   z-index: 2;
   bottom: var(--quiz-launcher-bottom);
+  translate: 0 calc(0px - var(--quiz-footer-offset, 0px));
+  will-change: translate;
   right: var(--quiz-launcher-right);
   width: 48px;
   height: 48px;
@@ -2860,9 +2853,11 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 
 /* Compact translucent message bubble beside the circle. */
 .quiz-launcher-bubble {
-  position: absolute;
+  position: fixed;
   z-index: 1;
   bottom: calc(var(--quiz-launcher-bottom) + 3px);
+  translate: 0 calc(0px - var(--quiz-footer-offset, 0px));
+  will-change: translate;
   right: calc(var(--quiz-launcher-right) + 58px);
   display: flex;
   align-items: center;

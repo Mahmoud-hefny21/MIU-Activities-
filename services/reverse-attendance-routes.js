@@ -26,10 +26,16 @@ function registerReverseAttendance(app, deps) {
   app.put(route + '/settings', safe('scanner', async (req, res, actor) => res.json(await service.configure(ref(req), actor, req.body || {}))));
   // The signed-in student's registered events, plus open-entry events they may attend (from their own session, never a client-supplied ID).
   async function registeredEvents(student) {
-    const registrations = await EventRegistration.find({ email: student.email }).sort({ createdAt: -1 }).limit(500).lean(), items = [];
+    // Active clubs and university events are read once and shared by both passes (no per-registration club query).
+    const [registrations, clubs, university] = await Promise.all([
+      EventRegistration.find({ email: student.email }).sort({ createdAt: -1 }).limit(500).lean(),
+      Club.find({ archivedAt: null }).select('id events').lean(),
+      UniversityContent.find({ type: 'event' }).select('id date registrationEnabled attendanceEnabled cancelled').lean()
+    ]);
+    const clubsById = new Map(clubs.map(club => [Number(club.id), club])), items = [];
     for (const registration of registrations) {
       const reference = { source: registration.clubId === 0 ? 'miu' : 'club', clubId: registration.clubId, eventIndex: registration.eventIndex };
-      if (reference.source === 'club' && registration.eventRequestId > 0) { const club = await Club.findOne({ id: registration.clubId, archivedAt: null }).select('events').lean(); reference.eventIndex = club?.events?.findIndex(event => Number(event.requestId) === Number(registration.eventRequestId)); }
+      if (reference.source === 'club' && registration.eventRequestId > 0) reference.eventIndex = clubsById.get(Number(registration.clubId))?.events?.findIndex(event => Number(event.requestId) === Number(registration.eventRequestId));
       try { const ctx = await service.context.resolve(reference); items.push(listItem(reference, ctx)); } catch (error) { if (![400, 404].includes(error.status) && error.code !== 'EVENT_ID_MIGRATION_REQUIRED') throw error; }
     }
     // Events published with registration off need no registration: list today's and upcoming ones
@@ -37,7 +43,6 @@ function registerReverseAttendance(app, deps) {
     const seen = new Set(items.map(item => `${item.source}:${item.clubId}:${item.eventRequestId}`));
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
     const openEntry = event => event?.registrationEnabled === false && event.attendanceEnabled !== false && !event.cancelled && String(event.date || '') >= today;
-    const [clubs, university] = await Promise.all([Club.find({ archivedAt: null }).select('id events').lean(), UniversityContent.find({ type: 'event' }).select('id date registrationEnabled attendanceEnabled cancelled').lean()]);
     const candidates = [...clubs.flatMap(club => (club.events || []).flatMap((event, eventIndex) => openEntry(event) ? [{ source: 'club', clubId: club.id, eventIndex }] : [])),
       ...university.filter(openEntry).map(event => ({ source: 'miu', clubId: 0, eventIndex: event.id }))];
     for (const reference of candidates) {

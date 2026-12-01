@@ -715,32 +715,6 @@ body.admin-v2 .v2-nav button {
   gap: 6px
 }
 
-.topbar-nav .nav-notifications-trigger {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: 0 0;
-  color: var(--text-main);
-  cursor: pointer
-}
-
-.topbar-nav .nav-notifications-trigger[hidden] {
-  display: none
-}
-
-.topbar-nav .nav-notifications-trigger:is(:hover, [aria-expanded=true]) {
-  background: var(--bg-soft)
-}
-
-.topbar-nav .nav-notifications-trigger svg {
-  width: 21px;
-  height: 21px
-}
-
 .topbar-nav .nav-right .nav-profile-trigger {
   display: inline-flex;
   justify-content: center;
@@ -9940,12 +9914,6 @@ html body #myFormsView .portal-profile .portal-heading>div {
   margin: 0 !important
 }
 
-@media (max-width:760px) {
-  html body #headerNotificationShortcut {
-    display: none !important
-  }
-}
-
 html body #myFormsView .my-form-card {
   display: grid !important;
   gap: 12px;
@@ -10238,7 +10206,12 @@ html body #myFormsView .portal-profile-actions {
   html body #myFormsView .portal-profile .portal-heading {
     min-height: 108px !important;
     padding: 18px !important;
-    background: linear-gradient(90deg, #fdf3f2 45%, rgba(253, 243, 242, .55) 70%, rgba(253, 243, 242, 0)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
+    /* Fixed-size photo pinned right (left edge always at 100% - 214px); the wash is solid up to that edge, then fades. */
+    background: linear-gradient(90deg, rgb(253 243 242) calc(100% - 214px), rgb(253 243 242 / .85) calc(100% - 190px), rgb(253 243 242 / .58) calc(100% - 160px), rgb(253 243 242 / .3) calc(100% - 125px), rgb(253 243 242 / .1) calc(100% - 90px), rgb(253 243 242 / 0) calc(100% - 55px)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -35px center/auto 140px no-repeat, #fdf3f2 !important
+  }
+
+  :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
+    background: linear-gradient(90deg, rgb(26 18 32) calc(100% - 214px), rgb(26 18 32 / .85) calc(100% - 190px), rgb(26 18 32 / .58) calc(100% - 160px), rgb(26 18 32 / .3) calc(100% - 125px), rgb(26 18 32 / .1) calc(100% - 90px), rgb(26 18 32 / 0) calc(100% - 55px)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -35px center/auto 140px no-repeat, #1a1220 !important
   }
 
   html body #myFormsView .portal-profile-identity {

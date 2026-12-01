@@ -95,6 +95,19 @@ function sendRevalidatedPublicJson(req, res, payload) {
   res.type('application/json').send(body);
 }
 
+// Public lists are identical for every visitor. Concurrent readers share one database read, and the
+// result is reused for 10s or until this instance records a successful write. Never use for private data.
+function sharedPublicRead(key, load) {
+  const cache = globalThis.miuPublicReadCache ||= new Map();
+  let entry = cache.get(key);
+  if (!entry || entry.expires < Date.now() || entry.version !== globalThis.miuDataVersion) {
+    entry = { expires: Date.now() + 10000, version: globalThis.miuDataVersion, records: load() };
+    cache.set(key, entry);
+    entry.records.catch(() => { if (cache.get(key) === entry) cache.delete(key); });
+  }
+  return entry.records;
+}
+
 const cloudinaryCredentials = getCloudinaryCredentials();
 const cloudinaryConfigured = Boolean(cloudinaryCredentials);
 const MAX_IMAGE_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -908,13 +921,8 @@ function clubPasswordMatches(password, account) {
   return expectedHash.length === providedHash.length && crypto.timingSafeEqual(expectedHash, providedHash);
 }
 
-// Committee heads sign in with MIU Google only. The legacy credential columns are
-// still required, so they get an undisclosed random secret nobody can type.
+// Committee heads sign in with MIU Google only.
 const MIU_GOOGLE_EMAIL = /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i;
-function googleOnlyCredentials() {
-  const salt = crypto.randomBytes(16).toString('hex');
-  return { salt, passwordHash: crypto.scryptSync(crypto.randomBytes(48).toString('base64url'), salt, 64).toString('hex') };
-}
 
 function createClubSession(account, assignment = null) {
   const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
@@ -2326,15 +2334,7 @@ app.get('/api/clubs', async (req, res) => {
   try {
     if (!dbReady) await ensureReady();
     if (!requireLiveDatabase(res)) return;
-    const variant = 'links';
-    const publicClubListCache = globalThis.miuPublicClubListCache ||= new Map();
-    let entry = publicClubListCache.get(variant);
-    if (!entry || entry.expires < Date.now() || entry.version !== globalThis.miuDataVersion) {
-      entry = { expires: Date.now() + 10000, version: globalThis.miuDataVersion, records: readPublicClubList(req) };
-      publicClubListCache.set(variant, entry);
-      entry.records.catch(() => publicClubListCache.delete(variant));
-    }
-    sendRevalidatedPublicJson(req, res, await entry.records);
+    sendRevalidatedPublicJson(req, res, await sharedPublicRead('clubs:links', () => readPublicClubList(req)));
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
@@ -2444,9 +2444,10 @@ app.get('/api/university-content', async (req, res) => {
   try {
     if ((!dbReady || persistence.connection.readyState !== 1)) await ensureReady();
     if (!dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'University updates are temporarily unavailable.' });
-    const records = await UniversityContent.find()
-      .select(require('./services/university-content').queryFields).sort({ createdAt: -1, id: -1 }).lean();
-    sendRevalidatedPublicJson(req, res, records.map(require('./services/university-content').toPublicUniversityContent));
+    const { queryFields, toPublicUniversityContent } = require('./services/university-content');
+    const load = async () => (await UniversityContent.find().select(queryFields).sort({ createdAt: -1, id: -1 }).lean()).map(toPublicUniversityContent);
+    // A ?fresh= request follows a change notification, so it always reads the database.
+    sendRevalidatedPublicJson(req, res, await (req.query.fresh ? load() : sharedPublicRead('university-content', load)));
   } catch (error) {
     console.error('University content read failed:', databaseErrorReason(error));
     if (isTransientDatabaseConnectivityError(error)) void recoverSqlConnection();
@@ -5093,11 +5094,7 @@ app.get('/api/committee/club-members', requireClubAuth, async (req, res) => {
 const committeeStage = { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
 const committeeRoleLabels = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 
-function committeeCanAccessRequest(role, type) {
-  if (role === 'security') return type === 'entry_permit';
-  if (role === 'english') return ['event', 'feed', 'sponsor', 'booth', 'year_plan'].includes(type);
-  return ['pr', 'dean'].includes(role);
-}
+const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./services/committee-workflow');
 
 // Dedicated content types. Each module (Event, Feed, Sponsor, Booth) assigns its own type.
 const CONTENT_TYPES = ['event', 'feed', 'sponsor', 'booth', 'entry_permit'];
@@ -5681,7 +5678,7 @@ app.get('/api/committee/requests', requireClubAuth, requireCommitteeRole, async 
     filter.workflow = { $exists: false };
     const records = await ContentRequest.find(filter).sort({ id: -1 }).lean();
     const managed = await ContentRequest.find({ 'workflow.state': 'review', workflow: { $exists: true } }).sort({ updatedAt: -1 }).lean();
-    const shapeManaged = require('./services/committee-workflow').shapeCommitteeWorkflowRequest;
+    const shapeManaged = shapeCommitteeWorkflowRequest;
     res.json([...records.map(addCommitteeClubImage), ...managed.map(record => shapeManaged(record, req.clubAccount, req.clubAccount.role,
       { activeOnly: true, clubImage: clubs.find(club => Number(club.id) === Number(record.clubId))?.image || '' })).filter(Boolean)]);
   } catch (error) {
@@ -5702,7 +5699,7 @@ app.get('/api/committee/status', requireClubAuth, requireCommitteeRole, async (r
       .sort({ id: -1 })
       .lean();
     const managed = await ContentRequest.find({ workflow: { $exists: true }, ...(filter.type ? { type: filter.type } : {}) }).sort({ updatedAt: -1 }).lean();
-    const shapeManaged = require('./services/committee-workflow').shapeCommitteeWorkflowRequest;
+    const shapeManaged = shapeCommitteeWorkflowRequest;
     res.json([...records.map(addCommitteeClubImage), ...managed.map(record => shapeManaged(record, req.clubAccount, req.clubAccount.role,
       { clubImage: clubs.find(club => Number(club.id) === Number(record.clubId))?.image || '' })).filter(Boolean)]);
   } catch (error) {

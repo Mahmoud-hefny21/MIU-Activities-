@@ -43,13 +43,13 @@ test('installation warms the main pages and their exact versioned dependencies w
       active++; peak = Math.max(peak, active); fetched.push(url);
       await new Promise(done => setImmediate(done));
       active--;
-      return { ...assetResponse('shell'), text: async () => '<script src="/assets/js/layout.js?v=test"></script><link href="/assets/css/base.css?v=test"><script src="https://other.test/assets/no.js"></script>' };
+      return { ...assetResponse('shell'), text: async () => '<script src="/assets/js/layout.js?v=test"></script><link href="/assets/css/base.css?v=20261201perf1"><script src="https://other.test/assets/no.js"></script>' };
     }
   });
   let installed;
   listeners.install({ waitUntil: promise => { installed = promise; } });
   await installed;
-  for (const url of ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html', '/assets/js/layout.js?v=test', '/assets/css/base.css?v=test']) {
+  for (const url of ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html', '/assets/js/layout.js?v=test', '/assets/css/base.css?v=20261201perf1']) {
     assert.equal(stored.has(url), true, url);
   }
   assert.equal(fetched.filter(url => url === '/assets/js/layout.js?v=test').length, 1);
@@ -60,14 +60,14 @@ test('saved code assets return immediately while the network refreshes their cop
   let resolve;
   const network = new Promise(done => resolve = done), cached = assetResponse('cached');
   const app = worker(() => network, cached);
-  const event = app.send('/assets/js/site-loading.js?v=new');
+  const event = app.send('/assets/js/site-loading.js?v=20261201perf1');
   assert.equal(await event.response, cached);
   resolve(assetResponse('updated')); await Promise.all(event.background);
   assert.equal(app.writes[0][1].value, 'updated');
 });
 test('revalidated code assets load the network and refresh their offline copy', async () => {
   const app = worker(async () => assetResponse('new-version'));
-  assert.equal((await app.send('/assets/css/base.css?v=new').response).value, 'new-version');
+  assert.equal((await app.send('/assets/css/base.css?v=20261201perf1').response).value, 'new-version');
   assert.equal(app.writes.length, 1);
 });
 // Pages are network-first so a new deployment's design shows on the next visit;

@@ -4,6 +4,10 @@
   const tokenKey = 'miu:public-live-token';
   const dirtyKey = name => 'miu:public-dirty:' + name;
   const pending = new Map(), watchers = new Set();
+  // When each list last arrived from the network. Several parts of one page ask for the same
+  // list with no-cache moments apart; a copy this recent (and not since invalidated) is fresh.
+  const fetchedAt = new Map();
+  const REUSE_MS = 5000;
   const nativeFetch = window.fetch.bind(window);
   let source, notification, fallbackTimer;
   let initialConnectionEstablished = false;
@@ -44,7 +48,8 @@
     if (!name) return nativeFetch(input, options);
     const saved = snapshot(name);
     const force = ['no-store', 'no-cache', 'reload'].includes(options.cache || (input instanceof Request ? input.cache : ''));
-    if (!force && !dirty(name) && Array.isArray(saved)) return new Response(JSON.stringify(saved), { headers: { 'Content-Type': 'application/json' } });
+    const recent = Date.now() - (fetchedAt.get(name) || 0) < REUSE_MS;
+    if ((!force || recent) && !dirty(name) && Array.isArray(saved)) return new Response(JSON.stringify(saved), { headers: { 'Content-Type': 'application/json' } });
     if (pending.has(name)) return (await pending.get(name)).clone();
     const generation = dirty(name);
     const request = (async () => {
@@ -55,6 +60,7 @@
         const data = await response.clone().json();
         if (Array.isArray(data)) {
           set(keys[name], JSON.stringify({ savedAt: Date.now(), data }));
+          fetchedAt.set(name, Date.now());
           if (dirty(name) === generation) {
             memoryDirty.delete(name);
             set(dirtyKey(name), '');

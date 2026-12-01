@@ -293,7 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const studentSignoutBtn = document.getElementById('headerStudentSignoutBtn');
     const studentProfileMenu = document.getElementById('headerStudentProfileMenu');
     const studentProfileTrigger = document.getElementById('headerStudentProfileTrigger');
-    const notificationShortcut = document.getElementById('headerNotificationShortcut');
     const studentProfileDropdown = document.getElementById('headerStudentProfileDropdown');
     const studentProfileLink = document.getElementById('headerStudentProfileLink');
     const studentProfileName = document.getElementById('headerStudentName');
@@ -475,7 +474,6 @@ document.addEventListener('DOMContentLoaded', () => {
       studentProfileDropdown.hidden = true;
       profileBackdrop.hidden = true;
       studentProfileTrigger.setAttribute('aria-expanded', 'false');
-      notificationShortcut?.setAttribute('aria-expanded', 'false');
       if (wasOpen && (restoreFocus || focusInside)) profileOpener?.focus();
     };
     const toggleStudentProfileMenu = (event) => {
@@ -488,12 +486,9 @@ document.addEventListener('DOMContentLoaded', () => {
       profileOpener.setAttribute('aria-expanded', 'true');
       announceMenuOpen('account');
       const items = profileMenuItems();
-      const notificationItem = profileOpener === notificationShortcut && items.find(item =>
-        item.id === 'headerNotificationToggle' || item.id === 'headerEmailNotificationToggle');
-      (notificationItem || items[0])?.focus();
+      items[0]?.focus();
     };
     studentProfileTrigger?.addEventListener('click', toggleStudentProfileMenu);
-    notificationShortcut?.addEventListener('click', toggleStudentProfileMenu);
     onOtherMenuOpen('account', closeStudentProfileMenu);
     profileBackdrop.addEventListener('click', (event) => {
       event.preventDefault(); event.stopPropagation();
@@ -650,7 +645,6 @@ document.addEventListener('DOMContentLoaded', () => {
           if (notificationToggle) notificationToggle.hidden = !(pushHost && isAuthenticated && ['student', 'club', 'admin'].includes(session.type));
           if (!pushHost && notificationStatus) notificationStatus.hidden = true;
           if (emailNotificationToggle) emailNotificationToggle.hidden = !isStudent;
-          if (notificationShortcut) notificationShortcut.hidden = !isAuthenticated || (notificationToggle?.hidden && emailNotificationToggle?.hidden);
           if (!isStudent && notificationStatus) notificationStatus.hidden = true;
           if (!isStudent && emailNotificationStatus) emailNotificationStatus.hidden = true;
           if (isAuthenticated) {
@@ -734,7 +728,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  inject('site-header', '/components/site-header.html?v=20261201brand3');
+  inject('site-header', '/components/site-header.html?v=20261201nobell1');
   inject('site-footer', '/components/site-footer.html?v=20261201brand3');
   const workflowShortcuts = document.createElement('script');
   workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261018workflowNavigation1';
@@ -817,4 +811,21 @@ document.addEventListener('DOMContentLoaded', () => {
     event.preventDefault();
     loadCalendar().then(() => window.openSiteCalendar()).catch(() => { location.href = '/#calendar'; });
   });
+})();
+
+// AI launcher: while the footer is on screen, lift the button by the visible footer height so it
+// sits just above the footer instead of on top of it. Only runs when the page scrolls or resizes.
+(() => {
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const footer = document.getElementById('site-footer') || document.querySelector('footer');
+    const visible = footer ? Math.max(0, window.innerHeight - footer.getBoundingClientRect().top) : 0;
+    document.documentElement.style.setProperty('--quiz-footer-offset', `${Math.round(visible)}px`);
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('load', schedule);
+  schedule();
 })();

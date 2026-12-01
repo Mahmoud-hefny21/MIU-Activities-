@@ -185,7 +185,7 @@ test('compressed public pages and shared assets preserve bytes while reducing tr
     assert.ok(packed.body.length < plain.body.length * 0.6);
     t.diagnostic(`${url}: ${plain.body.length} -> ${packed.body.length} bytes`);
   }
-  const versionedScript = await get('/assets/js/site-loading.js?v=performance2', 'identity');
+  const versionedScript = await get('/assets/js/site-loading.js?v=20261201perf1', 'identity');
   assert.match(versionedScript.headers['cache-control'], /no-cache, must-revalidate/);
   const stylesheet = await get('/assets/css/base.css', 'identity');
   assert.match(stylesheet.headers['cache-control'], /no-cache, must-revalidate/);

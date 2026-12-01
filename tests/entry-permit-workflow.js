@@ -9,14 +9,13 @@ const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const modelsSource = fs.readFileSync(path.join(root, 'models.js'), 'utf8');
 const transitionMatch = serverSource.match(/function committeeNextStage\(role, action, record\) \{[\s\S]*?\n\}/);
 const prSkipMatch = serverSource.match(/function shouldSendPrApprovalToDean\(record\) \{[\s\S]*?\n\}/);
-const accessMatch = serverSource.match(/function committeeCanAccessRequest\(role, type\) \{[\s\S]*?\n\}/);
+const { canCommitteeAccess: canAccess } = require('../services/committee-workflow');
 assert.ok(transitionMatch, 'Committee transition policy exists.');
 assert.ok(prSkipMatch, 'PR resubmission routing policy exists.');
-assert.ok(accessMatch, 'Committee visibility policy exists.');
-const policy = `${prSkipMatch[0]}\n${transitionMatch[0]}\n${accessMatch[0]}`;
+const policy = `${prSkipMatch[0]}\n${transitionMatch[0]}`;
 const sandbox = {};
-vm.runInNewContext(`${policy}\nglobalThis.policy = { committeeNextStage, committeeCanAccessRequest };`, sandbox);
-const { committeeNextStage: next, committeeCanAccessRequest: canAccess } = sandbox.policy;
+vm.runInNewContext(`${policy}\nglobalThis.policy = { committeeNextStage };`, sandbox);
+const { committeeNextStage: next } = sandbox.policy;
 
 const permit = { type: 'entry_permit', status: 'pending_pr' };
 assert.equal(next('pr', 'approve', permit), 'pending_security');

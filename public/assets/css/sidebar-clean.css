@@ -1,0 +1,92 @@
+/* One sidebar design for every dashboard (admin, club, approval teams, student).
+   Clean light: white card, dark text, burgundy only for the selected item and small accents.
+   Dark mode: the site's dark panel. Loaded last on every dashboard page so it wins. */
+
+:root {
+  --sb-bg: #fff;
+  --sb-border: #f0e1e3;
+  --sb-text: #1f2937;
+  --sb-muted: #6b7280;
+  --sb-label: #9ca3af;
+  --sb-icon: #9a3445;
+  --sb-hover: #fdf2f3;
+  --sb-active-bg: #8e1b2c;
+  --sb-active-text: #fff;
+  --sb-badge-bg: #fde8eb;
+  --sb-badge-text: #8e1b2c;
+  --sb-divider: #f3e8ea;
+}
+:root[data-theme="dark"] {
+  --sb-bg: var(--bg-panel, #111a2e);
+  --sb-border: var(--border-color, #24304a);
+  --sb-text: #e5e7eb;
+  --sb-muted: #9ca3af;
+  --sb-label: #7c8597;
+  --sb-icon: #f19aa5;
+  --sb-hover: rgb(255 255 255 / .05);
+  --sb-badge-bg: rgb(255 255 255 / .1);
+  --sb-badge-text: #f3f4f6;
+  --sb-divider: rgb(255 255 255 / .08);
+}
+
+/* The card */
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) {
+  background: var(--sb-bg) !important;
+  background-image: none !important;
+  color: var(--sb-text) !important;
+  border: 1px solid var(--sb-border) !important;
+  box-shadow: 0 12px 30px -20px rgb(110 18 34 / .28) !important;
+}
+html[data-theme="dark"]:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) { box-shadow: none !important; }
+@media (min-width: 1025px) {
+  html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar) {
+    border-radius: 20px !important;
+    padding: 16px 10px 16px !important;
+  }
+}
+/* Admin keeps its full-height panel; only a right border */
+html:not(#_sb1):not(#_sb2):not(#_sb3) body.admin-v2 .v2-sidebar { border-width: 0 1px 0 0 !important; border-radius: 0 !important; }
+
+/* Headings, brand text and section labels */
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(strong, h2, h3, h4) { color: var(--sb-text) !important; }
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(small, p) { color: var(--sb-muted) !important; opacity: 1 !important; }
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(.president-sidebar-group-title, .president-sidebar-title, .student-sidebar-label, .v2-nav-label, .committee-sidebar-heading, h2, h3, h4):not(:is(a, button) *) {
+  color: var(--sb-label) !important;
+  border-color: var(--sb-divider) !important;
+}
+
+/* Items */
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(a, button):not(.sidebar-unread-badge) {
+  color: var(--sb-text) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  border-radius: 12px !important;
+}
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(a, button) :is(svg, .sidebar-icon) { color: var(--sb-icon) !important; }
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(a, button):not(.is-active):not([aria-current="page"]):hover { background: var(--sb-hover) !important; color: var(--sb-text) !important; }
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(a, button)::before { display: none !important; }
+
+/* Selected item: burgundy pill */
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(a, button):is(.is-active, [aria-current="page"]) {
+  background: var(--sb-active-bg) !important;
+  color: var(--sb-active-text) !important;
+  box-shadow: 0 8px 18px -10px rgb(142 27 44 / .7) !important;
+}
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(a, button):is(.is-active, [aria-current="page"]) :is(svg, .sidebar-icon, span:not(.sidebar-unread-badge):not(.student-nav-count)) { color: var(--sb-active-text) !important; }
+
+/* Count badges */
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(.student-nav-count, .v2-nav-count) {
+  background: var(--sb-badge-bg) !important;
+  color: var(--sb-badge-text) !important;
+}
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar, body.admin-v2 .v2-sidebar) :is(a, button):is(.is-active, [aria-current="page"]) :is(.student-nav-count, .v2-nav-count) {
+  background: rgb(255 255 255 / .22) !important;
+  color: #fff !important;
+}
+
+/* Desktop spacing: the club and student dashboards sit on the same padded page as the approval teams */
+@media (min-width: 1025px) {
+  html:not(#_sb1):not(#_sb2):not(#_sb3) body main.app-container:has(> #headDashboardView.active, > #myFormsView.active) { padding-inline: 24px !important; box-sizing: border-box !important; }
+  html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, #myFormsView .student-dashboard-sidebar) { margin-left: 0 !important; width: auto !important; }
+}

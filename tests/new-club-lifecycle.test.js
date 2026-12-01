@@ -50,7 +50,7 @@ function fixture() {
     StudentAccount: { exists: async () => studentCollision },
     Application: { aggregate: () => chain([]) },
     require: name => name === './services/new-club-accounts' ? require('../services/new-club-accounts') : ({ StudentFeedback: { aggregate: () => chain([]) } }),
-    publicFields: '', publicClubProjection: () => ({}), sendRevalidatedPublicJson: (req, res, records) => res.json(records),
+    publicFields: '', publicClubProjection: () => ({}), sendRevalidatedPublicJson: (req, res, records) => res.json(records), sharedPublicRead: (key, load) => load(),
     toApiRecord: value => value, sanitizePublicClub: require('../services/public-club-media').sanitizePublicClub,
     cleanText: (value, limit) => String(value || '').trim().slice(0, limit), positiveNumber: value => Math.max(0, Number(value) || 0),
     normalizeApplicationFields: value => value || [],
