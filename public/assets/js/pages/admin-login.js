@@ -130,7 +130,7 @@ async function configureAdminGoogleSignIn() {
       renderedWidth = width;
       host.replaceChildren();
       // locale 'en' as on the student page: without it Google would not draw the button narrower than 209px.
-      window.google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', locale: 'en', width });
+      window.google.accounts.id.renderButton(host, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'center', locale: 'en', width });
     };
     renderGoogleButton();
     if ('ResizeObserver' in window) new ResizeObserver(() => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(renderGoogleButton); }).observe(host);
