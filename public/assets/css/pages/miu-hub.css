@@ -56,7 +56,7 @@
 .miu-hub-meta-list { display: grid; gap: 6px; }
 .miu-hub-meta { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--text-muted); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
 .miu-hub-meta svg { width: 15px; height: 15px; flex: 0 0 15px; color: var(--miu-burgundy, #8e1b2c); opacity: .82; }
-:root[data-theme="dark"] .miu-hub-meta svg { color: #ff9ba6; }
+:root[data-theme="dark"] .miu-hub-meta svg { color: var(--miu-dark-accent); }
 .miu-hub-card-footer {
   display: flex;
   align-items: center;

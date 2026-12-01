@@ -13,7 +13,7 @@
       .date-time-picker button:hover { border-color: #9f2028; background: #fff0f0; transform: translateY(-1px); }
       .date-time-picker button:focus-visible { outline: 3px solid rgba(159,32,40,.24); outline-offset: 2px; }
       .date-time-picker svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-      :root[data-theme="dark"] .date-time-picker button { border-color: var(--border-color); background: var(--bg-soft); color: #ff9ca3; }
+      :root[data-theme="dark"] .date-time-picker button { border-color: var(--border-color); background: var(--bg-soft); color: var(--miu-dark-accent); }
       .panel textarea { min-height: 90px; }
       .content-form-assignment { display: grid !important; gap: 6px; margin: 14px 0 8px !important; font-size: .9rem !important; }
       .content-form-assignment select { box-sizing: border-box; min-height: 42px; }

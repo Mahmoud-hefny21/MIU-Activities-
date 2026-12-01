@@ -801,8 +801,13 @@ body.admin-v2 .v2-nav button {
   color: #fff6f4 !important
 }
 
+/* Dark hero highlight: rose to soft peach, the site's accent with a warm finish. */
 :root[data-theme=dark] #homeView .miu-hero-line em, :root[data-theme=dark] .miu-ref-hero.miu-hero-wide .miu-ref-hero-title em {
-  color: #ffadb5
+  color: var(--miu-dark-accent);
+  background: linear-gradient(100deg, #ff7f95 0%, #ffb3a1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent
 }
 
 #homeView .miu-hero-copy p {
@@ -937,7 +942,7 @@ body.admin-v2 .v2-nav button {
 }
 
 :root[data-theme=dark] :is(.miu-section-heading>a, .miu-upcoming-actions>a) {
-  color: #ffadb5
+  color: var(--miu-dark-accent)
 }
 
 .miu-upcoming-actions {
@@ -3432,7 +3437,7 @@ footer.site-footer .footer-bottom {
 }
 
 :root[data-theme=dark] .miu-ref-event-row svg, :root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy, :root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
-  color: #ff9ba6
+  color: var(--miu-dark-accent)
 }
 
 :root[data-theme=dark] .miu-ref-hero-title::before {
@@ -3494,7 +3499,7 @@ footer.site-footer .footer-bottom {
 
 :root[data-theme=dark] .miu-ref-kpi-icon {
   background: rgba(180, 42, 58, .22);
-  color: #ff9ba6
+  color: var(--miu-dark-accent)
 }
 
 .miu-ref-kpi-icon svg {
@@ -3983,7 +3988,7 @@ footer.site-footer .footer-bottom {
 
 :root[data-theme=dark] .miu-ref-event-note {
   background: rgba(180, 42, 58, .22);
-  color: #ffadb5
+  color: var(--miu-dark-accent)
 }
 
 @media (max-width:640px) {
@@ -4105,7 +4110,7 @@ footer.site-footer .footer-bottom {
 
 :root[data-theme=dark] .miu-ref-sponsor-card:nth-child(3n) .miu-ref-sponsor-badge {
   background: rgba(180, 42, 58, .25);
-  color: #ffadb5
+  color: var(--miu-dark-accent)
 }
 
 .miu-ref-sponsor-body {
@@ -4129,7 +4134,7 @@ footer.site-footer .footer-bottom {
 }
 
 :root[data-theme=dark] .miu-ref-booth-row svg, :root[data-theme=dark] .miu-ref-sponsor-company {
-  color: #ff9ba6
+  color: var(--miu-dark-accent)
 }
 
 .miu-ref-sponsor-desc {
@@ -4168,7 +4173,7 @@ footer.site-footer .footer-bottom {
 
 :root[data-theme=dark] .miu-ref-sponsor-cta {
   background: rgba(180, 42, 58, .2);
-  color: #ffadb5;
+  color: var(--miu-dark-accent);
   border-color: rgba(255, 173, 181, .2)
 }
 
@@ -4377,7 +4382,7 @@ footer.site-footer .footer-bottom {
 
 :root[data-theme=dark] .miu-ref-booth-cta {
   background: #261820;
-  color: #ffadb5;
+  color: var(--miu-dark-accent);
   border-color: rgba(255, 173, 181, .22)
 }
 
@@ -5185,7 +5190,7 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 :root[data-theme=dark] #clubDetail .club-ref-view-all, :root[data-theme=dark] #sponsorsList .miu-ref-sponsor-meta svg {
-  color: #ff9ba6
+  color: var(--miu-dark-accent)
 }
 
 #clubDetail [data-club-content-type=event] .detail-carousel-controls {
@@ -6484,7 +6489,7 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 :root[data-theme=dark] :is(.miu-up-row, .miu-up-inline)>svg {
-  color: #ff9ba6
+  color: var(--miu-dark-accent)
 }
 
 .miu-up-row>span {
@@ -8212,7 +8217,7 @@ html.clubs-page .clubs-chips-scroller:has(.is-next:not([hidden]))::after {
 :root[data-theme=dark] html.clubs-page .clubs-chips-arrow, :root[data-theme=dark].clubs-page .clubs-chips-arrow {
   border-color: #344760;
   background: var(--bg-panel);
-  color: #ffadb5
+  color: var(--miu-dark-accent)
 }
 
 .club-profile-tabs {

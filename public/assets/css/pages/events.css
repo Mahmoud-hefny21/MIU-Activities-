@@ -629,7 +629,7 @@
 }
 
 /* Dark mode */
-:root[data-theme="dark"] .ev-hub-meta svg { color: #ff9ba6; }
+:root[data-theme="dark"] .ev-hub-meta svg { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] .ev-hub-publisher img { border-color: #344760; }
 .miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
 :root[data-theme="dark"] .miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
@@ -857,7 +857,7 @@
 :root[data-theme="dark"] .ev-card-desc,
 :root[data-theme="dark"] .ev-card-club small { color: var(--text-muted); }
 :root[data-theme="dark"] .ev-card-chip { background: #172438; color: var(--text-main); }
-:root[data-theme="dark"] .ev-card-chip svg { color: #ff9ba6; }
+:root[data-theme="dark"] .ev-card-chip svg { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] .ev-card-footer { border-top-color: var(--border-color); }
 :root[data-theme="dark"] .ev-card-club img { border-color: #344760; }
 .ev-card-cover { height: 220px; }
@@ -1008,7 +1008,7 @@
   .ev-timeline-arrow { display: none; }
 }
 :root[data-theme="dark"] .ev-timeline-dots button { background: #344760; }
-:root[data-theme="dark"] .ev-timeline-arrow { border-color: #344760; color: #ffadb5; }
+:root[data-theme="dark"] .ev-timeline-arrow { border-color: #344760; color: var(--miu-dark-accent); }
 
 /* Cover: small pill that never covers the logo; logo raised off the panel,
    lightly rounded corners (not square, not too round). */

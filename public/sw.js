@@ -10,7 +10,7 @@ const PRECACHE_URLS = [
   '/manifest.webmanifest',
   '/assets/css/base.css',
   '/assets/css/responsive.css',
-  '/assets/css/dark.css?v=20261201btn1',
+  '/assets/css/dark.css?v=20261201rose1',
   '/assets/css/features.css',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261201darklogo2',

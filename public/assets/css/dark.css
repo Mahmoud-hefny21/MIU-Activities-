@@ -1,3 +1,6 @@
+/* One dark-mode accent for links, labels, badges and highlights on every page. */
+:root[data-theme="dark"] { --miu-dark-accent: #ff8fa0; }
+
 /* MIU dark theme: deep navy surfaces, clear slate text, and restrained maroon accents. */
 :root[data-theme="dark"] {
   background-color: #0b1220;
@@ -67,7 +70,7 @@
 :root[data-theme="dark"] body :is(p, small, .subtitle, .muted, .text-muted, .record-meta, .applicant-meta, .club-description, .club-tagline, .detail-meta, .detail-tagline, .event-slide-meta, .event-tile-desc, .event-page-description) { color: var(--text-muted) !important; }
 :root[data-theme="dark"] .nav-link { color: #c6d2e2 !important; }
 :root[data-theme="dark"] .nav-link:hover { background: #1b293d !important; color: #fff !important; }
-:root[data-theme="dark"] .nav-link.active { background: rgba(185, 28, 28, .24) !important; color: #ff9ca3 !important; }
+:root[data-theme="dark"] .nav-link.active { background: rgba(185, 28, 28, .24) !important; color: var(--miu-dark-accent) !important; }
 :root[data-theme="dark"] #homeView .summary-card span { color: #d0dbe9 !important; }
 :root[data-theme="dark"] #homeView .summary-card strong { color: #ffadb3 !important; }
 :root[data-theme="dark"] #categoryChips .category-chip:not(.active) { color: #d0dbe9 !important; }
@@ -150,14 +153,14 @@
 }
 
 :root[data-theme="dark"] body :is(.committee-sidebar-link, .president-sidebar-action) { color: var(--text-muted); }
-:root[data-theme="dark"] body :is(.committee-sidebar-link:hover, .president-sidebar-action:hover, .secondary-btn:hover) { background-color: var(--bg-soft) !important; color: #ff9299 !important; }
-:root[data-theme="dark"] body :is(.committee-sidebar-link.is-active, .president-sidebar-action.is-active) { color: #ff9299 !important; }
+:root[data-theme="dark"] body :is(.committee-sidebar-link:hover, .president-sidebar-action:hover, .secondary-btn:hover) { background-color: var(--bg-soft) !important; color: var(--miu-dark-accent) !important; }
+:root[data-theme="dark"] body :is(.committee-sidebar-link.is-active, .president-sidebar-action.is-active) { color: var(--miu-dark-accent) !important; }
 :root[data-theme="dark"] body .today-events {
   background: linear-gradient(135deg, #111b2b, #172438) !important;
   border-color: rgba(240, 120, 128, .32) !important;
   box-shadow: var(--shadow-sm);
 }
-:root[data-theme="dark"] body .today-events-label { color: #ff9299 !important; }
+:root[data-theme="dark"] body .today-events-label { color: var(--miu-dark-accent) !important; }
 :root[data-theme="dark"] body .today-event-chip {
   background: #0b1423 !important;
   color: var(--text-main) !important;
@@ -170,7 +173,7 @@
 }
 :root[data-theme="dark"] body .today-event-badge {
   background: rgba(185, 28, 28, .2) !important;
-  color: #ff9ca3 !important;
+  color: var(--miu-dark-accent) !important;
 }
 :root[data-theme="dark"] body .today-event-title { color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.footer, .site-footer, #site-footer) { color: var(--text-muted); }
@@ -189,7 +192,7 @@
 :root[data-theme="dark"] #homeView .events-slideshow-head h2,
 :root[data-theme="dark"] #homeView .event-slide-copy h3 { color: var(--text-main) !important; }
 :root[data-theme="dark"] #homeView .event-slide-club,
-:root[data-theme="dark"] #homeView .event-slide-copy .event-slide-cta { color: #ff9299 !important; }
+:root[data-theme="dark"] #homeView .event-slide-copy .event-slide-cta { color: var(--miu-dark-accent) !important; }
 :root[data-theme="dark"] #homeView .event-slide-meta,
 :root[data-theme="dark"] #homeView .event-slide-copy > p:not(.event-slide-meta) { color: var(--text-muted) !important; }
 :root[data-theme="dark"] #homeView .events-slideshow-dots button { background: #57404d; }
@@ -218,7 +221,7 @@
 :root[data-theme="dark"] body :is(.primary-btn, .action-btn.primary, .attendance-review-approve) { color: #fff !important; }
 :root[data-theme="dark"] body :is(.status-pill.status-pending, .is-pending, .committee-approval-row > strong.is-pending) { background: rgba(217, 119, 6, .2) !important; color: #ffd279 !important; border-color: rgba(243, 187, 83, .35) !important; }
 :root[data-theme="dark"] body :is(.status-pill.status-accepted, .is-approved, .committee-approval-row > strong.is-approved) { background: rgba(22, 163, 74, .18) !important; color: #72e2a8 !important; border-color: rgba(74, 222, 153, .3) !important; }
-:root[data-theme="dark"] body :is(.status-pill.status-rejected, .danger, .delete-request) { background: rgba(220, 38, 38, .16) !important; color: #ff9299 !important; border-color: rgba(255, 126, 135, .35) !important; }
+:root[data-theme="dark"] body :is(.status-pill.status-rejected, .danger, .delete-request) { background: rgba(220, 38, 38, .16) !important; color: var(--miu-dark-accent) !important; border-color: rgba(255, 126, 135, .35) !important; }
 :root[data-theme="dark"] body :is(.content-type-badge.event, .today-event-badge) { background: rgba(37, 99, 235, .2) !important; color: #9bbcff !important; }
 :root[data-theme="dark"] body .event-attendance-status { border-color: rgba(96, 165, 250, .3) !important; background: rgba(37, 99, 235, .2) !important; color: #9bbcff !important; }
 :root[data-theme="dark"] body .content-type-badge.feed { background: rgba(124, 58, 237, .2) !important; color: #c5a8ff !important; }
@@ -283,7 +286,7 @@
 :root[data-theme="dark"] body .req-actions :is(.changes, .return-review),
 :root[data-theme="dark"] body .dialog-actions :is(.changes, .return-review) { background: var(--warning-bg) !important; color: #ffd279 !important; border-color: var(--warning-border) !important; }
 :root[data-theme="dark"] body .req-actions :is(.reopen-review, .view-details),
-:root[data-theme="dark"] body .dialog-actions .reopen-review { background: var(--bg-soft) !important; color: #ffadb5 !important; border-color: rgba(255, 173, 181, .3) !important; }
+:root[data-theme="dark"] body .dialog-actions .reopen-review { background: var(--bg-soft) !important; color: var(--miu-dark-accent) !important; border-color: rgba(255, 173, 181, .3) !important; }
 :root[data-theme="dark"] body .request-dialog-close { background: var(--bg-soft) !important; color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.detail-item, .review-history-entry, .history-return-panel) { background: var(--bg-soft) !important; color: var(--text-main) !important; border-color: var(--border-color) !important; }
 :root[data-theme="dark"] body :is(.detail-item h3, .status-overview-meta) { color: var(--text-muted) !important; }
@@ -421,7 +424,7 @@
 
 /* Readable accent text on dark surfaces (WCAG AA 4.5:1). */
 :root[data-theme="dark"] body .home-action, :root[data-theme="dark"] body .home-action:hover { background: #b42a33; color: #fff; }
-:root[data-theme="dark"] body :is(.committee-overview-panel > .committee-label, .committee-top .committee-label, .committee-label) { color: #ff9ca3; }
+:root[data-theme="dark"] body :is(.committee-overview-panel > .committee-label, .committee-top .committee-label, .committee-label) { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body :is(.admin-eyebrow, .help-kicker, .help-eyebrow) { color: #ff8a92; }
 
 /* Menus in dark mode: links and buttons share one neutral colour (links were turning pink);
@@ -430,9 +433,9 @@
 :root[data-theme="dark"] body .bottom-bar .bottom-bar-item:is(.is-active, [aria-current="page"]) { background: rgb(201 53 64 / .24); color: #fff; }
 :root[data-theme="dark"] body .bottom-bar .bottom-bar-item:hover { color: #fff; }
 :root[data-theme="dark"] body .bottom-bar-menu :is(a, button) { color: #edf2f8; }
-:root[data-theme="dark"] body .bottom-bar-menu :is(a, button)[aria-current="page"] { color: #ff9ca3; }
+:root[data-theme="dark"] body .bottom-bar-menu :is(a, button)[aria-current="page"] { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body .nav-profile-dropdown :is(a, button) { color: #edf2f8; }
 :root[data-theme="dark"] body .nav-profile-dropdown .nav-profile-account-copy > span { color: #b2bfd0; }
-:root[data-theme="dark"] body .nav-profile-dropdown [aria-current="page"] { background: rgb(201 53 64 / .2); color: #ff9ca3; }
+:root[data-theme="dark"] body .nav-profile-dropdown [aria-current="page"] { background: rgb(201 53 64 / .2); color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body #navLinks .nav-link { color: #c6d2e2; }
 :root[data-theme="dark"] body #navLinks .nav-link.active { color: #fff; }

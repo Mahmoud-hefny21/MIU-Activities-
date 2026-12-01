@@ -209,7 +209,7 @@ body.modal-open { overflow: hidden; }
 #eventModal .portal-event-page-link:focus-visible { outline: 2px solid #a8202f; outline-offset: 3px; }
 #eventModal .portal-event-page-link[hidden] { display: none; }
 :root[data-theme="dark"] #eventModal .event-modal-image { border-color: var(--border-color); }
-:root[data-theme="dark"] #eventModal .event-modal-club { color: #ffadb5; }
+:root[data-theme="dark"] #eventModal .event-modal-club { color: var(--miu-dark-accent); }
 
 @media (max-width: 640px) {
   #eventModal .event-modal-panel {

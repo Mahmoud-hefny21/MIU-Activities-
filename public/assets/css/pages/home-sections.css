@@ -623,7 +623,7 @@
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip:hover { background: #1d2c44 !important; }
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-title { color: var(--text-main) !important; }
 :root[data-theme="dark"] body #homeView .today-event-time { border-left-color: #344760; color: var(--text-muted); }
-:root[data-theme="dark"] body #homeView :is(.today-event-go, .today-events-viewport .today-event-chip img) { background: #2a1d2b; color: #ff9299; }
+:root[data-theme="dark"] body #homeView :is(.today-event-go, .today-events-viewport .today-event-chip img) { background: #2a1d2b; color: var(--miu-dark-accent); }
 
 /* Dark theme: keep the event card pill and button the same as Featured Clubs
    (dark.css paints them blue and pink with !important). */

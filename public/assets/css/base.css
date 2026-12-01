@@ -416,6 +416,12 @@ body { overflow-x: clip; }
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: max(16px, 1em) !important; }
 }
 .notification-welcome-actions button:focus:not(:focus-visible) { outline: none; }
+/* Touch screens: a long press does not select page text or open the copy/save menu, so the site
+   behaves like an app. Form fields stay selectable for typing, copying and pasting. */
+@media (hover: none) and (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  :is(input, textarea, select, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+}
 /* ==========================================================================
    HEADER & NAVIGATION BAR (site-header)
    ========================================================================== */

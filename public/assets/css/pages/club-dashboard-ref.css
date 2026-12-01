@@ -159,7 +159,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   object-fit: cover;
 }
 :is(#headDashboardView, .staff-dashboard) .committee-label { color: var(--cd-burgundy); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
-:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-label { color: #ffadb5; }
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-label { color: var(--miu-dark-accent); }
 #headDashboardView #clubDashboardName { color: var(--cd-navy); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 850; letter-spacing: -.02em; }
 :root[data-theme="dark"] #headDashboardView #clubDashboardName { color: var(--text-main); }
 :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) {
@@ -174,7 +174,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   box-shadow: 0 6px 16px -10px rgba(27, 16, 20, .45);
   backdrop-filter: blur(6px);
 }
-:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { background: var(--bg-soft); color: #ffadb5; }
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { background: var(--bg-soft); color: var(--miu-dark-accent); }
 
 /* ---------- Request timeline card ---------- */
 #headDashboardView .approval-checkpoints {
@@ -390,7 +390,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button):hover { background: var(--cd-blush) !important; }
 :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > #workflowDashboardShortcut { order: 1; }
 :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > #openContentStudioBtn { order: 2; }
-:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { background: var(--bg-soft) !important; color: #ffadb5 !important; }
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { background: var(--bg-soft) !important; color: var(--miu-dark-accent) !important; }
 @media (min-width: 1025px) {
   :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions { max-width: 52%; }
 }
@@ -736,7 +736,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 }
 :root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar :is(.student-dashboard-nav-item, .student-sidebar-brand strong, .student-dashboard-explore) { color: #e5e7eb !important; }
 :root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar :is(.student-sidebar-brand small, .student-sidebar-label) { color: #9ca3af !important; }
-:root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar .student-dashboard-nav-item.is-active { background: rgb(201 53 64 / .2) !important; color: #ff9ca3 !important; }
+:root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar .student-dashboard-nav-item.is-active { background: rgb(201 53 64 / .2) !important; color: var(--miu-dark-accent) !important; }
 }
 @media (min-width: 1025px) {
   html body.home-page #myFormsView .student-dashboard-sidebar { margin-left: 16px !important; width: calc(100% - 16px) !important; }
@@ -824,4 +824,4 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   border: 1px solid rgba(142, 27, 44, .18) !important; border-radius: 999px !important; background: rgba(255, 255, 255, .7) !important;
   color: var(--cd-burgundy) !important; font-size: .72rem !important; font-weight: 650 !important; box-shadow: none !important;
 }
-:root[data-theme="dark"] .staff-dashboard .committee-top > :is(a, button) { background: var(--bg-soft) !important; color: #ffadb5 !important; }
+:root[data-theme="dark"] .staff-dashboard .committee-top > :is(a, button) { background: var(--bg-soft) !important; color: var(--miu-dark-accent) !important; }

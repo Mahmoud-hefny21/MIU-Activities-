@@ -201,7 +201,7 @@
 .today-events-viewport .today-event-chip:hover{transform:none}
 .today-events-viewport .today-event-chip.is-current::after{box-shadow:0 0 0 3px rgba(185,27,31,.18)}
 :root[data-theme="dark"] .today-events-viewport .today-event-chip::before{background:rgba(255,146,153,.35)}
-:root[data-theme="dark"] .today-events-viewport .today-event-chip::after{background:#ff9299;border-color:#172438;box-shadow:0 0 0 2px rgba(255,146,153,.25)}
+:root[data-theme="dark"] .today-events-viewport .today-event-chip::after{background:var(--miu-dark-accent);border-color:#172438;box-shadow:0 0 0 2px rgba(255,146,153,.25)}
 .today-events-viewport .today-event-title{overflow:hidden;text-overflow:ellipsis}
 .today-event-badge,.today-event-chip img{flex-shrink:0}
 .today-events-controls{display:flex;gap:6px}
