@@ -6,7 +6,7 @@ const { validateAnswers } = require('../services/club-questions');
 const committees = ['IT', 'Media'];
 const questions = [{ key: 'why', label: 'Why do you want to join?', type: 'textarea', required: true, options: [] }];
 const valid = {
-  name: 'Demo Student', email: 'DEMO@MIUEDU.EDU.EG', universityId: '26-12345', major: 'Computer Science',
+  name: 'Demo Student', email: 'DEMO@MIUEGYPT.EDU.EG', universityId: '26-12345', major: 'Computer Science',
   phone: '01000000000', age: '20', motivation: 'I want to learn.', committee: 'it', position: 'Member',
   memberType: 'new', interviewAnswers: [{ key: 'why', value: 'I enjoy building projects.' }],
   interviewNotes: 'Good fit', interviewRating: '4'
@@ -14,10 +14,15 @@ const valid = {
 
 test('validates and normalizes direct member intake including interview answers', () => {
   const member = validateDirectMember(valid, committees, questions, validateAnswers);
-  assert.equal(member.email, 'demo@miuedu.edu.eg');
+  assert.equal(member.email, 'demo@miuegypt.edu.eg');
   assert.equal(member.committee, 'IT');
   assert.equal(member.interviewAnswers[0].value, 'I enjoy building projects.');
   assert.equal(member.interviewRating, 4);
+});
+
+test('a member is added with their MIU email, so the club shows on their own dashboard', () => {
+  assert.equal(validateDirectMember({ ...valid, email: ' Demo@miuegpyt.edu.eg ' }, committees, questions, validateAnswers).email, 'demo@miuegypt.edu.eg');
+  assert.throws(() => validateDirectMember({ ...valid, email: 'demo@gmail.com' }, committees, questions, validateAnswers), /MIU email/);
 });
 
 test('requires the same required interview answers and core student details', () => {

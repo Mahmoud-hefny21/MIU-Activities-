@@ -994,7 +994,7 @@ async function openClubPortal(initialSession = null) {
     presidentDashboardLayout.classList.toggle('is-president', canViewClubOperations);
     (document.getElementById('presidentDashboardLayout') || presidentSidebar).querySelectorAll('[data-president-only]').forEach((item) => item.classList.toggle('hidden', !isPresident));
     document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', club.role !== 'president');
-    document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'head'].includes(club.role));
+    document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
     const attendanceButton = document.getElementById('openAttendanceManagerBtn');
     attendanceButton?.classList.toggle('hidden', !canViewAttendanceHistory);
     attendanceButton?.setAttribute('aria-label', canManageAttendanceTools ? 'Event attendance and history' : 'Attendance history');

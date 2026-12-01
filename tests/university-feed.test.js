@@ -14,6 +14,9 @@ function fixture({ university, search = '', failRefresh = false }) {
   const window = {
     location: { search }, MiuUI: { escapeHtml: value => String(value ?? '').replace(/</g, '&lt;') },
     FeedMedia: { render: () => '' }, FeedEngagement: { refresh: async () => {} }, studentFeedbackForm: () => '',
+    // shared.js helper (loaded first on every page): the event's own picture, else the MIU / club logo.
+    miuEventPictures: event => [{ src: event.image || event.clubImage || '', isLogo: !event.image }].filter(picture => picture.src),
+    miuImage: url => url,
     siteStartup: { watch: callback => { watch = callback; }, afterStartup: () => {} }
   };
   window.MiuPagination = { create({ render, onError, post: targetPost }) {

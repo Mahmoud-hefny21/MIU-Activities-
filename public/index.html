@@ -750,13 +750,13 @@
           <form id="clubMemberForm" class="member-add-form hidden">
             <div class="member-form-grid">
               <label>Full name<input name="name" maxlength="120" autocomplete="off" required /></label>
-              <label>MIU email for Google sign-in<input name="email" type="email" maxlength="254" autocomplete="off" placeholder="member@miu.edu" required /></label>
+              <label>MIU email for Google sign-in<input name="email" type="email" maxlength="254" autocomplete="off" placeholder="name@miuegypt.edu.eg" required /></label>
               <label>MIU ID<input name="universityId" maxlength="12" placeholder="e.g. 2024/06700" title="MIU ID like 2024/06700 (entry year / 5-digit number)" autocomplete="off" required /></label>
               <label>Major<input name="major" maxlength="120" required /></label>
               <label>Phone number<input name="phone" type="tel" maxlength="40" autocomplete="tel" required /></label>
               <label>Age<input name="age" type="number" min="16" max="100" step="1" inputmode="numeric" placeholder="e.g. 20" /></label>
               <label>Committee<select name="committee" id="clubMemberCommittee" required><option value="">Choose a committee</option></select></label>
-              <label>Position in committee<input name="position" id="clubMemberPosition" maxlength="100" placeholder="Enter their committee position" required /></label>
+              <label>Position in committee<input name="position" id="clubMemberPosition" maxlength="100" placeholder="Enter their committee position" list="clubBadgeOptions" required /><datalist id="clubBadgeOptions"></datalist></label>
               <label>Member level<select name="memberType" required><option value="">Choose member level</option><option value="new">New member</option><option value="senior">Senior member</option></select></label>
               <label class="member-form-wide">Why do they want to join?<textarea name="motivation" maxlength="2000" rows="3"></textarea></label>
             </div>
@@ -1012,7 +1012,7 @@
     <script src="/assets/js/event-modal.js?v=20261201eventmedia2" defer></script>
     <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
     <script src="/assets/js/member-dashboard.js?v=20261123task2" defer></script>
-    <script src="/assets/js/app-home.js?v=20261201eventbrand1" defer></script>
+    <script src="/assets/js/app-home.js?v=20261201badge1" defer></script>
     <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
     <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/event-info-popup.js?v=20261201eventbrand1" defer></script>
@@ -1020,7 +1020,7 @@
     <script src="/assets/js/club-qr.js?v=20261120clubqr1" defer></script>
     <script src="/assets/js/app-forms.js?v=20261201eventbrand1" defer></script>
     <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
-    <script src="/assets/js/app-dashboard.js?v=20261130att1" defer></script>
+    <script src="/assets/js/app-dashboard.js?v=20261201badge2" defer></script>
     <script src="/assets/js/student-checkin-auto.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/president-overview.js?v=20261119todo1" defer></script>
     <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>

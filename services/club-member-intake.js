@@ -6,7 +6,9 @@ function clean(value, max) {
 
 function validateDirectMember(body, committees, questions, validateAnswers) {
   const name = clean(body.name, 120);
-  const email = clean(body.email, 254).toLowerCase();
+  // The member's MIU email: it is how the club appears on their own student dashboard when they sign in.
+  // Common typos (spaces, capitals, "@miuegpyt") are fixed the same way as in the members Excel import.
+  const email = require('./excel-autofix').fixEmail(clean(body.email, 254));
   const universityId = normalizeMiuId(clean(body.universityId, 40));
   const major = clean(body.major, 120);
   const phone = clean(body.phone, 40);
@@ -18,12 +20,12 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   const committee = committees.find(item => item.toLowerCase() === requestedCommittee.toLowerCase());
 
   if (!name) throw new Error('Enter the member name.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid member email.');
+  if (!/^[^\s@]+@miuegypt\.edu\.eg$/.test(email)) throw new Error('Enter the member’s MIU email (name@miuegypt.edu.eg) so the club shows on their dashboard.');
   if (!universityId) throw new Error(MIU_ID_HINT);
   if (!major) throw new Error('Enter the member major.');
   if (!phone) throw new Error('Enter the member phone number.');
   if (age === null) throw new Error(AGE_HINT);
-  if (!committee) throw new Error('Choose a committee managed by a committee head.');
+  if (!committee) throw new Error('Choose a committee of this club.');
   if (!position) throw new Error('Enter the member position.');
   if (!['new', 'senior'].includes(memberType)) throw new Error('Choose New member or Senior member.');
   if (typeof body.interviewNotes === 'string' && body.interviewNotes.length > 2000) throw new Error('Keep interview notes within 2000 characters.');

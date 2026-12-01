@@ -459,6 +459,10 @@ async function loadClubMembers(force = false) {
     const members = Array.isArray(data.members) ? data.members : [];
     window.dashboardUnread?.update('clubMembers', members.map((member) => `${member.createdAt || `${member.name}:${member.committee}:${member.position}`}`));
     const committees = Array.isArray(data.committees) ? data.committees : [];
+    // The club's committees and badge names, offered when adding a member or editing a badge.
+    clubMemberOptions = { committees, badges: Array.isArray(data.badges) ? data.badges : ['Member'], canManage: data.canManage === true };
+    const badgeList = document.getElementById('clubBadgeOptions');
+    if (badgeList) badgeList.replaceChildren(...clubMemberOptions.badges.map(name => new Option(name)));
     count.textContent = state.clubAccount?.role === 'head'
       ? `${members.length} members in ${data.committee || state.clubAccount.committee}`
       : `${members.length} listed · ${Number(data.totalCount) || 0} total club members`;
@@ -472,7 +476,7 @@ async function loadClubMembers(force = false) {
     if (!committees.length && state.clubAccount?.role !== 'head') {
       const noCommittees = document.createElement('p');
       noCommittees.className = 'member-roster-empty';
-      noCommittees.textContent = 'Add a committee head before assigning members to committees.';
+      noCommittees.textContent = 'No members yet. Add a member with their MIU email.';
       list.append(noCommittees);
     } else if (!members.length) {
       const empty = document.createElement('p');
@@ -538,7 +542,8 @@ async function loadClubMembers(force = false) {
       const editButton = document.createElement('button');
       editButton.type = 'button';
       editButton.className = 'secondary-btn member-role-edit-btn';
-      editButton.textContent = 'Edit role';
+      editButton.textContent = 'Edit badge';
+      editButton.setAttribute('aria-label', `Edit ${member.name}’s committee and badge`);
       editButton.addEventListener('click', () => showMemberRoleEditor(card, member));
       actions.append(editButton);
       if (state.clubAccount?.role === 'president') {
@@ -617,16 +622,32 @@ function showMemberRemovalConfirmation(card, member) {
   cancel.focus();
 }
 
+let clubMemberOptions = { committees: [], badges: ['Member'], canManage: false };
+
+// Badge editor: the club's owners choose the committee and the badge; a committee head edits the badge only.
+// Badge names come from the club's own badges, so a new one reads like the rest of the club.
 function showMemberRoleEditor(card, member) {
   const form = document.createElement('form');
   form.className = 'member-role-edit-form';
+  let committeeSelect = null;
+  const committeeLabel = document.createElement('label');
+  if (clubMemberOptions.canManage && clubMemberOptions.committees.length) {
+    committeeLabel.textContent = 'Committee';
+    committeeSelect = document.createElement('select');
+    committeeSelect.name = 'committee';
+    const names = [...new Set([member.committee, ...clubMemberOptions.committees].filter(Boolean))];
+    names.forEach(name => committeeSelect.add(new Option(name, name)));
+    committeeSelect.value = member.committee || names[0] || '';
+    committeeLabel.append(committeeSelect);
+  }
   const positionLabel = document.createElement('label');
-  positionLabel.textContent = 'Role in committee';
+  positionLabel.textContent = 'Badge';
   const positionInput = document.createElement('input');
   positionInput.name = 'position';
   positionInput.maxLength = 100;
   positionInput.required = true;
   positionInput.value = member.position || 'Member';
+  positionInput.setAttribute('list', 'clubBadgeOptions');
   positionLabel.append(positionInput);
   const levelLabel = document.createElement('label');
   levelLabel.textContent = 'Member level';
@@ -648,7 +669,7 @@ function showMemberRoleEditor(card, member) {
   cancel.textContent = 'Cancel';
   cancel.addEventListener('click', () => loadClubMembers(true));
   actions.append(save, cancel);
-  form.append(positionLabel, levelLabel, actions);
+  form.append(...(committeeSelect ? [committeeLabel] : []), positionLabel, levelLabel, actions);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     save.disabled = true;
@@ -656,7 +677,7 @@ function showMemberRoleEditor(card, member) {
       const response = await fetch(`/api/club/members/${encodeURIComponent(member.id)}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ position: positionInput.value, memberType: levelSelect.value })
+        body: JSON.stringify({ position: positionInput.value, memberType: levelSelect.value, ...(committeeSelect && committeeSelect.value !== member.committee ? { committee: committeeSelect.value } : {}) })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not update this member.');
@@ -772,7 +793,7 @@ document.getElementById('clubMemberForm')?.addEventListener('submit', async (eve
     form.reset();
     form.classList.add('hidden');
     document.getElementById('clubMemberPosition').placeholder = 'Enter their committee position';
-    feedback.textContent = `${result.member.name} was added to ${result.member.committee} as a member.`;
+    feedback.textContent = `${result.member.name} was added to ${result.member.committee} as ${result.member.position}. The club now shows on their dashboard when they sign in with ${result.member.email}.`;
     await loadClubMembers(true);
   } catch (error) {
     feedback.textContent = error.message;

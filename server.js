@@ -2288,6 +2288,14 @@ function requireClubPresident(req, res, next) {
   next();
 }
 
+// The club's owners: the president and the vice presidents (including a second vice president).
+// They add members and give them their committee and badge.
+const isClubOwner = account => ['president', 'vice_president'].includes(account?.role);
+function requireClubOwner(req, res, next) {
+  if (!isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can manage members.' });
+  next();
+}
+
 // Database filter for the applications a club account may review: its own club, and for a committee head
 // only its own committee. Writes use it so the permission is re-checked in the database itself.
 function reviewableApplicationFilter(account, id) {
@@ -4208,6 +4216,29 @@ function getManagedCommittees(clubId) {
     .map((account) => account.committee))].sort((left, right) => left.localeCompare(right));
 }
 
+// A club's committees: those with a committee head plus the ones its members are already in (for example
+// from the members Excel import), so the club's owners can place a member in any of them.
+function clubCommitteeNames(clubId, roster = [], applications = []) {
+  // "General" is always offered (the import's default too), so a club with no committees yet can still add members.
+  const names = new Map([['general', 'General']]);
+  for (const value of [...getManagedCommittees(clubId), ...roster.map(member => member?.committee), ...applications.map(application => application?.committee)]) {
+    const name = String(value || '').trim();
+    if (name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+  }
+  return [...names.values()].sort((left, right) => left.localeCompare(right));
+}
+
+// Badge names already used in the club ("Member", "Head of PR", "Co-Head of Media"…), offered when the
+// club's owners give a member a badge, so every badge in the club reads the same way.
+function clubBadgeNames(roster = [], applications = []) {
+  const names = new Map([['member', 'Member']]);
+  for (const value of [...roster.map(member => member?.position), ...applications.map(application => application?.memberPosition)]) {
+    const name = String(value || '').trim();
+    if (name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+  }
+  return [...names.values()].sort((left, right) => left === 'Member' ? -1 : right === 'Member' ? 1 : left.localeCompare(right));
+}
+
 function isItCommitteeHead(account) {
   if (account?.role !== 'head') return false;
   const committee = String(account.committee || '').trim().toLowerCase();
@@ -4743,8 +4774,8 @@ function buildClubMemberListing(club, acceptedApplications) {
 }
 
 app.get('/api/club/members', requireClubAuth, async (req, res) => {
-  if (!['president', 'head'].includes(req.clubAccount.role)) {
-    return res.status(403).json({ message: 'Only club presidents and committee heads can view club members.' });
+  if (!isClubOwner(req.clubAccount) && req.clubAccount.role !== 'head') {
+    return res.status(403).json({ message: 'Only the club president, vice president and committee heads can view club members.' });
   }
   try {
     if (!requireLiveDatabase(res)) return;
@@ -4755,7 +4786,8 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
         .select('id studentName email universityId committee memberPosition memberType updatedAt').sort({ updatedAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
-    const committees = getManagedCommittees(req.clubAccount.clubId);
+    const committees = clubCommitteeNames(req.clubAccount.clubId, club.memberRoster || [], acceptedApplications);
+    const badges = clubBadgeNames(club.memberRoster || [], acceptedApplications);
     const listing = buildClubMemberListing(club, acceptedApplications);
     const isHead = req.clubAccount.role === 'head';
     const visibleMembers = isHead
@@ -4768,7 +4800,9 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
       committee: isHead ? req.clubAccount.committee : '',
       members: visibleMembers,
       totalCount: isHead ? visibleMembers.length : listing.totalCount,
-      committees
+      committees,
+      badges,
+      canManage: isClubOwner(req.clubAccount)
     });
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -4783,17 +4817,31 @@ const sendAllClubMembersWorkbook = require('./services/club-members-workbook').a
   requireLiveDatabase, Club, Application, buildClubMemberListing
 });
 
+// A member's badge is "committee · position". The club's owners can set both; a committee head can set
+// the position of members in their own committee only.
 app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
-  if (!['president', 'head'].includes(req.clubAccount.role)) {
-    return res.status(403).json({ message: 'Only club presidents and committee heads can edit member roles.' });
+  if (!isClubOwner(req.clubAccount) && req.clubAccount.role !== 'head') {
+    return res.status(403).json({ message: 'Only the club president, vice president and committee heads can edit member badges.' });
   }
   const memberId = cleanText(req.params.memberId, 100);
   const position = cleanText(req.body.position, 100);
   const memberType = req.body.memberType;
+  const requestedCommittee = cleanText(req.body.committee, 100);
   if (!position) return res.status(400).json({ message: 'Enter the member role.' });
   if (!['new', 'senior'].includes(memberType)) return res.status(400).json({ message: 'Choose New member or Senior member.' });
+  if (requestedCommittee && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
   try {
     if (!requireLiveDatabase(res)) return;
+    let committee = '';
+    if (requestedCommittee) {
+      const [rosterClub, accepted] = await Promise.all([
+        Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster.committee').lean(),
+        Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' }).select('committee').lean()
+      ]);
+      committee = clubCommitteeNames(req.clubAccount.clubId, rosterClub?.memberRoster || [], accepted)
+        .find(name => name.toLowerCase() === requestedCommittee.toLowerCase()) || '';
+      if (!committee) return res.status(400).json({ message: 'Choose a committee of this club.' });
+    }
     if (memberId.startsWith('application-')) {
       const applicationId = Number(memberId.slice('application-'.length));
       if (!Number.isSafeInteger(applicationId)) return res.status(400).json({ message: 'Invalid member.' });
@@ -4804,7 +4852,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
         ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {})
       };
       const application = await Application.findOneAndUpdate(filter, {
-        $set: { memberPosition: position, memberType }
+        $set: { memberPosition: position, memberType, ...(committee ? { committee } : {}) }
       }, { new: true, runValidators: true });
       if (!application) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
       return res.json({ member: { id: memberId, name: application.studentName, email: application.email, committee: application.committee, position: application.memberPosition, memberType: application.memberType } });
@@ -4817,6 +4865,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     if (!member) return res.status(404).json({ message: 'Member not found in your committee.' });
     member.position = position;
     member.memberType = memberType;
+    if (committee) member.committee = committee;
     await club.save();
     return res.json({ member: { id: member.id, name: member.name, email: member.email, committee: member.committee, position: member.position, memberType: member.memberType } });
   } catch (error) {
@@ -4844,14 +4893,19 @@ async function getClubMemberDirectory() {
   return directoryClubs.map((club) => buildClubMemberListing(club, acceptedByClub.get(club.id) || []));
 }
 
-app.post('/api/club/members', requireClubAuth, requireClubPresident, async (req, res) => {
-  const committees = [...new Set(getManagedCommittees(req.clubAccount.clubId).map((committee) => committee.trim()))];
+// The club's owners add a member by their MIU email; the club then appears on that student's dashboard
+// (My clubs) with the committee and badge given here, like every other member.
+app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res) => {
   const club = clubs.find((item) => item.id === req.clubAccount.clubId);
   if (!club) return res.status(404).json({ message: 'Club not found.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const persistedClub = await Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms').lean();
+    const [persistedClub, acceptedCommittees] = await Promise.all([
+      Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms memberRoster.committee').lean(),
+      Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' }).select('committee').lean()
+    ]);
     if (!persistedClub) return res.status(404).json({ message: 'Club not found.' });
+    const committees = clubCommitteeNames(req.clubAccount.clubId, persistedClub.memberRoster || [], acceptedCommittees);
     const interviewScope = getInterviewFormScope(req.clubAccount);
     const interviewSections = getInterviewFormSections(persistedClub.interviewForms, interviewScope);
     const questions = interviewSections.flatMap((section) => section.questions || []);
@@ -7440,6 +7494,11 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       const { fixEmail, nameCase } = require('./services/excel-autofix');
       const presidentEmail = fixEmail(row.presidentEmail);
       const vicePresidentEmail = fixEmail(row.vicePresidentEmail);
+      // A second vice president gets the same club dashboard role as the vice president.
+      const secondVicePresidentEmail = fixEmail(row.secondVicePresidentEmail);
+      if (secondVicePresidentEmail && (!validEmail(secondVicePresidentEmail) || [presidentEmail, vicePresidentEmail].includes(secondVicePresidentEmail))) {
+        throw Object.assign(new Error(`Check the second Vice President MIU email on data row ${rowNumber} (it must be valid and differ from the President and Vice President).`), { status: 400 });
+      }
       const presidentName = nameCase(cleanText(row.presidentName, 120));
       const vicePresidentName = nameCase(cleanText(row.vicePresidentName, 120));
       if (!name || presidentEmail && (!validEmail(presidentEmail) || String(row.presidentName || '').trim().length > 120)
@@ -7466,7 +7525,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       }
       const details = require('./services/club-import-details').importDetails(row);
       const newDetails = row.newClub && typeof row.newClub === 'object' ? row.newClub : row;
-      normalized.push({ name, category, description, image, presidentEmail, vicePresidentEmail,
+      normalized.push({ name, category, description, image, presidentEmail, vicePresidentEmail, secondVicePresidentEmail,
         presidentName, vicePresidentName, supervisorEmail, details,
         newClub: {
           committee: cleanText(newDetails.committee, 100) || name,
@@ -7537,12 +7596,14 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       for (const { row, club } of preparedRows) {
         for (const [role, email] of [['president', row.presidentEmail], ['vice_president', row.vicePresidentEmail]]) {
           if (!email) continue;
+          // The second vice president keeps the vice president role too.
+          const keep = role === 'vice_president' ? [email, row.secondVicePresidentEmail].filter(Boolean) : [email];
           const currentRoleAccounts = await ClubAccount.find({ $or: [
             { roleAssignments: { $elemMatch: { role, clubId: club.id } } },
             { role, clubId: club.id }
           ] }).session(session).lean();
           for (const account of currentRoleAccounts) {
-            if (account.email === email) continue;
+            if (keep.includes(account.email)) continue;
             await captureAccount(account.email, session);
             const result = await removeClubRoleAssignment({ ClubAccount, session, email: account.email, clubId: club.id, role });
             if (result.removed) changedAccounts.set(account.email, result.account);
@@ -7553,6 +7614,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
         if (row.presidentEmail) { await captureAccount(row.presidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.presidentEmail, clubId: club.id, role: 'president' })); }
         if (row.supervisorEmail) { await captureAccount(row.supervisorEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.supervisorEmail, clubId: club.id, role: 'supervisor' })); }
         if (row.vicePresidentEmail) { await captureAccount(row.vicePresidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.vicePresidentEmail, clubId: club.id, role: 'vice_president' })); }
+        if (row.secondVicePresidentEmail) { await captureAccount(row.secondVicePresidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.secondVicePresidentEmail, clubId: club.id, role: 'vice_president' })); }
       }
       const undoAccounts = [];
       for (const [email, before] of accountBefore) {
