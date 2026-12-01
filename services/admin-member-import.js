@@ -1,7 +1,8 @@
 // Admin: import club members from the standard members sheet.
 // Columns (header names are matched loosely): Full Name, Phone Number, MIU ID, MIU Email Address, Faculty,
 // Club Name, Role / Position in the club, Board Position (e.g. Head of PR), Member Committee.
-// Each row is added to that club's roster, or updates the roster entry with the same email. Nothing is deleted.
+// Each row is added to that club, updates the member with the same email when something differs, or is skipped
+// when nothing differs. Nothing is deleted.
 const crypto = require('node:crypto');
 const { normalizeMiuId, miuIdFromEmail } = require('../public/assets/js/student-fields');
 const { findClub } = require('../public/assets/js/club-names');
@@ -46,66 +47,122 @@ function toRosterEntry(member, existing) {
   };
 }
 
-function registerAdminMemberImport(app, { Club, requireLiveDatabase, isSameOriginRequest }) {
+// What changes between the saved member and the sheet: only fields the sheet fills and that differ.
+const DIFF_FIELDS = [['name', 'Name'], ['universityId', 'MIU ID'], ['major', 'Faculty'], ['phone', 'Phone'], ['committee', 'Committee'], ['position', 'Badge'], ['memberType', 'Level']];
+function memberChanges(current, next) {
+  if (!current) return [];
+  return DIFF_FIELDS.filter(([field]) => String(current[field] ?? '').trim() !== String(next[field] ?? '').trim())
+    .map(([field, label]) => `${label}: ${String(current[field] ?? '').trim() || '(empty)'} → ${String(next[field] ?? '').trim() || '(empty)'}`);
+}
+// An accepted application seen as a roster entry, so a sheet row can be compared with it.
+const applicationAsEntry = application => application && ({
+  name: application.studentName, email: String(application.email || '').toLowerCase(), universityId: application.universityId || '',
+  major: application.major || '', phone: application.phone || '', committee: application.committee || '',
+  position: application.memberPosition || 'Member', memberType: application.memberType || 'new'
+});
+
+// One import for the admin (any club) and for a club's owners (their club only).
+// Compares every row with what the website has: new people are added, changed fields are updated (the sheet is the
+// newest copy), identical rows are skipped, and members missing from the sheet are listed and kept. Nothing is deleted.
+async function runMemberImport({ Club, Application, body, onlyClubId = null }) {
+  let rows = body?.rows;
+  const dryRun = body?.dryRun === true, grid = body?.grid;
+  if (Array.isArray(grid) ? !grid.length || grid.length > 3100 : !Array.isArray(rows) || !rows.length || rows.length > 3000) return { status: 400, json: { message: 'Send between 1 and 3,000 member rows.' } };
+  const clubs = await Club.find({ archivedAt: null, ...(onlyClubId ? { id: onlyClubId } : {}) }).select('id name memberRoster members').lean();
+  if (onlyClubId && !clubs.length) return { status: 404, json: { message: 'Club not found.' } };
+  // A raw sheet is cleaned first: header found, columns recognised, mistakes and formatting fixed (see excel-autofix).
+  let fixes = null;
+  if (Array.isArray(grid)) {
+    const aliases = new Map(clubs.flatMap(club => [...KNOWN_ALIASES].filter(([, key]) => key === aliasKey(club.name)).map(([alias]) => [alias, club.name])));
+    const fixed = require('./excel-autofix').autofixMembers(grid, { clubNames: clubs.map(club => club.name), aliases });
+    if (fixed.error) return { status: 400, json: { message: fixed.error } };
+    // A club's own sheet may leave out the Club Name column: every row is for that club.
+    const missing = onlyClubId ? fixed.missing.filter(column => column !== 'Club Name') : fixed.missing;
+    if (missing.length) return { status: 400, json: { message: `The sheet is missing these columns: ${missing.join(', ')}.` } };
+    if (!fixed.rows.length) return { status: 400, json: { message: 'The sheet has no member rows under the header.' } };
+    rows = fixed.rows; fixes = { headerRow: fixed.headerRow, changes: fixed.changes };
+  }
+  if (onlyClubId) rows = rows.map(row => ({ ...row, clubName: String(row?.clubName || '').trim() || clubs[0].name }));
+  const applications = Application ? await Application.find({ clubId: { $in: clubs.map(club => club.id) }, status: 'accepted' })
+    .select('id clubId studentName email universityId major phone committee memberPosition memberType').lean() : [];
+  const checked = rows.map((row, index) => validateRow(row || {}, Number.isSafeInteger(row?.rowNumber) ? row.rowNumber : index + 2));
+  const byName = new Map();
+  for (const club of clubs) { byName.set(normalizeName(club.name), club); byName.set(aliasKey(club.name), club); }
+  const seen = new Set();
+  const plan = new Map(); // clubId -> { club, roster: Map(email -> entry), applications: Map(email -> application), touched: Set(email) }
+  const report = [];
+  for (const { rowNumber, member, problems } of checked) {
+    const club = byName.get(normalizeName(member.clubName)) || byName.get(aliasKey(member.clubName)) || findClub(clubs, member.clubName);
+    // A club's own import skips rows of other clubs (a shared workbook), counting them instead of listing errors.
+    if (!club && onlyClubId) { report.push({ rowNumber, name: member.name, email: member.email, club: member.clubName, status: 'other', message: 'Row for another club: skipped' }); continue; }
+    if (!problems.length && !club) problems.push(`No club named "${member.clubName}"`);
+    const key = club ? `${club.id}:${member.email}` : '';
+    if (!problems.length && seen.has(key)) problems.push('Same email listed twice for this club in the sheet');
+    if (problems.length) { report.push({ rowNumber, name: member.name, email: member.email, club: member.clubName, status: 'error', message: problems.join('; ') }); continue; }
+    seen.add(key);
+    if (!plan.has(club.id)) plan.set(club.id, {
+      club, roster: new Map((club.memberRoster || []).map(entry => [String(entry.email || '').toLowerCase(), entry])),
+      applications: new Map(applications.filter(item => Number(item.clubId) === Number(club.id)).map(item => [String(item.email || '').toLowerCase(), item])),
+      updates: new Map(), inSheet: new Set()
+    });
+    const target = plan.get(club.id);
+    target.inSheet.add(member.email);
+    const rosterEntry = target.roster.get(member.email), application = target.applications.get(member.email);
+    const current = rosterEntry || applicationAsEntry(application);
+    const next = toRosterEntry(member, current);
+    const changes = memberChanges(current, next);
+    if (current && !changes.length && rosterEntry) { report.push({ rowNumber, name: member.name, email: member.email, club: club.name, status: 'unchanged', message: 'Same as the website: skipped' }); continue; }
+    target.updates.set(member.email, { entry: next, application, isNew: !current });
+    report.push({ rowNumber, name: member.name, email: member.email, club: club.name, status: current ? 'updated' : 'added',
+      message: current ? (changes.length ? changes.join(' · ') : 'Added to the club roster (already accepted through an application)') : 'New member' });
+  }
+  // Members the website has for these clubs but the sheet does not list: shown, never removed.
+  for (const { club, roster, applications: clubApplications, inSheet } of plan.values()) {
+    const missing = new Map([...roster.values(), ...[...clubApplications.values()].map(applicationAsEntry)].map(entry => [String(entry.email || '').toLowerCase(), entry]));
+    for (const [email, entry] of missing) if (email && !inSheet.has(email)) report.push({ rowNumber: null, name: entry.name || '', email, club: club.name, status: 'missing', message: 'On the website but not in this file: kept as is' });
+  }
+  let saved = 0;
+  if (!dryRun) {
+    // Same write path as editing a member in the club dashboard: load the club, change its roster, save.
+    for (const { club, updates } of plan.values()) {
+      if (!updates.size) continue;
+      const doc = await Club.findOne({ id: club.id, archivedAt: null }).select('memberRoster members');
+      if (!doc) throw Object.assign(new Error(`${club.name} was archived or removed during the import.`), { status: 409 });
+      let added = 0;
+      for (const { entry, application, isNew } of updates.values()) {
+        const current = doc.memberRoster.find(item => String(item.email || '').toLowerCase() === entry.email);
+        if (current) Object.assign(current, entry, { id: current.id });
+        else doc.memberRoster.push(entry);
+        // Only a brand-new person raises the member count (an accepted applicant is already counted).
+        if (isNew) added += 1;
+        // An accepted application is the live source of that member's badge, so it gets the same committee and badge.
+        if (application && Application && (application.committee !== entry.committee || application.memberPosition !== entry.position || application.memberType !== entry.memberType)) {
+          await Application.updateOne({ id: application.id, clubId: club.id, status: 'accepted' }, { $set: { committee: entry.committee, memberPosition: entry.position, memberType: entry.memberType } });
+        }
+      }
+      doc.members = (Number(doc.members) || 0) + added;
+      await doc.save();
+      saved += 1;
+    }
+  }
+  const count = status => report.filter(item => item.status === status).length;
+  // A club's own import shows only the fixes and cleaned rows of its own club.
+  if (onlyClubId && fixes) {
+    const otherRows = new Set(report.filter(item => item.status === 'other').map(item => item.rowNumber));
+    fixes.changes = fixes.changes.filter(change => !otherRows.has(change.rowNumber));
+    rows = rows.filter(row => !otherRows.has(row.rowNumber));
+  }
+  return { status: 200, json: { dryRun, fixes, cleanedRows: fixes ? rows : undefined, savedClubs: saved, added: count('added'), updated: count('updated'), unchanged: count('unchanged'), missing: count('missing'), otherClubs: count('other'), errors: count('error'), rows: report.filter(item => item.status !== 'other') } };
+}
+
+function registerAdminMemberImport(app, { Club, Application, requireLiveDatabase, isSameOriginRequest }) {
   app.post('/api/admin/members/import', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
-    let rows = req.body?.rows;
-    const dryRun = req.body?.dryRun === true, grid = req.body?.grid;
-    if (Array.isArray(grid) ? !grid.length || grid.length > 3100 : !Array.isArray(rows) || !rows.length || rows.length > 3000) return res.status(400).json({ message: 'Send between 1 and 3,000 member rows.' });
     try {
-      const clubs = await Club.find({ archivedAt: null }).select('id name memberRoster members').lean();
-      // A raw sheet is cleaned first: header found, columns recognised, mistakes and formatting fixed (see excel-autofix).
-      let fixes = null;
-      if (Array.isArray(grid)) {
-        const aliases = new Map(clubs.flatMap(club => [...KNOWN_ALIASES].filter(([, key]) => key === aliasKey(club.name)).map(([alias]) => [alias, club.name])));
-        const fixed = require('./excel-autofix').autofixMembers(grid, { clubNames: clubs.map(club => club.name), aliases });
-        if (fixed.error) return res.status(400).json({ message: fixed.error });
-        if (fixed.missing.length) return res.status(400).json({ message: `The sheet is missing these columns: ${fixed.missing.join(', ')}.` });
-        if (!fixed.rows.length) return res.status(400).json({ message: 'The sheet has no member rows under the header.' });
-        rows = fixed.rows; fixes = { headerRow: fixed.headerRow, changes: fixed.changes };
-      }
-      const checked = rows.map((row, index) => validateRow(row || {}, Number.isSafeInteger(row?.rowNumber) ? row.rowNumber : index + 2));
-      const byName = new Map();
-      for (const club of clubs) { byName.set(normalizeName(club.name), club); byName.set(aliasKey(club.name), club); }
-      const seen = new Set();
-      const plan = new Map(); // clubId -> { club, entries: Map(email -> entry) }
-      const report = [];
-      for (const { rowNumber, member, problems } of checked) {
-        const club = byName.get(normalizeName(member.clubName)) || byName.get(aliasKey(member.clubName)) || findClub(clubs, member.clubName);
-        if (!problems.length && !club) problems.push(`No club named "${member.clubName}"`);
-        const key = club ? `${club.id}:${member.email}` : '';
-        if (!problems.length && seen.has(key)) problems.push('Same email listed twice for this club in the sheet');
-        if (problems.length) { report.push({ rowNumber, name: member.name, email: member.email, club: member.clubName, status: 'error', message: problems.join('; ') }); continue; }
-        seen.add(key);
-        if (!plan.has(club.id)) plan.set(club.id, { club, entries: new Map((club.memberRoster || []).map(entry => [String(entry.email || '').toLowerCase(), entry])) });
-        const target = plan.get(club.id);
-        const existing = target.entries.get(member.email);
-        target.entries.set(member.email, { ...toRosterEntry(member, existing), _changed: true });
-        report.push({ rowNumber, name: member.name, email: member.email, club: club.name, status: existing ? 'updated' : 'added', message: existing ? 'Existing member updated' : 'New member added' });
-      }
-      let saved = 0;
-      if (!dryRun) {
-        // Same write path as editing a member in the club dashboard: load the club, change its roster, save.
-        for (const { club, entries } of plan.values()) {
-          const doc = await Club.findOne({ id: club.id, archivedAt: null }).select('memberRoster members');
-          if (!doc) throw Object.assign(new Error(`${club.name} was archived or removed during the import.`), { status: 409 });
-          let added = 0;
-          for (const { _changed, ...entry } of entries.values()) {
-            if (!_changed) continue;
-            const current = doc.memberRoster.find(item => String(item.email || '').toLowerCase() === entry.email);
-            if (current) Object.assign(current, entry, { id: current.id });
-            else { doc.memberRoster.push(entry); added += 1; }
-          }
-          // The member count also includes accepted applications, so new roster members are added to it (like adding one member by hand).
-          doc.members = (Number(doc.members) || 0) + added;
-          await doc.save();
-          saved += 1;
-        }
-      }
-      const count = status => report.filter(item => item.status === status).length;
-      res.json({ dryRun, fixes, cleanedRows: fixes ? rows : undefined, savedClubs: saved, added: count('added'), updated: count('updated'), errors: count('error'), rows: report });
+      const result = await runMemberImport({ Club, Application, body: req.body });
+      res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Member import failed:', error.name, error.message);
       res.status(error.status || 503).json({ message: error.status ? error.message : 'Members could not be imported right now. Nothing was changed for clubs not yet saved.' });
@@ -113,4 +170,20 @@ function registerAdminMemberImport(app, { Club, requireLiveDatabase, isSameOrigi
   });
 }
 
-module.exports = { registerAdminMemberImport, validateRow, toRosterEntry };
+// The club's owners (president and vice presidents) import their own club's members the same way.
+function registerClubMemberImport(app, { Club, Application, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest }) {
+  app.post('/api/club/members/import', requireClubAuth, requireClubOwner, async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
+    if (!requireLiveDatabase(res)) return;
+    try {
+      const result = await runMemberImport({ Club, Application, body: req.body, onlyClubId: req.clubAccount.clubId });
+      res.status(result.status).json(result.json);
+    } catch (error) {
+      console.error('Club member import failed:', error.name, error.message);
+      res.status(error.status || 503).json({ message: error.status ? error.message : 'Members could not be imported right now. Nothing was changed.' });
+    }
+  });
+}
+
+module.exports = { registerAdminMemberImport, registerClubMemberImport, runMemberImport, validateRow, toRosterEntry, memberChanges };

@@ -825,3 +825,21 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   color: var(--cd-burgundy) !important; font-size: .72rem !important; font-weight: 650 !important; box-shadow: none !important;
 }
 :root[data-theme="dark"] .staff-dashboard .committee-top > :is(a, button) { background: var(--bg-soft) !important; color: var(--miu-dark-accent) !important; }
+
+/* Club members: owners' "Import from Excel" panel (the admin uploader, styled for the club dashboard). */
+.club-member-import:not([hidden]) { display: grid; gap: 10px; margin: 0 0 14px; padding: 14px; border: 1px solid rgba(142, 27, 44, .14); border-radius: 16px; background: var(--bg-soft, #fdf7f6); }
+.club-member-import .v2-excel-review { display: grid; gap: 10px; }
+.club-member-import .v2-panel-note { margin: 0; color: var(--text-muted); font-size: .84rem; line-height: 1.5; }
+.club-member-import .v2-form { display: grid; gap: 6px; font-size: .84rem; font-weight: 700; color: var(--text-main); }
+.club-member-import :is(.v2-action, button) { justify-self: start; min-height: 38px; padding: 8px 16px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff; font-weight: 750; cursor: pointer; }
+.club-member-import :is(.v2-action.secondary, .import-template-btn) { border: 1px solid rgba(142, 27, 44, .25); background: #fff4f2; color: #781724; }
+.club-member-import .v2-table-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); }
+.club-member-import .v2-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.club-member-import .v2-table :is(th, td) { padding: 7px 9px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; }
+.club-member-import .v2-table th { position: sticky; top: 0; background: var(--bg-soft, #fdf7f6); color: var(--text-muted); font-weight: 800; }
+.club-member-import .member-import-error td:nth-child(2) { color: #b91c1c; font-weight: 800; }
+.club-member-import .member-import-added td:nth-child(2) { color: #166534; font-weight: 800; }
+.club-member-import .member-import-updated td:nth-child(2) { color: #92400e; font-weight: 800; }
+.club-member-import details > summary { cursor: pointer; font-size: .84rem; color: var(--text-main); }
+:root[data-theme="dark"] .club-member-import { border-color: rgba(255, 255, 255, .1); }
+:root[data-theme="dark"] .club-member-import :is(.v2-action.secondary, .import-template-btn) { border-color: rgba(255, 255, 255, .16); background: var(--bg-soft); color: var(--miu-dark-accent); }

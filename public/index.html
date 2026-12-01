@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201menucircle1" />
   <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261201eventbrand1">
   <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261130att2">
-  <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261201rose1">
+  <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261201owner1">
   <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261201c">
 </head>
   <body class="home-page">
@@ -745,8 +745,10 @@
           <div class="member-dialog-toolbar">
             <span id="memberRosterCount">Loading members…</span>
             <button id="downloadMembersExcelBtn" class="secondary-btn" type="button" hidden title="Excel file with every member of your club">Download Excel</button>
+            <button id="importMembersExcelBtn" class="secondary-btn" type="button" hidden title="Add or update many members from the members template">Import from Excel</button>
             <button id="showMemberFormBtn" class="primary-btn" type="button">Add member</button>
           </div>
+          <section id="clubMemberImport" class="club-member-import" aria-label="Import members from Excel" hidden></section>
           <form id="clubMemberForm" class="member-add-form hidden">
             <div class="member-form-grid">
               <label>Full name<input name="name" maxlength="120" autocomplete="off" required /></label>
@@ -1020,7 +1022,7 @@
     <script src="/assets/js/club-qr.js?v=20261120clubqr1" defer></script>
     <script src="/assets/js/app-forms.js?v=20261201eventbrand1" defer></script>
     <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
-    <script src="/assets/js/app-dashboard.js?v=20261201badge2" defer></script>
+    <script src="/assets/js/app-dashboard.js?v=20261201owner2" defer></script>
     <script src="/assets/js/student-checkin-auto.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/president-overview.js?v=20261119todo1" defer></script>
     <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>

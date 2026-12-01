@@ -74,10 +74,11 @@
     link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
   }
 
-  window.mountAdminMemberImport = ({ request, escape, invalidate, refresh }) => {
+  // The same uploader serves the admin (every club) and a club's owners (their club only, endpoint and host given).
+  window.mountAdminMemberImport = ({ request, escape, invalidate, refresh, host = null, endpoint = '/api/admin/members/import', clubName = '' }) => {
     const $ = id => document.getElementById(id);
-    $('toolContent').innerHTML = `<section class="v2-excel-review">
-      <p class="v2-panel-note">Upload the members workbook: one sheet for all clubs, or one sheet per club (summary sheets are skipped). Columns: <b>Full Name, Phone Number, MIU ID, MIU Email Address, Faculty, Club Name, Role / Position in the club, Board Position, Member Committee</b>. Full Name, MIU Email Address and Club Name are required. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Each row is added to its club, or updates the member with the same email in that club. Nothing is deleted, and nothing is saved until you confirm.</p>
+    (host || $('toolContent')).innerHTML = `<section class="v2-excel-review">
+      <p class="v2-panel-note">${clubName ? `Upload ${escape(clubName)}’s members: download the template, fill it in, then upload it.` : 'Upload the members workbook: one sheet for all clubs, or one sheet per club (summary sheets are skipped).'} Columns: <b>Full Name, Phone Number, MIU ID, MIU Email Address, Faculty, Club Name, Role / Position in the club, Board Position, Member Committee</b>. Full Name and MIU Email Address are required${clubName ? '' : ', and Club Name'}. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Every row is compared with the website: new people are added, anything that differs (even one letter) is updated to the file, identical rows are skipped and nobody is added twice. Members missing from the file are listed and kept. Nothing is saved until you confirm.</p>
       <label class="v2-form">Members workbook (.xlsx)<input id="memberImportFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <p id="memberImportStatus" class="v2-panel-note" role="status" aria-live="polite"></p>
       <div id="memberImportActions" hidden><button id="memberImportConfirm" type="button" class="v2-action">Import members</button></div>
@@ -86,19 +87,24 @@
     const input = $('memberImportFile'), status = $('memberImportStatus'), preview = $('memberImportPreview'), actions = $('memberImportActions'), confirm = $('memberImportConfirm');
     let grid = [], origins = [], cleaned = null;
     // Where a grid row came from (sheet and row), shown in the preview; falls back to the grid row number.
-    const where = rowNumber => origins[rowNumber - 1] || String(rowNumber);
+    const where = rowNumber => rowNumber ? origins[rowNumber - 1] || String(rowNumber) : '—';
     const render = (result) => {
-      const badge = s => s === 'error' ? 'Error' : s === 'updated' ? 'Update' : 'Add';
+      const badge = s => ({ error: 'Error', updated: 'Update', added: 'Add', unchanged: 'No change', missing: 'Not in file' })[s] || s;
+      // Changes first; identical rows and members missing from the file are folded below.
+      const rowHtml = rows => rows.map(r => `<tr class="member-import-${escape(r.status)}"><td>${escape(where(r.rowNumber))}</td><td>${badge(r.status)}</td><td>${escape(r.name)}</td><td>${escape(r.email)}</td><td>${escape(r.club)}</td><td>${escape(r.message)}</td></tr>`).join('');
+      const table = rows => `<div class="v2-table-wrap"><table class="v2-table"><thead><tr><th>Sheet / row</th><th>Result</th><th>Name</th><th>Email</th><th>Club</th><th>Details</th></tr></thead><tbody>${rowHtml(rows)}</tbody></table></div>`;
+      const changed = result.rows.filter(r => ['added', 'updated', 'error'].includes(r.status));
+      const same = result.rows.filter(r => r.status === 'unchanged'), notInFile = result.rows.filter(r => r.status === 'missing');
       const fixes = result.fixes?.changes || [];
       if (result.cleanedRows) cleaned = { rows: result.cleanedRows, changes: fixes };
       const fixTable = fixes.length ? `<details class="v2-autofix" open><summary><b>${fixes.length}</b> automatic fix${fixes.length === 1 ? '' : 'es'} — only mistakes and formatting were changed</summary>
         <div class="v2-table-wrap"><table class="v2-table"><thead><tr><th>Sheet / row</th><th>Column</th><th>Before</th><th>After</th><th>Why</th></tr></thead><tbody>
         ${fixes.map(f => `<tr><td>${escape(where(f.rowNumber))}</td><td>${escape(f.column)}</td><td>${escape(f.before || '(empty)')}</td><td><b>${escape(f.after)}</b></td><td>${escape(f.why)}</td></tr>`).join('')}</tbody></table></div>
         <button type="button" class="v2-action secondary" id="memberImportDownload">Download the cleaned sheet</button></details>` : (result.fixes ? '<p class="v2-panel-note">The sheet was already clean: no fixes needed.</p>' : '');
-      preview.innerHTML = fixTable + `<p class="v2-panel-note"><b>${result.added}</b> to add · <b>${result.updated}</b> to update · <b>${result.errors}</b> with errors</p>
-        <div class="v2-table-wrap"><table class="v2-table"><thead><tr><th>Sheet / row</th><th>Result</th><th>Name</th><th>Email</th><th>Club</th><th>Details</th></tr></thead><tbody>
-        ${result.rows.map(r => `<tr class="member-import-${escape(r.status)}"><td>${escape(where(r.rowNumber))}</td><td>${badge(r.status)}</td><td>${escape(r.name)}</td><td>${escape(r.email)}</td><td>${escape(r.club)}</td><td>${escape(r.message)}</td></tr>`).join('')}
-        </tbody></table></div>`;
+      preview.innerHTML = fixTable + `<p class="v2-panel-note"><b>${result.added}</b> to add · <b>${result.updated}</b> to update · <b>${result.unchanged || 0}</b> unchanged (skipped) · <b>${result.missing || 0}</b> not in the file (kept) · <b>${result.errors}</b> with errors${result.otherClubs ? ` · ${result.otherClubs} rows for other clubs skipped` : ''}</p>`
+        + (changed.length ? table(changed) : '<p class="v2-panel-note">Nothing to add or update: the website already matches this file.</p>')
+        + (same.length ? `<details class="v2-autofix"><summary><b>${same.length}</b> unchanged: same as the website, skipped</summary>${table(same)}</details>` : '')
+        + (notInFile.length ? `<details class="v2-autofix"><summary><b>${notInFile.length}</b> on the website but not in this file: kept as is</summary>${table(notInFile)}</details>` : '');
       $('memberImportDownload')?.addEventListener('click', () => cleaned && downloadCleaned(cleaned.rows, cleaned.changes));
     };
     input.addEventListener('change', async () => {
@@ -109,7 +115,7 @@
       try {
         ({ grid, origins } = await readGrid(file));
         status.textContent = 'Checking and fixing the sheet…';
-        const result = await request('/api/admin/members/import', { method: 'POST', body: JSON.stringify({ grid, dryRun: true }) });
+        const result = await request(endpoint, { method: 'POST', body: JSON.stringify({ grid, dryRun: true }) });
         render(result);
         status.textContent = result.added + result.updated ? 'Review the preview, then import. Rows with errors are skipped.' : 'No rows can be imported. Fix the errors in the sheet and upload it again.';
         actions.hidden = !(result.added + result.updated);
@@ -118,9 +124,9 @@
     confirm.addEventListener('click', async () => {
       confirm.disabled = true; status.textContent = 'Importing members…';
       try {
-        const result = await request('/api/admin/members/import', { method: 'POST', body: JSON.stringify({ grid }) });
+        const result = await request(endpoint, { method: 'POST', body: JSON.stringify({ grid }) });
         render(result);
-        status.textContent = `Done: ${result.added} added, ${result.updated} updated across ${result.savedClubs} clubs. ${result.errors ? result.errors + ' rows with errors were skipped.' : ''}`;
+        status.textContent = `Done: ${result.added} added, ${result.updated} updated, ${result.unchanged || 0} unchanged${clubName ? '' : ` across ${result.savedClubs} clubs`}. ${result.errors ? result.errors + ' rows with errors were skipped.' : ''}`;
         actions.hidden = true; input.value = '';
         invalidate?.('members'); refresh?.();
       } catch (error) { status.textContent = error.message || 'Members could not be imported.'; }

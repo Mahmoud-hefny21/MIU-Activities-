@@ -463,6 +463,8 @@ async function loadClubMembers(force = false) {
     clubMemberOptions = { committees, badges: Array.isArray(data.badges) ? data.badges : ['Member'], canManage: data.canManage === true };
     const badgeList = document.getElementById('clubBadgeOptions');
     if (badgeList) badgeList.replaceChildren(...clubMemberOptions.badges.map(name => new Option(name)));
+    const importButton = document.getElementById('importMembersExcelBtn');
+    if (importButton) importButton.hidden = !clubMemberOptions.canManage;
     count.textContent = state.clubAccount?.role === 'head'
       ? `${members.length} members in ${data.committee || state.clubAccount.committee}`
       : `${members.length} listed · ${Number(data.totalCount) || 0} total club members`;
@@ -739,7 +741,42 @@ membersExcelButton?.addEventListener('click', async () => {
     membersExcelButton.textContent = label;
   }
 });
+// The club's owners import many members at once: the admin's uploader (template, preview, confirm), limited to
+// their own club. Its scripts load only when it is opened.
+const loadScriptOnce = src => new Promise((resolve, reject) => {
+  if (document.querySelector(`script[data-lazy-src="${src}"]`)) { resolve(); return; }
+  const script = Object.assign(document.createElement('script'), { src, async: true });
+  script.dataset.lazySrc = src;
+  script.onload = () => resolve();
+  script.onerror = () => reject(new Error('The Excel importer could not be loaded. Check your connection and try again.'));
+  document.head.append(script);
+});
+document.getElementById('importMembersExcelBtn')?.addEventListener('click', async () => {
+  const host = document.getElementById('clubMemberImport');
+  host.hidden = !host.hidden;
+  if (host.hidden) return;
+  document.getElementById('clubMemberForm')?.classList.add('hidden');
+  host.textContent = 'Loading the Excel importer…';
+  try {
+    await loadScriptOnce('/assets/js/import-templates.js?v=20261201owner1');
+    await loadScriptOnce('/assets/js/pages/admin-member-import.js?v=20261201owner2');
+    const request = async (url, options = {}) => {
+      const response = await fetch(url, { ...options, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || 'The members file could not be checked.');
+      return data;
+    };
+    window.mountAdminMemberImport({
+      request, escape: escapeHtml, host, endpoint: '/api/club/members/import',
+      clubName: document.getElementById('clubDashboardName')?.textContent.trim() || 'your club',
+      refresh: () => { clubMembersLoadedAt = 0; return loadClubMembers(true); }
+    });
+  } catch (error) {
+    host.textContent = error.message;
+  }
+});
 document.getElementById('showMemberFormBtn')?.addEventListener('click', () => {
+  document.getElementById('clubMemberImport')?.setAttribute('hidden', '');
   const form = document.getElementById('clubMemberForm');
   form.classList.toggle('hidden');
   if (!form.classList.contains('hidden')) form.querySelector('[name="name"]')?.focus();

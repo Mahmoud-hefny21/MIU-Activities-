@@ -1,0 +1,58 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { runMemberImport } = require('../services/admin-member-import');
+
+// In-memory stand-ins for the Club and Application models (find/findOne + select + lean, save, updateOne).
+function models({ roster = [], applications = [] } = {}) {
+  const club = { id: 7, name: 'Tuners', members: roster.length + applications.length, memberRoster: roster.map(entry => ({ ...entry })), archivedAt: null };
+  const appUpdates = [];
+  const query = value => ({ select() { return this; }, lean: async () => JSON.parse(JSON.stringify(value)), then: (resolve) => resolve(value) });
+  const Club = {
+    find: () => query([club]),
+    findOne: () => ({ select: () => Promise.resolve({ ...club, memberRoster: club.memberRoster, save: async function () { club.memberRoster = this.memberRoster; club.members = this.members; } }) })
+  };
+  const Application = { find: () => query(applications), updateOne: async (filter, update) => { appUpdates.push({ filter, update }); } };
+  return { club, Club, Application, appUpdates };
+}
+const header = ['Full Name', 'MIU ID', 'MIU Email Address', 'Faculty', 'Club Name', 'Role / Position in the club', 'Board Position', 'Member Committee'];
+const row = (name, email, committee, board = '') => [name, '', email, 'Engineering', 'Tuners', board ? 'Board' : 'Member', board, committee];
+const same = { id: 'a1', name: 'Sara Ali', email: 'sara2400001@miuegypt.edu.eg', universityId: '2024/00001', major: 'Engineering', phone: '', committee: 'Media', position: 'Member', memberType: 'new' };
+
+test('identical rows are skipped, changed rows list what changes, new people are added once', async () => {
+  const { Club, Application } = models({ roster: [same, { ...same, id: 'a2', name: 'Omar Adel', email: 'omar2400002@miuegypt.edu.eg', universityId: '2024/00002', committee: 'HR' }] });
+  const grid = [header, row('Sara Ali', same.email, 'Media'), row('Omar Adel', 'omar2400002@miuegypt.edu.eg', 'PR'), row('Mona Samy', 'mona2400003@miuegypt.edu.eg', 'Media')];
+  const { json } = await runMemberImport({ Club, Application, body: { grid, dryRun: true } });
+  const status = email => json.rows.find(item => item.email === email);
+  assert.equal(status(same.email).status, 'unchanged');
+  assert.equal(status('omar2400002@miuegypt.edu.eg').status, 'updated');
+  assert.match(status('omar2400002@miuegypt.edu.eg').message, /Committee: HR → PR/);
+  assert.equal(status('mona2400003@miuegypt.edu.eg').status, 'added');
+  assert.deepEqual([json.added, json.updated, json.unchanged], [1, 1, 1]);
+});
+
+test('members on the website but not in the file are listed and kept', async () => {
+  const { Club, Application, club } = models({ roster: [same] });
+  const { json } = await runMemberImport({ Club, Application, body: { grid: [header, row('Mona Samy', 'mona2400003@miuegypt.edu.eg', 'Media')] } });
+  assert.equal(json.rows.find(item => item.email === same.email).status, 'missing');
+  assert.ok(club.memberRoster.some(entry => entry.email === same.email), 'not removed');
+  assert.equal(club.memberRoster.length, 2);
+});
+
+test('an accepted applicant is not counted twice and their badge follows the sheet', async () => {
+  const applicant = { id: 55, clubId: 7, studentName: 'Ali Hany', email: 'ali2400004@miuegypt.edu.eg', universityId: '2024/00004', major: 'Engineering', committee: 'HR', memberPosition: 'Member', memberType: 'new' };
+  const { Club, Application, club, appUpdates } = models({ applications: [applicant] });
+  const before = club.members;
+  await runMemberImport({ Club, Application, body: { grid: [header, row('Ali Hany', applicant.email, 'Media')] } });
+  assert.equal(club.members, before, 'member count unchanged');
+  assert.equal(club.memberRoster[0].committee, 'Media');
+  assert.equal(appUpdates[0].update.$set.committee, 'Media');
+});
+
+test("a club's own import only accepts its club and may leave out the club column", async () => {
+  const { Club, Application } = models();
+  const own = [['Full Name', 'MIU Email Address', 'Member Committee'], ['Mona Samy', 'mona2400003@miuegypt.edu.eg', 'Media']];
+  const { status, json } = await runMemberImport({ Club, Application, body: { grid: own, dryRun: true }, onlyClubId: 7 });
+  assert.equal(status, 200);
+  assert.equal(json.rows[0].status, 'added');
+  assert.equal(json.rows[0].club, 'Tuners');
+});

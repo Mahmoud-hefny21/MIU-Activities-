@@ -6926,7 +6926,8 @@ require('./services/quiz-analytics').registerQuizAnalytics(app, {
   }
 });
 app.use('/api/admin', requireAdmin);
-require('./services/admin-member-import').registerAdminMemberImport(app, { Club, requireLiveDatabase, isSameOriginRequest });
+require('./services/admin-member-import').registerAdminMemberImport(app, { Club, Application, requireLiveDatabase, isSameOriginRequest });
+require('./services/admin-member-import').registerClubMemberImport(app, { Club, Application, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest });
 require('./services/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
