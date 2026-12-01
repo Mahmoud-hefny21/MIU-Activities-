@@ -116,7 +116,7 @@
       window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
         if (domReady) releaseStartupScreen();
       }));
-    }, 180);
+    }, 40);
   }
 
   function armStartupDeadline() {
