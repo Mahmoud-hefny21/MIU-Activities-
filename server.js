@@ -1084,6 +1084,16 @@ function getStaffDashboardOptions(account) {
   }));
 }
 
+// Custom dashboards show the name the admin gave them (not the internal custom_… key) on every request.
+async function staffDashboardOptionsWithNames(account) {
+  if (!account) return [];
+  if (account.customRoles) return getStaffDashboardOptions(account);
+  try {
+    const decorated = await require('./services/custom-staff-access').decorateCustomStaff(account);
+    return decorated ? getStaffDashboardOptions(decorated) : [];
+  } catch { return getStaffDashboardOptions(account); }
+}
+
 async function requireClubAuth(req, res, next) {
   try {
     const account = await getClubAccountFromRequest(req, res);
@@ -2613,7 +2623,7 @@ app.get('/api/site/account-session', async (req, res) => {
     const studentAccount = await getStudentAccountFromRequest(req, res, false);
     if (studentAccount) {
       const signedStaff = await getClubAccountFromRequest(req, res);
-      const staffDashboards = signedStaff ? getStaffDashboardOptions(signedStaff) : [];
+      const staffDashboards = await staffDashboardOptionsWithNames(signedStaff);
       return res.json({ authenticated: true, type: 'student', role: 'student', name: studentAccount.name || '', email: studentAccount.email || '', hasStudentDashboard: true, dashboards: staffDashboards });
     }
     const signedStaff = await getClubAccountFromRequest(req, res);
@@ -2640,7 +2650,7 @@ app.get('/api/site/account-session', async (req, res) => {
         name: clubAccount.customRoles?.find(role => role.key === clubAccount.role)?.name || (['pr', 'english', 'security', 'sso', 'dean'].includes(clubAccount.role)
           ? `${committeeRoleLabels[clubAccount.role] || clubAccount.role} Dashboard`
           : club?.name || ''),
-        dashboards: getStaffDashboardOptions(clubAccount)
+        dashboards: await staffDashboardOptionsWithNames(clubAccount)
       });
     }
     return res.json({ authenticated: false });

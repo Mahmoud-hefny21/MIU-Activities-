@@ -662,7 +662,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (studentProfileTrigger) {
               studentProfileTrigger.setAttribute('aria-label', `Account menu for ${accountName}`);
               const initial = studentProfileTrigger.querySelector('.nav-profile-initial');
-              if (initial) initial.textContent = Array.from(accountName)[0]?.toUpperCase() || 'A';
+              // The cached first paint has no name; keep the circle blank instead of flashing a placeholder letter.
+              if (initial && !fromCache) initial.textContent = Array.from(String(session.name || session.email || accountName))[0]?.toUpperCase() || '';
             }
           }
           if (!isAuthenticated) closeStudentProfileMenu();
@@ -723,7 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  inject('site-header', '/components/site-header.html?v=20261130brand2');
+  inject('site-header', '/components/site-header.html?v=20261201avatar1');
   inject('site-footer', '/components/site-footer.html?v=20261130foot2');
   const workflowShortcuts = document.createElement('script');
   workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261018workflowNavigation1';
