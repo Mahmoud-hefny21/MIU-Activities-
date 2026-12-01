@@ -629,3 +629,42 @@
 /* Dark mode: the curved edge beside the header photo in burgundy instead of bright pink */
 :root[data-theme="dark"] body #headDashboardView .committee-top::before,
 :root[data-theme="dark"] body #myFormsView .my-forms-panel > .admin-header::before { background: linear-gradient(165deg, #6b1f30, #a0283c) !important; }
+
+/* Keep the student dashboard on the same centered rail as committee dashboards. */
+@media (min-width: 1025px) {
+  html body.home-page:has(#myFormsView.active) main.app-container {
+    box-sizing: border-box !important;
+    width: min(100%, 1680px) !important;
+    max-width: 1680px !important;
+    margin-inline: auto !important;
+    padding: 0 40px !important;
+  }
+  html body.home-page #myFormsView.active {
+    width: 100% !important;
+    grid-template-columns: var(--dashboard-sidebar-width, 224px) minmax(0, 1fr) !important;
+    column-gap: 22px !important;
+  }
+  html body.home-page #myFormsView > .dashboard-page-back,
+  html body.home-page #myFormsView .my-forms-panel > .admin-header,
+  html body.home-page #myFormsView .student-dashboard-main {
+    grid-column: 2 !important;
+    min-width: 0 !important;
+  }
+  html body.home-page #myFormsView .my-forms-panel > .student-dashboard-layout > .student-dashboard-sidebar {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+  }
+  html body.home-page #myFormsView .my-forms-panel > .student-dashboard-layout > .student-dashboard-main {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+  }
+  html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) {
+    background-image: none !important;
+    background-color: #781a2d !important;
+    padding-bottom: 20px !important;
+  }
+  :root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) {
+    background-image: none !important;
+    background-color: #351521 !important;
+  }
+}
