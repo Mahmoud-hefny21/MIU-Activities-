@@ -84,6 +84,7 @@
   const read = url => request(url);
   const invalidate = () => window.adminDashboardData.invalidate();
   let blockedSnapshot = { total: 0, keys: [] }, blockedSeen = new Set(), blockedStorageKey, blockedGeneration = 0, blockedOpened = false;
+  let lastOverview = null; // Latest overview data, so "Needs your attention" can refresh when the blocked count changes.
   const blockedReady = window.adminDashboardData.ready.then(state => {
     blockedStorageKey = 'miu:admin-blocked-seen:' + state.cacheKey;
     try { const saved = JSON.parse(localStorage.getItem(blockedStorageKey) || '[]'); if (Array.isArray(saved)) blockedSeen = new Set(saved.filter(key => typeof key === 'string')); } catch { /* Badges also work without browser storage. */ }
@@ -97,6 +98,7 @@
       badge.setAttribute('aria-label', `${blockedSnapshot.total} blocked requests${hasNew ? ', new requests available' : ', viewed and awaiting review'}`);
       badge.title = badge.getAttribute('aria-label');
     }
+    renderAttention();
   }
   async function refreshBlockedBadge() {
     const generation = ++blockedGeneration;
@@ -205,7 +207,11 @@
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
     return match ? new Date(+match[1], +match[2] - 1, +match[3], 12) : null;
   };
-  const allEventDays = clubs => (clubs || []).flatMap(club => Array.isArray(club.events) ? club.events : []).map(event => eventDay(event?.date)).filter(Boolean);
+  // Club events plus MIU (university) events, so the counts match what the website lists.
+  const allEventDays = (clubs, university = []) => [
+    ...(clubs || []).flatMap(club => Array.isArray(club.events) ? club.events : []),
+    ...(Array.isArray(university) ? university : []).filter(item => item?.type === 'event' && !item.cancelled)
+  ].map(event => eventDay(event?.date)).filter(Boolean);
   const shortDate = value => {
     const date = value ? new Date(value) : null;
     return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
@@ -223,10 +229,10 @@
   };
 
   // Events per month: three months back, this month, and next month.
-  function renderEventsChart(clubs) {
+  function renderEventsChart(clubs, university) {
     const host = $('overviewEventsChart');
     if (!clubs) { host.innerHTML = '<p>Events could not be loaded.</p>'; return; }
-    const days = allEventDays(clubs);
+    const days = allEventDays(clubs, university);
     const now = new Date();
     const months = [-3, -2, -1, 0, 1].map(offset => new Date(now.getFullYear(), now.getMonth() + offset, 1));
     const counts = months.map(month => days.filter(day => day.getFullYear() === month.getFullYear() && day.getMonth() === month.getMonth()).length);
@@ -260,7 +266,9 @@
           <strong>${escape(actionName(entry.action, changes))}</strong>
           <span>${escape([String(entry.actorEmail || '').split('@')[0], timeAgo(entry.timestamp)].filter(Boolean).join(' · '))}</span>
         </div></article>`;
-      }).join('') : '<p>No recent changes yet.</p>';
+      }).join('') : '';
+      // An empty log is not worth a card on the overview.
+      host.closest('section').hidden = !logs.length;
     } catch {
       if (version === activityVersion) host.innerHTML = '<p>Recent activity is unavailable right now.</p>';
     }
@@ -280,16 +288,20 @@
     $('approvalTabBlocked').addEventListener('click', () => selectApprovalTab('blocked'));
   }
 
-  function renderOverviewPanels(clubs, applications) {
+  function renderOverviewPanels(clubs, applications, university) {
     const statusLabels = { open: 'Recruiting', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' };
-    const pending = applications?.filter(app => app.status === 'pending');
+    const clubNames = new Map((clubs || []).map(club => [Number(club.id), club.name]));
+    // Who applied first, then club and committee; the longest-waiting applications come first.
+    const pending = applications?.filter(app => app.status === 'pending')
+      .filter((app, index, all) => all.findIndex(other => String(other.id) === String(app.id)) === index)
+      .sort((a, b) => (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0));
     $('overviewPendingCount').textContent = pending ? `(${pending.length.toLocaleString()})` : '(—)';
     $('overviewPendingReviews').innerHTML = pending?.length ? pending.slice(0, 3).map(app => `
       <article><span class="v2-overview-icon">${icon('clipboard')}</span><div>
-        <strong>${escape(app.clubName || app.committee || 'Club application')}</strong>
-        <span>${escape(app.studentName || app.name || app.fullName || 'Applicant')}${app.committee && app.clubName ? ' · ' + escape(app.committee) : ''}</span>
+        <strong>${escape(app.studentName || app.name || app.fullName || app.email || 'Applicant')}</strong>
+        <span>${escape([app.clubName || clubNames.get(Number(app.clubId)) || 'Club', app.committee].filter(Boolean).join(' · '))}</span>
         ${shortDate(app.createdAt) ? `<small>Submitted ${escape(shortDate(app.createdAt))}</small>` : ''}
-      </div><a class="v2-review-link" href="/admin/applications?status=pending">Review</a><span class="v2-row-chevron" aria-hidden="true">›</span></article>
+      </div><a class="v2-review-link" href="/admin/applications?application=${encodeURIComponent(app.id)}">Review</a><span class="v2-row-chevron" aria-hidden="true">›</span></article>
     `).join('') : `<p>${pending ? 'No applications waiting for review.' : 'Applications could not be loaded.'}</p>`;
 
     const clubIssue = club => club.status === 'closed' ? 'Closed' : club.status === 'full' ? 'Full' : !Number(club.members) ? 'No members yet' : !club.image ? 'No logo' : '';
@@ -303,7 +315,7 @@
       </div><a class="v2-club-edit" href="/admin/clubs?club=${encodeURIComponent(club.id)}" aria-label="Edit ${escape(club.name)}">${icon('edit')}</a></article>
     `).join('') : `<p>${clubs ? 'No clubs to display.' : 'Clubs could not be loaded.'}</p>`;
 
-    renderEventsChart(clubs);
+    renderEventsChart(clubs, university);
 
     const chart = $('overviewClubStatus');
     chart.hidden = !clubs?.length;
@@ -317,20 +329,47 @@
     $('overviewClubStatusLegend').innerHTML = `<li>Recruiting (${recruiting})</li><li>Opening soon (${opening})</li><li>Full or closed (${other})</li>`;
   }
 
+  // "Needs your attention": only things an admin should act on now, each with a direct button.
+  function renderAttention() {
+    const host = $('overviewAttention');
+    if (!host || !lastOverview) return;
+    const { clubs, applications, university } = lastOverview;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const weekEnd = new Date(today); weekEnd.setDate(weekEnd.getDate() + 7);
+    const pending = Array.isArray(applications) ? applications.filter(app => app.status === 'pending').length : 0;
+    const emptyClubs = Array.isArray(clubs) ? clubs.filter(club => club.status === 'open' && !Number(club.members)).length : 0;
+    const noLogo = Array.isArray(clubs) ? clubs.filter(club => !club.image).length : 0;
+    const thisWeek = Array.isArray(clubs) ? allEventDays(clubs, university).filter(day => day >= today && day < weekEnd).length : 0;
+    const plural = (count, one, many) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
+    const items = [
+      [pending, 'urgent', 'clipboard', `${plural(pending, 'application is', 'applications are')} waiting for review`, '/admin/applications?status=pending', 'Review'],
+      [blockedSnapshot.total, 'urgent', 'shield', `${plural(blockedSnapshot.total, 'approval request is', 'approval requests are')} stuck at a review stage`, '/admin/blocked-requests', 'Open'],
+      [thisWeek, 'info', 'calendar', `${plural(thisWeek, 'event', 'events')} in the next 7 days`, '/admin/event-analytics', 'View'],
+      [emptyClubs, 'info', 'users', `${plural(emptyClubs, 'recruiting club has', 'recruiting clubs have')} no members yet`, '/admin/clubs', 'Check'],
+      [noLogo, 'info', 'clubs', `${plural(noLogo, 'club has', 'clubs have')} no logo`, '/admin/clubs', 'Fix']
+    ].filter(([count]) => count > 0);
+    host.innerHTML = items.length ? items.map(([, tone, iconName, text, href, label]) => `
+      <a class="v2-attention-item is-${tone}" href="${href}"><span class="v2-overview-icon">${icon(iconName)}</span><strong>${escape(text)}</strong><span class="v2-attention-action">${label} <span aria-hidden="true">→</span></span></a>`).join('')
+      : '<p class="v2-attention-clear">All caught up. Nothing needs your attention right now.</p>';
+  }
+
   let overviewVersion = 0;
   async function overview(force = false) {
     const version = ++overviewVersion;
     $('refreshDashboard').disabled = true; $('dashboardSummary').setAttribute('aria-busy', 'true');
     if (force) invalidate();
-    const results = await Promise.allSettled(['clubs', 'applications', 'heads'].map(key => read(urls[key])));
+    const results = await Promise.allSettled([urls.clubs, urls.applications, urls.heads, '/api/university-content'].map(read));
     if (version !== overviewVersion) return;
+    const university = results[3].status === 'fulfilled' && Array.isArray(results[3].value) ? results[3].value : [];
     const number = (index, id, select = data => data.length) => { $(id).textContent = results[index].status === 'fulfilled' ? select(results[index].value).toLocaleString() : '—'; };
     number(0, 'totalClubs'); number(1, 'totalApplications'); number(2, 'totalHeads');
     number(0, 'openClubs', clubs => clubs.filter(club => club.status === 'open').length);
     number(1, 'pendingApplications', apps => apps.filter(app => app.status === 'pending').length);
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    number(0, 'upcomingEvents', clubs => allEventDays(clubs).filter(day => day >= today).length);
-    renderOverviewPanels(results[0].value, results[1].value);
+    number(0, 'upcomingEvents', clubs => allEventDays(clubs, university).filter(day => day >= today).length);
+    renderOverviewPanels(results[0].value, results[1].value, university);
+    lastOverview = { clubs: results[0].value, applications: results[1].value, university };
+    renderAttention();
     void renderRecentActivity();
     $('blockedCount').textContent = blockedSnapshot.total.toLocaleString();
     // Attendance numbers load after the main counts so the overview never waits on them.

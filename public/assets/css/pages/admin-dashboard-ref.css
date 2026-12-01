@@ -384,3 +384,20 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
   .admin-v2 .v2-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-v2 .v2-review-form { grid-template-columns: 1fr; }
 }
+
+/* Overview: "Needs your attention", the first thing under the numbers. */
+.admin-v2 .v2-attention { margin: 18px 0 4px; padding: 18px 20px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); box-shadow: 0 10px 28px -22px rgba(52, 24, 36, .45); }
+.admin-v2 .v2-attention .miu-section-heading { margin-bottom: 12px; }
+.admin-v2 .v2-attention h2 { margin: 0; font-size: 1.05rem; }
+.admin-v2 .v2-attention-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.admin-v2 .v2-attention-item { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-soft, #faf6f6); color: var(--text-main); text-decoration: none; transition: border-color .15s, transform .15s; }
+.admin-v2 .v2-attention-item:hover { border-color: var(--ref-burgundy, #8e1b2c); transform: translateY(-1px); }
+.admin-v2 .v2-attention-item.is-urgent { border-color: rgba(142, 27, 44, .35); background: #fdf1f2; }
+.admin-v2 .v2-attention-item strong { flex: 1; min-width: 0; font-size: .88rem; font-weight: 700; line-height: 1.35; }
+.admin-v2 .v2-attention-action { flex: 0 0 auto; color: var(--ref-burgundy, #8e1b2c); font-size: .8rem; font-weight: 800; white-space: nowrap; }
+.admin-v2 .v2-attention-clear { margin: 0; color: #166534; font-weight: 700; }
+:root[data-theme="dark"] .admin-v2 .v2-attention-item.is-urgent { border-color: rgba(253, 164, 175, .3); background: rgba(244, 63, 94, .1); }
+:root[data-theme="dark"] .admin-v2 .v2-attention-action { color: #fda4af; }
+:root[data-theme="dark"] .admin-v2 .v2-attention-clear { color: #86efac; }
+@media (prefers-reduced-motion: reduce) { .admin-v2 .v2-attention-item { transition: none; } .admin-v2 .v2-attention-item:hover { transform: none; } }
+@media (max-width: 640px) { .admin-v2 .v2-attention { padding: 14px; } .admin-v2 .v2-attention-list { grid-template-columns: 1fr; } }
