@@ -727,22 +727,18 @@
   transform: translate(-50%, -54%);
 }
 .ev-card-type {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
+  align-self: flex-start;
+  gap: 5px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: #fbe9eb;
   color: #8a1d2c;
-  font-size: .78rem;
+  font-size: .74rem;
   font-weight: 800;
-  box-shadow: 0 4px 12px rgb(0 0 0 / .18);
 }
-.ev-card-type svg { width: 15px; height: 15px; }
+.ev-card-type svg { width: 14px; height: 14px; flex: none; }
 .ev-card-body {
   position: relative;
   z-index: 1;
@@ -909,8 +905,6 @@
   border-radius: 14px;
   transform: translate(-50%, -64%);
 }
-.ev-card-type { top: 18px; left: 18px; padding: 8px 15px; background: #fbe9eb; font-size: .86rem; }
-.ev-card-type svg { width: 17px; height: 17px; }
 .ev-card-save {
   position: absolute;
   top: 18px;
@@ -1010,10 +1004,7 @@
 :root[data-theme="dark"] .ev-timeline-dots button { background: #344760; }
 :root[data-theme="dark"] .ev-timeline-arrow { border-color: #344760; color: var(--miu-dark-accent); }
 
-/* Cover: small pill that never covers the logo; logo raised off the panel,
-   lightly rounded corners (not square, not too round). */
-.ev-card-type { top: 12px; left: 12px; gap: 5px; padding: 5px 10px; font-size: .74rem; }
-.ev-card-type svg { width: 14px; height: 14px; }
+/* Keep the cover controls compact and the logo clear of the details panel. */
 .ev-card-save { top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 10px; }
 .ev-card-save svg { width: 18px; height: 18px; }
 .ev-card-cover-logo { height: 112px; max-width: 42%; border-radius: 10px; transform: translate(-50%, -66%); }

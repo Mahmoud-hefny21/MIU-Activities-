@@ -120,10 +120,10 @@
         <div class="ev-card-cover">
           ${eventImage(pictures, 'ev-card-cover-bg')}
           ${pictures.length ? `<button type="button" class="ev-card-cover-logo ev-event-image-trigger${pictures[0].isLogo ? '' : ' is-event-photo'}" data-event-photo="${index}" aria-label="Enlarge event image" aria-haspopup="dialog">${eventImage(pictures, 'ev-event-picture')}</button>` : ''}
-          <span class="ev-card-type">${calendarIcon}${kind}</span>
           <button type="button" class="ev-card-save" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${savedEvents().includes(saveKey(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
         </div>
         <div class="ev-card-body">
+          <span class="ev-card-type">${calendarIcon}${kind}</span>
           <h3>${escapeHtml(event.title || 'Event')}</h3>
           <p class="ev-card-desc">${escapeHtml(event.description || '')}</p>
           <div class="ev-card-chips">
