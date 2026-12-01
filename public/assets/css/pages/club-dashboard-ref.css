@@ -849,18 +849,12 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
    the content comes from that committee's applications).
    ========================================================================== */
 #headDashboardView.is-head-interview { --hd-line: rgba(142, 27, 44, .1); }
-/* Hero: committee + club eyebrow, "Interview Dashboard", campus photo on the right at every width */
-#headDashboardView.is-head-interview :is(#clubDashboardName, .club-dashboard-subtitle, #clubDashboardLogo) { display: none !important; }
-#headDashboardView.is-head-interview .committee-top { min-height: 190px; padding: 26px 22px !important; border-left: 5px solid #8e1b2c !important; }
-#headDashboardView.is-head-interview .club-dashboard-identity { position: relative; z-index: 1; display: block !important; width: 56%; max-width: 56% !important; }
+/* Hero: the shared dashboard hero (same photo as every dashboard) with the committee eyebrow and "Interview Dashboard" */
+#headDashboardView.is-head-interview :is(#clubDashboardName, .club-dashboard-subtitle) { display: none !important; }
 #headDashboardView.is-head-interview .head-hero-title { margin: 6px 0 8px; color: var(--cd-navy); font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 900; line-height: 1.05; letter-spacing: -.03em; }
 #headDashboardView.is-head-interview .head-hero-title span { display: block; color: #a8202f; }
 #headDashboardView.is-head-interview .head-hero-subtitle { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.45; }
 #headDashboardView.is-head-interview .head-hero-subtitle::after { content: ""; display: block; width: 52px; height: 4px; margin-top: 12px; border-radius: 4px; background: #a8202f; }
-#headDashboardView.is-head-interview .committee-top::before,
-#headDashboardView.is-head-interview .committee-top::after { content: "" !important; position: absolute; inset: 0 0 0 48%; z-index: -1; clip-path: ellipse(100% 150% at 100% 100%); }
-#headDashboardView.is-head-interview .committee-top::before { left: calc(48% - 18px); z-index: -2; background: linear-gradient(165deg, #f7dadf, #c9374b); }
-#headDashboardView.is-head-interview .committee-top::after { background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") 62% center / cover no-repeat !important; background-blend-mode: normal !important; }
 :root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-title { color: var(--text-main); }
 :root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-title span { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-subtitle::after { background: var(--miu-dark-accent); }
@@ -947,18 +941,11 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :root[data-theme="dark"] #headDashboardView :is(.head-card-link, .head-completion-label strong) { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] #headDashboardView :is(.head-recruitment-stats svg, .head-card-heading h3 svg) { stroke: var(--miu-dark-accent); }
 :root[data-theme="dark"] #headDashboardView .head-recruitment-stats .is-accepted svg { fill: var(--miu-dark-accent); stroke: #0b1220; }
-/* The campus photo shows on phones too (other rules hide it below desktop width). */
-#headDashboardView.is-head-interview .committee-top::before,
-#headDashboardView.is-head-interview .committee-top::after { display: block !important; }
 #headDashboardView .head-cycle-pill { white-space: nowrap; }
 /* Phones: whole words, the title on two lines, compact cards. */
-#headDashboardView.is-head-interview :is(.head-hero-title, .head-recruitment-stats span, .head-card-heading h3, .head-card-link, .head-next-copy span) { overflow-wrap: normal; word-break: normal; }
+#headDashboardView :is(.head-hero-title, .head-recruitment-stats span, .head-card-heading h3, .head-card-link, .head-next-copy span) { overflow-wrap: normal; word-break: normal; }
 #headDashboardView .head-card-link { white-space: nowrap; }
 @media (max-width: 640px) {
-  #headDashboardView.is-head-interview .committee-top { min-height: 200px; padding: 22px 16px !important; }
-  #headDashboardView.is-head-interview .club-dashboard-identity { width: 60%; max-width: 60% !important; }
-  #headDashboardView.is-head-interview .committee-top::after { inset: 0 0 0 54%; }
-  #headDashboardView.is-head-interview .committee-top::before { left: calc(54% - 14px); }
   #headDashboardView.is-head-interview .head-hero-title { font-size: clamp(1.45rem, 7.4vw, 2rem); }
   #headDashboardView.is-head-interview .head-hero-subtitle { font-size: .8rem; }
   #headDashboardView .head-card, #headDashboardView.is-head-interview .president-applicants-panel { padding: 16px 12px 16px 16px; border-radius: 18px; }
@@ -980,3 +967,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 /* Stat columns are plain (a general .is-pending style gave one a coloured box); dark accent for the percentage. */
 #headDashboardView .head-recruitment-stats > div { border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 :root[data-theme="dark"] #headDashboardView .head-completion-label strong { color: var(--miu-dark-accent) !important; }
+/* President overview: the Recruitment Overview card replaces the four stat tiles. */
+#presidentOverviewPanel .stats-row[hidden] { display: none !important; }
+#presidentOverviewPanel #headInterviewOverview { margin-top: 4px; }

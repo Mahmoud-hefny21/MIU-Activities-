@@ -959,7 +959,13 @@ async function openClubPortal(initialSession = null) {
     document.getElementById('headDashboardView')?.classList.toggle('is-head-interview', isCommitteeHead);
     document.querySelectorAll('.head-hero-title, .head-hero-subtitle').forEach(element => { element.hidden = !isCommitteeHead; });
     const headOverview = document.getElementById('headInterviewOverview');
-    if (headOverview) headOverview.hidden = !isCommitteeHead;
+    // The president's overview uses the same Recruitment Overview and Next Interviews cards, in place of its stat tiles.
+    const presidentStats = document.querySelector('#presidentOverviewPanel .stats-row');
+    if (headOverview && club.role === 'president' && presidentStats) {
+      presidentStats.before(headOverview);
+      presidentStats.hidden = true;
+    }
+    if (headOverview) headOverview.hidden = !(isCommitteeHead || club.role === 'president');
     const headViewAll = document.getElementById('headApplicantsViewAll');
     if (headViewAll) headViewAll.hidden = !isCommitteeHead;
     document.querySelectorAll('[data-speaker-manager-only]').forEach(element => element.classList.toggle('hidden', !canManageSpeakers));

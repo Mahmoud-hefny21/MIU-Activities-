@@ -66,6 +66,7 @@ function renderHeadDashboard() {
   const resultsCount = document.getElementById('applicantResultsCount');
   if (resultsCount) resultsCount.textContent = `${visibleApplications.length} of ${clubApplications.length} applicants`;
 
+  if (state.clubAccount?.role === 'president') renderHeadInterviewOverview(clubApplications);
   if (state.clubAccount?.role === 'head') {
     renderHeadInterviewOverview(clubApplications);
     renderHeadApplicantRows(visibleApplications, Boolean(search) || statusFilter !== 'all');
@@ -152,7 +153,7 @@ function renderHeadInterviewOverview(applications) {
   list.innerHTML = upcoming.length ? upcoming.map(({ app, slot }) => `
     <button type="button" class="head-next-item" data-head-interview="${Number(app.id)}">
       <span class="head-next-time">${escapeHtml(slot.time)}</span>
-      <span class="head-next-copy"><strong>${escapeHtml(app.studentName || 'Candidate Interview')}</strong><span>${escapeHtml([slot.day, committee && `${committee} Committee`].filter(Boolean).join(' · '))}</span></span>
+      <span class="head-next-copy"><strong>${escapeHtml(app.studentName || 'Candidate Interview')}</strong><span>${escapeHtml([slot.day, (app.committee || committee) && `${app.committee || committee} Committee`].filter(Boolean).join(' · '))}</span></span>
       <span class="head-next-pill">${slot.date.toDateString() === today ? 'Today' : 'Upcoming'}</span>
     </button>`).join('')
     : '<p class="head-empty">No interviews scheduled yet. Applicants choose an interview time when they apply.</p>';
