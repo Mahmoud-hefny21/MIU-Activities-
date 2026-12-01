@@ -6234,7 +6234,9 @@ app.post('/api/student-auth/google/redirect', async (req, res) => {
     return res.redirect(303, loginPage({ google_error: '1' }));
   };
   const origin = req.get('origin');
-  if (origin && origin !== 'https://accounts.google.com' && !isSameOriginRequest(req)) return fail('Google sign-in request was blocked. Reload this page and try again.');
+  // Browsers send Origin "null" for Google's cross-site form post after redirects; the g_csrf_token
+  // double-submit check and the Google nonce below still verify the request.
+  if (origin && !['https://accounts.google.com', 'null'].includes(origin) && !isSameOriginRequest(req)) return fail('Google sign-in request was blocked. Reload this page and try again.');
   if (!googleCsrfMatches(requestCookie(req, 'g_csrf_token'), req.body?.g_csrf_token)) {
     return fail('Google sign-in could not be verified. Reload this page and try again.');
   }

@@ -5219,3 +5219,4 @@ html body .committee-overview-stats .overview-stat-card.is-zero > strong { color
   html body #headDashboardView .president-recent-applicant > div:first-child span { margin-top: 2px; color: var(--text-muted); font-size: .76rem; }
   html body #headDashboardView .president-recent-heading { display: flex !important; justify-content: space-between !important; text-align: left !important; }
 }
+:root[data-theme="dark"] body .committee-overview-stats .overview-stat-card.is-zero > strong { color: #64748b !important; }
