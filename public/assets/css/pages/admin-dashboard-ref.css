@@ -352,3 +352,35 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
   html body.admin-v2 .v2-summary-more a { justify-content: space-between; min-height: 40px; padding: 8px 12px; border-radius: 12px; font-size: .74rem; line-height: 1.25; }
   html body.admin-v2 .v2-summary-more a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* Record detail pages (application, club, account…): compact labelled tiles instead of two far-apart columns. */
+.admin-v2 .v2-details { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.admin-v2 .v2-details > div { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft, #faf6f6); }
+.admin-v2 .v2-details dt { margin-bottom: 3px; color: var(--text-muted); font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.admin-v2 .v2-details dd { margin: 0; color: var(--text-main); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.admin-v2 .v2-long-text { margin: 0; color: var(--text-main); line-height: 1.6; white-space: pre-line; }
+/* Application: who applied, where, and its status first. */
+.admin-v2 .v2-applicant-head { display: flex; align-items: center; gap: 16px; }
+.admin-v2 .v2-applicant-photo { display: grid; flex: 0 0 auto; width: 72px; height: 72px; place-items: center; border-radius: 50%; object-fit: cover; background: var(--miu-grad, #8e1b2c); color: #fff; font-size: 1.6rem; font-weight: 800; box-shadow: 0 0 0 3px var(--bg-panel), 0 8px 20px -10px rgba(110, 18, 34, .55); }
+.admin-v2 .v2-applicant-id { min-width: 0; flex: 1; }
+.admin-v2 .v2-applicant-id h2 { margin: 0 0 2px; font-size: 1.2rem; }
+.admin-v2 .v2-applicant-id p { margin: 0; color: var(--text-muted); font-size: .86rem; overflow-wrap: anywhere; }
+.admin-v2 .v2-applicant-id .v2-applicant-meta { margin-top: 4px; color: var(--text-main); font-weight: 600; }
+.admin-v2 .v2-status-badge { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; background: #fdf0dc; color: #92400e; }
+.admin-v2 .v2-status-badge.is-accepted { background: #e3f6ea; color: #166534; }
+.admin-v2 .v2-status-badge.is-rejected { background: #fde8ea; color: #9f1239; }
+:root[data-theme="dark"] .admin-v2 .v2-status-badge { background: rgba(245, 158, 11, .16); color: #fcd34d; }
+:root[data-theme="dark"] .admin-v2 .v2-status-badge.is-accepted { background: rgba(34, 197, 94, .16); color: #86efac; }
+:root[data-theme="dark"] .admin-v2 .v2-status-badge.is-rejected { background: rgba(244, 63, 94, .16); color: #fda4af; }
+.admin-v2 .v2-feature-grid { margin-bottom: 18px; }
+/* Review form: status and rating side by side, notes full width. */
+.admin-v2 .v2-review-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; max-width: 720px; }
+.admin-v2 .v2-review-form .v2-review-notes, .admin-v2 .v2-review-form > button { grid-column: 1 / -1; }
+.admin-v2 .v2-review-form > button { justify-self: start; }
+@media (max-width: 640px) {
+  .admin-v2 .v2-applicant-head { flex-wrap: wrap; }
+  .admin-v2 .v2-applicant-photo { width: 60px; height: 60px; }
+  .admin-v2 .v2-status-badge { order: -1; margin-left: auto; }
+  .admin-v2 .v2-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-v2 .v2-review-form { grid-template-columns: 1fr; }
+}

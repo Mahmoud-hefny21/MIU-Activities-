@@ -4,7 +4,11 @@
   const params = () => new URLSearchParams(location.search);
   const link = (tool, query = '') => `/admin/${tool}${query ? '?' + query : ''}`;
   const words = value => (window.MiuUI?.plainWords || (text => String(text || '').replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ')))(value);
-  const valueText = value => value == null || value === '' ? '—' : Array.isArray(value) ? value.map(valueText).join(', ') : typeof value === 'object' ? Object.entries(value).map(([key, item]) => `${words(key)}: ${valueText(item)}`).join(' · ') : String(value);
+  // Readable values on every detail page: Yes/No instead of true/false, dates instead of raw timestamps.
+  const isoDate = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+  const valueText = value => value == null || value === '' ? '—' : typeof value === 'boolean' ? (value ? 'Yes' : 'No')
+    : typeof value === 'string' && isoDate.test(value) && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+    : Array.isArray(value) ? value.map(valueText).join(', ') : typeof value === 'object' ? Object.entries(value).map(([key, item]) => `${words(key)}: ${valueText(item)}`).join(' · ') : String(value);
   const safeUrl = value => /^(https?:\/\/|\/(?!\/)|data:image\/(?:png|jpeg|webp);base64,)/i.test(String(value || '')) ? value : '';
   const safeDocumentUrl = value => /^(?:https:\/\/|\/(?!\/)|data:application\/(?:pdf|msword|vnd\.ms-powerpoint|vnd\.openxmlformats-officedocument\.(?:wordprocessingml\.document|presentationml\.presentation));base64,)/i.test(String(value || '')) ? value : '';
   window.renderAdminDashboardFeature = async ({ id, data, request, read, escape, list, record, saveForm }) => {
@@ -44,11 +48,35 @@
       }
       const photo = safeUrl(selected.photo);
       const answers = Array.isArray(selected.answers) ? selected.answers.map(answer => [answer.label || answer.key || 'Question', answer.value ?? answer.answer]) : Object.entries(selected.answers || {});
-      const profileKeys = ['studentName', 'email', 'universityId', 'major', 'phone', 'age', 'committee', 'slot', 'motivation', 'memberPosition', 'memberType', 'createdAt', 'updatedAt', 'interviewed'];
-      host.innerHTML = panel('Applicant profile', `${photo ? `<img class="v2-profile-photo" src="${escape(photo)}" alt="Applicant photo">` : ''}${details([['Club', clubName(selected.clubId)], ...profileKeys.map(key => [key, key === 'universityId' && window.MiuStudentFields ? window.MiuStudentFields.displayMiuId(selected[key], selected.email) : key === 'age' && window.MiuStudentFields ? window.MiuStudentFields.displayAge(selected[key]) : selected[key]])])}`)
+      const fields = window.MiuStudentFields;
+      const filled = pairs => pairs.filter(([, value]) => value != null && value !== '');
+      const statusLabel = { pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected' };
+      const name = selected.studentName || selected.email || 'Applicant';
+      const initial = escape(String(name).trim().charAt(0).toUpperCase() || 'A');
+      // Who applied, where, and where the application stands, before any detail.
+      const header = `<section class="v2-feature-card v2-applicant-head">
+          ${photo ? `<img class="v2-applicant-photo" src="${escape(photo)}" alt="Photo of ${escape(name)}">` : `<span class="v2-applicant-photo" aria-hidden="true">${initial}</span>`}
+          <div class="v2-applicant-id"><h2>${escape(name)}</h2><p>${escape(selected.email || '')}</p>
+            <p class="v2-applicant-meta">${escape(clubName(selected.clubId))} · ${escape(selected.committee || 'General')}</p></div>
+          <span class="v2-status-badge is-${escape(selected.status || 'pending')}">${escape(statusLabel[selected.status] || selected.status || 'Pending')}</span>
+        </section>`;
+      const student = filled([
+        ['University ID', fields ? fields.displayMiuId(selected.universityId, selected.email) : selected.universityId],
+        ['Major', selected.major], ['Phone', selected.phone],
+        ['Age', fields && selected.age != null && selected.age !== '' ? fields.displayAge(selected.age) : selected.age]
+      ]);
+      const application = filled([
+        ['Club', clubName(selected.clubId)], ['Committee', selected.committee], ['Position', selected.memberPosition],
+        ['Member type', selected.memberType ? words(selected.memberType).replace(/^./, c => c.toUpperCase()) : ''],
+        ['Interview slot', selected.slot], ['Interviewed', typeof selected.interviewed === 'boolean' ? selected.interviewed : undefined],
+        ['Submitted', selected.createdAt], ['Last updated', selected.updatedAt]
+      ]);
+      host.innerHTML = header
+        + `<div class="v2-feature-grid">${panel('Student', student.length ? details(student) : '<p class="v2-panel-note">No student details.</p>')}${panel('Application', details(application))}</div>`
+        + (selected.motivation ? panel('Motivation', `<p class="v2-long-text">${escape(selected.motivation)}</p>`) : '')
         + panel('Application answers', answers.length ? details(answers) : '<p class="v2-panel-note">No additional answers.</p>')
         + (selected.interviewEvaluations?.length ? panel('Interview evaluations', details(selected.interviewEvaluations.map((evaluation, index) => [`Evaluation ${index + 1}`, evaluation]))) : '')
-        + panel('Interview & decision', `<form id="applicationReviewForm" class="v2-form"><label>Status<select name="status">${['pending', 'accepted', 'rejected'].map(status => `<option ${status === selected.status ? 'selected' : ''}>${status}</option>`).join('')}</select></label><label>Interview notes<textarea name="notes" maxlength="2000">${escape(selected.notes)}</textarea></label>${input('rating', 'Rating (0–5)', selected.rating || 0, 'number', 'min="0" max="5" step="1" required')}<button class="v2-action" type="submit">Save review</button></form>`)
+        + panel('Interview & decision', `<form id="applicationReviewForm" class="v2-form v2-review-form"><label>Status<select name="status">${['pending', 'accepted', 'rejected'].map(status => `<option value="${status}" ${status === selected.status ? 'selected' : ''}>${statusLabel[status]}</option>`).join('')}</select></label>${input('rating', 'Rating (0–5)', selected.rating || 0, 'number', 'min="0" max="5" step="1" required')}<label class="v2-review-notes">Interview notes<textarea name="notes" maxlength="2000" placeholder="What stood out in the interview?">${escape(selected.notes)}</textarea></label><button class="v2-action" type="submit">Save review</button></form>`)
         + panel('Remove application', '<p class="v2-panel-note">Deleting removes this application and its managed applicant photo through the existing workflow.</p><button class="v2-action v2-danger" id="deleteApplication" type="button">Delete application</button>');
       $('applicationReviewForm').addEventListener('submit', event => saveForm(event, async form => {
         const body = { ...Object.fromEntries(new FormData(form)), rating: Number(form.elements.rating.value) };
