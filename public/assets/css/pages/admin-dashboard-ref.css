@@ -336,3 +336,19 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
   .admin-v2 .v2-quick-nav a[aria-current="page"] { background: #8e1b2c; color: #fff; }
   .admin-v2 .v2-header-search input { font-size: 13.5px; }
 }
+
+/* Phones (sidebar would sit above the page as a cut-off tab strip). */
+@media (max-width: 759px) {
+  /* One navigation: the bottom bar (Back, Overview, Blocked, Staff, Menu); its Menu lists every section. */
+  html body.admin-v2 .v2-sidebar .v2-nav { display: none !important; }
+  /* Tighter header: no empty band above the title, Refresh as an icon beside it. */
+  html body.admin-v2 .v2-topbar { min-height: 0 !important; padding-block: 10px 0 !important; border-bottom: 0 !important; }
+  html body.admin-v2 .v2-heading { flex-direction: row !important; align-items: center !important; gap: 12px !important; padding-block: 6px 16px !important; }
+  html body.admin-v2 .v2-heading h1 { margin: 0 0 4px !important; font-size: 1.35rem !important; }
+  html body.admin-v2 .v2-refresh { flex: 0 0 auto; width: 42px; height: 42px; margin: 0 !important; padding: 0 !important; border-radius: 12px; font-size: 0; }
+  html body.admin-v2 .v2-refresh svg { width: 18px; height: 18px; }
+  /* Tidier summary: even two-column tiles, number on the right; an odd last tile spans the row. */
+  html body.admin-v2 .v2-summary-more { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; }
+  html body.admin-v2 .v2-summary-more a { justify-content: space-between; min-height: 40px; padding: 8px 12px; border-radius: 12px; font-size: .74rem; line-height: 1.25; }
+  html body.admin-v2 .v2-summary-more a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
