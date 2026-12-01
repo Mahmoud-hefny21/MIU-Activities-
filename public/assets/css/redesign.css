@@ -5243,3 +5243,12 @@ html body .nav-profile-initial:empty::before { content: ""; display: block; widt
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-1a8 8 0 0 1 16 0v1'/%3E%3C/svg%3E") center / contain no-repeat; }
 html body .nav-profile-initial.has-photo { color: transparent !important; background-size: cover !important; background-position: center !important; }
 html body .nav-profile-initial.has-photo::before { display: none !important; }
+/* Club logos fill their tiles (less white around them) everywhere club logos appear */
+html body :is(#clubGrid .clubs-banner-media, .miu-featured-image, #clubDetail .detail-logo-frame, .booth-sheet-logo, .club-ref-mini-logo, .club-ref-event-thumb) { overflow: hidden !important; padding: 0 !important; }
+html body #clubGrid .clubs-banner-media .club-image,
+html body .miu-featured-image img, html body img.miu-featured-image,
+html body #clubDetail .detail-logo-frame .detail-logo,
+html body .booth-sheet-logo img,
+html body .club-ref-mini-logo img,
+html body .club-ref-event-thumb img { object-fit: contain !important; transform: scale(1.14); transform-origin: center; }
+html body #myFormsView .my-form-logo { padding: 1px !important; }
