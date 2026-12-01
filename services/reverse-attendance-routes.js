@@ -82,9 +82,17 @@ function registerReverseAttendance(app, deps) {
   }));
   app.get('/api/reverse-attendance/managed-events', safe('scanner', async (req, res, actor) => {
     const [clubs, university] = await Promise.all([Club.find({ archivedAt: null }).select('id name image events').lean(), UniversityContent.find({ type: 'event' }).select('id title date time').lean()]);
-    const candidates = [...clubs.flatMap(club => (club.events || []).map((event, eventIndex) => ({ source: 'club', clubId: club.id, eventIndex, title: event.title, date: event.date, time: event.time, logo: club.image, logoLabel: club.name }))), ...university.map(event => ({ source: 'miu', clubId: 0, eventIndex: event.id, title: event.title, date: event.date, time: event.time, logo: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', logoLabel: 'MIU' }))], items = [];
-    for (const item of candidates) { try { const ctx = await service.context.resolve(item); const access = await service.permission(ctx, actor, req, res); items.push({ ...item, eventRequestId: ctx.eventRequestId, ...access }); } catch (error) { if (![403, 404].includes(error.status) && error.code !== 'EVENT_ID_MIGRATION_REQUIRED') throw error; } }
-    res.json({ items });
+    const candidates = [
+      ...clubs.flatMap(club => (club.events || []).map((event, eventIndex) => ({
+        source: 'club', clubId: Number(club.id), eventIndex, eventRequestId: Number(event.requestId),
+        title: event.title, date: event.date, time: event.time, logo: club.image, logoLabel: club.name
+      }))),
+      ...university.map(event => ({
+        source: 'miu', clubId: 0, eventIndex: Number(event.id), eventRequestId: Number(event.id),
+        title: event.title, date: event.date, time: event.time, logo: require('./faculties').MIU_LOGO, logoLabel: 'MIU'
+      }))
+    ].filter(event => event.title && Number.isSafeInteger(event.eventRequestId) && event.eventRequestId > 0);
+    res.json({ items: await service.listManagedEvents(candidates, actor, req, res) });
   }));
 }
 module.exports = { registerReverseAttendance };

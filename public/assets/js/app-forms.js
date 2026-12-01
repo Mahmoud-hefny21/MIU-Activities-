@@ -573,12 +573,12 @@ function renderClubContentSections(club) {
 
       if (section.type === 'event') {
         const timeOnly = item.time ? String(window.formatSiteTime(item.time) || item.time) : '';
-        const thumbSrc = image ? (window.miuImage || String)(image, 420) : (window.miuImage || String)(club.image, 320);
+        const thumbSrc = window.miuEventPictures({ ...item, clubImage: club.image }, 420)[0]?.src;
         return `
           <article class="club-card club-content-card club-ref-event-row">
             ${clubEventDateTile(item.date) || '<span class="portal-date"><span>TBA</span><strong>—</strong></span>'}
             <div class="club-ref-event-thumb">
-              <img src="${escapeHtml(thumbSrc)}" alt="" loading="lazy" decoding="async" />
+              ${thumbSrc ? `<img src="${escapeHtml(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : ''}
             </div>
             <div class="club-card-content club-ref-event-info">
               <div class="club-name" title="${escapeHtml(item.title || 'Event')}">${escapeHtml(item.title || 'Event')}</div>

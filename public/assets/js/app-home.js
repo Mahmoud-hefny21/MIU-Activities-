@@ -1511,11 +1511,11 @@ function renderTodayEvents() {
       <span class="today-events-heading"><span class="today-events-label" id="todayEventsLabel">Happening Today</span><span class="today-events-sub">Don’t miss today’s events and activities at MIU.</span></span>
       <a class="today-events-all" href="/pages/events.html">View All <span aria-hidden="true">→</span></a>
     </div><div class="today-events-viewport" tabindex="0" role="region" aria-labelledby="todayEventsLabel" aria-roledescription="carousel">${events.map((event) => {
-    const image = event.image || event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
+    const picture = window.miuEventPictures(event, 160)[0];
     const time = event.time ? formatHomeTime(event.time) : 'Today';
     return `
       <a class="today-event-chip" href="${event.university ? `/pages/event.html?university=${event.id}` : `/pages/event.html?club=${event.clubId}&event=${event.eventIndex}`}" data-club="${event.clubId}" data-idx="${event.eventIndex}">
-        <img class="${image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async" />
+        ${picture ? `<img class="${picture.isLogo ? 'university-brand-image' : ''}" src="${escapeHtml(picture.src)}" alt="" loading="lazy" decoding="async" />` : ''}
         <span class="today-event-title">${escapeHtml(event.title || 'Event')}</span>
         <span class="today-event-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${escapeHtml(time)}</span>
         <span class="today-event-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m10 6 6 6-6 6"/></svg></span>
@@ -1776,8 +1776,9 @@ function renderEventsSlideshow() {
       || (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
     const metaLine = [item.location, item.time && formatHomeTime(item.time)].filter(Boolean).join(' · ');
     const date = item.parsedDate;
-    const image = item.image || item.clubImage || (item.university ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : '');
-    const isBrandLogo = image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
+    const picture = isEvent ? window.miuEventPictures(item, 480)[0] : null;
+    const image = isEvent ? picture?.src : (item.image || item.clubImage);
+    const isBrandLogo = picture?.isLogo || window.isMiuEventLogo(image);
     return `
     <div class="event-slide${isActive ? ' active' : ''}" data-club="${item.clubId}" data-idx="${item.index}" data-type="${item.contentType}">
       ${image ? `<img class="miu-slide-image${isBrandLogo ? ' university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="${isActive ? 'eager' : 'lazy'}" decoding="async" />` : ''}
@@ -1914,7 +1915,7 @@ document.addEventListener('DOMContentLoaded', () => {
       option.type = 'button';
       option.className = 'calendar-day-event-option';
 
-      const imagePath = event.image || event.clubImage;
+      const imagePath = event.yearPlan ? event.image || event.clubImage : window.miuEventPictures(event, 160)[0]?.src;
       if (imagePath) {
         const image = document.createElement('img');
         image.src = imagePath;
@@ -1964,7 +1965,13 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let i = 0; i < firstDay; i++) html += '<span></span>';
     for (let day = 1; day <= daysInMonth; day++) {
       const dayEvents = events.filter((e) => e.parsed.getFullYear() === year && e.parsed.getMonth() === month && e.parsed.getDate() === day);
-      html += `<div class="calendar-day${selectedCalendarDay === day ? ' is-selected' : ''}" data-day="${day}"><strong>${day}</strong>${dayEvents.map((e, i) => `<button type="button" class="calendar-event${i >= 1 ? ' extra' : ''}" data-idx="${events.indexOf(e)}" data-day="${day}" title="${escapeHtml(e.title || '')}"><img class="${e.university && e.image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' ? 'university-brand-image' : ''}" src="${escapeHtml(e.image || e.clubImage)}" alt="" loading="lazy" decoding="async" />${escapeHtml(e.title || '')}</button>`).join('')}${dayEvents.length > 1 ? `<button type="button" class="calendar-more" data-more="${dayEvents.length - 1}" aria-expanded="false">See ${dayEvents.length - 1} more</button>` : ''}</div>`;
+      const buttons = dayEvents.map((event, index) => {
+        const picture = event.yearPlan ? { src: event.image || event.clubImage, isLogo: true } : window.miuEventPictures(event, 120)[0];
+        const thumbnail = picture?.src ? `<img class="${picture.isLogo ? 'university-brand-image' : ''}" src="${escapeHtml(picture.src)}" alt="" loading="lazy" decoding="async" />` : '';
+        const title = escapeHtml(event.title || '');
+        return `<button type="button" class="calendar-event${index >= 1 ? ' extra' : ''}" data-idx="${events.indexOf(event)}" data-day="${day}" title="${title}">${thumbnail}${title}</button>`;
+      }).join('');
+      html += `<div class="calendar-day${selectedCalendarDay === day ? ' is-selected' : ''}" data-day="${day}"><strong>${day}</strong>${buttons}${dayEvents.length > 1 ? `<button type="button" class="calendar-more" data-more="${dayEvents.length - 1}" aria-expanded="false">See ${dayEvents.length - 1} more</button>` : ''}</div>`;
     }
     html += '</div>';
     if (calendarGrid) calendarGrid.innerHTML = `${monthNavigation}${html}`;

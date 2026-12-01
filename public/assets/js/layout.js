@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initFloatingBack();
 
   const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261119swipe1'; document.head.append(navigationScript);
-  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261201back2';
+  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261201eventbrand1';
   const drawerScript = document.createElement('script'); drawerScript.src = '/assets/js/mobile-sidebars.js?v=20261201close1';
   let drawerStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261201menu7';
@@ -800,7 +800,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let loader = null;
   const loadCalendar = () => loader || (loader = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = '/assets/js/calendar-popup.js?v=20261130cal3';
+    script.src = '/assets/js/calendar-popup.js?v=20261201eventbrand1';
     script.onload = resolve;
     script.onerror = () => { loader = null; reject(new Error('Calendar could not load.')); };
     document.body.append(script);

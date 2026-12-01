@@ -9573,6 +9573,42 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
   padding-right: 64px !important
 }
 
+html body #eventModal .booth-sheet-head:has(.booth-sheet-logo[hidden]) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html body #eventModal .booth-sheet-logo[hidden] { display: none !important; }
+html body #eventModal button.booth-sheet-logo { border: 0; cursor: zoom-in; }
+
+.event-photo-dialog {
+  width: fit-content;
+  max-width: calc(100vw - 28px);
+  max-height: 88dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-xl);
+}
+.event-photo-dialog::backdrop { background: rgb(15 12 24 / .72); }
+.event-photo-dialog form { position: absolute; inset: 8px 8px auto auto; margin: 0; }
+.event-photo-dialog button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.event-photo-dialog img { display: block; width: auto; max-width: min(850px, 100%); max-height: 82dvh; object-fit: contain; }
+.event-photo-dialog img.is-logo { width: min(380px, calc(100vw - 28px)); aspect-ratio: 1; padding: clamp(20px, 6vw, 48px); background: #fff; }
+
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close {
   position: absolute !important;
   top: 16px !important;
@@ -10484,7 +10520,7 @@ html body .approval-checkpoint-history-heading {
 @media (max-width:760px) {
   html body .bottom-bar-menu:not([hidden]) {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 6px !important;
     right: 12px !important;
@@ -10646,16 +10682,25 @@ html body .approval-checkpoint-history-heading {
     background: rgba(255, 255, 255, .92) !important;
     color: #8e1b2c !important
   }
+}
 
+@media (max-width: 1024px) {
   html:root body #bottomBarMenu.bottom-bar-menu .bottom-bar-menu-head button.bottom-bar-menu-close {
-    width: 32px !important;
-    height: 32px !important;
-    min-height: 0 !important;
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    box-sizing: border-box;
     padding: 0 !important;
     border: 1px solid rgba(255, 255, 255, .3) !important;
     border-radius: 50% !important;
     background: rgba(255, 255, 255, .14) !important;
     color: #fff !important;
+    font-size: 1.2rem;
+    line-height: 1;
     box-shadow: none !important
   }
 }

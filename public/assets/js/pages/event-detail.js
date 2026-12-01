@@ -3,6 +3,7 @@
   const backLink = document.getElementById('eventBackLink');
   const contentEl = document.getElementById('eventPageContent');
   const imageEl = document.getElementById('eventPageImage');
+  const imageTrigger = document.getElementById('eventPageImageTrigger');
   const clubEl = document.getElementById('eventPageClub');
   const titleEl = document.getElementById('eventPageTitle');
   const metaEl = document.getElementById('eventPageMeta');
@@ -12,6 +13,14 @@
   const [dateMonth, dateDay, dateWeekday] = dateTile.children;
   const registrationForm = document.getElementById('regForm');
   const feedbackEl = document.getElementById('regFeedback');
+
+  function renderEventImage(event) {
+    window.showMiuEventPicture(imageEl, event, 1100, imageTrigger);
+    imageTrigger.onclick = () => {
+      const index = window.miuEventPictures(event, 1100).findIndex(picture => picture.src === imageEl.getAttribute('src'));
+      window.openMiuEventPhoto(window.miuEventPictures(event, 1400)[index], event.title);
+    };
+  }
 
   fetch('/api/student-auth/profile?optional=1', { cache: 'no-store' })
     .then((response) => response.status === 200 ? response.json() : null)
@@ -99,9 +108,7 @@
     const interaction = document.createElement('div');
     contentEl.append(interaction);
     function renderUniversityEvent(event) {
-      imageEl.src = event.image || event.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
-      imageEl.alt = event.title || 'University event';
-      imageEl.classList.toggle('university-brand-image', !event.image || event.image === 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png');
+      renderEventImage({ ...event, university: true });
       clubEl.textContent = event.organization?.name || 'Misr International University';
       titleEl.textContent = event.title || 'University event';
       renderDetails(event);
@@ -165,9 +172,7 @@
         return;
       }
       fetch(`/api/events/${encodeURIComponent(clubId)}/${encodeURIComponent(eventIndex)}/view`, { method: 'POST', cache: 'no-store' }).catch(() => {});
-      imageEl.src = event.image || club.image || '';
-      imageEl.alt = event.title || 'Event';
-      imageEl.classList.toggle('university-brand-image', !event.image || event.image === club.image);
+      renderEventImage({ ...event, clubImage: club.image });
       clubEl.textContent = club.name || '';
       titleEl.textContent = event.title || 'Event';
       renderDetails(event);

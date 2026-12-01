@@ -1,5 +1,5 @@
 const { sanitizePublicClub } = require('./public-club-media');
-const { organization, toPublicUniversityContent } = require('./university-content');
+const { toPublicUniversityContent } = require('./university-content');
 const { feedEntryKey } = require('./feed-entry');
 
 const pageSizes = Object.freeze({ feed: 10, events: 8, sponsors: 8, booths: 10, updates: 10 });
@@ -30,8 +30,12 @@ function serialize(row, section) {
       item[field] = `/api/public-club-media/${row.clubId}/${row.collection}/${row.index}/${field}?v=${new Date(row.updatedAt || 0).getTime()}`;
     }
   }
-  return { club: { id: Number(row.clubId), name: row.university ? organization.name : row.clubName,
-    image: row.university ? organization.image : row.clubImage }, item,
+  const club = {
+    id: Number(row.clubId),
+    name: row.university ? item.organization.name : row.clubName,
+    image: row.university ? item.organization.image : row.clubImage
+  };
+  return { club, item,
     index: Number(row.index), collection: row.collection, university: Boolean(row.university),
     ...(section === 'feed' && !row.university ? { feedKey: feedEntryKey(row.clubId, row.collection, item) } : {}) };
 }

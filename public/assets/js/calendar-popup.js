@@ -96,7 +96,7 @@
     if (typeof window.openEventModal !== 'function') {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = '/assets/js/event-popup-loader.js?v=20261122reconcile1';
+        script.src = '/assets/js/event-popup-loader.js?v=20261201eventbrand1';
         script.onload = resolve;
         script.onerror = reject;
         document.body.append(script);
@@ -111,12 +111,10 @@
       const option = document.createElement('button');
       option.type = 'button';
       option.className = 'calendar-day-event-option';
-      const imagePath = event.image || event.clubImage;
-      if (imagePath) {
+      if (window.miuEventPictures(event, 160).length) {
         const image = document.createElement('img');
-        image.src = imagePath;
         image.alt = '';
-        image.addEventListener('error', () => image.remove(), { once: true });
+        window.showMiuEventPicture(image, event, 160);
         option.append(image);
       }
       const copy = document.createElement('span');
@@ -147,7 +145,13 @@
     for (let i = 0; i < firstDay; i++) html += '<span></span>';
     for (let day = 1; day <= daysInMonth; day++) {
       const dayEvents = inMonth.filter(event => event.parsed.getDate() === day);
-      html += `<div class="calendar-day${selectedDay === day ? ' is-selected' : ''}" data-day="${day}"><strong>${day}</strong>${dayEvents.map((event, i) => `<button type="button" class="calendar-event${i >= 1 ? ' extra' : ''}" data-idx="${events.indexOf(event)}" data-day="${day}" title="${escapeHtml(event.title || '')}"><img class="${event.university && event.image === MIU_LOGO ? 'university-brand-image' : ''}" src="${escapeHtml(event.image || event.clubImage || MIU_LOGO)}" alt="" loading="lazy" decoding="async" />${escapeHtml(event.title || '')}</button>`).join('')}${dayEvents.length > 1 ? `<button type="button" class="calendar-more" data-day="${day}" data-more="${dayEvents.length - 1}" aria-expanded="false">See ${dayEvents.length - 1} more</button>` : ''}</div>`;
+      const buttons = dayEvents.map((event, i) => {
+        const picture = window.miuEventPictures(event, 120)[0];
+        const thumbnail = picture ? `<img class="${picture.isLogo ? 'university-brand-image' : ''}" src="${escapeHtml(picture.src)}" alt="" loading="lazy" decoding="async" />` : '';
+        const title = escapeHtml(event.title || '');
+        return `<button type="button" class="calendar-event${i >= 1 ? ' extra' : ''}" data-idx="${events.indexOf(event)}" data-day="${day}" title="${title}">${thumbnail}${title}</button>`;
+      }).join('');
+      html += `<div class="calendar-day${selectedDay === day ? ' is-selected' : ''}" data-day="${day}"><strong>${day}</strong>${buttons}${dayEvents.length > 1 ? `<button type="button" class="calendar-more" data-day="${day}" data-more="${dayEvents.length - 1}" aria-expanded="false">See ${dayEvents.length - 1} more</button>` : ''}</div>`;
     }
     grid.innerHTML = html + '</div>';
     grid.querySelectorAll('[data-shift]').forEach(button => button.addEventListener('click', () => {

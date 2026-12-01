@@ -10,6 +10,7 @@ window.MiuAttendanceLabel = (event) => {
   'use strict';
   const host = document.querySelector('[data-reverse-attendance]'); if (!host) return;
   const $ = selector => host.querySelector(selector), student = host.dataset.reverseAttendance === 'student', select = $('[data-ra-event]'), status = $('[data-ra-status]');
+  const cameraButton = $('[data-ra-camera]'), closeButton = $('[data-ra-close]'), refreshButton = $('[data-ra-refresh]');
   let timer, countdown, generation = 0, eventController, stream, frame, detector, paused = true, scanning = false, currentWindow, serverOffset = 0, verificationToken, decoderPromise, cameraGeneration = 0;
   const ref = () => { try { return JSON.parse(select.value); } catch { return null; } };
   const endpoint = suffix => { const value = ref(); if (!value) throw new Error('Select an event first.'); return `/api/reverse-attendance/${value.source}/${value.clubId}/${value.eventIndex}${suffix || ''}${value.eventRequestId ? '?eventRequestId=' + value.eventRequestId : ''}`; };
@@ -19,7 +20,20 @@ window.MiuAttendanceLabel = (event) => {
     : error.message;
   const write = (url, body, method = 'POST') => api(url, { method, body: JSON.stringify(body) });
   function clearQr() { clearTimeout(timer); clearInterval(countdown); $('[data-ra-qr]')?.replaceChildren(); }
-  function stopCamera() { cameraGeneration++; cancelAnimationFrame(frame); stream?.getTracks().forEach(track => track.stop()); stream = null; paused = true; if ($('[data-ra-video]')) { $('[data-ra-video]').srcObject = null; $('[data-ra-video]').hidden = true; } }
+  function stopCamera() {
+    cameraGeneration++;
+    cancelAnimationFrame(frame);
+    stream?.getTracks().forEach(track => track.stop());
+    stream = null;
+    paused = true;
+    const video = $('[data-ra-video]');
+    if (video) { video.srcObject = null; video.hidden = true; }
+    if (cameraButton) {
+      cameraButton.hidden = false;
+      cameraButton.disabled = currentWindow?.state !== 'open';
+      closeButton.hidden = true;
+    }
+  }
   function showResult(value) {
     const box = $('[data-ra-result]'); box.replaceChildren(); box.hidden = false; box.dataset.color = value.color || 'red';
     // A big, clear verdict first so the scanning person knows at a glance what to do.
@@ -100,13 +114,18 @@ window.MiuAttendanceLabel = (event) => {
   async function loadOverview() {
     if (!ref()) return; const ticket = generation;
     try { const value = await api(endpoint()); if (ticket !== generation) return;
-      currentWindow = value; serverOffset = value.serverNow - Date.now(); status.textContent = value.message || `Attendance: ${value.state}`;
+      currentWindow = value;
+      serverOffset = value.serverNow - Date.now();
+      status.textContent = value.message || (value.state === 'waiting'
+        ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.`
+        : value.state === 'open' ? 'Ready to scan.' : 'Attendance is closed for this event.');
       $('[data-ra-details]').textContent = `${window.MiuAttendanceLabel({ title: value.title, source: value.eventType === 'miu' ? 'miu' : 'club', logoLabel: value.clubName || value.logoLabel, date: value.date, time: value.time })} · ${value.registrationCount} registered / ${value.registrationCapacity ?? 'unlimited'} places · ${value.attendanceCount} attended`;
-      $('[data-ra-camera]').disabled = value.state !== 'open';
+      $('[data-ra-details]').hidden = false;
+      cameraButton.disabled = value.state !== 'open';
       const form = $('[data-ra-settings]'); form.hidden = !value.canManageCapacity; form.elements.capacity.value = value.registrationCapacity ?? ''; form.elements.timeZone.value = value.settings.timeZone || 'Africa/Cairo'; form.elements.endTime.value = value.settings.endTime || ''; form.elements.cancellationEnabled.checked = value.settings.cancellationEnabled === true;
-    } catch (error) { if (ticket !== generation) return; status.textContent = attendanceError(error); stopCamera(); if (error.status === 401) signInLink(); }
+    } catch (error) { if (ticket !== generation) return; currentWindow = null; status.textContent = attendanceError(error); stopCamera(); if (error.status === 401) signInLink(); }
   }
-  async function changeEvent() { generation++; eventController?.abort(); clearQr(); stopCamera(); if (!student) { $('[data-ra-result]').hidden = true; $('[data-ra-verify]').hidden = true; $('[data-ra-next]').hidden = true; $('[data-ra-settings]').hidden = true; verificationToken = null; } return student ? loadQr() : loadOverview(); }
+  async function changeEvent() { generation++; eventController?.abort(); clearQr(); currentWindow = null; stopCamera(); if (!student) { $('[data-ra-details]').hidden = true; $('[data-ra-result]').hidden = true; $('[data-ra-verify]').hidden = true; $('[data-ra-next]').hidden = true; $('[data-ra-settings]').hidden = true; verificationToken = null; } return student ? loadQr() : loadOverview(); }
   function decoder() { if (window.jsQR) return Promise.resolve(); if (!decoderPromise) decoderPromise = new Promise((resolve,reject) => { const script = document.createElement('script'); script.src = '/assets/vendor/jsQR.js'; script.onload = () => window.jsQR ? resolve() : reject(new Error('Attendance code reader unavailable.')); script.onerror = () => { decoderPromise = null; reject(new Error('Attendance code reader could not load. Check your connection.')); }; document.head.append(script); }); return decoderPromise; }
   const canvas = document.createElement('canvas'); const context = canvas.getContext('2d', { willReadFrequently: true });
   async function decode(source, width, height, options = {}) {
@@ -120,19 +139,36 @@ window.MiuAttendanceLabel = (event) => {
     return '';
   }
   async function openCamera() {
+    if (currentWindow?.state !== 'open') return;
     stopCamera(); const ticket = cameraGeneration; status.textContent = 'Requesting camera access…';
+    cameraButton.disabled = true;
+    closeButton.hidden = false;
     try {
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('Camera scanning requires HTTPS and a supported browser. You can upload an attendance code image instead.');
-      if (window.BarcodeDetector && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) detector = new window.BarcodeDetector({ formats:['qr_code'] }); else { detector = null; await decoder(); }
       const opened = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:'environment' }, width:{ ideal:1280 }, height:{ ideal:720 } }, audio:false });
       if (ticket !== cameraGeneration) { opened.getTracks().forEach(track=>track.stop()); return; }
-      stream = opened; const video = $('[data-ra-video]'); video.srcObject = stream; video.hidden = false; await video.play(); paused = false; status.textContent = 'Scan the current QR displayed on the student’s device.';
+      stream = opened;
+      detector = null;
+      try {
+        if (window.BarcodeDetector && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      } catch { /* Use the local QR reader when the native detector cannot start. */ }
+      if (!detector) await decoder();
+      if (ticket !== cameraGeneration) return;
+      const video = $('[data-ra-video]');
+      video.srcObject = stream;
+      video.hidden = false;
+      await video.play();
+      if (ticket !== cameraGeneration) return;
+      cameraButton.hidden = true;
+      paused = false;
+      status.textContent = 'Scan the current QR displayed on the student’s device.';
       let last = 0;
       const loop = async time => { if (!stream || ticket !== cameraGeneration) return; if (currentWindow?.endsAt && Date.now() + serverOffset >= currentWindow.endsAt) { stopCamera(); status.textContent = 'Attendance has closed for this event.'; return; } if (!paused && !scanning && time-last>200 && video.readyState>=2) { last = time; try { const code = await decode(video,video.videoWidth,video.videoHeight); if (code && ticket===cameraGeneration) await submitToken(code); } catch { status.textContent = 'Could not read this frame. Hold the QR steady or upload an attendance code image.'; } } if(stream&&ticket===cameraGeneration) frame=requestAnimationFrame(loop); };
       frame = requestAnimationFrame(loop);
-    } catch(error) { stopCamera(); status.textContent = error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in browser settings, or upload a current QR image.' : error.message; }
+    } catch(error) { if (ticket !== cameraGeneration) return; stopCamera(); status.textContent = error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in browser settings, or upload a current QR image.' : error.name === 'NotReadableError' ? 'The camera is already in use. Close the other app and try again.' : error.message; }
   }
-  select.addEventListener('change', changeEvent); $('[data-ra-refresh]').onclick = () => { if (!student) { $('[data-ra-settings]').dataset.dirty = ''; } void changeEvent(); };
+  select.addEventListener('change', changeEvent);
+  refreshButton.onclick = () => { if (student && ref()) void changeEvent(); else void loadEvents(); };
   if (!student) {
     $('[data-ra-camera]').onclick = openCamera; $('[data-ra-close]').onclick = stopCamera;
     $('[data-ra-next]').onclick = () => { paused = false; verificationToken = null; $('[data-ra-result]').hidden = true; $('[data-ra-verify]').hidden = true; $('[data-ra-next]').hidden = true; status.textContent = stream ? 'Ready for the next student.' : 'Open the scanner for the next student.'; };
@@ -155,5 +191,66 @@ window.MiuAttendanceLabel = (event) => {
   window.addEventListener('pagehide',()=>{generation++;clearQr();stopCamera();eventController?.abort();});
   window.addEventListener('offline',()=>{generation++;clearQr();stopCamera();status.textContent='You are offline. Attendance cannot be confirmed until the connection returns.';});
   window.addEventListener('online',()=>{if(ref())void changeEvent();});
-  (async()=>{try{const data=await api('/api/reverse-attendance/'+(student?'my-events':'managed-events'));select.replaceChildren();const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date());const rank=e=>!e.date?3:e.date===today?0:e.date>today?1:2;/* Today first, then upcoming (soonest first), then past (latest first); each group is labelled. */const items=[...data.items].sort((a,b)=>rank(a)-rank(b)||(rank(a)===2?String(b.date).localeCompare(String(a.date)):String(a.date||'').localeCompare(String(b.date||'')))||String(a.time||'').localeCompare(String(b.time||'')));const groupNames=['Today','Upcoming','Past events','Date not set'],groups=new Map();for(const event of items){const option=document.createElement('option');option.value=JSON.stringify({source:event.source,clubId:event.clubId,eventIndex:event.eventIndex,eventRequestId:event.eventRequestId});option.textContent=window.MiuAttendanceLabel(event);const name=groupNames[rank(event)];if(!groups.has(name)){const group=document.createElement('optgroup');group.label=name;groups.set(name,group);select.append(group);}groups.get(name).append(option);}const params=new URLSearchParams(location.search);if(params.has('eventIndex')){const match=[...select.options].find(option=>{const item=JSON.parse(option.value);return item.source===params.get('source')&&item.clubId===Number(params.get('clubId'))&&(params.has('eventRequestId')?item.eventRequestId===Number(params.get('eventRequestId')):item.eventIndex===Number(params.get('eventIndex')));});if(match)select.value=match.value;}if(!select.options.length){status.textContent=student?'No registered events yet. Register from an event page first.':'No events are assigned to your account.';return;}await changeEvent();}catch(error){status.textContent=attendanceError(error);if(error.status===401)signInLink();}})();
+  async function loadEvents() {
+    if (refreshButton.disabled) return;
+    const previous = select.value;
+    const params = new URLSearchParams(location.search);
+    refreshButton.disabled = true;
+    select.disabled = true;
+    status.textContent = 'Loading assigned events?';
+    const ticket = ++generation;
+    currentWindow = null;
+    stopCamera();
+    try {
+      const data = await api('/api/reverse-attendance/' + (student ? 'my-events' : 'managed-events'));
+      if (ticket !== generation) return;
+      select.replaceChildren();
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+      const rank = event => !event.date ? 3 : event.date === today ? 0 : event.date > today ? 1 : 2;
+      const rankNames = ['Today', 'Upcoming', 'Past events', 'Date not set'];
+      const groups = new Map();
+      const items = data.items.slice().sort((a, b) => rank(a) - rank(b)
+        || (rank(a) === 2 ? String(b.date).localeCompare(String(a.date)) : String(a.date || '').localeCompare(String(b.date || '')))
+        || String(a.time || '').localeCompare(String(b.time || '')));
+      for (const event of items) {
+        const option = document.createElement('option');
+        option.value = JSON.stringify({ source: event.source, clubId: event.clubId, eventIndex: event.eventIndex, eventRequestId: event.eventRequestId });
+        option.textContent = window.MiuAttendanceLabel(event);
+        const name = rankNames[rank(event)];
+        if (!groups.has(name)) {
+          const group = document.createElement('optgroup');
+          group.label = name;
+          groups.set(name, group);
+          select.append(group);
+        }
+        groups.get(name).append(option);
+      }
+      const options = [...select.options];
+      const matching = options.find(option => option.value === previous) || (params.has('eventIndex') && options.find(option => {
+        const event = JSON.parse(option.value);
+        return event.source === params.get('source') && event.clubId === Number(params.get('clubId')) &&
+          (params.has('eventRequestId') ? event.eventRequestId === Number(params.get('eventRequestId')) : event.eventIndex === Number(params.get('eventIndex')));
+      }));
+      if (matching) select.value = matching.value;
+      if (!options.length) {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'No assigned events';
+        select.append(placeholder);
+        await changeEvent();
+        status.textContent = student ? 'No registered events yet. Register from an event page first.' : 'No events are assigned to your account.';
+        return;
+      }
+      select.disabled = false;
+      await changeEvent();
+    } catch (error) {
+      if (ticket !== generation) return;
+      status.textContent = attendanceError(error);
+      if (error.status === 401) signInLink();
+    } finally {
+      refreshButton.disabled = false;
+    }
+  }
+
+  void loadEvents();
 })();

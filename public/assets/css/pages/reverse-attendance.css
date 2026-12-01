@@ -41,3 +41,27 @@
 .reverse-attendance-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .reverse-attendance-actions > button { width: 100%; min-width: 0; min-height: 44px; padding: 8px 6px; white-space: normal; line-height: 1.2; }
 @media (max-width: 380px) { .reverse-attendance-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); } .reverse-attendance-actions > [data-ra-camera] { grid-column: 1 / -1; } }
+
+[data-reverse-attendance="scanner"] {
+  width: min(900px, calc(100% - 32px));
+  padding: clamp(16px, 3vw, 28px);
+  box-shadow: var(--shadow-sm);
+}
+.ra-scanner-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.ra-scanner-heading h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); }
+.ra-scanner-heading p { margin: 4px 0 0; color: var(--text-muted); }
+.ra-scanner-event, .ra-scanner-capture { padding: clamp(12px, 2vw, 18px); border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-soft); }
+.ra-scanner-event label { margin: 0 0 6px; font-weight: 750; }
+.ra-scanner-event select { min-width: 0; text-overflow: ellipsis; }
+.ra-scanner-event p { margin: 8px 0 0; color: var(--text-muted); font-size: .85rem; }
+.ra-scanner-capture { margin-top: 14px; }
+.ra-scanner-viewport { overflow: hidden; border-radius: 12px; background: #171a2c; color: #fff; }
+.ra-scanner-idle { display: grid; min-height: 138px; place-content: center; justify-items: center; padding: 12px; text-align: center; }
+.ra-scanner-idle p { margin: 8px 0 0; font-size: .87rem; }
+.ra-scanner-viewport video:not([hidden]) { display: block; aspect-ratio: 4 / 3; object-fit: contain; }
+.ra-scanner-viewport video:not([hidden]) + .ra-scanner-idle { display: none; }
+.ra-scanner-capture [data-ra-status] { margin: 10px 0 0; color: var(--text-main); }
+.ra-scanner-capture .reverse-attendance-actions { display: flex; margin: 10px 0 14px; }
+.ra-scanner-capture .reverse-attendance-actions button { width: auto; padding-inline: 18px; }
+.ra-scanner-capture summary { padding-block: 8px; color: var(--text-main); font-weight: 650; cursor: pointer; }
+.ra-scanner-capture button:disabled { opacity: .55; }

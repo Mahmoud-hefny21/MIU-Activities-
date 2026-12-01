@@ -1073,5 +1073,18 @@
 }
 @media (max-width: 640px) { .ev-card-chips { min-height: 116px; } }
 /* Logos always sit on a white tile, so transparent ones (MIU) stay readable. */
-.ev-card-cover-logo { box-sizing: border-box; width: 112px; max-width: none; height: 112px; padding: 8px; background: #fff; border-radius: 12px; object-fit: contain; }
-@media (max-width: 640px) { .ev-card-cover-logo { width: 100px; height: 100px; } }
+.ev-card-cover-logo { box-sizing: border-box; width: 132px; max-width: none; height: 132px; padding: 8px; background: #fff; border-radius: 14px; }
+@media (max-width: 640px) { .ev-card-cover-logo { width: 116px; height: 116px; } }
+.ev-event-image-trigger { border: 0; cursor: zoom-in; }
+.ev-event-image-trigger:focus-visible { outline: 3px solid #ffb5bc; outline-offset: 3px; }
+.ev-event-picture { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ev-feat-logo.ev-event-image-trigger { padding: 6px; }
+.ev-card-cover-logo.is-event-photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  transform: none;
+}
+.ev-card-cover-logo.is-event-photo .ev-event-picture { object-fit: cover; }

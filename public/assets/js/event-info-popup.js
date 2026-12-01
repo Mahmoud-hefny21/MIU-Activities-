@@ -135,7 +135,8 @@
     closeRail.style.gridColumn = '1 / -1';
     closeRail.append(closeButton);
     panel.append(closeRail);
-    const source = type === 'sponsor' ? text(event.sponsorLogo) : type === 'booth' ? '' : text(event.image) || text(event.clubImage);
+    const eventPicture = type === 'event' ? window.miuEventPictures(event)[0] : null;
+    const source = type === 'event' ? eventPicture?.src : type === 'sponsor' ? text(event.sponsorLogo) : type === 'booth' ? '' : text(event.image) || text(event.clubImage);
     let imageUrl;
     try {
       const url = new URL(source, location.origin);
@@ -156,8 +157,13 @@
         image.poster = window.FeedMedia.poster(imageUrl);
         image.setAttribute('aria-label', text(event.title) || 'Feed video');
       } else image.alt = text(event.title) || `${label} image`;
-      image.addEventListener('error', omitImage, { signal });
-      image.src = imageUrl;
+      if (type === 'event') {
+        window.showMiuEventPicture(image, event, 480);
+        image.addEventListener('error', () => { if (image.hidden) omitImage(); }, { signal });
+      } else {
+        image.addEventListener('error', omitImage, { signal });
+        image.src = imageUrl;
+      }
       panel.append(image);
     } else omitImage();
     panel.append(copy); modal.append(panel);

@@ -223,3 +223,67 @@ window.miuImage = function miuImage(value, width = 480) {
   } catch { /* keep the original */ }
   return value;
 };
+
+window.isMiuEventLogo = function isMiuEventLogo(value) {
+  if (typeof value !== 'string' || !value) return false;
+  try {
+    const path = new URL(value, location.origin).pathname;
+    return /\/(?:logo[.-]svg\.png|miu-logo(?:-dark)?\.(?:webp|png|svg))$/i.test(path);
+  } catch { return false; }
+};
+
+// Club events use their upload or their own logo. Official events may use the red MIU logo.
+window.miuEventPictures = function miuEventPictures(event, width = 480) {
+  const clubLogo = event.clubImage;
+  const miuLogo = window.MIU_LEGACY_IMAGES['/assets/img/pics/logo.svg.png'];
+  const sources = [
+    { value: event.image, isLogo: event.image === clubLogo || event.image === event.organization?.image || window.isMiuEventLogo(event.image) },
+    { value: event.university ? miuLogo : clubLogo, isLogo: true }
+  ];
+  const seen = new Set();
+  return sources.flatMap(({ value, isLogo }) => {
+    if (typeof value !== 'string' || !value.trim() || (!event.university && window.isMiuEventLogo(value))) return [];
+    const raw = value.trim();
+    try {
+      const url = new URL(raw, location.origin);
+      if (!['http:', 'https:'].includes(url.protocol) && !/^data:image\//i.test(raw)) return [];
+    } catch { return []; }
+    const src = window.miuImage(raw, width);
+    if (seen.has(src)) return [];
+    seen.add(src);
+    return [{ src, isLogo }];
+  });
+};
+
+window.openMiuEventPhoto = (() => {
+  let viewer;
+  return (picture, label) => {
+    if (!picture?.src) return;
+    if (!viewer) {
+      viewer = document.createElement('dialog');
+      viewer.className = 'event-photo-dialog';
+      viewer.setAttribute('aria-label', 'Event image');
+      viewer.innerHTML = '<form method="dialog"><button type="submit" aria-label="Close image" autofocus>&times;</button></form><img alt="">';
+      viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+      document.body.append(viewer);
+    }
+    const image = viewer.querySelector('img');
+    image.src = picture.src;
+    image.alt = label || 'Event image';
+    image.classList.toggle('is-logo', picture.isLogo);
+    if (!viewer.open) viewer.showModal();
+  };
+})();
+
+window.showMiuEventPicture = function showMiuEventPicture(image, event, width, frame = image) {
+  const pictures = window.miuEventPictures(event, width);
+  const show = index => {
+    const picture = pictures[index];
+    frame.hidden = !picture;
+    image.classList.toggle('university-brand-image', picture?.isLogo === true);
+    image.onerror = picture ? () => show(index + 1) : null;
+    if (picture) image.src = picture.src;
+    else image.removeAttribute('src');
+  };
+  show(0);
+};

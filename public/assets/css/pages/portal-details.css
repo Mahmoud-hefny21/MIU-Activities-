@@ -85,6 +85,7 @@ body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !imp
 .portal-hub-search { max-width: 580px; margin-bottom: 13px; }
 .miu-hub-toolbar .miu-hub-filters button, .miu-listing-nav .miu-intro-link { box-shadow: var(--shadow-sm); }
 .miu-hub-event .miu-hub-cover { border-bottom: 1px solid var(--border-color); }
+.miu-hub-event .miu-hub-cover > .miu-hub-media.university-brand-image { object-fit: contain; padding: 14px; background: #fff; }
 .miu-hub-event .miu-hub-cover-campus { background-position: center 60%; }
 
 .miu-events-listing .events-timeline {
@@ -191,6 +192,10 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
 .portal-event-about h2 { margin: 0; color: var(--text-main); font-size: .98rem; }
 .portal-event-about p { margin: 4px 0 0; }
 .dedicated-event-page .event-page-content > :nth-child(n + 3) { grid-column: 1 / -1; }
+.dedicated-event-page .event-page-image-trigger { display: block; min-width: 0; padding: 0; border: 0; background: var(--bg-soft); cursor: zoom-in; }
+.dedicated-event-page .event-page-image-trigger:focus-visible { outline-offset: -4px; }
+.dedicated-event-page .event-page-image-trigger[hidden] { display: none; }
+.dedicated-event-page .event-page-image-trigger[hidden] + .event-page-copy { grid-column: 1 / -1; }
 .event-modal .portal-event-page-link { display: inline-flex; margin-top: 8px; font-size: .82rem; font-weight: 750; }
 .event-modal .portal-event-page-link[hidden] { display: none; }
 .event-modal .event-modal-panel { background: var(--bg-panel); color: var(--text-main); }

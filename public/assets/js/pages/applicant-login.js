@@ -75,23 +75,8 @@
               return;
             }
             const buttonHost = document.getElementById('googleLoginButton');
-            let renderedWidth = 0;
-            let resizeFrame = 0;
-            const renderGoogleButton = () => {
-              const availableWidth = buttonHost.getBoundingClientRect().width;
-              if (availableWidth < 120) return;
-              // Full box width, so it lines up with the Sign In button; Google's frame overhang sits in the card padding.
-              const width = Math.min(400, Math.floor(availableWidth));
-              // Redraw only for a real size change (small changes made the Google frame flicker and reload).
-              if (renderedWidth && Math.abs(width - renderedWidth) < 12) return;
-              renderedWidth = width;
-              buttonHost.replaceChildren();
-              // English text on every phone, the same width as the Sign In button above it.
-              window.google.accounts.id.renderButton(buttonHost, { theme: 'outline', size: 'large', text: linkExistingAccount ? 'continue_with' : 'signin_with', shape: 'pill', logo_alignment: 'center', locale: 'en', width });
-            };
-            const scheduleRender = () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(renderGoogleButton); };
+            const renderGoogleButton = window.createMiuGoogleButton(buttonHost, linkExistingAccount ? 'continue_with' : 'signin_with');
             const initializeGoogle = (googleConfig) => {
-              renderedWidth = 0;
               window.google.accounts.id.initialize({
                 client_id: googleConfig.clientId,
                 nonce: googleConfig.nonce,
@@ -143,11 +128,9 @@
                 }
               });
               area.classList.remove('hidden');
-              buttonHost.replaceChildren();
               renderGoogleButton();
             };
             initializeGoogle(config);
-            if ('ResizeObserver' in window) new ResizeObserver(scheduleRender).observe(buttonHost);
           };
           googleScript.then(onGoogleReady, () => { fallbackButton.hidden = false; area.classList.remove('hidden'); });
         } catch {

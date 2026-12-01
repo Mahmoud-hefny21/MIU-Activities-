@@ -17,7 +17,9 @@ function createUniversityPublisher(deps) {
     if (time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw fail(400, 'Choose a valid event time.');
     let interaction;
     try { interaction = parseInteraction(body); } catch (error) { throw fail(400, error.message); }
-    let image = previous?.image || organization.image, imagePublicId = previous?.imagePublicId || '';
+    let image = previous ? previous.image || '' : organization.image;
+    let imagePublicId = previous?.imagePublicId || '';
+    if (body.imageChoice === 'none') { image = ''; imagePublicId = ''; }
     if (body.imageChoice === 'logo') { image = organization.image; imagePublicId = ''; }
     if (body.imageChoice === 'custom') {
       const uploaded = await readCloudinaryAsset(body.imageUrl, body.imagePublicId, cloudinaryFolders.university);

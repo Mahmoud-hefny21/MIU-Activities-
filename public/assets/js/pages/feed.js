@@ -49,7 +49,7 @@
     const item = row.item;
     const isEvent = row.collection === 'events';
     const galleryImages = Array.isArray(item.images) ? item.images : [];
-    const cover = item.image === row.club.image ? [] : [item.image];
+    const cover = item.image === row.club.image || (isEvent && !row.university && window.isMiuEventLogo(item.image)) ? [] : [item.image];
     const media = [...new Set([...cover, ...galleryImages].filter(Boolean))];
     const announcement = row.university || /announcement|notice/.test(String(item.type || item.category || item.kind || '').toLowerCase());
     return {
@@ -64,7 +64,11 @@
     const sources = entry.media;
     // Posts without photos still get a picture area, like Instagram: club logo on the MIU gradient.
     if (!sources.length) {
-      const logo = entry.club.image ? (window.miuImage || String)(entry.club.image, 320) : 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
+      if (entry.isEvent) {
+        const picture = window.miuEventPictures({ ...entry.item, university: entry.university, clubImage: entry.club.image }, 320)[0];
+        return picture ? '<div class="feed-brand-media" aria-hidden="true"><img src="' + escapeHtml(picture.src) + '" alt="" loading="lazy" decoding="async" /></div>' : '';
+      }
+      const logo = entry.club.image ? window.miuImage(entry.club.image, 320) : 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
       return '<div class="feed-brand-media" aria-hidden="true"><img src="' + escapeHtml(logo) + '" alt="" loading="lazy" decoding="async" /></div>';
     }
     if (sources.some(window.FeedMedia.isVideo)) return sources.map(source => window.FeedMedia.render(source, title, 'feed-timeline-image')).join('');
@@ -86,7 +90,7 @@
     const message = String(item.text || item.description || '').trim();
     const date = publishedAt ? '<time datetime="' + publishedAt.toISOString() + '" title="' + escapeHtml(publishedAt.toLocaleString()) +
       '">' + escapeHtml(publicationLabel(publishedAt)) + '</time>' : '';
-    const avatar = club.image
+    const avatar = club.image && !(isEvent && !entry.university && window.isMiuEventLogo(club.image))
       ? '<img src="' + escapeHtml((window.miuImage || String)(club.image, 160)) + '" alt="" class="feed-author-image" loading="lazy" />'
       : '<span class="feed-author-image feed-author-initial" aria-hidden="true">' + escapeHtml(String(club.name || 'MIU').charAt(0)) + '</span>';
     const eventDate = entry.eventDate?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

@@ -38,9 +38,12 @@ function createReverseAttendance(deps) {
     if (ctx.source === 'miu') return assignments.some(item => ['pr', 'sso', 'dean', 'miu_events'].includes(item.role));
     return assignments.some(item => item.role === 'president' && Number(item.clubId) === ctx.clubId || item.role === 'head' && Number(item.clubId) === ctx.clubId && isItHead({ ...actor, ...item }));
   }
+  function supervisor(ctx, actor) {
+    return ctx.source === 'club' && staffRoleAssignments(actor).some(item => item.role === 'supervisor' && (item.assignedClubIds || []).map(Number).includes(ctx.clubId));
+  }
   async function permission(ctx, actor, req, res, session) {
     if (manager(ctx, actor)) return { canVerify: true, canManageCapacity: true };
-    if (staffRoleAssignments(actor).some(item => item.role === 'supervisor' && (item.assignedClubIds || []).map(Number).includes(ctx.clubId)) && ctx.source === 'club') return { canVerify: true, canManageCapacity: false };
+    if (supervisor(ctx, actor)) return { canVerify: true, canManageCapacity: false };
     const filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
     if (ctx.source === 'miu') {
       const supervised = await AttendanceSession.findOne({ ...filter, sourceType: 'miu', active: true, assignedSupervisorEmail: actor.email }).session(session).lean();
@@ -49,6 +52,27 @@ function createReverseAttendance(deps) {
     const assigned = ctx.source === 'club' ? await AttendanceAssignment.findOne({ ...filter, memberEmail: actor.email, status: 'accepted' }).session(session).lean() : await AttendanceSession.findOne({ ...filter, sourceType: 'miu', active: true, assignedMemberEmail: actor.email, assignedMemberAccepted: true }).session(session).lean();
     if (!assigned || !await bindAssignedDevice(assigned, ctx.source, actor.email, req, res)) fail(403, 'UNAUTHORIZED_SUPERVISOR', 'You are not assigned to scan attendance for this event on this device.');
     return { canVerify: false, canManageCapacity: false, ...(ctx.source === 'miu' ? { scanSessionId: String(assigned._id) } : {}) };
+  }
+  async function listManagedEvents(events, actor, req, res) {
+    const needsAssignment = events.filter(event => !manager(event, actor) && !supervisor(event, actor));
+    const [clubAssignments, miuAssignments] = await Promise.all([
+      needsAssignment.some(event => event.source === 'club')
+        ? AttendanceAssignment.find({ itemType: 'event', memberEmail: actor.email, status: 'accepted' }).select('clubId eventRequestId').lean() : [],
+      needsAssignment.some(event => event.source === 'miu')
+        ? AttendanceSession.find({ clubId: 0, itemType: 'event', sourceType: 'miu', active: true, $or: [
+          { assignedSupervisorEmail: actor.email }, { assignedMemberEmail: actor.email, assignedMemberAccepted: true }
+        ] }).select('eventRequestId').lean() : []
+    ]);
+    const clubKeys = new Set(clubAssignments.map(item => `${item.clubId}:${item.eventRequestId}`));
+    const miuKeys = new Set(miuAssignments.map(item => Number(item.eventRequestId)));
+    const items = [];
+    for (const event of events) {
+      const assigned = event.source === 'miu' ? miuKeys.has(event.eventRequestId) : clubKeys.has(`${event.clubId}:${event.eventRequestId}`);
+      if (!manager(event, actor) && !supervisor(event, actor) && !assigned) continue;
+      try { items.push({ ...event, ...await permission(event, actor, req, res) }); }
+      catch (error) { if (error.status !== 403) throw error; }
+    }
+    return items;
   }
   async function openWindow(ctx, session) {
     if (ctx.event.cancelled || ctx.event.status && !['published', 'approved'].includes(ctx.event.status)) fail(409, 'EVENT_CANCELLED', 'This event is cancelled or no longer published.');
@@ -158,6 +182,6 @@ function createReverseAttendance(deps) {
       return { savedToDatabase: true, capacity, registeredCount: count, full: capacity !== null && count >= capacity, message: capacity !== null && count > capacity ? 'Capacity saved below existing registrations. All existing registrations are preserved; new registration is closed.' : 'Event capacity and attendance schedule saved.' };
     });
   }
-  return { context, issue, scan, overview, configure, bindDevice, manager, permission, transaction };
+  return { context, issue, scan, overview, configure, bindDevice, manager, permission, listManagedEvents, transaction };
 }
 module.exports = { createReverseAttendance, createAttendanceCipher, PERIOD };

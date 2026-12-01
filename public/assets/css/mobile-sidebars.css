@@ -323,8 +323,6 @@
   body.has-bottom-bar.dashboard-drawer-open .bottom-bar { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
 }
 @media (max-width: 1024px) {
-  body.has-bottom-bar .mobile-dashboard-drawer.as-sheet { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: 6px !important; row-gap: 2px !important; }
-  body.has-bottom-bar .mobile-dashboard-drawer.as-sheet > :not(a):not(button.committee-sidebar-link):not(.president-sidebar-action) { grid-column: 1 / -1; }
   body.has-bottom-bar .mobile-dashboard-drawer.as-sheet > h2 { display: none !important; }
   body.has-bottom-bar .mobile-dashboard-drawer.as-sheet > :is(h3, .staff-sidebar-group, .president-sidebar-group-title) { width: auto !important; margin: 10px 0 2px !important; padding: 8px 6px 2px !important; border-top: 1px solid var(--border-color) !important; text-align: left !important; }
   body.has-bottom-bar .mobile-dashboard-drawer.as-sheet > :is(a, button) { width: auto !important; min-height: 44px !important; font-size: .86rem !important; }
@@ -438,6 +436,7 @@
   .bottom-bar-menu {
     position: fixed; z-index: 61; right: max(12px, calc(50vw - 155px)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px);
     display: flex; flex-direction: column; gap: 2px; width: min(230px, calc(100vw - 24px)); padding: 6px;
+    max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain;
     border: 1px solid var(--border-color, #e2e8f0); border-radius: 18px; background: var(--bg-panel, #fff);
     box-shadow: 0 18px 44px rgba(15, 23, 42, .2); transform-origin: bottom right; animation: bottomMenuIn .2s ease;
   }

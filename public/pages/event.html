@@ -4,7 +4,7 @@
       <link rel="manifest" href="/manifest.webmanifest">
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <script src="/assets/js/shared.js?v=20261201tapout1"></script>
+    <script src="/assets/js/shared.js?v=20261201eventmedia2"></script>
   <script src="/assets/js/site-loading.js?v=20261201perf1"></script>
     <script src="/assets/js/public-live-data.js?v=20261201dedupe1"></script>
     <title>Event - MIU Activities</title>
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="/assets/css/responsive.css?v=20261122backdrop1" />
     <link rel="stylesheet" href="/assets/css/dark.css?v=20261201rose1" />
     <link rel="stylesheet" href="/assets/css/features.css?v=20261123qrbtn1" />
-    <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261201rose1" />
+    <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261201eventmedia2" />
     <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
     <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
     <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -26,8 +26,8 @@
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
     <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261116closeunify2">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261120menu1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201rose1" />
-  <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261130clubref1">
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201menucircle1" />
+  <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261201eventmedia2">
 </head>
   <body class="dedicated-event-body">
     <div class="page-shell">
@@ -39,7 +39,9 @@
         </a>
         <p id="eventPageStatus" class="event-page-status" role="status">Loading event…</p>
         <article id="eventPageContent" class="event-page-content" hidden>
-          <img id="eventPageImage" class="event-page-image" alt="" />
+          <button id="eventPageImageTrigger" class="event-page-image-trigger" type="button" aria-label="Enlarge event image" aria-haspopup="dialog" hidden>
+            <img id="eventPageImage" class="event-page-image" alt="" />
+          </button>
           <div class="event-page-copy">
             <div class="portal-event-heading">
               <time id="eventPageDateTile" class="portal-date" hidden><span></span><strong></strong><span></span></time>
@@ -69,9 +71,9 @@
       </main>
     </div>
     <div id="site-footer"></div>
-    <script src="/assets/js/pages/event-detail.js?v=20261130portal1" defer></script>
+    <script src="/assets/js/pages/event-detail.js?v=20261201eventmedia2" defer></script>
     <script src="/assets/js/pages/event-completion.js?v=20261119per1" defer></script>
-    <script src="/assets/js/layout.js?v=20261201nobell1" defer></script>
+    <script src="/assets/js/layout.js?v=20261201eventbrand1" defer></script>
     <script src="/assets/js/theme.js?v=20261201darklogo2" defer></script>
   </body>
 </html>

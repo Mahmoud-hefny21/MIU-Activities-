@@ -23,7 +23,8 @@
   const image = (value, width) => (window.miuImage || String)(value, width);
 
   let eventItems = [];
-  const flatten = row => ({ ...row.item, clubId: row.club.id, clubName: row.club.name, clubImage: row.club.image,
+  const flatten = row => ({ ...row.item, clubId: row.club.id, clubName: row.item.organization?.name || row.club.name,
+    clubImage: row.item.organization?.image || row.club.image,
     eventIndex: row.index, university: row.university, universityContentId: row.university ? row.item.id : undefined });
 
   function formatDateForTimeline(dateStr) {
@@ -44,7 +45,16 @@
       ? `<span class="${className}" role="img" aria-label="${escapeHtml(formatDateForTimeline(event.date))}"><span>${date.toLocaleDateString('en-US', { month: 'short' })}</span><strong>${String(date.getDate()).padStart(2, '0')}</strong><span>${date.toLocaleDateString('en-US', { weekday: 'short' })}</span></span>`
       : `<span class="${className} is-tba"><span>TBA</span><strong>—</strong></span>`;
   };
-  const eventPhoto = event => (event.image && event.image !== event.clubImage ? event.image : '');
+  const organizerLogo = event => {
+    const logo = event.organization?.image || event.clubImage;
+    if (!window.isMiuEventLogo(logo)) return logo;
+    return event.university ? logo : '';
+  };
+  function eventImage(pictures, className) {
+    const [picture, fallback] = pictures;
+    if (!picture) return '';
+    return `<img class="${className}" src="${escapeHtml(picture.src)}"${fallback ? ` data-event-image-fallback="${escapeHtml(fallback.src)}"` : ''} alt="" loading="lazy" decoding="async" />`;
+  }
   const timeOf = event => event.time && (window.formatSiteTime?.(event.time) || event.time);
 
   // Upcoming = dated today or later, soonest first.
@@ -72,7 +82,7 @@
   // Upcoming Events: same card as "What's Happening at MIU?" on the home page.
   function upcomingCard({ event, index }, position) {
     const time = timeOf(event);
-    const logo = image(event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', 200);
+    const pictures = window.miuEventPictures(event, 200);
     const meta = [event.location, time].filter(Boolean).join(' · ');
     const membersOnly = event.registrationEnabled !== false && event.attendanceAudience === 'members';
     return `
@@ -87,7 +97,7 @@
           ${membersOnly ? `<span class="ev-pill is-members">${event.university ? 'MIU club members only' : 'Club members only'}</span>` : ''}
           <button type="button" class="ev-feat-cta" data-event-open="${index}" aria-haspopup="dialog">View Event <span aria-hidden="true">→</span></button>
         </div>
-        <img class="ev-feat-logo" src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async" />
+        ${pictures.length ? `<button type="button" class="ev-feat-logo ev-event-image-trigger" data-event-photo="${index}" aria-label="Enlarge event image" aria-haspopup="dialog">${eventImage(pictures, 'ev-event-picture')}</button>` : ''}
       </article>`;
   }
 
@@ -98,19 +108,18 @@
 
   // All Events: navy cover with the club logo, white details panel, View Details button.
   function allCard({ event, index }) {
-    const photo = eventPhoto(event);
     const time = timeOf(event);
     const date = parseDate(event.date);
-    const kind = event.university ? (/faculty/i.test(event.clubName || '') ? 'Faculty Event' : 'MIU Event') : 'Club Event';
+    const kind = event.university ? ((event.organization?.type === 'faculty' || event.publisherType === 'faculty') ? 'Faculty Event' : 'MIU Event') : 'Club Event';
     const dateText = date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Date to be announced';
-    const logo = image(event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', 200);
-    const cover = image(photo || event.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', 480);
+    const logo = image(organizerLogo(event), 200);
+    const pictures = window.miuEventPictures(event);
     const calendarIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
     return `
       <article class="ev-card" data-event-card="${index}">
         <div class="ev-card-cover">
-          <img class="ev-card-cover-bg" src="${escapeHtml(cover)}" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <img class="ev-card-cover-logo" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async" />
+          ${eventImage(pictures, 'ev-card-cover-bg')}
+          ${pictures.length ? `<button type="button" class="ev-card-cover-logo ev-event-image-trigger${pictures[0].isLogo ? '' : ' is-event-photo'}" data-event-photo="${index}" aria-label="Enlarge event image" aria-haspopup="dialog">${eventImage(pictures, 'ev-event-picture')}</button>` : ''}
           <span class="ev-card-type">${calendarIcon}${kind}</span>
           <button type="button" class="ev-card-save" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${savedEvents().includes(saveKey(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
         </div>
@@ -123,7 +132,7 @@
             ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : '<span class="ev-pill is-empty" aria-hidden="true">Attendance taken</span>'}
           </div>
           <div class="ev-card-footer">
-            <span class="ev-card-club"><img src="${escapeHtml(logo)}" alt="" loading="lazy" decoding="async" /><span><strong>${escapeHtml(event.clubName || 'Misr International University')}</strong><small>${kind}</small></span></span>
+            <span class="ev-card-club">${logo ? eventImage([{ src: logo, isLogo: true }], 'ev-card-organizer-logo') : ''}<span><strong>${escapeHtml(event.clubName || (event.university ? 'Misr International University' : 'Club'))}</strong><small>${kind}</small></span></span>
             <button type="button" class="ev-card-btn" data-event-open="${index}" aria-haspopup="dialog">View Details <span aria-hidden="true">→</span></button>
           </div>
         </div>
@@ -131,7 +140,23 @@
   }
 
   function bindOpeners(host, events) {
-    host.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove(), { once: true }));
+    host.querySelectorAll('img').forEach(img => img.addEventListener('error', () => {
+      const fallback = img.dataset.eventImageFallback;
+      const trigger = img.closest('[data-event-photo]');
+      if (!fallback) { (trigger || img).remove(); return; }
+      delete img.dataset.eventImageFallback;
+      if (trigger) {
+        trigger.classList.remove('is-event-photo');
+        trigger.dataset.showingFallback = 'true';
+      }
+      img.src = fallback;
+    }));
+    host.querySelectorAll('[data-event-photo]').forEach(button => button.addEventListener('click', click => {
+      click.stopPropagation();
+      const event = events[Number(button.dataset.eventPhoto)];
+      const pictures = window.miuEventPictures(event, 1400);
+      window.openMiuEventPhoto(pictures[button.dataset.showingFallback === 'true' ? 1 : 0], event.title);
+    }));
     host.querySelectorAll('[data-event-save]').forEach(button => button.addEventListener('click', (clickEvent) => {
       clickEvent.stopPropagation();
       const key = button.dataset.eventSave;

@@ -25,10 +25,10 @@
     return { ...defaultPublisher, ...item.organization };
   }
 
-  function publisherLine(publisher, label) {
-    const image = (window.miuImage || String)(publisher.image || defaultPublisher.image, 160);
+  function publisherLine(publisher, label, imageSource = publisher.image) {
+    const image = imageSource && window.miuImage(imageSource, 160);
     return `<header class="miu-hub-publisher">
-      <img src="${escapeHtml(image)}" alt="" width="36" height="36" loading="lazy" decoding="async">
+      ${image ? `<img src="${escapeHtml(image)}" alt="" width="36" height="36" loading="lazy" decoding="async">` : ''}
       <div><strong>${escapeHtml(publisher.name || defaultPublisher.name)}</strong><span>${escapeHtml(label)}</span></div>
     </header>`;
   }
@@ -53,7 +53,8 @@
   function renderEvent(item, publisher) {
     const date = eventDate(item.date);
     const time = item.time && (window.formatSiteTime?.(item.time) || item.time);
-    const media = mediaFor(item, publisher);
+    const picture = window.miuEventPictures({ ...item, university: true })[0];
+    const media = picture ? window.FeedMedia.render(picture.src, item.title, picture.isLogo ? 'miu-hub-media university-brand-image' : 'miu-hub-media') : '';
     const kind = publisher.type === 'faculty' ? 'Faculty Event' : 'MIU Event';
     const formattedDate = date
       ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
@@ -61,7 +62,7 @@
     const whenText = [formattedDate, time].filter(Boolean).join(' · ');
     const whereText = item.location || publisher.name || 'MIU Campus';
     return `<article class="miu-hub-card miu-hub-event" id="post-${escapeHtml(item.id)}">
-      <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
+      <div class="miu-hub-cover">
         ${media}
         <span class="miu-hub-type-pill is-event">${escapeHtml(kind)}</span>
         ${item.upcoming ? '<span class="miu-hub-upcoming">Upcoming</span>' : ''}

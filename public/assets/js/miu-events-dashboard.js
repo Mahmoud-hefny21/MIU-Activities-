@@ -34,6 +34,22 @@
   }
   // "Published as": MIU or one faculty; the preview shows the name and logo students will see.
   const MIU = { key: 'miu', name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
+  function showImagePreview(source) {
+    preview.hidden = !source;
+    if (source) preview.src = source;
+    else preview.removeAttribute('src');
+  }
+  function updateImageChoice() {
+    const choice = form.elements.imageChoice.value;
+    $('universityImageField').hidden = choice !== 'custom';
+    if (choice !== 'custom') {
+      imageInput.value = '';
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = '';
+    }
+    const existingPhoto = editing?.image && !window.isMiuEventLogo(editing.image) ? editing.image : '';
+    showImagePreview(choice === 'logo' ? MIU.image : choice === 'custom' ? previewUrl || existingPhoto : '');
+  }
   const publisherOf = key => faculties.find(faculty => faculty.key === key) || MIU;
   function showPublisher() {
     const publisher = publisherOf($('universityPublishedAs').value);
@@ -77,11 +93,11 @@
       // The publisher stays the same when editing, so links and identity do not change.
       $('universityPublishedAs').value = editing.organization?.type === 'faculty' ? editing.organization.key : 'miu';
       $('universityPublishedAs').disabled = true; showPublisher();
-      const customImage = editing.image && editing.image !== 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
-      form.elements.imageChoice.value = customImage ? 'custom' : 'logo';
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = '';
+      form.elements.imageChoice.value = !editing.image || window.isMiuEventLogo(editing.image) ? 'logo' : 'custom';
       imageInput.value = ''; uploadedFile = uploadedImage = null;
-      preview.src = editing.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
-      $('universityImageField').hidden = !customImage;
+      updateImageChoice();
       $('universityPostFormTitle').textContent = 'Edit university update';
       submit.textContent = 'Save changes'; cancelEdit.hidden = false;
       form.dataset.miuDirty = 'true'; updateFields(); showMessage(formMessage, '');
@@ -133,15 +149,14 @@
   $('refreshUniversityPostsBtn').addEventListener('click', loadPosts);
   $('refreshMiuRegistrationsBtn')?.addEventListener('click', loadRegistrations);
   document.addEventListener('dashboard:panel-change', event => { if (event.detail?.panelId === 'miuEventRegistrationsPanel') loadRegistrations(); });
-  document.querySelectorAll('input[name="imageChoice"]').forEach(radio => radio.addEventListener('change', () => {
-    const custom = form.elements.imageChoice.value === 'custom';
-    $('universityImageField').hidden = !custom;
-    if (!custom) { imageInput.value = ''; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; preview.src = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png'; }
-  }));
+  form.querySelectorAll('input[name="imageChoice"]').forEach(radio => radio.addEventListener('change', updateImageChoice));
   imageInput.addEventListener('change', () => {
     const file = imageInput.files?.[0]; if (!file) return;
     if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) { imageInput.value = ''; showMessage(formMessage, 'Choose a PNG, JPG, or WebP image up to 10 MB.', true); return; }
-    if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(file); preview.src = previewUrl; showMessage(formMessage, '');
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    showImagePreview(previewUrl);
+    showMessage(formMessage, '');
   });
   form.addEventListener('reset', () => {
     editing = null; publishKey = publishSignature = ''; uploadedFile = uploadedImage = null;
@@ -149,14 +164,14 @@
     setTimeout(showPublisher, 0); cancelEdit.hidden = true;
     $('universityPostFormTitle').textContent = 'New university update';
     form.dataset.miuDirty = 'false';
-    setTimeout(() => { updateFields(); $('universityImageField').hidden = true; preview.src = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png'; }, 0);
+    setTimeout(() => { updateFields(); updateImageChoice(); }, 0);
   });
   form.addEventListener('submit', async event => {
     event.preventDefault(); submit.disabled = true; showMessage(formMessage, editing ? 'Saving changes…' : 'Publishing…');
     try {
       const isEvent = $('universityPostType').value === 'event', registrationEnabled = isEvent && $('universityPostRegistration').value === 'true';
       const imageChoice = form.elements.imageChoice.value, file = imageInput.files?.[0];
-      if (imageChoice === 'custom' && !file && !editing?.image) throw new Error('Choose an image to upload, or select the MIU logo.');
+      if (imageChoice === 'custom' && !file && (!editing?.image || window.isMiuEventLogo(editing.image))) throw new Error('Choose an image to upload.');
       const payload = { type: $('universityPostType').value, interaction: $('universityInteraction').value, question: $('universityQuestion').value.trim(), options: $('universityOptions').value.split('\n').map(x => x.trim()).filter(Boolean), title: $('universityPostTitle').value.trim(), description: $('universityPostDescription').value.trim(), date: $('universityPostDate').value, time: $('universityPostTime').value, location: $('universityPostLocation').value.trim(), registrationEnabled, attendanceEnabled: isEvent && $('universityPostAttendance').value === 'true', attendanceAudience: $('universityPostAudience').value, imageChoice, publishedAs: $('universityPublishedAs').value };
       if (imageChoice === 'custom' && file) {
         if (typeof window.uploadImageToCloudinary !== 'function') throw new Error('Image upload is not available right now.');
@@ -168,12 +183,14 @@
       const body = JSON.stringify(payload);
       if (publishSignature !== body) { publishKey = crypto.randomUUID(); publishSignature = body; }
       await request(editing ? `/api/miu-events/content/${editing.id}` : '/api/miu-events/content', { method: editing ? 'PUT' : 'POST', headers: { 'Idempotency-Key': publishKey }, body });
-      form.reset(); updateFields(); $('universityImageField').hidden = true; preview.src = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png'; showMessage(formMessage, wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.');
+      form.reset();
+      showMessage(formMessage, wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.');
       window.miuLiveData?.invalidate(['universityContent']); await loadPosts();
     } catch (error) { showMessage(formMessage, error.message, true); }
     finally { submit.disabled = false; }
   });
   updateFields();
+  updateImageChoice();
   if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(loadPosts);
   else window.setTimeout(loadPosts, 0);
   window.siteStartup?.watch(loadPosts);
