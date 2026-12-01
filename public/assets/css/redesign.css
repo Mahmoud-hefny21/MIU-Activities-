@@ -5163,3 +5163,38 @@ html body .approval-checkpoint-history-heading { margin: 6px 0 0 !important; }
   :root[data-theme="dark"] body .bottom-bar-menu-item svg { background: rgba(255,255,255,.92) !important; color: #8e1b2c !important; }
 }
 @media (max-width: 760px) { html:root body #bottomBarMenu.bottom-bar-menu .bottom-bar-menu-head button.bottom-bar-menu-close { width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; border: 1px solid rgba(255,255,255,.3) !important; border-radius: 50% !important; background: rgba(255,255,255,.14) !important; color: #fff !important; box-shadow: none !important; } }
+/* 43. Staff dashboards (PR, Dean, English, Security, SSO, Supervisor, MIU Events, custom): overview tiles like the club dashboard */
+html body .committee-overview-stats { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 12px !important; }
+html body .committee-overview-stats .overview-stat-card {
+  position: relative; display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: start; gap: 4px 10px;
+  min-height: 0 !important; margin: 0 !important; padding: 14px 16px !important;
+  border: 1px solid #f1dcdc !important; border-top: 1px solid #f1dcdc !important; border-radius: 16px !important;
+  background: #fdf7f6 !important; box-shadow: none !important; color: var(--text-main); text-align: left; text-decoration: none; cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+html body .committee-overview-stats .overview-stat-card::before, html body .committee-overview-stats .overview-stat-card::after { display: none !important; }
+html body .committee-overview-stats .overview-stat-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -18px rgba(52,24,36,.5) !important; }
+html body .committee-overview-stats .overview-stat-card > span:first-child { grid-column: 1; grid-row: 1; font-size: .86rem !important; font-weight: 750 !important; color: var(--text-main) !important; }
+html body .committee-overview-stats .overview-stat-card > strong { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 1.7rem !important; font-weight: 850 !important; line-height: 1 !important; color: #671f31 !important; }
+html body .committee-overview-stats .overview-stat-card > small { grid-column: 1; grid-row: 2; font-size: .74rem !important; color: var(--text-muted) !important; }
+html body .committee-overview-stats .overview-stat-card.is-waiting { border-color: #f0d9a8 !important; background: #fdf6e7 !important; }
+html body .committee-overview-stats .overview-stat-card.is-waiting > strong { color: #8a5a12 !important; }
+html body .committee-overview-stats .overview-stat-card.is-zero { background: var(--bg-panel) !important; }
+html body .committee-overview-stats .overview-stat-card.is-zero > strong { color: #94a3b8 !important; }
+:root[data-theme="dark"] body .committee-overview-stats .overview-stat-card { border-color: rgba(255,255,255,.1) !important; background: rgba(255,255,255,.04) !important; }
+:root[data-theme="dark"] body .committee-overview-stats .overview-stat-card > strong { color: #ffd6dc !important; }
+:root[data-theme="dark"] body .committee-overview-stats .overview-stat-card.is-waiting { border-color: rgba(240,200,120,.35) !important; background: rgba(240,180,80,.1) !important; }
+:root[data-theme="dark"] body .committee-overview-stats .overview-stat-card.is-waiting > strong { color: #f5c97a !important; }
+@media (max-width: 640px) {
+  html body .committee-overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  html body .committee-overview-stats .overview-stat-card { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto auto auto; gap: 2px !important; padding: 12px !important; }
+  html body .committee-overview-stats .overview-stat-card > strong { grid-column: 1; grid-row: 1; font-size: 1.5rem !important; margin-bottom: 4px; }
+  html body .committee-overview-stats .overview-stat-card > span:first-child { grid-row: 2; font-size: .8rem !important; line-height: 1.25; }
+  html body .committee-overview-stats .overview-stat-card > small { grid-row: 3; font-size: .7rem !important; line-height: 1.3; }
+  html body.has-bottom-bar .committee-card .top-actions a[href="/"], html body.has-bottom-bar .committee-card .top-actions .home-btn { display: none !important; }
+}
+@media (max-width: 640px) {
+  html body .committee-overview-stats.committee-overview-stats, html body .committee-overview-stats:is(.overview-grid-2, .overview-grid-3, .overview-grid-4) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  html body.has-bottom-bar .top-actions > a.secondary-btn[href^="/?explore"], html body.has-bottom-bar .top-actions > a.secondary-btn[href="/"] { display: none !important; }
+}
+@media (max-width: 640px) { html body .committee-overview-stats .overview-stat-card > strong { justify-self: start !important; text-align: left !important; } }
