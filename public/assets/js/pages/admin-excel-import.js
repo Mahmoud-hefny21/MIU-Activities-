@@ -50,7 +50,9 @@
     const normalize = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
     const knownAliases = new Map([['miu theatre','theater'],['tuners','tunners'],['ieee miu sb','ieee'],['miu-munal','mun']]);
     const importKey = name => knownAliases.get(normalize(name)) || normalize(name);
-    const findExisting = (clubs, name) => clubs.get(normalize(name)) || clubs.get(importKey(name)) || null;
+    // Spelling variants of an existing club update it instead of creating a duplicate (club-names.js).
+    const findExisting = (clubs, name) => clubs.get(normalize(name)) || clubs.get(importKey(name)) || window.MiuClubNames?.findClub([...new Set(clubs.values())], name) || null;
+    const isSummaryRow = name => window.MiuClubNames ? window.MiuClubNames.isSummaryRow(name) : /^(grand\s+)?totals?$/i.test(String(name || '').trim());
     const validEmail = value => /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i.test(String(value || '').trim());
     const imageFile = (workbook, id, club) => {
       const image = workbook.getImage(id), ext = String(image?.extension || '').toLowerCase();
@@ -66,21 +68,77 @@
     const fixEmail = value => String(value || '').replace(/^mailto:/i, '').replace(/\s+/g, '').toLowerCase()
       .replace(/@(miu\s*egypt|miuegpyt|miuegyp|miuegy|miuegytp|muiegypt|miuegpt|miuegyptt)(\.edu)?(\.eg|\.com|\.eg\.com)?$/, '@miuegypt.edu.eg')
       .replace(/@miuegypt(\.edu)?(\.com)?$/, '@miuegypt.edu.eg');
+    // The header can be below a title row: the first of the top 10 rows with a "Club Name" (or plain "Club") column.
+    const isClubHeader = label => /club name/.test(label) || label === 'club';
+    const hasClubHeader = (sheet, r) => { let hit = false; sheet.getRow(r).eachCell(cell => { if (isClubHeader(normalize(cellText(cell.value)))) hit = true; }); return hit; };
+    const findHeaderRow = sheet => {
+      for (let r = 1; r <= Math.min(10, sheet.rowCount); r++) {
+        // A group row ("CLUB | PRESIDENT | …") can also say "Club": the field row right below it is the header.
+        if (hasClubHeader(sheet, r)) return r < sheet.rowCount && hasClubHeader(sheet, r + 1) ? r + 1 : r;
+      }
+      return 0;
+    };
+    // Two-row headers: a group row (PRESIDENT, VICE PRESIDENT…) above the field row (Name, Email…) becomes
+    // "president email", "vice president email". Merged group cells carry across the columns they cover.
+    const headerLabels = (sheet, headerRow) => {
+      const labels = new Map(); let group = '';
+      // A group row has at least two different labels; a single merged title above the header is not one.
+      const above = headerRow > 1 ? sheet.getRow(headerRow - 1) : null;
+      const aboveValues = new Set(); if (above) for (let col = 1; col <= sheet.columnCount; col++) { const value = normalize(cellText(above.getCell(col).value)); if (value) aboveValues.add(value); }
+      const groupRow = aboveValues.size >= 2 ? above : null;
+      for (let col = 1; col <= sheet.columnCount; col++) {
+        const field = normalize(cellText(sheet.getRow(headerRow).getCell(col).value));
+        const above = groupRow ? normalize(cellText(groupRow.getCell(col).value)) : '';
+        if (above) group = above;
+        if (!field) continue;
+        const person = /president|vice|supervisor/.test(group) && !field.includes(group);
+        labels.set(col, isClubHeader(field) ? 'club name' : person ? `${group} ${field}` : field);
+      }
+      return labels;
+    };
+    // A workbook can split each club across sheets (e.g. "Leaders" and "Club Profiles"): join them by club name
+    // into one review sheet. The first sheet's columns come first; a later sheet only fills columns it adds.
+    const mergeClubSheets = (workbook, sheets) => {
+      const merged = workbook.addWorksheet('Clubs (merged for review)');
+      const columns = new Map(), rows = new Map();
+      for (const sheet of sheets) {
+        const headerRow = findHeaderRow(sheet);
+        const labels = headerLabels(sheet, headerRow);
+        const nameCol = [...labels].find(([, label]) => label === 'club name')?.[0];
+        for (const label of labels.values()) if (!columns.has(label)) columns.set(label, columns.size + 1);
+        for (let r = headerRow + 1; r <= sheet.rowCount; r++) {
+          const name = cellText(sheet.getRow(r).getCell(nameCol).value).trim();
+          if (!name || isSummaryRow(name)) continue;
+          const key = importKey(name);
+          if (!rows.has(key)) rows.set(key, new Map());
+          const values = rows.get(key);
+          for (const [col, label] of labels) {
+            const value = sheet.getRow(r).getCell(col).value;
+            if (!values.has(label) && value != null && cellText(value).trim() !== '') values.set(label, value);
+          }
+        }
+      }
+      const header = merged.getRow(1);
+      for (const [label, index] of columns) header.getCell(index).value = label;
+      let r = 2;
+      for (const values of rows.values()) { const row = merged.getRow(r++); for (const [label, value] of values) row.getCell(columns.get(label)).value = value; }
+      return merged;
+    };
     async function review(workbook, sheet) {
-      const headers = new Map();
-      // The header can be below a title row: use the first of the top 10 rows that has a "Club Name" column.
-      let headerRow = 1;
-      for (let r = 1; r <= Math.min(10, sheet.rowCount); r++) { let hit = false; sheet.getRow(r).eachCell(cell => { if (/club name/.test(normalize(cellText(cell.value)))) hit = true; }); if (hit) { headerRow = r; break; } }
-      sheet.getRow(headerRow).eachCell((cell, index) => headers.set(normalize(cellText(cell.value)), index));
+      const headerRow = findHeaderRow(sheet) || 1;
+      const headers = new Map([...headerLabels(sheet, headerRow)].map(([index, label]) => [label, index]));
       // Columns are matched loosely (case, extra words like "E.g (2ND)" or "/ WhatsApp"), so small header changes still work.
       const entries = [...headers.entries()];
       const used = new Set();
       const find = (test) => { const hit = entries.find(([label, index]) => !used.has(index) && test(label)); if (hit) used.add(hit[1]); return hit?.[1]; };
-      const vp = label => /vice/.test(label);
+      const second = label => /second|2nd/.test(label) && /vice/.test(label);
+      const vp = label => /vice/.test(label) && !second(label);
       const pres = label => /president/.test(label) && !vp(label);
       const sup = label => /supervisor/.test(label);
       const col = {};
       // Most specific columns first, so "President MIU Email" is never taken by a general match.
+      col.secondViceEmail = find(l => second(l) && /e-?mail/.test(l)); col.secondViceId = find(l => second(l) && /\bid\b/.test(l)); col.secondVicePhone = find(l => second(l) && /phone|whats/.test(l));
+      col.secondViceFacultyYear = find(l => second(l) && /faculty|year/.test(l)); col.secondViceName = find(l => second(l) && /name/.test(l));
       col.viceEmail = find(l => vp(l) && /e-?mail/.test(l)); col.viceId = find(l => vp(l) && /\bid\b/.test(l)); col.vicePhone = find(l => vp(l) && /phone|whats/.test(l));
       col.viceFacultyYear = find(l => vp(l) && /faculty|year/.test(l)); col.viceName = find(l => vp(l) && /name/.test(l));
       col.presidentEmail = find(l => pres(l) && /e-?mail/.test(l)); col.presidentId = find(l => pres(l) && /\bid\b/.test(l)); col.presidentPhone = find(l => pres(l) && /phone|whats/.test(l));
@@ -108,8 +166,10 @@
       const rows = [], logRows = [], errors = [], names = new Set(), assigned = new Map();
       for (let rowNumber = headerRow + 1; rowNumber <= sheet.rowCount; rowNumber += 1) {
         const row = sheet.getRow(rowNumber), get = key => col[key] ? cellText(row.getCell(col[key]).value).trim() : '';
+        const getLinks = key => { if (!col[key]) return ''; const value = row.getCell(col[key]).value; return [cellText(value), value?.hyperlink].filter(Boolean).join(' ').trim(); };
         const name = get('name');
         if (!name && !get('description')) { logRows.push({ rowNumber, name: '', logState: 'skipped', logReason: 'Skipped: club name and description are both blank.' }); continue; }
+        if (isSummaryRow(name)) { logRows.push({ rowNumber, name, logState: 'skipped', logReason: 'Skipped: a totals row, not a club.' }); continue; }
         const item = {
           rowNumber, name, key:normalize(name), category:get('category'), committee:get('committee'), tagline:get('tagline'), requirements:get('requirements'), description:get('description'),
           presidentName:get('presidentName'), presidentEmail:fixEmail(get('presidentEmail')),
@@ -118,10 +178,13 @@
           vicePresidentUniversityId:get('viceId'), vicePresidentPhone:get('vicePhone'), vicePresidentFacultyYear:get('viceFacultyYear'),
           supervisorName:get('supervisorName'), supervisorEmail:fixEmail(get('supervisorEmail')),
           logoLink:(() => { const value = col.logoLink ? row.getCell(col.logoLink).value : null; return String(value?.hyperlink || cellText(value) || '').trim(); })(),
-          mission:get('mission'), vision:get('vision'), facultyAdvisor:get('facultyAdvisor'), clubNumber:get('clubNumber'), socialLinks:get('socialLinks'),
+          mission:get('mission'), vision:get('vision'), facultyAdvisor:get('facultyAdvisor'), clubNumber:get('clubNumber'), socialLinks:getLinks('socialLinks'),
+          secondVicePresidentName:get('secondViceName'), secondVicePresidentEmail:fixEmail(get('secondViceEmail')), secondVicePresidentUniversityId:get('secondViceId'), secondVicePresidentPhone:get('secondVicePhone'), secondVicePresidentFacultyYear:get('secondViceFacultyYear'),
           imageFile:imagesByRow.get(rowNumber) || null, imageCount:imageCounts.get(rowNumber) || 0,
           existing:findExisting(websiteClubs,name), errors:[], newClub:null
         };
+        // A spelling variant ("El Warsha" for "Elwarshä") updates that club but keeps the website's name.
+        if (item.existing && !websiteClubs.get(normalize(name)) && !websiteClubs.get(importKey(name))) { item.workbookName = item.name; item.name = item.existing.name; item.key = normalize(item.name); }
         item.identityKey = item.existing ? `club:${item.existing.id}` : `name:${importKey(item.name)}`;
         const fail = message => item.errors.push(message);
         if (!item.name) fail('club name is missing');
@@ -155,7 +218,7 @@
       if (!rows.length) throw new Error('No club rows were found below the header.');
       if (rows.length > 2000) throw new Error('The maximum is 2,000 club rows per workbook.');
       const newRows = rows.filter(item => !item.existing);
-      const previewRows = rows.slice(0,20).map(item => `<tr><td>${escape(item.rowNumber)}</td><td>${escape(item.name)}</td><td>${item.existing ? `Update ${escape(item.existing.name)}${normalize(item.existing.name)!==normalize(item.name)?` · use workbook name “${escape(item.name)}”`:''}` : 'Create new'}</td><td>${escape(item.presidentEmail || 'Not assigned')}</td><td>${escape(item.vicePresidentEmail || 'Not assigned')}</td><td>${escape(item.supervisorEmail || 'Not assigned')}</td><td>${item.imageFile ? 'New logo' : item.logoLink ? 'Drive link' : item.existing ? 'Keep current' : 'Missing'}</td></tr>`).join('');
+      const previewRows = rows.slice(0,20).map(item => `<tr><td>${escape(item.rowNumber)}</td><td>${escape(item.name)}</td><td>${item.existing ? `Update ${escape(item.existing.name)}${item.workbookName?` · matched “${escape(item.workbookName)}”, name kept`:''}${normalize(item.existing.name)!==normalize(item.name)?` · use workbook name “${escape(item.name)}”`:''}` : 'Create new'}</td><td>${escape(item.presidentEmail || 'Not assigned')}</td><td>${escape(item.vicePresidentEmail || 'Not assigned')}</td><td>${escape(item.supervisorEmail || 'Not assigned')}</td><td>${item.imageFile ? 'New logo' : item.logoLink ? 'Drive link' : item.existing ? 'Keep current' : 'Missing'}</td></tr>`).join('');
       const roleAssignments = rows.reduce((count, item) => count + Boolean(item.presidentEmail) + Boolean(item.vicePresidentEmail) + Boolean(item.supervisorEmail), 0);
       preview.innerHTML = `<div class="v2-excel-review-summary"><strong>${rows.length.toLocaleString()} rows checked</strong><span>${rows.length-newRows.length} existing · ${newRows.length} new clubs</span><span>${rows.filter(item=>item.imageFile||item.logoLink).length} logos</span><span>${roleAssignments} optional role assignments</span><span class="${errors.length?'is-error':''}">${errors.length} errors</span></div><p class="v2-panel-note">Empty optional cells use defaults; empty officer emails keep current roles.</p><div class="v2-excel-table-wrap"><table class="v2-excel-table"><thead><tr><th>Row</th><th>Club</th><th>Action</th><th>President</th><th>Vice President</th><th>Supervisor</th><th>Logo</th></tr></thead><tbody>${previewRows}</tbody></table></div>${rows.length>20?`<p class="v2-panel-note">Showing 20 of ${rows.length.toLocaleString()}; all rows were validated.</p>`:''}${errors.length?`<details class="v2-excel-errors"><summary>Validation details</summary><ul>${errors.slice(0,100).map(error=>`<li>${escape(error)}</li>`).join('')}</ul>${errors.length>100?`<p>And ${errors.length-100} more errors.</p>`:''}</details>`:''}<div id="excelNewClubFields"></div><p id="excelImportProgress" class="v2-panel-note" role="status"></p><button id="excelImportConfirm" class="v2-action" type="button" ${errors.length?'disabled':''}>${errors.length?'Fix errors before importing':'Review and import clubs'}</button>`;
       const fieldHost = preview.querySelector('#excelNewClubFields');
@@ -205,7 +268,7 @@
               const uploadFailure=uploads.find(result=>result.status==='rejected');if(uploadFailure)throw uploadFailure.reason;
               submitted=true;
               for (const item of batch) { item.logState='saving'; item.logReason='Saving club details and supplied role assignments.'; } renderLog();
-               const result=await request('/api/admin/clubs/import',{method:'POST',body:JSON.stringify({importId,records:batch.map(({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks})=>({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks}))})});
+               const result=await request('/api/admin/clubs/import',{method:'POST',body:JSON.stringify({importId,records:batch.map(({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks,secondVicePresidentName,secondVicePresidentEmail,secondVicePresidentUniversityId,secondVicePresidentPhone,secondVicePresidentFacultyYear})=>({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks,secondVicePresidentName,secondVicePresidentEmail,secondVicePresidentUniversityId,secondVicePresidentPhone,secondVicePresidentFacultyYear}))})});
                const expectedRoles=batch.reduce((count,item)=>count+Boolean(item.presidentEmail)+Boolean(item.vicePresidentEmail)+Boolean(item.supervisorEmail),0);
                if(result.imported!==batch.length||!Number.isSafeInteger(result.created)||!Number.isSafeInteger(result.updated)||result.created+result.updated!==batch.length||result.rolesAssigned!==expectedRoles||result.importId!==importId||result.undoAvailable!==true){const error=new Error('The server response did not confirm every club, supplied role assignment and undo point.');error.commitUncertain=true;throw error;}
               if (!Array.isArray(result.rowResults) || result.rowResults.length !== batch.length || batch.some(item => result.rowResults.filter(row => row.rowNumber === item.rowNumber && row.name === item.name && ['inserted','updated'].includes(row.status)).length !== 1)) { const error = new Error('The server did not confirm an individual result for every Excel row.'); error.commitUncertain = true; throw error; }
@@ -238,7 +301,7 @@
       if(!/\.xlsx$/i.test(file.name)){status.textContent='Choose an .xlsx workbook.';return;}
       if(file.size>50*1024*1024){status.textContent='Choose a workbook up to 50 MB.';return;}
       input.disabled=true;status.textContent='Reading and validating every row locally…';
-      try{const ExcelJS=await loadExcel();const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await file.arrayBuffer());const sheets=workbook.worksheets.filter(sheet=>sheet.getRow(1).cellCount>0);if(sheets.length!==1)throw new Error('Use a workbook with exactly one data worksheet.');await review(workbook,sheets[0]);}
+      try{const ExcelJS=await loadExcel();const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await file.arrayBuffer());const sheets=workbook.worksheets.filter(sheet=>sheet.rowCount>0&&findHeaderRow(sheet));if(!sheets.length)throw new Error('No club sheet was found. One sheet needs a "Club Name" (or "Club") column in its top 10 rows.');await review(workbook,sheets.length===1?sheets[0]:mergeClubSheets(workbook,sheets));}
       catch(error){status.textContent=error.message||'Could not read this .xlsx workbook.';}
       finally{input.disabled=false;}
     });

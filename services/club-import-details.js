@@ -1,7 +1,8 @@
 // Club Excel import: the extra club information beyond name/description/logo.
-// Stored for internal use only (admin and roles); none of it is shown on the public club card.
-// profile  = mission, vision, faculty advisor, club number, social links, officer names.
-// officers = President / Vice President MIU ID, email, phone, faculty & year; supervisor name and email.
+// Stored for admin and roles; officer contact details are never public.
+// profile  = mission, vision, faculty advisor, club number, social links, officer names. Only the social links
+//            are shown on the public club page.
+// officers = President / Vice President / second Vice President MIU ID, email, phone, faculty & year; supervisor.
 // Blank cells never erase saved values, so re-uploading a partial sheet only updates what it contains.
 const { displayMiuId } = require('../public/assets/js/student-fields');
 const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -29,10 +30,13 @@ function importDetails(row) {
       facultyAdvisor: clean(row.facultyAdvisor, 120), clubNumber: clean(row.clubNumber, 40),
       socialLinks: socialLinks(row.socialLinks),
       presidentName: clean(row.presidentName, 120), vicePresidentName: clean(row.vicePresidentName, 120),
+      secondVicePresidentName: clean(row.secondVicePresidentName, 120),
       supervisorName: clean(row.supervisorName, 120)
     },
     officers: {
       president: person(row, 'president'), vicePresident: person(row, 'vicePresident'),
+      // Some clubs have a second vice president: kept with the other officer details (internal, no dashboard role).
+      secondVicePresident: person(row, 'secondVicePresident'),
       supervisor: { name: clean(row.supervisorName, 120), email: clean(row.supervisorEmail, 254).toLowerCase() }
     }
   };

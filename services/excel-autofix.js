@@ -143,6 +143,8 @@ function autofixMembers(grid, { clubNames = [], aliases = new Map() } = {}) {
     if (!out.universityId) { const fromEmail = miuIdFromEmail(out.email); if (fromEmail) { out.universityId = fromEmail; note(rowNumber, 'universityId', '', out.universityId, 'Filled from the MIU email'); } }
     seen.set(key, out); rows.push(out);
   }
+  // One name per committee in each club, so member badges match (see committee-names).
+  changes.push(...require('./committee-names').normalizeCommittees(rows, { committee: FIELDS.committee.label, boardPosition: FIELDS.boardPosition.label }));
   const found = Object.values(map);
   return { headerRow: header.index + 1, columns: Object.fromEntries(Object.entries(map).map(([col, field]) => [field, Number(col)])),
     missing: ['name', 'email', 'clubName'].filter(f => !found.includes(f)).map(f => FIELDS[f].label), rows, changes };

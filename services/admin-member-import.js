@@ -4,10 +4,11 @@
 // Each row is added to that club's roster, or updates the roster entry with the same email. Nothing is deleted.
 const crypto = require('node:crypto');
 const { normalizeMiuId, miuIdFromEmail } = require('../public/assets/js/student-fields');
+const { findClub } = require('../public/assets/js/club-names');
 
 const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
 const normalizeName = value => clean(value, 200).toLocaleLowerCase('en-US');
-const KNOWN_ALIASES = new Map([['miu theatre', 'theater'], ['tuners', 'tunners'], ['ieee miu sb', 'ieee'], ['miu-munal', 'mun']]);
+const KNOWN_ALIASES = new Map([['miu theatre', 'theater'], ['tuners', 'tunners'], ['ieee miu sb', 'ieee'], ['miu-munal', 'mun'], ['sketching', 'sketch hub']]);
 const aliasKey = name => KNOWN_ALIASES.get(normalizeName(name)) || normalizeName(name);
 const SENIOR = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|treasurer|founder|senior)\b/i;
 
@@ -72,7 +73,7 @@ function registerAdminMemberImport(app, { Club, requireLiveDatabase, isSameOrigi
       const plan = new Map(); // clubId -> { club, entries: Map(email -> entry) }
       const report = [];
       for (const { rowNumber, member, problems } of checked) {
-        const club = byName.get(normalizeName(member.clubName)) || byName.get(aliasKey(member.clubName));
+        const club = byName.get(normalizeName(member.clubName)) || byName.get(aliasKey(member.clubName)) || findClub(clubs, member.clubName);
         if (!problems.length && !club) problems.push(`No club named "${member.clubName}"`);
         const key = club ? `${club.id}:${member.email}` : '';
         if (!problems.length && seen.has(key)) problems.push('Same email listed twice for this club in the sheet');

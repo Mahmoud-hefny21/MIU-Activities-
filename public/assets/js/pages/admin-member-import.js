@@ -20,20 +20,41 @@
     return String(value);
   };
 
-  // Sends the raw sheet; the server finds the header, recognises the columns and fixes mistakes (see excel-autofix).
+  // Reads every members sheet in the workbook (one sheet per club is common) into one grid with a single header,
+  // skipping summary sheets and blank rows. origins[i] says where grid row i+1 came from, for the preview.
+  // The server then recognises the columns and fixes mistakes (see excel-autofix).
+  const normalizeHeader = value => String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
   async function readGrid(file) {
     const ExcelJS = await loadExcel();
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await file.arrayBuffer());
-    const sheet = [...workbook.worksheets].sort((a, b) => b.actualRowCount - a.actualRowCount)[0];
-    if (!sheet || sheet.actualRowCount < 2) throw new Error('The workbook has no rows to import.');
-    const grid = [];
-    sheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {
-      const cells = [];
-      for (let col = 1; col <= sheet.columnCount; col++) cells.push(text(row.getCell(col)));
-      grid[rowNumber - 1] = cells;
-    });
-    return Array.from(grid, row => row || []);
+    const header = [], rows = [], origins = [null];
+    for (const sheet of workbook.worksheets) {
+      // A members sheet has a name column and an email column in one of its top 10 rows.
+      let headerRow = 0, labels = [];
+      for (let r = 1; r <= Math.min(10, sheet.rowCount) && !headerRow; r++) {
+        const cells = []; for (let col = 1; col <= sheet.columnCount; col++) cells.push(normalizeHeader(text(sheet.getRow(r).getCell(col))));
+        if (cells.some(cell => /full\s*name|^name$/.test(cell)) && cells.some(cell => /e-?mail/.test(cell))) { headerRow = r; labels = cells; }
+      }
+      if (!headerRow) continue;
+      // Columns are matched to the first sheet's header by their text, so a sheet with a different column order still lines up.
+      const target = labels.map(label => {
+        if (!label) return -1;
+        let index = header.indexOf(label);
+        if (index < 0) { header.push(label); index = header.length - 1; }
+        return index;
+      });
+      for (let r = headerRow + 1; r <= sheet.rowCount; r++) {
+        const row = sheet.getRow(r), cells = [];
+        target.forEach((index, col) => { if (index >= 0) cells[index] = text(row.getCell(col + 1)).trim(); });
+        if (!cells.some(Boolean)) continue;
+        rows.push(cells); origins.push(`${sheet.name}, row ${r}`);
+      }
+    }
+    if (!rows.length) throw new Error('No members sheet was found. Each sheet needs a header row with Full Name and MIU Email Address.');
+    if (rows.length > 3000) throw new Error(`The workbook has ${rows.length.toLocaleString()} member rows. Upload up to 3,000 at a time (split the workbook into two files).`);
+    const grid = [header, ...rows.map(cells => Array.from({ length: header.length }, (_, i) => cells[i] || ''))];
+    return { grid, origins };
   }
   async function downloadCleaned(rows, changes) {
     const ExcelJS = await loadExcel();
@@ -56,35 +77,37 @@
   window.mountAdminMemberImport = ({ request, escape, invalidate, refresh }) => {
     const $ = id => document.getElementById(id);
     $('toolContent').innerHTML = `<section class="v2-excel-review">
-      <p class="v2-panel-note">Upload the club members sheet with these columns: <b>Full Name, Phone Number, MIU ID, MIU Email Address, Faculty, Club Name, Role / Position in the club, Board Position, Member Committee</b>. Full Name, MIU Email Address and Club Name are required. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Each row is added to its club, or updates the member with the same email in that club. Nothing is deleted, and nothing is saved until you confirm.</p>
+      <p class="v2-panel-note">Upload the members workbook: one sheet for all clubs, or one sheet per club (summary sheets are skipped). Columns: <b>Full Name, Phone Number, MIU ID, MIU Email Address, Faculty, Club Name, Role / Position in the club, Board Position, Member Committee</b>. Full Name, MIU Email Address and Club Name are required. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Each row is added to its club, or updates the member with the same email in that club. Nothing is deleted, and nothing is saved until you confirm.</p>
       <label class="v2-form">Members workbook (.xlsx)<input id="memberImportFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <p id="memberImportStatus" class="v2-panel-note" role="status" aria-live="polite"></p>
       <div id="memberImportActions" hidden><button id="memberImportConfirm" type="button" class="v2-action">Import members</button></div>
       <div id="memberImportPreview"></div></section>`;
     $('memberImportFile').closest('label').before(window.MiuImportTemplates?.button('members') || '');
     const input = $('memberImportFile'), status = $('memberImportStatus'), preview = $('memberImportPreview'), actions = $('memberImportActions'), confirm = $('memberImportConfirm');
-    let grid = [], cleaned = null;
+    let grid = [], origins = [], cleaned = null;
+    // Where a grid row came from (sheet and row), shown in the preview; falls back to the grid row number.
+    const where = rowNumber => origins[rowNumber - 1] || String(rowNumber);
     const render = (result) => {
       const badge = s => s === 'error' ? 'Error' : s === 'updated' ? 'Update' : 'Add';
       const fixes = result.fixes?.changes || [];
       if (result.cleanedRows) cleaned = { rows: result.cleanedRows, changes: fixes };
-      const fixTable = fixes.length ? `<details class="v2-autofix" open><summary><b>${fixes.length}</b> automatic fix${fixes.length === 1 ? '' : 'es'} (header found in row ${result.fixes.headerRow}) — only mistakes and formatting were changed</summary>
-        <div class="v2-table-wrap"><table class="v2-table"><thead><tr><th>Row</th><th>Column</th><th>Before</th><th>After</th><th>Why</th></tr></thead><tbody>
-        ${fixes.map(f => `<tr><td>${f.rowNumber}</td><td>${escape(f.column)}</td><td>${escape(f.before || '(empty)')}</td><td><b>${escape(f.after)}</b></td><td>${escape(f.why)}</td></tr>`).join('')}</tbody></table></div>
+      const fixTable = fixes.length ? `<details class="v2-autofix" open><summary><b>${fixes.length}</b> automatic fix${fixes.length === 1 ? '' : 'es'} — only mistakes and formatting were changed</summary>
+        <div class="v2-table-wrap"><table class="v2-table"><thead><tr><th>Sheet / row</th><th>Column</th><th>Before</th><th>After</th><th>Why</th></tr></thead><tbody>
+        ${fixes.map(f => `<tr><td>${escape(where(f.rowNumber))}</td><td>${escape(f.column)}</td><td>${escape(f.before || '(empty)')}</td><td><b>${escape(f.after)}</b></td><td>${escape(f.why)}</td></tr>`).join('')}</tbody></table></div>
         <button type="button" class="v2-action secondary" id="memberImportDownload">Download the cleaned sheet</button></details>` : (result.fixes ? '<p class="v2-panel-note">The sheet was already clean: no fixes needed.</p>' : '');
       preview.innerHTML = fixTable + `<p class="v2-panel-note"><b>${result.added}</b> to add · <b>${result.updated}</b> to update · <b>${result.errors}</b> with errors</p>
-        <div class="v2-table-wrap"><table class="v2-table"><thead><tr><th>Row</th><th>Result</th><th>Name</th><th>Email</th><th>Club</th><th>Details</th></tr></thead><tbody>
-        ${result.rows.map(r => `<tr class="member-import-${escape(r.status)}"><td>${r.rowNumber}</td><td>${badge(r.status)}</td><td>${escape(r.name)}</td><td>${escape(r.email)}</td><td>${escape(r.club)}</td><td>${escape(r.message)}</td></tr>`).join('')}
+        <div class="v2-table-wrap"><table class="v2-table"><thead><tr><th>Sheet / row</th><th>Result</th><th>Name</th><th>Email</th><th>Club</th><th>Details</th></tr></thead><tbody>
+        ${result.rows.map(r => `<tr class="member-import-${escape(r.status)}"><td>${escape(where(r.rowNumber))}</td><td>${badge(r.status)}</td><td>${escape(r.name)}</td><td>${escape(r.email)}</td><td>${escape(r.club)}</td><td>${escape(r.message)}</td></tr>`).join('')}
         </tbody></table></div>`;
       $('memberImportDownload')?.addEventListener('click', () => cleaned && downloadCleaned(cleaned.rows, cleaned.changes));
     };
     input.addEventListener('change', async () => {
-      actions.hidden = true; preview.replaceChildren(); grid = []; cleaned = null;
+      actions.hidden = true; preview.replaceChildren(); grid = []; origins = []; cleaned = null;
       const file = input.files?.[0]; if (!file) return;
       if (file.size > 20 * 1024 * 1024) { status.textContent = 'The workbook is larger than 20 MB.'; return; }
       status.textContent = 'Reading the workbook…';
       try {
-        grid = await readGrid(file);
+        ({ grid, origins } = await readGrid(file));
         status.textContent = 'Checking and fixing the sheet…';
         const result = await request('/api/admin/members/import', { method: 'POST', body: JSON.stringify({ grid, dryRun: true }) });
         render(result);
