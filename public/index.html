@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="/assets/css/redesign.css?v=20261201menucircle1" />
   <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261201eventbrand1">
   <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261130att2">
-  <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261201owner1">
+  <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261201head2">
   <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261201c">
 </head>
   <body class="home-page">
@@ -418,6 +418,8 @@
                   <div id="clubDashboardRoleLabel" class="committee-label">CLUB APPLICATIONS</div>
                   <h2 id="clubDashboardName">Club dashboard</h2>
                   <p class="club-dashboard-subtitle">Manage your club, members, events, and requests.</p>
+                  <p class="head-hero-title" hidden>Interview <span>Dashboard</span></p>
+                  <p class="head-hero-subtitle" hidden>Track progress, manage interviews, and build our team.</p>
                 </div>
               </div>
               <div class="top-actions">
@@ -694,10 +696,35 @@
               </section>
             </div>
 
+            <!-- Committee head: interview dashboard (same template for every committee; content from its applications). -->
+            <section id="headInterviewOverview" class="head-interview-overview" aria-label="Interview overview" hidden>
+              <section class="head-card head-recruitment" aria-labelledby="headRecruitmentTitle">
+                <header class="head-card-heading"><h3 id="headRecruitmentTitle">Recruitment Overview</h3><span class="head-cycle-pill">This cycle</span></header>
+                <div class="head-recruitment-stats">
+                  <div class="is-total"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/></svg><strong id="headStatTotal">0</strong><span>Total Applicants</span></div>
+                  <div class="is-accepted"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><strong id="headStatAccepted">0</strong><span>Accepted</span></div>
+                  <div class="is-interviewed"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg><strong id="headStatInterviewed">0</strong><span>Interviewed</span></div>
+                  <div class="is-pending"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong id="headStatPending">0</strong><span>Pending Review</span></div>
+                </div>
+                <div class="head-completion">
+                  <div class="head-completion-label"><span id="headCompletionLabel">Recruitment Completion</span><strong id="headCompletionValue">0%</strong></div>
+                  <div class="head-completion-track" role="progressbar" aria-labelledby="headCompletionLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="headCompletionBar"><span></span></div>
+                </div>
+              </section>
+              <section class="head-card head-next-interviews" aria-labelledby="headNextInterviewsTitle">
+                <header class="head-card-heading">
+                  <h3 id="headNextInterviewsTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>Next Interviews</h3>
+                  <button id="headViewScheduleBtn" class="head-card-link" type="button">View Schedule <span aria-hidden="true">→</span></button>
+                </header>
+                <div id="headNextInterviewsList" class="head-next-list" aria-live="polite"></div>
+              </section>
+            </section>
+
             <div id="presidentApplicantsPanel" class="president-applicants-panel">
               <div class="applicant-list-heading">
                 <div><span class="admin-eyebrow">APPLICATIONS</span><h3>Applicants</h3></div>
                 <span id="applicantResultsCount" class="admin-club-count" aria-live="polite">Loading applicants…</span>
+                <button id="headApplicantsViewAll" class="head-card-link" type="button" hidden>View All <span aria-hidden="true">→</span></button>
               </div>
               <div class="applicant-filter-bar" role="search" aria-label="Filter applicants">
                 <label>Search applicants
@@ -1014,7 +1041,7 @@
     <script src="/assets/js/event-modal.js?v=20261201eventmedia2" defer></script>
     <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
     <script src="/assets/js/member-dashboard.js?v=20261123task2" defer></script>
-    <script src="/assets/js/app-home.js?v=20261201badge1" defer></script>
+    <script src="/assets/js/app-home.js?v=20261201head1" defer></script>
     <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
     <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/event-info-popup.js?v=20261201eventbrand1" defer></script>
@@ -1022,7 +1049,7 @@
     <script src="/assets/js/club-qr.js?v=20261120clubqr1" defer></script>
     <script src="/assets/js/app-forms.js?v=20261201eventbrand1" defer></script>
     <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
-    <script src="/assets/js/app-dashboard.js?v=20261201owner2" defer></script>
+    <script src="/assets/js/app-dashboard.js?v=20261201head2" defer></script>
     <script src="/assets/js/student-checkin-auto.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/president-overview.js?v=20261119todo1" defer></script>
     <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>

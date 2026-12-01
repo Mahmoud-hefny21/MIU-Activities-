@@ -953,7 +953,15 @@ async function openClubPortal(initialSession = null) {
     clubDashboardLogo.alt = `${club.name} logo`;
     document.getElementById('clubDashboardRoleLabel').textContent = club.role === 'president'
       ? 'PRESIDENT DASHBOARD - ALL COMMITTEES'
-      : `${club.committee} - HEAD DASHBOARD`;
+      : `${club.committee} COMMITTEE · ${club.name}`;
+    // Committee heads get the interview dashboard: one template for every committee, filled from its applications.
+    const isCommitteeHead = club.role === 'head';
+    document.getElementById('headDashboardView')?.classList.toggle('is-head-interview', isCommitteeHead);
+    document.querySelectorAll('.head-hero-title, .head-hero-subtitle').forEach(element => { element.hidden = !isCommitteeHead; });
+    const headOverview = document.getElementById('headInterviewOverview');
+    if (headOverview) headOverview.hidden = !isCommitteeHead;
+    const headViewAll = document.getElementById('headApplicantsViewAll');
+    if (headViewAll) headViewAll.hidden = !isCommitteeHead;
     document.querySelectorAll('[data-speaker-manager-only]').forEach(element => element.classList.toggle('hidden', !canManageSpeakers));
     const isPresident = club.role === 'president';
     const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);

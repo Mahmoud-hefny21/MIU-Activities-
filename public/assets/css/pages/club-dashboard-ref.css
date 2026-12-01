@@ -843,3 +843,140 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 .club-member-import details > summary { cursor: pointer; font-size: .84rem; color: var(--text-main); }
 :root[data-theme="dark"] .club-member-import { border-color: rgba(255, 255, 255, .1); }
 :root[data-theme="dark"] .club-member-import :is(.v2-action.secondary, .import-template-btn) { border-color: rgba(255, 255, 255, .16); background: var(--bg-soft); color: var(--miu-dark-accent); }
+
+/* ==========================================================================
+   Committee head: Interview Dashboard (one template for every committee head;
+   the content comes from that committee's applications).
+   ========================================================================== */
+#headDashboardView.is-head-interview { --hd-line: rgba(142, 27, 44, .1); }
+/* Hero: committee + club eyebrow, "Interview Dashboard", campus photo on the right at every width */
+#headDashboardView.is-head-interview :is(#clubDashboardName, .club-dashboard-subtitle, #clubDashboardLogo) { display: none !important; }
+#headDashboardView.is-head-interview .committee-top { min-height: 190px; padding: 26px 22px !important; border-left: 5px solid #8e1b2c !important; }
+#headDashboardView.is-head-interview .club-dashboard-identity { position: relative; z-index: 1; display: block !important; width: 56%; max-width: 56% !important; }
+#headDashboardView.is-head-interview .head-hero-title { margin: 6px 0 8px; color: var(--cd-navy); font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 900; line-height: 1.05; letter-spacing: -.03em; }
+#headDashboardView.is-head-interview .head-hero-title span { display: block; color: #a8202f; }
+#headDashboardView.is-head-interview .head-hero-subtitle { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.45; }
+#headDashboardView.is-head-interview .head-hero-subtitle::after { content: ""; display: block; width: 52px; height: 4px; margin-top: 12px; border-radius: 4px; background: #a8202f; }
+#headDashboardView.is-head-interview .committee-top::before,
+#headDashboardView.is-head-interview .committee-top::after { content: "" !important; position: absolute; inset: 0 0 0 48%; z-index: -1; clip-path: ellipse(100% 150% at 100% 100%); }
+#headDashboardView.is-head-interview .committee-top::before { left: calc(48% - 18px); z-index: -2; background: linear-gradient(165deg, #f7dadf, #c9374b); }
+#headDashboardView.is-head-interview .committee-top::after { background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") 62% center / cover no-repeat !important; background-blend-mode: normal !important; }
+:root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-title { color: var(--text-main); }
+:root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-title span { color: var(--miu-dark-accent); }
+:root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-subtitle::after { background: var(--miu-dark-accent); }
+
+/* Cards */
+.head-interview-overview:not([hidden]) { display: grid; gap: 16px; margin: 0 0 16px; }
+@media (min-width: 900px) { .head-interview-overview:not([hidden]) { grid-template-columns: 1.15fr 1fr; align-items: stretch; } }
+#headDashboardView .head-card, #headDashboardView.is-head-interview .president-applicants-panel {
+  position: relative; padding: 18px 18px 18px 22px; border: 1px solid var(--hd-line, rgba(142, 27, 44, .1)); border-radius: 22px;
+  background: var(--bg-panel); box-shadow: 0 14px 30px -24px rgba(110, 18, 34, .5);
+}
+#headDashboardView .head-card::before, #headDashboardView.is-head-interview .president-applicants-panel::before { content: ""; position: absolute; left: 0; top: 18px; width: 5px; height: 30px; border-radius: 0 4px 4px 0; background: #a8202f; }
+#headDashboardView .head-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+#headDashboardView .head-card-heading h3 { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--cd-navy); font-size: 1.12rem; font-weight: 850; }
+#headDashboardView .head-card-heading h3 svg { width: 28px; height: 28px; padding: 4px; border-radius: 8px; background: var(--cd-blush); fill: none; stroke: #a8202f; stroke-width: 1.8; stroke-linecap: round; }
+#headDashboardView .head-cycle-pill { padding: 6px 12px; border-radius: 999px; background: var(--cd-blush); color: #8e1b2c; font-size: .78rem; font-weight: 800; }
+#headDashboardView .head-card-link { padding: 4px 0; border: 0; background: none; color: #a8202f; font-size: .85rem; font-weight: 800; cursor: pointer; }
+/* Stats: four numbers with icons, divided */
+#headDashboardView .head-recruitment-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#headDashboardView .head-recruitment-stats > div { display: grid; justify-items: center; gap: 2px; padding: 4px 4px 2px; text-align: center; }
+#headDashboardView .head-recruitment-stats > div + div { border-left: 1px solid var(--hd-line, rgba(142, 27, 44, .1)); }
+#headDashboardView .head-recruitment-stats svg { width: 30px; height: 30px; fill: none; stroke: #a8202f; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#headDashboardView .head-recruitment-stats .is-accepted svg { fill: #a8202f; stroke: #fff; }
+#headDashboardView .head-recruitment-stats strong { color: var(--cd-navy); font-size: 1.6rem; font-weight: 900; line-height: 1.15; }
+#headDashboardView .head-recruitment-stats span { color: var(--text-muted); font-size: .76rem; line-height: 1.25; }
+#headDashboardView .head-completion { margin-top: 16px; }
+#headDashboardView .head-completion-label { display: flex; justify-content: space-between; margin-bottom: 8px; color: var(--text-main); font-size: .92rem; font-weight: 700; }
+#headDashboardView .head-completion-label strong { color: #a8202f; font-size: 1.15rem; font-weight: 900; }
+#headDashboardView .head-completion-track { height: 12px; border-radius: 999px; background: var(--cd-blush); overflow: hidden; }
+#headDashboardView .head-completion-track span { display: block; width: var(--head-completion, 0%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a8202f, #7d1426); transition: width .4s ease; }
+/* Next interviews */
+#headDashboardView .head-next-list { display: grid; gap: 10px; }
+#headDashboardView .head-next-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 8px; border: 1px solid var(--hd-line, rgba(142, 27, 44, .1)); border-radius: 16px; background: var(--bg-panel); color: inherit; text-align: left; cursor: pointer; }
+#headDashboardView .head-next-time { min-width: 92px; padding: 12px 10px; border-radius: 12px; background: var(--cd-blush); color: #8e1b2c; font-size: 1rem; font-weight: 850; text-align: center; }
+#headDashboardView .head-next-copy { display: grid; gap: 2px; min-width: 0; }
+#headDashboardView .head-next-copy strong { overflow: hidden; color: var(--cd-navy); font-size: .98rem; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+#headDashboardView .head-next-copy span { color: var(--text-muted); font-size: .82rem; }
+#headDashboardView .head-next-pill { padding: 5px 11px; border-radius: 999px; background: var(--cd-blush); color: #8e1b2c; font-size: .76rem; font-weight: 800; }
+#headDashboardView .head-empty { margin: 0; color: var(--text-muted); font-size: .88rem; }
+/* Applicants: search, compact rows with avatar, status pill and a menu */
+#headDashboardView.is-head-interview .applicant-list-heading { display: flex; align-items: center; justify-content: space-between; }
+#headDashboardView.is-head-interview .applicant-list-heading :is(.admin-eyebrow, #applicantResultsCount) { display: none; }
+#headDashboardView.is-head-interview .applicant-list-heading h3 { margin: 0; color: var(--cd-navy); font-size: 1.12rem; font-weight: 850; }
+#headDashboardView.is-head-interview .applicant-filter-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 0 !important; border: 0 !important; background: none !important; }
+#headDashboardView.is-head-interview .applicant-filter-bar label { font-size: 0; }
+#headDashboardView.is-head-interview .applicant-filter-bar label:has(#applicantCommitteeFilter) { display: none; }
+#headDashboardView.is-head-interview #applicantSearchFilter { min-height: 46px; padding-left: 40px; border-radius: 14px; font-size: .92rem; background: var(--bg-panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 13px center / 18px no-repeat; }
+#headDashboardView.is-head-interview #applicantStatusFilter { min-height: 46px; border-radius: 14px; font-size: .84rem; }
+#headDashboardView.is-head-interview .applications-list { display: grid; gap: 10px; margin-top: 12px; }
+#headDashboardView .head-applicant-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 10px 6px 10px 10px; border: 1px solid var(--hd-line, rgba(142, 27, 44, .1)); border-radius: 18px; background: var(--bg-panel); }
+#headDashboardView .head-applicant-open { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+#headDashboardView .head-applicant-avatar { display: grid; flex: 0 0 52px; width: 52px; height: 52px; place-items: center; overflow: hidden; border-radius: 50%; background: var(--cd-blush); }
+#headDashboardView .head-applicant-avatar svg { width: 28px; height: 28px; fill: #c9374b; }
+#headDashboardView .head-applicant-avatar img { width: 100%; height: 100%; object-fit: cover; }
+#headDashboardView .head-applicant-text { display: grid; gap: 2px; min-width: 0; }
+#headDashboardView .head-applicant-text strong { overflow: hidden; color: var(--cd-navy); font-size: .98rem; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+#headDashboardView .head-applicant-text span { overflow: hidden; color: var(--text-muted); font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+#headDashboardView .head-status-pill { padding: 5px 11px; border-radius: 999px; font-size: .76rem; font-weight: 800; white-space: nowrap; background: var(--cd-blush); color: #8e1b2c; }
+#headDashboardView .head-status-pill.is-interviewed { background: #e6efff; color: #1d4ed8; }
+#headDashboardView .head-status-pill.is-accepted { background: #e3f6ea; color: #166534; }
+#headDashboardView .head-status-pill.is-rejected, #headDashboardView .head-status-pill.is-removed { background: #f1f2f4; color: #4b5563; }
+#headDashboardView .head-applicant-menu { position: relative; }
+#headDashboardView .head-applicant-menu > summary { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; list-style: none; cursor: pointer; }
+#headDashboardView .head-applicant-menu > summary::-webkit-details-marker { display: none; }
+#headDashboardView .head-applicant-menu > summary svg { width: 20px; height: 20px; fill: var(--text-muted); }
+#headDashboardView .head-applicant-menu[open] > summary { background: var(--cd-blush); }
+#headDashboardView .head-applicant-menu > div { position: absolute; right: 0; z-index: 5; display: grid; min-width: 170px; margin-top: 4px; padding: 6px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-panel); box-shadow: 0 16px 30px -18px rgba(27, 16, 20, .5); }
+#headDashboardView .head-applicant-menu > div button { padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--text-main); font-weight: 700; text-align: left; cursor: pointer; }
+#headDashboardView .head-applicant-menu > div button:hover { background: var(--cd-blush); }
+#headDashboardView .head-applicant-menu > div .is-danger { color: #b91c1c; }
+#headApplicantsViewAll[hidden] { display: none; }
+@media (max-width: 420px) {
+  #headDashboardView .head-recruitment-stats strong { font-size: 1.35rem; }
+  #headDashboardView .head-recruitment-stats span { font-size: .7rem; }
+  #headDashboardView .head-next-time { min-width: 80px; font-size: .92rem; }
+}
+/* Dark mode */
+:root[data-theme="dark"] #headDashboardView.is-head-interview { --hd-line: rgba(255, 255, 255, .08); }
+:root[data-theme="dark"] #headDashboardView :is(.head-card-heading h3, .head-recruitment-stats strong, .head-next-copy strong, .head-applicant-text strong),
+:root[data-theme="dark"] #headDashboardView.is-head-interview .applicant-list-heading h3 { color: var(--text-main); }
+:root[data-theme="dark"] #headDashboardView :is(.head-cycle-pill, .head-next-time, .head-next-pill, .head-applicant-avatar, .head-status-pill, .head-completion-track, .head-card-heading h3 svg) { background: rgba(255, 143, 160, .12); color: var(--miu-dark-accent); }
+:root[data-theme="dark"] #headDashboardView .head-status-pill.is-interviewed { background: rgba(96, 165, 250, .16); color: #93c5fd; }
+:root[data-theme="dark"] #headDashboardView .head-status-pill.is-accepted { background: rgba(34, 197, 94, .16); color: #86efac; }
+:root[data-theme="dark"] #headDashboardView :is(.head-card-link, .head-completion-label strong) { color: var(--miu-dark-accent); }
+:root[data-theme="dark"] #headDashboardView :is(.head-recruitment-stats svg, .head-card-heading h3 svg) { stroke: var(--miu-dark-accent); }
+:root[data-theme="dark"] #headDashboardView .head-recruitment-stats .is-accepted svg { fill: var(--miu-dark-accent); stroke: #0b1220; }
+/* The campus photo shows on phones too (other rules hide it below desktop width). */
+#headDashboardView.is-head-interview .committee-top::before,
+#headDashboardView.is-head-interview .committee-top::after { display: block !important; }
+#headDashboardView .head-cycle-pill { white-space: nowrap; }
+/* Phones: whole words, the title on two lines, compact cards. */
+#headDashboardView.is-head-interview :is(.head-hero-title, .head-recruitment-stats span, .head-card-heading h3, .head-card-link, .head-next-copy span) { overflow-wrap: normal; word-break: normal; }
+#headDashboardView .head-card-link { white-space: nowrap; }
+@media (max-width: 640px) {
+  #headDashboardView.is-head-interview .committee-top { min-height: 200px; padding: 22px 16px !important; }
+  #headDashboardView.is-head-interview .club-dashboard-identity { width: 60%; max-width: 60% !important; }
+  #headDashboardView.is-head-interview .committee-top::after { inset: 0 0 0 54%; }
+  #headDashboardView.is-head-interview .committee-top::before { left: calc(54% - 14px); }
+  #headDashboardView.is-head-interview .head-hero-title { font-size: clamp(1.45rem, 7.4vw, 2rem); }
+  #headDashboardView.is-head-interview .head-hero-subtitle { font-size: .8rem; }
+  #headDashboardView .head-card, #headDashboardView.is-head-interview .president-applicants-panel { padding: 16px 12px 16px 16px; border-radius: 18px; }
+  #headDashboardView .head-card-heading h3 { font-size: 1rem; }
+  #headDashboardView .head-recruitment-stats svg { width: 24px; height: 24px; }
+  #headDashboardView .head-recruitment-stats strong { font-size: 1.3rem; }
+  #headDashboardView .head-recruitment-stats span { font-size: .64rem; }
+  #headDashboardView .head-next-item { gap: 10px; }
+  #headDashboardView .head-next-time { min-width: 72px; padding: 10px 6px; font-size: .86rem; }
+  #headDashboardView .head-applicant-avatar { flex-basis: 44px; width: 44px; height: 44px; }
+}
+/* The overview is only a wrapper: its two cards sit directly on the page (a general section style made it a card). */
+#headDashboardView #headInterviewOverview { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+/* Search takes the row; the status filter stays a compact dropdown. */
+#headDashboardView.is-head-interview .applicant-filter-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 132px) !important; }
+#headDashboardView.is-head-interview .applicant-filter-bar label { display: block; min-width: 0; }
+#headDashboardView.is-head-interview :is(#applicantSearchFilter, #applicantStatusFilter) { width: 100%; }
+#headDashboardView .head-status-pill { padding: 4px 9px; font-size: .72rem; }
+/* Stat columns are plain (a general .is-pending style gave one a coloured box); dark accent for the percentage. */
+#headDashboardView .head-recruitment-stats > div { border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+:root[data-theme="dark"] #headDashboardView .head-completion-label strong { color: var(--miu-dark-accent) !important; }

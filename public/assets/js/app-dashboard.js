@@ -66,6 +66,12 @@ function renderHeadDashboard() {
   const resultsCount = document.getElementById('applicantResultsCount');
   if (resultsCount) resultsCount.textContent = `${visibleApplications.length} of ${clubApplications.length} applicants`;
 
+  if (state.clubAccount?.role === 'head') {
+    renderHeadInterviewOverview(clubApplications);
+    renderHeadApplicantRows(visibleApplications, Boolean(search) || statusFilter !== 'all');
+    return;
+  }
+
   applicationsList.innerHTML = visibleApplications.length ? visibleApplications
     .map(
       (app) => `
@@ -101,6 +107,92 @@ function renderHeadDashboard() {
     button.addEventListener('click', () => deleteApplication(Number(button.dataset.id)));
   });
 }
+
+// ---------- Committee head: interview dashboard ----------
+// Status words used on the head's applicant rows and stat tiles.
+const headStatus = app => app.status === 'pending' ? (app.interviewed ? ['Interviewed', 'interviewed'] : ['Pending', 'pending'])
+  : [{ accepted: 'Accepted', rejected: 'Rejected', removed: 'Removed' }[app.status] || app.status, app.status];
+
+// Interview slots read like "Saturday 1:00 PM - 1:10 PM": the next date that weekday and time falls on.
+function nextSlotDate(slot) {
+  const match = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+(\d{1,2}):(\d{2})\s*(am|pm)/i.exec(String(slot || '').trim());
+  if (!match) return null;
+  const day = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(match[1].toLowerCase());
+  let hours = Number(match[2]) % 12 + (match[4].toLowerCase() === 'pm' ? 12 : 0);
+  const date = new Date(); date.setHours(hours, Number(match[3]), 0, 0);
+  date.setDate(date.getDate() + ((day - date.getDay() + 7) % 7));
+  if (date < new Date(Date.now() - 15 * 60000)) date.setDate(date.getDate() + 7);
+  return { date, day: match[1][0].toUpperCase() + match[1].slice(1).toLowerCase(), time: `${match[2]}:${match[3]} ${match[4].toUpperCase()}` };
+}
+
+function renderHeadInterviewOverview(applications) {
+  const count = test => applications.filter(test).length;
+  const accepted = count(app => app.status === 'accepted');
+  const decided = accepted + count(app => app.status === 'rejected');
+  const values = {
+    headStatTotal: applications.length, headStatAccepted: accepted,
+    headStatInterviewed: count(app => app.status === 'pending' && app.interviewed),
+    headStatPending: count(app => app.status === 'pending' && !app.interviewed)
+  };
+  Object.entries(values).forEach(([id, value]) => { const node = document.getElementById(id); if (node) node.textContent = value; });
+  // Completion: applicants who already have a decision (accepted or not accepted).
+  const percent = applications.length ? Math.round(100 * decided / applications.length) : 0;
+  const completion = document.getElementById('headCompletionValue');
+  if (completion) completion.textContent = `${percent}%`;
+  const bar = document.getElementById('headCompletionBar');
+  if (bar) { bar.setAttribute('aria-valuenow', String(percent)); bar.firstElementChild?.style.setProperty('--head-completion', `${percent}%`); }
+
+  const committee = state.clubAccount?.committee || '';
+  const upcoming = applications.filter(app => app.status === 'pending' && !app.interviewed)
+    .map(app => ({ app, slot: nextSlotDate(app.slot) })).filter(item => item.slot)
+    .sort((left, right) => left.slot.date - right.slot.date).slice(0, 3);
+  const list = document.getElementById('headNextInterviewsList');
+  if (!list) return;
+  const today = new Date().toDateString();
+  list.innerHTML = upcoming.length ? upcoming.map(({ app, slot }) => `
+    <button type="button" class="head-next-item" data-head-interview="${Number(app.id)}">
+      <span class="head-next-time">${escapeHtml(slot.time)}</span>
+      <span class="head-next-copy"><strong>${escapeHtml(app.studentName || 'Candidate Interview')}</strong><span>${escapeHtml([slot.day, committee && `${committee} Committee`].filter(Boolean).join(' · '))}</span></span>
+      <span class="head-next-pill">${slot.date.toDateString() === today ? 'Today' : 'Upcoming'}</span>
+    </button>`).join('')
+    : '<p class="head-empty">No interviews scheduled yet. Applicants choose an interview time when they apply.</p>';
+  list.querySelectorAll('[data-head-interview]').forEach(button => button.addEventListener('click', () => openReviewModal(Number(button.dataset.headInterview))));
+}
+
+let headApplicantsExpanded = false;
+function renderHeadApplicantRows(applications, filtered) {
+  const limit = headApplicantsExpanded || filtered ? applications.length : 5;
+  const shown = applications.slice(0, limit);
+  const viewAll = document.getElementById('headApplicantsViewAll');
+  if (viewAll) { viewAll.hidden = applications.length <= 5 || filtered; viewAll.firstChild.textContent = headApplicantsExpanded ? 'Show less ' : 'View All '; }
+  const avatar = app => /^https:\/\//i.test(app.photo || '')
+    ? `<img src="${escapeHtml((window.miuImage || String)(app.photo, 96))}" alt="" loading="lazy" decoding="async">`
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  applicationsList.innerHTML = shown.length ? shown.map(app => {
+    const [label, tone] = headStatus(app);
+    const name = app.studentName || 'Applicant';
+    return `<article class="head-applicant-row">
+      <button type="button" class="head-applicant-open" data-action="preview" data-id="${Number(app.id)}" aria-label="${escapeHtml(app.interviewed ? `Preview ${name}’s interview` : `Interview ${name}`)}">
+        <span class="head-applicant-avatar">${avatar(app)}</span>
+        <span class="head-applicant-text"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(app.major || app.committee || 'Applicant')}</span></span>
+      </button>
+      <span class="head-status-pill is-${escapeHtml(tone)}">${escapeHtml(label)}</span>
+      <details class="head-applicant-menu">
+        <summary aria-label="More actions for ${escapeHtml(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></summary>
+        <div><button type="button" data-action="preview" data-id="${Number(app.id)}">${app.interviewed ? 'Preview interview' : 'Interview now'}</button><button type="button" class="is-danger" data-action="delete" data-id="${Number(app.id)}">Delete</button></div>
+      </details>
+    </article>`;
+  }).join('') : '<p class="application-filter-empty">No applicants match these filters.</p>';
+  applicationsList.querySelectorAll('[data-action="preview"]').forEach(button => button.addEventListener('click', () => openReviewModal(Number(button.dataset.id))));
+  applicationsList.querySelectorAll('[data-action="delete"]').forEach(button => button.addEventListener('click', () => deleteApplication(Number(button.dataset.id))));
+}
+document.getElementById('headApplicantsViewAll')?.addEventListener('click', () => { headApplicantsExpanded = !headApplicantsExpanded; renderHeadDashboard(); });
+document.getElementById('headViewScheduleBtn')?.addEventListener('click', () => {
+  const status = document.getElementById('applicantStatusFilter');
+  if (status) status.value = 'pending';
+  renderHeadDashboard();
+  document.getElementById('presidentApplicantsPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 document.getElementById('applicantSearchFilter')?.addEventListener('input', renderHeadDashboard);
 document.getElementById('applicantStatusFilter')?.addEventListener('change', renderHeadDashboard);
