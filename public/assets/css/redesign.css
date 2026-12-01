@@ -5233,3 +5233,13 @@ html body #headDashboardView .president-dashboard-section .stats-row .stat-box >
   html body #headDashboardView .committee-top { min-height: 0 !important; }
 }
 html body #headDashboardView .president-quick-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; }
+/* Club dashboard header: campus photo on the right (the club logo is already shown on the left) */
+@media (min-width: 1025px) {
+  html body #headDashboardView .committee-top::after { background: linear-gradient(90deg, rgba(253,243,242,.35), transparent 40%), url("/assets/img/brand/miu-campus-wide.webp") center / cover no-repeat !important; background-blend-mode: normal !important; }
+}
+/* Account circle: person icon while the name/photo loads (never an empty circle) */
+html body .nav-profile-initial:empty::before { content: ""; display: block; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-1a8 8 0 0 1 16 0v1'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-1a8 8 0 0 1 16 0v1'/%3E%3C/svg%3E") center / contain no-repeat; }
+html body .nav-profile-initial.has-photo { color: transparent !important; background-size: cover !important; background-position: center !important; }
+html body .nav-profile-initial.has-photo::before { display: none !important; }

@@ -346,6 +346,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountInitial = () => Array.from(String(currentHeaderSession?.name || '').trim() || String(currentHeaderSession?.email || '').trim())[0]?.toUpperCase() || 'A';
     const renderAccountPhoto = (photo) => {
       if (accountPhotoDeleteButton) accountPhotoDeleteButton.hidden = !photo?.url;
+      // The header circle shows the photo too (falls back to the letter / person icon).
+      const headerInitial = document.querySelector('#headerStudentProfileTrigger .nav-profile-initial');
+      if (headerInitial) {
+        headerInitial.classList.toggle('has-photo', Boolean(photo?.url));
+        headerInitial.style.backgroundImage = photo?.url ? `url("${String(photo.url).replace(/["\\]/g, '')}")` : '';
+      }
       if (!studentProfileAvatar) return;
       studentProfileAvatar.textContent = accountInitial();
       if (!photo?.url) return;
