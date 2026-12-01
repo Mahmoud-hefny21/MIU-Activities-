@@ -755,39 +755,55 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 .staff-dashboard .committee-top .top-actions { padding-inline-start: 0 !important; }
 @media (min-width: 1025px) { .staff-dashboard .committee-top > div:first-child { max-width: 52%; } }
 
-/* Tiles: icon on the left, number above the label, a soft colour per kind of work. */
-.staff-dashboard .committee-overview-stats { gap: 12px; }
+/* Overview numbers: one card like the club dashboard's Recruitment Overview. Each number is a column with its
+   icon on top, divided by thin lines; the icon colour says what kind of work it is. */
+html body.staff-dashboard .committee-overview-stats {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+  gap: 0 !important;
+  padding: 18px 12px 16px 20px;
+  border: 1px solid rgba(142, 27, 44, .1);
+  border-radius: 22px;
+  background: var(--bg-panel);
+  box-shadow: 0 14px 30px -24px rgba(110, 18, 34, .5);
+}
+html body.staff-dashboard .committee-overview-stats::before { content: ""; position: absolute; left: 0; top: 18px; width: 5px; height: 30px; border-radius: 0 4px 4px 0; background: #a8202f; }
 .staff-dashboard .overview-stat-card {
   --tile-bg: var(--cd-blush);
   --tile-fg: var(--cd-burgundy);
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E");
-  display: grid !important;
-  grid-template-columns: 42px minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
+  display: flex !important;
+  flex-direction: column;
   align-items: center;
-  column-gap: 12px;
-  row-gap: 0;
-  padding: 14px 16px !important;
-  border: 1px solid color-mix(in srgb, var(--tile-fg) 14%, transparent) !important;
-  border-radius: 16px !important;
-  background: var(--tile-bg) !important;
+  gap: 2px;
+  padding: 6px 8px 8px !important;
+  border: 0 !important;
+  border-left: 1px solid rgba(142, 27, 44, .1) !important;
+  border-radius: 0 !important;
+  background: none !important;
   box-shadow: none !important;
-  text-align: left;
+  text-align: center;
 }
+.staff-dashboard .overview-stat-card:first-child { border-left: 0 !important; }
 .staff-dashboard .overview-stat-card::before {
   content: "";
-  grid-column: 1;
-  grid-row: 1 / span 3;
-  width: 34px;
-  height: 34px;
+  order: 0;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
   background: var(--tile-fg);
   -webkit-mask: var(--tile-icon) center / contain no-repeat;
   mask: var(--tile-icon) center / contain no-repeat;
 }
-.staff-dashboard .overview-stat-card strong { grid-column: 2; grid-row: 1; justify-self: start !important; color: var(--cd-navy) !important; font-size: clamp(1.4rem, 2vw, 1.8rem) !important; line-height: 1.05; }
-.staff-dashboard .overview-stat-card span { grid-column: 2; grid-row: 2; color: var(--text-main) !important; font-size: .8rem !important; font-weight: 700; }
-.staff-dashboard .overview-stat-card small { grid-column: 2; grid-row: 3; color: var(--text-muted) !important; font-size: .74rem; }
-.staff-dashboard .overview-stat-card:hover { border-color: color-mix(in srgb, var(--tile-fg) 40%, transparent) !important; }
+.staff-dashboard .overview-stat-card strong { order: 1; color: var(--cd-navy) !important; font-size: 1.6rem !important; font-weight: 900 !important; line-height: 1.15 !important; }
+.staff-dashboard .overview-stat-card span { order: 2; color: var(--text-main) !important; font-size: .78rem !important; font-weight: 700; overflow-wrap: normal; }
+.staff-dashboard .overview-stat-card small { order: 3; color: var(--text-muted) !important; font-size: .7rem; overflow-wrap: normal; }
+.staff-dashboard .overview-stat-card:hover { border-radius: 12px !important; background: var(--cd-blush) !important; }
+:root[data-theme="dark"] html body.staff-dashboard .committee-overview-stats,
+:root[data-theme="dark"] body.staff-dashboard .committee-overview-stats { border-color: rgba(255, 255, 255, .08); background: var(--bg-panel); }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card { border-left-color: rgba(255, 255, 255, .08) !important; }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card:hover { background: rgba(255, 143, 160, .1) !important; }
 /* Permits and stuck items */
 .staff-dashboard .overview-stat-card:is([data-entry-permit-overview], #overviewRestartsBtn) {
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z'/%3E%3C/svg%3E");
@@ -814,9 +830,10 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 /* The overview panel is a flex column that orders the tiles 4th; the list follows them. */
 .staff-dashboard .staff-todo { order: 5; }
 @media (max-width: 640px) {
-  .staff-dashboard .overview-stat-card { grid-template-columns: 26px minmax(0, 1fr); column-gap: 8px; padding: 12px !important; }
-  .staff-dashboard .overview-stat-card::before { width: 22px; height: 22px; }
-  .staff-dashboard .overview-stat-card strong { font-size: 1.4rem !important; }
+  html body.staff-dashboard .committee-overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 16px 8px 12px 14px; }
+  .staff-dashboard .overview-stat-card:nth-child(odd) { border-left: 0 !important; }
+  .staff-dashboard .overview-stat-card::before { width: 24px; height: 24px; }
+  .staff-dashboard .overview-stat-card strong { font-size: 1.35rem !important; }
 }
 /* A hero button placed directly in the header (Supervisor "Refresh") gets the same small pill as the header actions. */
 .staff-dashboard .committee-top > :is(a, button) {
@@ -967,6 +984,5 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 /* Stat columns are plain (a general .is-pending style gave one a coloured box); dark accent for the percentage. */
 #headDashboardView .head-recruitment-stats > div { border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 :root[data-theme="dark"] #headDashboardView .head-completion-label strong { color: var(--miu-dark-accent) !important; }
-/* President overview: the Recruitment Overview card replaces the four stat tiles. */
-#presidentOverviewPanel .stats-row[hidden] { display: none !important; }
-#presidentOverviewPanel #headInterviewOverview { margin-top: 4px; }
+/* President overview: the Recruitment Overview and Next Interviews cards follow the four stat tiles. */
+#presidentOverviewPanel #headInterviewOverview { margin-top: 14px; }

@@ -66,7 +66,7 @@ function renderHeadDashboard() {
   const resultsCount = document.getElementById('applicantResultsCount');
   if (resultsCount) resultsCount.textContent = `${visibleApplications.length} of ${clubApplications.length} applicants`;
 
-  if (state.clubAccount?.role === 'president') renderHeadInterviewOverview(clubApplications);
+  if (['president', 'vice_president'].includes(state.clubAccount?.role)) renderHeadInterviewOverview(clubApplications);
   if (state.clubAccount?.role === 'head') {
     renderHeadInterviewOverview(clubApplications);
     renderHeadApplicantRows(visibleApplications, Boolean(search) || statusFilter !== 'all');
