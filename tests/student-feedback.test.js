@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const mongoose = require('mongoose');
+const persistence = require('../database/document');
 const { parseInteraction, registerFeedbackRoutes } = require('../services/student-feedback');
 
 test('poll definitions reject missing, repeated, excessive, or invalid options', () => {
@@ -20,7 +20,7 @@ test('feedback permissions, validation, privacy and response updates', async () 
   const poll = { _id: 'post-object', id: 1, title: 'Welcome party', interaction: 'poll', options: ['Artist A', 'Artist B'] };
   const query = value => ({ lean: async () => value });
   const rows = [];
-  const Feedback = mongoose.models.StudentFeedback;
+  const Feedback = persistence.models.StudentFeedback;
   Feedback.init = async () => {};
   Feedback.find = ({ kind }) => ({ sort: () => query(rows.filter(row => row.kind === kind)) });
   Feedback.updateOne = async (key, update) => {

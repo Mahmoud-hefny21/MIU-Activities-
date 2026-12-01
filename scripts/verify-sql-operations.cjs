@@ -151,7 +151,7 @@ async function main(directory) {
       const browserUsher = { role: 'usher', email: `qa-browser-usher-${suffix}@example.test` };
       for (const account of [organizer, browserUsher]) await models.StudentAccount.create({ email: account.email, name: 'QA ' + account.role, universityId: '00013', major: 'Engineering', ...hash });
       for (const email of [student.email, accounts.find(a => a.role === 'head').email, browserUsher.email]) {
-        const id = new (require('mongoose').Types.ObjectId)();
+        const id = new (require('bson').ObjectId)();
         const token = crypto.createHmac('sha256', fixtureSecret).update(`miu-attendance-usher:${String(id)}:${email}`).digest('base64url');
         await models.AttendanceSession.create({ _id: id, clubId: 0, sourceType: 'miu', itemType: 'event', eventRequestId: email === browserUsher.email ? memberEventId : eventId, eventTitle: email === browserUsher.email ? 'QA Members Usher Event' : 'QA Usher Event', eventDate: today, eventTime: '12:00', attendanceAudience: email === browserUsher.email ? 'members' : 'all_students', tokenHash: crypto.createHash('sha256').update(token).digest('hex'), createdBy: admin.email, assignedMemberEmail: email, assignedSupervisorEmail: accounts.find(a => a.role === 'supervisor').email });
       }
@@ -190,7 +190,7 @@ async function main(directory) {
     }
     report.stage = 'launch isolated application';
     await runtime.disconnect();
-    const env = { ...process.env, LOCAL_DATA_DIRECTORY: path.join(reportDirectory, 'data'), ADMIN_EMAIL: admin.email, ADMIN_PASSWORD: password, ADMIN_SESSION_SECRET: fixtureSecret, MONGO_URI: '', VERCEL: '', VERCEL_URL: '', SQLSERVER_INTEGRATION_TESTS: 'false', SQLSERVER_REQUEST_TIMEOUT_MS: '90000' };
+    const env = { ...process.env, LOCAL_DATA_DIRECTORY: path.join(reportDirectory, 'data'), ADMIN_EMAIL: admin.email, ADMIN_PASSWORD: password, ADMIN_SESSION_SECRET: fixtureSecret, VERCEL: '', VERCEL_URL: '', SQLSERVER_INTEGRATION_TESTS: 'false', SQLSERVER_REQUEST_TIMEOUT_MS: '90000' };
     for (const key of Object.keys(env)) if (/(SMTP|MAIL|ONESIGNAL|CLOUDINARY|GOOGLE)/i.test(key) && !['ADMIN_EMAIL'].includes(key)) env[key] = '';
     child = fork(path.join(__dirname, 'provider-staging-server.cjs'), [], { env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
     child.stdout.resume();

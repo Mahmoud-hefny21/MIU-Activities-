@@ -33,7 +33,7 @@ async function handleUniversityRegistration(req, res, deps) {
     };
     let result;
     if (req.method === 'GET') result = await run();
-    else { session = await deps.database.startSession(); await session.withTransaction(async () => { result = await run(); }, { writeConcern: { w: 'majority' } }); }
+    else { session = await deps.database.startSession(); await session.withTransaction(async () => { result = await run(); }); }
     return res.status(req.method === 'POST' && !result.alreadyRegistered ? 201 : 200).json(result);
   } catch (error) { return res.status(error.status || (error.code === 11000 ? 409 : 503)).json({ code: error.status ? error.code : 'REGISTRATION_UNAVAILABLE', message: error.status ? error.message : 'Registration could not be confirmed. Refresh your status before retrying.' }); }
   finally { if (session) await session.endSession(); }

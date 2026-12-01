@@ -3,7 +3,7 @@ require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const mongoose = require('../database');
+const database = require('../database');
 const { ClubAccount } = require('../models');
 
 const previousEmail = 'security@miu.local';
@@ -36,10 +36,6 @@ function writeLocalAccountCache(salt, passwordHash, passwordChangedAt) {
 }
 
 async function main() {
-  if (mongoose.providerName === 'mongodb' && !process.env.MONGO_URI) {
-    throw new Error('MONGO_URI is missing. No account data was changed.');
-  }
-
   const existingNewEmail = await ClubAccount.exists({ email: newEmail });
   if (existingNewEmail) throw new Error(`${newEmail} is already in use. No account data was changed.`);
 
@@ -80,19 +76,7 @@ async function main() {
   console.log('The previous email and active sessions have been disabled.');
 }
 
-if (mongoose.providerName === 'mongodb' && !process.env.MONGO_URI) {
-  console.error('MONGO_URI is missing. No account data was changed.');
+database.connect().then(main).catch(error => {
+  console.error('Account reset could not be confirmed in the selected database:', error.code || error.name);
   process.exitCode = 1;
-} else {
-  mongoose.connect(process.env.MONGO_URI, {
-    serverSelectionTimeoutMS: 10000,
-    readPreference: 'primary',
-    readConcern: { level: 'majority' },
-    writeConcern: { w: 'majority' }
-  }).then(main).catch((error) => {
-    console.error('Account reset could not be confirmed in the selected database:', error.code || error.name);
-    process.exitCode = 1;
-  }).finally(async () => {
-    if (mongoose.connection.readyState) await mongoose.disconnect();
-  });
-}
+}).finally(() => database.disconnect());

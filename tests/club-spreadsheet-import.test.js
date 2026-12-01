@@ -52,7 +52,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
       image: image.url, imagePublicId: image.publicId, imageFit: 'contain', status: 'open', seats: 0, members: 0,
       memberRoster: [], committeeAvailability: [], applicants: 0, applicationFields: [], archivedAt: null }),
     removeClubImage: async club => { state.imagesDeleted.push(club.imagePublicId); }, writePrivateClubAccountsFile() {},
-    clubs: [], clubAccounts: [], console: { error() {} }, crypto, sessionSecret: 'test-session-secret', mongoose: { startSession: async () => session() },
+    clubs: [], clubAccounts: [], console: { error() {} }, crypto, sessionSecret: 'test-session-secret', persistence: { startSession: async () => session() },
     Club: {
       find: () => ({ select() { return this; }, read() { return this; }, lean: async () => state.clubs.map(club => ({ ...club })) }),
       findOne(filter) { let active; return { session(value) { active = value; return this; }, read() { return this; }, lean: async () => {

@@ -9,8 +9,8 @@ function registerMiuEventAdmin(app, deps) {
     try {
       if (!databaseReady()) return res.status(503).json({ message: 'MIU event storage is temporarily unavailable.' });
       const [events, registrations] = await Promise.all([
-        UniversityContent.find({ type: 'event', registrationEnabled: true }).read('primary').readConcern('majority').sort({ date: 1, id: 1 }).lean(),
-        EventRegistration.find({ clubId: 0 }).read('primary').readConcern('majority').sort({ createdAt: -1 }).lean()
+        UniversityContent.find({ type: 'event', registrationEnabled: true }).sort({ date: 1, id: 1 }).lean(),
+        EventRegistration.find({ clubId: 0 }).sort({ createdAt: -1 }).lean()
       ]);
       res.setHeader('Cache-Control', 'no-store');
       res.json(events.map(event => ({

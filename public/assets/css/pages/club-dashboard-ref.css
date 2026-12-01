@@ -17,7 +17,7 @@
 @media (min-width: 1025px) {
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) {
     display: grid;
-    grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr);
     column-gap: 22px;
     row-gap: 0;
     align-items: start;
@@ -31,24 +31,15 @@
   #headDashboardView .president-dashboard-layout.is-president > .president-sidebar {
     grid-column: 1;
     grid-row: 1 / span 40;
-    position: sticky;
-    top: calc(var(--sticky-site-header-height, 72px) + 12px);
-    align-self: start;
-    min-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px);
-    max-height: none;
   }
+  #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .committee-top { margin-top: 24px !important; }
   #headDashboardView .president-dashboard-layout.is-president > .president-dashboard-main { grid-column: 2; margin-top: 18px; }
 
   /* Burgundy sidebar with the campus photo fading in at the bottom */
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar:not(.hidden) {
-    padding: 18px 12px 200px !important;
-    border: 0 !important;
-    border-radius: 22px !important;
-    background:
-      linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
-      #6e1222 !important;
-    box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
+    padding: 14px 10px calc(var(--dashboard-sidebar-photo-height) + 10px);
+    border: 0;
+    background: var(--dashboard-sidebar-campus) !important;
     color: #fff;
   }
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(.president-sidebar-title, .president-sidebar-group-title) { color: rgba(255, 255, 255, .7); }
@@ -66,11 +57,11 @@
 }
 
 /* Sidebar header: club logo + name */
-.president-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
+.president-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; }
 .president-sidebar-brand img {
-  flex: 0 0 52px;
-  width: 52px;
-  height: 52px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border: 2px solid rgba(255, 255, 255, .85);
   border-radius: 50%;
   background: #fff;
@@ -458,36 +449,38 @@
 .student-sidebar-brand small { font-size: .74rem; opacity: .85; }
 
 @media (min-width: 1025px) {
-  /* Sidebar beside the header and the content, like the club dashboard */
-  #myFormsView .my-forms-panel {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    column-gap: 22px;
-    row-gap: 0;
-    align-items: start;
+  :root body.home-page:has(#myFormsView.active) main.app-container {
+    margin: 0 !important;
+    padding: 0 clamp(16px, 3vw, 40px) 0 0 !important;
   }
-  #myFormsView .my-forms-panel > * { grid-column: 2; min-width: 0; }
+  #myFormsView.active {
+    display: grid;
+    grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: start;
+    margin: 0;
+  }
+  #myFormsView > .my-forms-panel,
   #myFormsView .my-forms-panel > .student-dashboard-layout { display: contents; }
+  #myFormsView > .dashboard-page-back,
+  #myFormsView .my-forms-panel > .admin-header,
+  #myFormsView .student-dashboard-main { grid-column: 2; min-width: 0; }
+  #myFormsView > .dashboard-page-back {
+    justify-self: start;
+    margin-block: 16px 12px;
+  }
   #myFormsView .student-dashboard-layout > .student-dashboard-sidebar {
     grid-column: 1;
     grid-row: 1 / span 20;
-    position: sticky;
-    top: calc(var(--sticky-site-header-height, 72px) + 12px);
-    min-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px);
+    align-content: start;
   }
-  #myFormsView .student-dashboard-layout > .student-dashboard-main { grid-column: 2; margin-top: 4px; }
+  #myFormsView .student-dashboard-layout > .student-dashboard-main { margin-block: 4px 40px; }
   .student-sidebar-brand { display: flex; }
 
   :root:not([data-theme="dark"]) #myFormsView .student-dashboard-sidebar {
-    align-content: start;
-    padding: 18px 12px 200px !important;
+    padding: 14px 10px calc(var(--dashboard-sidebar-photo-height) + 10px) !important;
     border: 0 !important;
-    border-radius: 22px !important;
-    background:
-      linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
-      #6e1222 !important;
-    box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
+    background: var(--dashboard-sidebar-campus) !important;
     color: #fff;
   }
   :root:not([data-theme="dark"]) #myFormsView .student-sidebar-label { color: rgba(255, 255, 255, .7); }

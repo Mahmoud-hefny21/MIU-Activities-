@@ -17,6 +17,6 @@ test('ignores malformed forwarded values and safely handles missing IPs', () => 
   assert.equal(getVisitorIpAddress({ headers: {} }), '');
 });
 
-test('temporary visitor IP records have a MongoDB TTL expiry index', () => {
+test('temporary visitor IP records have an expiry index', () => {
   assert.equal(SiteVisitorPresence.schema.path('expiresAt').options.index.expires, 0);
 });

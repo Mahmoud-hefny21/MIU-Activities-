@@ -1,7 +1,7 @@
 .supervisor-main { min-width: 0; }
 .supervisor-main h1 { margin: 6px 0 18px; font-size: clamp(1.4rem, 3vw, 2rem); }
 .supervisor-main h2 { margin: 18px 0 14px; }
-.supervisor-club-label { margin: 8px 10px; font-size: .85rem; }
+.supervisor-club-label { box-sizing: border-box; margin: 8px 0; padding-inline: 10px; font-size: .85rem; }
 #supervisorClub, .supervisor-main input, .supervisor-main select, .supervisor-main textarea {
   box-sizing: border-box; width: 100%; padding: 11px 12px; border: 1px solid var(--border-color);
   border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font: inherit;

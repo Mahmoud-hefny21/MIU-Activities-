@@ -51,26 +51,17 @@ async function backfill() {
 async function main() {
   if (process.argv.includes('--generate')) { fs.writeFileSync(file, migration()); console.log('Reverse attendance migration generated; no database changed.'); return; }
   if (!process.argv.includes('--apply') && !process.argv.includes('--backfill')) throw new Error('Choose --generate, --apply or --backfill.');
-  if (db.isSqlProvider) require('./sqlserver-migrate.cjs').targetGate();
-  else if (process.env.NODE_ENV === 'production') throw new Error('Run migrations from an explicitly controlled migration environment, not the production web process.');
-  if (db.isSqlProvider && process.argv.includes('--apply')) {
-    require('./sqlserver-migrate.cjs').targetGate();
+  require('./sqlserver-migrate.cjs').targetGate();
+  if (process.argv.includes('--apply')) {
     const sql = require('mssql'), { sqlConfig, sqlPrefix } = require('../database/config');
     const config = sqlConfig(), prefix = sqlPrefix();
     if (process.env[prefix+'_OPERATIONS_USER'] || process.env[prefix+'_OPERATIONS_PASSWORD']) { if (!process.env[prefix+'_OPERATIONS_USER'] || !process.env[prefix+'_OPERATIONS_PASSWORD']) throw new Error('Both operations credentials are required.'); config.user = process.env[prefix+'_OPERATIONS_USER']; config.password = process.env[prefix+'_OPERATIONS_PASSWORD']; }
     const pool = await new sql.ConnectionPool(config).connect();
     try { await pool.request().batch(fs.readFileSync(file,'utf8')); console.log('Reverse attendance SQL schema applied without deleting records.'); } finally { await pool.close(); }
-  } else {
-    try { await db.connect(process.env.MONGO_URI || process.env.MONGODB_URI); if (process.argv.includes('--apply')) {
-      await AttendanceRecord.createIndexes(); await AttendanceDeviceBinding.createIndexes();
-      const stable = EventRegistration.schema.indexes().find(([keys]) => keys.eventRequestId);
-      await EventRegistration.collection.createIndex(stable[0],stable[1]);
-      const indexes = await EventRegistration.collection.indexes();
-      for (const index of indexes) if (index.unique && JSON.stringify(index.key) === JSON.stringify({clubId:1,eventIndex:1,email:1})) await EventRegistration.collection.dropIndex(index.name);
-      await EventRegistration.createIndexes(); console.log('Reverse attendance MongoDB indexes ensured.');
-    } if (process.argv.includes('--backfill')) await backfill(); }
-    finally { await db.disconnect(); }
+    return;
   }
+  try { await db.connect(); await backfill(); }
+  finally { await db.disconnect(); }
 }
 if (require.main === module) main().catch(error => { console.error('Reverse attendance migration failed:', error.code || error.name, error.message); process.exitCode=1; });
 module.exports = { migration, backfill };

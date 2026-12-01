@@ -1,5 +1,5 @@
 const express = require('express');
-const mongoose = require('mongoose');
+const documents = require('../database/document');
 const { EventReport, eventsFor, date } = require('./event-reports');
 const { assignedIds } = require('./supervisor-dashboard');
 
@@ -28,17 +28,17 @@ const SURVEY = [
   { id: 'improvements', text: 'What improvements would you suggest?', kind: 'text', maxLength: 1000 }
 ];
 
-const evaluationSchema = new mongoose.Schema({
+const evaluationSchema = new documents.Schema({
   clubId: { type: Number, required: true },
   eventKey: { type: String, required: true },
   email: { type: String, required: true, lowercase: true, trim: true },
   rating: { type: Number, required: true, min: 1, max: 5 },
-  answers: { type: mongoose.Schema.Types.Mixed, default: {} },
+  answers: { type: documents.Schema.Types.Mixed, default: {} },
   comment: { type: String, default: '', maxlength: 1000 }
 }, { timestamps: true });
 // One active evaluation per student per event; submitting again edits it.
 evaluationSchema.index({ clubId: 1, eventKey: 1, email: 1 }, { unique: true });
-const EventEvaluation = require('../database').bindModel(mongoose.models.EventEvaluation || mongoose.model('EventEvaluation', evaluationSchema));
+const EventEvaluation = require('../database').bindModel(documents.models.EventEvaluation || documents.model('EventEvaluation', evaluationSchema));
 
 function cairoMinuteKey(value = new Date()) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {

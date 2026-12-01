@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-process.env.MONGO_URI = '';
+require('../database/runtime').connect = async () => { throw new Error('Offline browser fixture.'); };
 process.env.OPENAI_API_KEY = '';
 const app = require('../server');
 const browserPath = process.env.FRONTEND_AUDIT_BROWSER || [

@@ -49,7 +49,7 @@ function registerUsherSelfCheckin(app, deps) {
       if (existing?.deviceHash && !hashes.includes(existing.deviceHash)) return res.status(409).json({ message: 'Your attendance for this event is tied to another device.' });
       const eventParticipation = { role: 'usher' };
       if (existing) {
-        const saved = await AttendanceRecord.findOneAndUpdate({ _id: existing._id, email }, { $set: { eventParticipation } }, { new: true, runValidators: true }).read('primary').readConcern('majority').lean();
+        const saved = await AttendanceRecord.findOneAndUpdate({ _id: existing._id, email }, { $set: { eventParticipation } }, { new: true, runValidators: true }).lean();
         if (saved?.eventParticipation?.role !== 'usher') throw new Error('Usher role not confirmed');
         return res.json({ savedToDatabase: true, alreadyRecorded: true, message: 'Your attendance is recorded as an usher.' });
       }
@@ -60,7 +60,7 @@ function registerUsherSelfCheckin(app, deps) {
         eventTitle: session.eventTitle, eventDate: session.eventDate, eventTime: session.eventTime,
         attendanceAudience: session.attendanceAudience || 'members', ...membership, eventParticipation,
         supervisorEmail: session.assignedSupervisorEmail || '', name, email, universityId, major, deviceHash, attendedAt: new Date() });
-      const saved = await AttendanceRecord.findById(record._id).select('email eventParticipation').read('primary').readConcern('majority').lean();
+      const saved = await AttendanceRecord.findById(record._id).select('email eventParticipation').lean();
       if (saved?.email !== email || saved?.eventParticipation?.role !== 'usher') throw new Error('Usher attendance not confirmed');
       res.setHeader('Cache-Control', 'no-store');
       res.status(201).json({ savedToDatabase: true, message: 'Your attendance was recorded as an usher.' });

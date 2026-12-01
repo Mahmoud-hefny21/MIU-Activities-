@@ -2,13 +2,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
-const mongoose = require('mongoose');
+const documents = require('../database/document');
 
-const schema = new mongoose.Schema({
+const schema = new documents.Schema({
   attemptId: { type: String, required: true, unique: true },
   scores: [{ _id: false, clubId: { type: Number, required: true }, points: { type: Number, required: true, min: 0 } }]
 }, { timestamps: true });
-const QuizSubmission = require('../database').bindModel(mongoose.models.QuizSubmission || mongoose.model('QuizSubmission', schema));
+const QuizSubmission = require('../database').bindModel(documents.models.QuizSubmission || documents.model('QuizSubmission', schema));
 
 // Same quiz engine as the browser (public/assets/js/quiz.js), run on the server so points cannot be faked.
 const context = vm.createContext({ window: undefined });

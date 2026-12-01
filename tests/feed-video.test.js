@@ -49,7 +49,7 @@ test('the actual create and publish workflow preserves video URLs in the existin
   const publish = code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice'));
   const deps = fixture(); let stored, notifications = 0;
   const context = {
-    mongoReady: true, validateFeedMedia, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
+    dbReady: true, validateFeedMedia, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
     contentTitle: (type, body) => body.title, cleanText: value => String(value || '').trim(), clubs: [{ id: 1, name: 'Club' }],
     extractContentFields: () => ({}), missingRequiredPublicContentImage: (type, body) => !body.image,
     contentSingularLabel: type => type, appendWorkflowEvent: () => {}, notifyContentRequest: async () => { notifications++; }, console,

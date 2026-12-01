@@ -128,7 +128,6 @@ test('Google-only staff creation saves a hashed secret and validates clubs witho
   const result = await state.request(base);
   assert.equal(result.status, 200);
   assert.equal(result.body.savedToDatabase, true);
-  assert.deepEqual(state.writeOptions(), { writeConcern: { w: 'majority' } });
   assert.equal(state.saved().role, 'supervisor'); assert.equal(state.saved().passwordHash.length, 128);
   assert.deepEqual(state.saved().roleAssignments.map(item => item.role), ['supervisor']);
   assert.ok(Number.isFinite(Date.parse(result.body.updatedAt)));

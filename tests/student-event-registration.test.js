@@ -12,7 +12,7 @@ async function harness(t, options = {}) {
       if (req.headers['x-student'] === 'none') return res.status(401).json({ message: 'Sign in' });
       req.studentAccount = { _id: req.headers['x-student'] || 'student1', name: 'Authenticated Student', email: (req.headers['x-student'] || 'student1') + '@miuegypt.edu.eg' }; next();
     }, sameOrigin: () => options.origin !== false, databaseReady: () => options.ready !== false,
-    mongoose: { startSession: async () => ({ endSession: async () => {}, withTransaction: async action => {
+    persistence: { startSession: async () => ({ endSession: async () => {}, withTransaction: async action => {
       const previous = queue; let release; queue = new Promise(resolve => release = resolve); await previous;
       try { await action(); } finally { release(); }
     } }) },

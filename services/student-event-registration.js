@@ -13,7 +13,7 @@ function eventRules(event, now = new Date()) {
   return '';
 }
 function registerStudentEvents(app, deps) {
-  const { Club, Application, EventRegistration, StudentInterest, mongoose, requireStudentAuth, sameOrigin, databaseReady } = deps;
+  const { Club, Application, EventRegistration, StudentInterest, persistence, requireStudentAuth, sameOrigin, databaseReady } = deps;
   const route = '/api/events/:clubId/:eventIndex/registrations';
   const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
   async function handle(req, res) {
@@ -29,9 +29,6 @@ function registerStudentEvents(app, deps) {
     let session, eventTitle;
     try {
       const perform = async () => {
-        // Serialize registration/cancellation per club in MongoDB. The lock and
-        // registration write commit together, including capacity checks.
-        if (session && !mongoose.isSqlProvider) await Club.updateOne({ id: clubId, archivedAt: null }, { $inc: { registrationRevision: 1 } }, { session });
         const query = Club.findOne({ id: clubId, archivedAt: null }).select('id events memberRoster');
         if (session) query.session(session);
         const club = await query.lean();
@@ -83,12 +80,12 @@ function registerStudentEvents(app, deps) {
       };
       let result;
       if (req.method === 'GET') result = await perform();
-      else { session = await mongoose.startSession(); await session.withTransaction(async () => { result = await perform(); }, { writeConcern: { w: 'majority' } }); }
+      else { session = await persistence.startSession(); await session.withTransaction(async () => { result = await perform(); }); }
       if (req.method !== 'GET' && StudentInterest) {
         try { await StudentInterest.updateOne({ studentEmail: email, clubId, eventIndex }, {
           $setOnInsert: { studentEmail: email, clubId, eventIndex, detailViews: 0 },
           $set: { eventTitle, registered: result.registered }
-        }, { upsert: true, writeConcern: { w: 'majority' } }); } catch { /* Attendance registration is authoritative; analytics must not undo it. */ }
+        }, { upsert: true }); } catch { /* Attendance registration is authoritative; analytics must not undo it. */ }
       }
       res.status(req.method === 'POST' && !result.alreadyRegistered ? 201 : 200).json(result);
     } catch (error) {

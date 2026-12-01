@@ -64,7 +64,7 @@ test('Google sign-in endpoint verifies the credential before assigning the store
   let handler; let invalidCredential = false; let createdStudent = 0; let staffCookie = null;
   const context = { reverseAttendanceService: { bindDevice: async () => {} },
     app: { post: (path, callback) => { if (path === '/api/student-auth/google') handler = callback; } },
-    isSameOriginRequest: () => true, checkLoginSourceLock: async () => false, mongoReady: true,
+    isSameOriginRequest: () => true, checkLoginSourceLock: async () => false, dbReady: true,
     verifyGoogleRequest: async () => { if (invalidCredential) throw new Error('GOOGLE_ACCOUNT_NOT_ALLOWED'); return identity; },
     getConfiguredAdminEmail: () => null,
     require: () => ({ resolveStaffGoogleAccount }), ClubAccount: staffModel('dean').model,
@@ -92,8 +92,8 @@ test('Google sign-in retries database readiness and fails closed while it is sti
     let handler, attempts = 0, credentialChecks = 0;
     const context = { reverseAttendanceService: { bindDevice: async () => {} },
       app: { post: (path, callback) => { if (path === '/api/student-auth/google') handler = callback; } },
-      isSameOriginRequest: () => true, checkLoginSourceLock: async () => false, mongoReady: false,
-      ensureReady: async () => { attempts++; context.mongoReady = recovers; },
+      isSameOriginRequest: () => true, checkLoginSourceLock: async () => false, dbReady: false,
+      ensureReady: async () => { attempts++; context.dbReady = recovers; },
       verifyGoogleRequest: async () => { credentialChecks++; throw new Error('GOOGLE_ACCOUNT_NOT_ALLOWED'); },
       countLoginSourceFailure: async () => false, console: { error() {} }
     };
@@ -134,7 +134,7 @@ test('configured MIU administrator signs in through the verified Google endpoint
   const account = { _id: 'admin', email: identity.email, sessionVersion: 7, googleSub: identity.googleSub };
   const context = { reverseAttendanceService: { bindDevice: async () => {} },
     app: { post: (path, callback) => { if (path === '/api/student-auth/google') handler = callback; } }, console,
-    isSameOriginRequest: () => true, checkLoginSourceLock: async () => false, mongoReady: true,
+    isSameOriginRequest: () => true, checkLoginSourceLock: async () => false, dbReady: true,
     verifyGoogleRequest: async () => identity, getConfiguredAdminEmail: () => identity.email,
     require: () => ({ resolveAdminGoogleAccount }),
     AdminAuthState: { findOne: () => query(account), findOneAndUpdate: () => query(account) },
@@ -165,8 +165,8 @@ test('account session prefers student identity and labels software development a
     isAdminSessionValid: async () => false,
     getSoftwareDevelopmentSession: async () => false,
     getConfiguredAdminEmail: () => identity.email,
-    ClubAccount: { findOne: () => query(account) }, mongoReady: true,
-    mongoose: { isSqlProvider: false, connection: { readyState: 1 } },
+    ClubAccount: { findOne: () => query(account) }, dbReady: true,
+    persistence: { isSqlProvider: false, connection: { readyState: 1 } },
     databaseErrorReason: error => error.name, console
   };
   vm.createContext(context);
@@ -194,8 +194,8 @@ test('a club sign-in exposes the student dashboard only when a matching student 
     staffDashboardOptionsWithNames: async () => [{ role: 'president', clubId: 8 }],
     StudentAccount: { exists: async filter => filter.email === identity.email },
     isAdminSessionValid: async () => false, getConfiguredAdminEmail: () => '',
-    ClubAccount: { findOne: () => query(null) }, clubs: [{ id: 8, name: 'MUN' }], mongoReady: true,
-    mongoose: { isSqlProvider: false, connection: { readyState: 1 } },
+    ClubAccount: { findOne: () => query(null) }, clubs: [{ id: 8, name: 'MUN' }], dbReady: true,
+    persistence: { isSqlProvider: false, connection: { readyState: 1 } },
     databaseErrorReason: error => error.name, console
   };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
@@ -219,7 +219,7 @@ test('dashboard switching can open the linked student dashboard and selects the 
   let handler; let studentCookie = false; let clubAssignment = null;
   const context = { reverseAttendanceService: { bindDevice: async () => {} },
     app: { post: (_path, callback) => { handler = callback; } }, console,
-    isSameOriginRequest: () => true, mongoReady: true,
+    isSameOriginRequest: () => true, dbReady: true,
     getClubAccountFromRequest: async () => staff, isAdminSessionValid: async () => false,
     getStaffDashboardOptions: () => assignments,
     StudentAccount: { findOne: () => query({ email: identity.email }) },

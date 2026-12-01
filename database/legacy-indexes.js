@@ -1,5 +1,4 @@
-// Reviewed indexes present in the existing live Mongo database. Keep their
-// constraints/performance in SQL without modifying the original Mongo schemas.
+// Reviewed indexes retained on tables with existing data.
 const indexes = {
   StudentFeedback: [{ keys: { kind: 1, targetId: 1, email: 1 }, unique: true }],
   AttendanceRecord: [

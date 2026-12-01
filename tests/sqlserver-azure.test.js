@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const { provider, isSqlProvider, sqlPrefix, sqlConfig } = require('../database/config');
 const azure = { DATABASE_PROVIDER: 'azuresql', AZURE_SQL_HOST: 'fixture.database.windows.net', AZURE_SQL_DATABASE: 'fixture_db',
   AZURE_SQL_USER: 'fixture_user', AZURE_SQL_PASSWORD: 'fixture_password' };
-test('MongoDB, SQL Server and Azure SQL are explicit providers sharing one SQL backend family', () => {
-  for (const name of ['mongodb', 'sqlserver', 'azuresql']) assert.equal(provider({ DATABASE_PROVIDER: name }), name);
-  assert.equal(isSqlProvider('mongodb'), false); assert.equal(isSqlProvider('sqlserver'), true); assert.equal(isSqlProvider('azuresql'), true);
-  assert.equal(sqlPrefix(azure), 'AZURE_SQL'); assert.equal(sqlPrefix({}), 'SQLSERVER');
+test('SQL Server and Azure SQL share the same SQL backend', () => {
+  for (const name of ['sqlserver', 'azuresql']) assert.equal(provider({ DATABASE_PROVIDER: name }), name);
+  assert.equal(isSqlProvider('retired-provider'), false); assert.equal(isSqlProvider('sqlserver'), true); assert.equal(isSqlProvider('azuresql'), true);
+  assert.equal(sqlPrefix(azure), 'AZURE_SQL'); assert.equal(sqlPrefix({}), 'AZURE_SQL');
 });
 test('Azure SQL login has an isolated configuration profile and verified TLS defaults', () => {
   const config = sqlConfig({ ...azure, SQLSERVER_HOST: 'unrelated', SQLSERVER_USER: 'unrelated', SQLSERVER_PASSWORD: 'unrelated' });
@@ -37,9 +37,9 @@ test('Azure service-principal authentication validates required secret settings 
   assert.throws(() => sqlConfig({ ...env, AZURE_SQL_CLIENT_SECRET: '' }), /AZURE_SQL_CLIENT_SECRET/);
 });
 test('SQL Server supports a named instance without confusing the host, port or Azure profile', () => {
-  const config = sqlConfig({ SQLSERVER_HOST: 'localhost', SQLSERVER_DATABASE: 'fixture_db', SQLSERVER_USER: 'fixture_user', SQLSERVER_PASSWORD: 'fixture_password', SQLSERVER_INSTANCE: 'SQLEXPRESS' });
+  const config = sqlConfig({ DATABASE_PROVIDER: 'sqlserver', SQLSERVER_HOST: 'localhost', SQLSERVER_DATABASE: 'fixture_db', SQLSERVER_USER: 'fixture_user', SQLSERVER_PASSWORD: 'fixture_password', SQLSERVER_INSTANCE: 'SQLEXPRESS' });
   assert.equal(config.options.instanceName, 'SQLEXPRESS'); assert.equal(config.port, undefined);
-  assert.throws(() => sqlConfig({ SQLSERVER_HOST: 'localhost', SQLSERVER_DATABASE: 'fixture_db', SQLSERVER_USER: 'fixture_user', SQLSERVER_PASSWORD: 'fixture_password', SQLSERVER_INSTANCE: 'SQLEXPRESS', SQLSERVER_PORT: '1433' }), /not both/);
+  assert.throws(() => sqlConfig({ DATABASE_PROVIDER: 'sqlserver', SQLSERVER_HOST: 'localhost', SQLSERVER_DATABASE: 'fixture_db', SQLSERVER_USER: 'fixture_user', SQLSERVER_PASSWORD: 'fixture_password', SQLSERVER_INSTANCE: 'SQLEXPRESS', SQLSERVER_PORT: '1433' }), /not both/);
   assert.throws(() => sqlConfig({ ...azure, AZURE_SQL_HOST: 'tcp:fixture.database.windows.net,1433' }), /hostname/);
 });
 test('Azure migration gates require the actual Azure target and cannot be satisfied by an unrelated SQL Server profile', () => {

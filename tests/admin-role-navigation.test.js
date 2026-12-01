@@ -8,8 +8,8 @@ test('delegated administrator requires a live verified modern staff session and 
   const method = source.slice(source.indexOf('async function isSoftwareDevelopmentSession(req, res = null) {'), source.indexOf('function setAdminSessionCookie'));
   let account = { role: 'software_development' };
   const context = {
-    mongoReady: true, Buffer, crypto: require('node:crypto'), sessionSecret: 'test-session-secret', clubAccounts: [],
-    mongoose: { isSqlProvider: false }, readAdminSessionData: require('../services/admin-session-read').readAdminSessionData,
+    dbReady: true, Buffer, crypto: require('node:crypto'), sessionSecret: 'test-session-secret', clubAccounts: [],
+    persistence: { isSqlProvider: false }, readAdminSessionData: require('../services/admin-session-read').readAdminSessionData,
     getClubAccountFromRequest: async () => account, ensureReady: async () => {},
     loadAdminAuthState: async () => null, getConfiguredAdminEmail: () => 'admin@example.test',
     createAdminSession: () => 'refreshed-session', secureCookieSuffix: () => ''
@@ -22,10 +22,10 @@ test('delegated administrator requires a live verified modern staff session and 
   account = null;
   assert.equal(await context.isAdminSessionValid(request), false);
   account = { role: 'software_development' };
-  context.mongoReady = false;
+  context.dbReady = false;
   context.ensureReady = async () => {};
   await assert.rejects(context.isAdminSessionValid(request), { code: 'DATABASE_UNAVAILABLE' });
-  context.ensureReady = async () => { context.mongoReady = true; };
+  context.ensureReady = async () => { context.dbReady = true; };
   assert.equal(await context.isAdminSessionValid(request), true);
   assert.equal(await context.isAdminSessionValid({ headers: { cookie: 'miu_club=0.expiry.signature' } }), false);
 });

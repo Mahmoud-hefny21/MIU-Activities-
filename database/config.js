@@ -1,3 +1,18 @@
+const providers = ['sqlserver', 'azuresql'];
+
+function loadEnvironment(env = process.env) {
+  const local = {};
+  require('dotenv').config({ processEnv: local, quiet: true });
+  for (const [key, value] of Object.entries(local)) {
+    if (env[key] === undefined) env[key] = value;
+  }
+  // A development watcher can inherit a retired provider from its parent.
+  // The checked SQL choice in the local environment file lets it restart.
+  if (env.NODE_ENV !== 'production' && !providers.includes(env.DATABASE_PROVIDER) && providers.includes(local.DATABASE_PROVIDER)) {
+    env.DATABASE_PROVIDER = local.DATABASE_PROVIDER;
+  }
+}
+
 function boolean(env, key, fallback) {
   if (env[key] === undefined || env[key] === '') return fallback;
   if (!['true', 'false'].includes(env[key])) throw new Error(`${key} must be true or false.`);
@@ -9,8 +24,9 @@ function integer(env, key, fallback, max) {
   return result;
 }
 function provider(env = process.env) {
-  const name = env.DATABASE_PROVIDER || 'mongodb';
-  if (!['mongodb', 'sqlserver', 'azuresql'].includes(name)) throw new Error('DATABASE_PROVIDER must be mongodb, sqlserver or azuresql.');
+  // SQL is the only supported database. Azure SQL is the default target.
+  const name = env.DATABASE_PROVIDER || 'azuresql';
+  if (!providers.includes(name)) throw new Error('DATABASE_PROVIDER must be sqlserver or azuresql.');
   return name;
 }
 function sqlConfig(env = process.env) {
@@ -46,6 +62,6 @@ function sqlConfig(env = process.env) {
     options: { encrypt, trustServerCertificate, useUTC: true, abortTransactionOnError: true, ...(instanceName ? { instanceName } : {}) }
   };
 }
-function isSqlProvider(name) { return name === 'sqlserver' || name === 'azuresql'; }
+function isSqlProvider(name) { return providers.includes(name); }
 function sqlPrefix(env = process.env) { return provider(env) === 'azuresql' ? 'AZURE_SQL' : 'SQLSERVER'; }
-module.exports = { provider, sqlConfig, isSqlProvider, sqlPrefix };
+module.exports = { loadEnvironment, provider, sqlConfig, isSqlProvider, sqlPrefix };

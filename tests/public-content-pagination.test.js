@@ -50,10 +50,6 @@ test('real counts drive empty, exact, partial and arbitrarily large page totals'
 });
 test('event pages rank newest publications before paging, with deterministic ties', () => {
   const opts = P.options('events', { page: 2 });
-  const pipeline = P.mongoPipeline({ collection: { name: 'clubs' } }, { collection: { name: 'universitycontent' } }, opts);
-  const ranking = pipeline.find(stage => stage.$setWindowFields).$setWindowFields;
-  assert.deepEqual(ranking.sortBy, { published: -1, university: 1, clubId: 1, collection: 1, index: 1 });
-  assert.equal(pipeline.at(-1).$facet.items[0].$skip, 8);
   const sql = require('../database/public-content-pagination').pageQuery(opts);
   assert.match(sql, /ROW_NUMBER\(\) OVER \(ORDER BY published DESC, university, clubId, collection, \[index\]\)/);
   assert.match(sql, /WHERE position>\(CAST\(@current AS BIGINT\)-1\)\*@pageSize/);
@@ -74,7 +70,7 @@ test('public output strips private fields and preserves original indexes for med
 });
 test('SQL Extended JSON dates decode exactly like database model reads', () => {
   const createdAt = new Date('2026-10-19T09:00:00Z');
-  const item = require('mongoose').mongo.BSON.EJSON.stringify({ id: 17, type: 'event', title: 'University event', createdAt, updatedAt: createdAt });
+  const item = require('bson').EJSON.stringify({ id: 17, type: 'event', title: 'University event', createdAt, updatedAt: createdAt });
   const row = P.serialize({ clubId: 0, collection: 'events', index: 17, university: true, item });
   assert.ok(row.item.createdAt instanceof Date);
   assert.equal(row.item.createdAt.toISOString(), createdAt.toISOString());
@@ -144,12 +140,6 @@ test('HTTP route validates section, normalizes parameters and returns briefly ed
 });
 
 test('the Events timeline includes MIU and faculty events; a single club page and the Feed stay club-only', () => {
-  const P = require('../services/public-content-pagination');
-  const union = opts => P.mongoPipeline({ collection: { name: 'clubs' } }, { collection: { name: 'universitycontent' } }, P.options(opts.section, opts.query || {}))
-    .some(stage => stage.$unionWith);
-  assert.equal(union({ section: 'events' }), true);
-  assert.equal(union({ section: 'events', query: { club: '2' } }), P.options('events', { club: '2' }).clubId ? false : true);
-  assert.equal(union({ section: 'feed' }), false);
   const sql = fs.readFileSync(require.resolve('../database/public-content-pagination'), 'utf8');
   assert.match(sql, /\['updates', 'events'\]\.includes\(o\.section\) && !o\.clubId/);
 });

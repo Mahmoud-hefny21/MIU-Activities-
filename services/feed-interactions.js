@@ -1,8 +1,8 @@
 const { createHash } = require('node:crypto');
-const mongoose = require('mongoose');
+const documents = require('../database/document');
 const { feedEntryKey, parseFeedEntryKey } = require('./feed-entry');
 
-const schema = new mongoose.Schema({
+const schema = new documents.Schema({
   entryKey: { type: String, required: true, maxlength: 64 },
   accountKey: { type: String, required: true, maxlength: 24 },
   kind: { type: String, required: true, enum: ['like', 'comment'] },
@@ -12,7 +12,7 @@ const schema = new mongoose.Schema({
 schema.index({ entryKey: 1, kind: 1, createdAt: -1, _id: -1 });
 schema.index({ accountKey: 1, kind: 1, entryKey: 1 });
 
-const FeedInteraction = require('../database').bindModel(mongoose.models.FeedInteraction || mongoose.model('FeedInteraction', schema));
+const FeedInteraction = require('../database').bindModel(documents.models.FeedInteraction || documents.model('FeedInteraction', schema));
 const commentPageSize = 20;
 const actorKey = account => /^[0-9a-f]{24}$/.test(String(account?._id)) ? String(account._id) : '';
 const interactionId = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 24);
@@ -39,7 +39,7 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     const target = parseFeedEntryKey(key);
     if (!target) return null;
     const { clubId, collection } = target;
-    const club = await Club.findOne({ id: clubId, archivedAt: null }).select(`id name image updatedAt ${collection}`).read('primary').lean();
+    const club = await Club.findOne({ id: clubId, archivedAt: null }).select(`id name image updatedAt ${collection}`).lean();
     const items = Array.isArray(club?.[collection]) ? club[collection] : [];
     const index = items.findIndex(item => feedEntryKey(clubId, collection, item) === key);
     if (index < 0) return null;
@@ -64,7 +64,7 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
   }
   async function saveOnce(record) {
     try {
-      await model.updateOne({ _id: record._id }, { $setOnInsert: record }, { upsert: true, runValidators: true, writeConcern: { w: 'majority' } });
+      await model.updateOne({ _id: record._id }, { $setOnInsert: record }, { upsert: true, runValidators: true });
     } catch (error) {
       // Concurrent retries can both attempt the same insert.
       if (error.code !== 11000 || !await model.exists({ _id: record._id })) throw error;
@@ -89,7 +89,7 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     if (!await requireEntry(entryKey, res)) return;
     const record = { _id: interactionId(entryKey, accountKey, 'like'), entryKey, accountKey, kind: 'like' };
     if (req.body.liked) await saveOnce(record);
-    else await model.deleteOne(record, { writeConcern: { w: 'majority' } });
+    else await model.deleteOne(record);
     res.json((await readSummary([entryKey], accountKey))[entryKey]);
   }));
 
@@ -126,7 +126,7 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
       if (!res.headersSent) res.status(404).json({ message: 'Comment not found.' });
       return;
     }
-    await model.deleteOne({ _id: id, entryKey, accountKey, kind: 'comment' }, { writeConcern: { w: 'majority' } });
+    await model.deleteOne({ _id: id, entryKey, accountKey, kind: 'comment' });
     res.json((await readSummary([entryKey], accountKey))[entryKey]);
   }));
 }

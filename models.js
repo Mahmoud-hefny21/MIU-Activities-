@@ -1,6 +1,6 @@
-const mongoose = require('mongoose');
+const documents = require('./database/document');
 
-const applicationFieldSchema = new mongoose.Schema({
+const applicationFieldSchema = new documents.Schema({
   committee: { type: String, default: '', maxlength: 100 },
   key: { type: String, required: true },
   label: { type: String, required: true, trim: true },
@@ -9,7 +9,7 @@ const applicationFieldSchema = new mongoose.Schema({
   options: { type: [String], default: [] }
 }, { _id: false });
 
-const clubMemberSchema = new mongoose.Schema({
+const clubMemberSchema = new documents.Schema({
   id: { type: String, required: true },
   name: { type: String, required: true, trim: true, maxlength: 120 },
   email: { type: String, default: '', trim: true, lowercase: true, maxlength: 254 },
@@ -18,7 +18,7 @@ const clubMemberSchema = new mongoose.Schema({
   phone: { type: String, default: '', trim: true, maxlength: 40 },
   age: { type: String, default: '', trim: true, maxlength: 3 },
   motivation: { type: String, default: '', trim: true, maxlength: 2000 },
-  interviewAnswers: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  interviewAnswers: { type: [documents.Schema.Types.Mixed], default: [] },
   interviewNotes: { type: String, default: '', trim: true, maxlength: 2000 },
   interviewRating: { type: Number, min: 0, max: 5, default: 0 },
   committee: { type: String, required: true, trim: true, maxlength: 100 },
@@ -26,12 +26,12 @@ const clubMemberSchema = new mongoose.Schema({
   memberType: { type: String, enum: ['new', 'senior'], required: true }
 }, { _id: false, timestamps: true });
 
-const committeeAvailabilitySchema = new mongoose.Schema({
+const committeeAvailabilitySchema = new documents.Schema({
   committee: { type: String, required: true, trim: true, maxlength: 100 },
   status: { type: String, enum: ['open', 'full', 'closed'], default: 'open' }
 }, { _id: false });
 
-const clubSchema = new mongoose.Schema({
+const clubSchema = new documents.Schema({
   registrationRevision: { type: Number, default: 0 },
   id: { type: Number, required: true, unique: true, index: true },
   sortOrder: { type: Number, required: true, default: 0, index: true },
@@ -49,36 +49,36 @@ const clubSchema = new mongoose.Schema({
   seats: { type: Number, min: 0, default: 0 },
   members: { type: Number, min: 0, default: 0 },
   memberRoster: { type: [clubMemberSchema], default: [] },
-  removedMembers: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  removedMembers: { type: [documents.Schema.Types.Mixed], default: [] },
   committeeAvailability: { type: [committeeAvailabilitySchema], default: [] },
   applicants: { type: Number, min: 0, default: 0 },
   description: { type: String, required: true },
   requirements: { type: String, required: true },
   applicationIntro: { type: String, trim: true, default: '' },
   applicationFields: { type: [applicationFieldSchema], default: [] },
-  interviewForms: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  interviewForms: { type: [documents.Schema.Types.Mixed], default: [] },
   // Interview times the president offers: { id, date, start, end, capacity, location } (services/interview-slots.js).
-  interviewSlots: { type: [mongoose.Schema.Types.Mixed], default: [] },
-  questionHistory: { type: [mongoose.Schema.Types.Mixed], default: [] },
-  events: { type: [mongoose.Schema.Types.Mixed], default: [] },
-  posts: { type: [mongoose.Schema.Types.Mixed], default: [] },
-  sponsors: { type: [mongoose.Schema.Types.Mixed], default: [] },
-  booths: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  interviewSlots: { type: [documents.Schema.Types.Mixed], default: [] },
+  questionHistory: { type: [documents.Schema.Types.Mixed], default: [] },
+  events: { type: [documents.Schema.Types.Mixed], default: [] },
+  posts: { type: [documents.Schema.Types.Mixed], default: [] },
+  sponsors: { type: [documents.Schema.Types.Mixed], default: [] },
+  booths: { type: [documents.Schema.Types.Mixed], default: [] },
   // Yearly activity plan uploaded by the president as an Excel sheet.
-  yearPlan: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  yearPlan: { type: [documents.Schema.Types.Mixed], default: [] },
   yearPlanUpdatedAt: { type: Date, default: null },
   // From the clubs Excel import, internal only (admin and roles): never sent in public club data.
-  profile: { type: mongoose.Schema.Types.Mixed, default: {} },
-  officers: { type: mongoose.Schema.Types.Mixed, default: {} }
+  profile: { type: documents.Schema.Types.Mixed, default: {} },
+  officers: { type: documents.Schema.Types.Mixed, default: {} }
 }, { timestamps: true });
 
-const applicationSchema = new mongoose.Schema({
+const applicationSchema = new documents.Schema({
   id: { type: Number, required: true, unique: true, index: true },
   studentName: { type: String, required: true, trim: true },
   email: { type: String, required: true, trim: true, lowercase: true },
   // Set only when the application was submitted in an authenticated student session.
   // This is the trusted recipient key for transactional push notifications.
-  studentAccountId: { type: mongoose.Schema.Types.ObjectId, ref: 'StudentAccount', default: null, index: true },
+  studentAccountId: { type: documents.Schema.Types.ObjectId, ref: 'StudentAccount', default: null, index: true },
   // Sparse unique key makes duplicate submissions atomic across concurrent requests.
   studentClubKey: { type: String, default: undefined },
   universityId: { type: String, default: '' },
@@ -87,7 +87,7 @@ const applicationSchema = new mongoose.Schema({
   slot: { type: String, default: '' },
   // The booked interview slot id from the club's interviewSlots; `slot` keeps its readable label.
   // Mixed (stored inside the JSON record), so no SQL column or migration is needed; the value is a text id.
-  interviewSlotId: { type: mongoose.Schema.Types.Mixed, default: '' },
+  interviewSlotId: { type: documents.Schema.Types.Mixed, default: '' },
   clubId: { type: Number, required: true, index: true },
   committee: { type: String, default: '' },
   memberPosition: { type: String, default: 'Member', trim: true, maxlength: 100 },
@@ -97,26 +97,26 @@ const applicationSchema = new mongoose.Schema({
   notes: { type: String, default: '' },
   rating: { type: Number, min: 0, max: 5, default: 0 },
   interviewed: { type: Boolean, default: false },
-  interviewEvaluations: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  interviewEvaluations: { type: [documents.Schema.Types.Mixed], default: [] },
   status: { type: String, enum: ['pending', 'accepted', 'rejected', 'removed'], default: 'pending' },
   photo: { type: String, default: '' },
   photoPublicId: { type: String, default: '' },
   managementTokenHash: { type: String, default: '' },
-  answerHistory: { type: [mongoose.Schema.Types.Mixed], default: [] },
-  answers: { type: mongoose.Schema.Types.Mixed, default: () => [] }
+  answerHistory: { type: [documents.Schema.Types.Mixed], default: [] },
+  answers: { type: documents.Schema.Types.Mixed, default: () => [] }
 }, { timestamps: true });
 applicationSchema.index({ studentClubKey: 1 }, { unique: true, sparse: true });
 applicationSchema.index({ status: 1, clubId: 1, email: 1 });
 applicationSchema.index({ clubId: 1, createdAt: 1 });
 
-const siteSettingSchema = new mongoose.Schema({
+const siteSettingSchema = new documents.Schema({
   key: { type: String, required: true, unique: true },
   title: { type: String, required: true },
   subtitle: { type: String, required: true }
 }, { timestamps: true });
 
-const universityContentSchema = new mongoose.Schema({
-  attendanceSettings: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
+const universityContentSchema = new documents.Schema({
+  attendanceSettings: { type: documents.Schema.Types.Mixed, default: () => ({}) },
   interaction: { type: String, enum: ['none', 'poll', 'evaluation'], default: 'none' },
   question: { type: String, default: '', maxlength: 300 },
   options: { type: [String], default: [] },
@@ -139,7 +139,7 @@ const universityContentSchema = new mongoose.Schema({
 }, { timestamps: true });
 universityContentSchema.index({ createdAt: -1, id: -1 });
 
-const siteVisitorSchema = new mongoose.Schema({
+const siteVisitorSchema = new documents.Schema({
   visitorId: { type: String, required: true, unique: true, index: true },
   deviceType: { type: String, enum: ['mobile', 'tablet', 'desktop', 'unknown'], default: 'unknown', index: true },
   deviceName: { type: String, default: 'Unknown device' },
@@ -152,26 +152,26 @@ const siteVisitorSchema = new mongoose.Schema({
   lastSeenAt: { type: Date, required: true, index: true }
 }, { versionKey: false });
 
-const siteNetworkSchema = new mongoose.Schema({
+const siteNetworkSchema = new documents.Schema({
   ipHash: { type: String, required: true, unique: true, index: true },
   firstSeenAt: { type: Date, required: true },
   lastSeenAt: { type: Date, required: true }
 }, { versionKey: false });
 
-const siteVisitorPresenceSchema = new mongoose.Schema({
+const siteVisitorPresenceSchema = new documents.Schema({
   visitorId: { type: String, required: true, unique: true, index: true },
   ipAddress: { type: String, default: '' },
   expiresAt: { type: Date, required: true, index: { expires: 0 } }
 }, { versionKey: false });
 
-const clubRoleAssignmentSchema = new mongoose.Schema({
+const clubRoleAssignmentSchema = new documents.Schema({
   role: { type: String, validate: require('./services/staff-role-keys').isStaffRole, required: true },
   clubId: { type: Number, required: true, default: 0 },
   assignedClubIds: { type: [Number], default: [] },
   committee: { type: String, default: '' }
 }, { _id: false });
 
-const clubAccountSchema = new mongoose.Schema({
+const clubAccountSchema = new documents.Schema({
   googleSub: { type: String, unique: true, sparse: true },
   clubId: { type: Number, required: true, index: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -186,11 +186,11 @@ const clubAccountSchema = new mongoose.Schema({
   committee: { type: String, default: '' }
 }, { timestamps: true, autoIndex: false });
 
-const contentRequestSchema = new mongoose.Schema({
-  attendanceSettings: { type: mongoose.Schema.Types.Mixed, default: undefined },
-  workflow: { type: mongoose.Schema.Types.Mixed, default: undefined },
+const contentRequestSchema = new documents.Schema({
+  attendanceSettings: { type: documents.Schema.Types.Mixed, default: undefined },
+  workflow: { type: documents.Schema.Types.Mixed, default: undefined },
   // Year plan requests carry the parsed Excel activities until the Dean publishes them.
-  yearPlanEntries: { type: [mongoose.Schema.Types.Mixed], default: undefined },
+  yearPlanEntries: { type: [documents.Schema.Types.Mixed], default: undefined },
   id: { type: Number, required: true, unique: true, index: true },
   clubId: { type: Number, required: true, index: true },
   clubName: { type: String, default: '' },
@@ -271,8 +271,8 @@ const contentRequestSchema = new mongoose.Schema({
   deletedAt: { type: Date }
 }, { timestamps: true });
 
-const speakerRequestSchema = new mongoose.Schema({
-  workflow: { type: mongoose.Schema.Types.Mixed, default: undefined },
+const speakerRequestSchema = new documents.Schema({
+  workflow: { type: documents.Schema.Types.Mixed, default: undefined },
   clubId: { type: Number, required: true, index: true },
   clubName: { type: String, required: true, trim: true, maxlength: 120 },
   hostingType: { type: String, enum: ['club', 'miu'], default: 'club', index: true },
@@ -281,7 +281,7 @@ const speakerRequestSchema = new mongoose.Schema({
   requesterEmail: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
   requesterName: { type: String, default: '', trim: true, maxlength: 160 },
   requesterRole: { type: String, default: '' },
-  inviteId: { type: mongoose.Schema.Types.ObjectId, default: null, index: true },
+  inviteId: { type: documents.Schema.Types.ObjectId, default: null, index: true },
   assignedHeadEmail: { type: String, default: '', lowercase: true, trim: true, maxlength: 254 },
   speakerEmail: { type: String, default: '', lowercase: true, trim: true, maxlength: 254 },
   speakerName: { type: String, required: true, trim: true, maxlength: 160 },
@@ -330,7 +330,7 @@ const speakerRequestSchema = new mongoose.Schema({
 speakerRequestSchema.index({ activeRequesterKey: 1 }, { unique: true, sparse: true });
 speakerRequestSchema.index({ status: 1, submittedAt: -1 });
 
-const speakerCvUploadSchema = new mongoose.Schema({
+const speakerCvUploadSchema = new documents.Schema({
   _id: { type: String, required: true },
   publicId: { type: String, required: true, unique: true },
   requesterKey: { type: String, required: true, index: true },
@@ -339,7 +339,7 @@ const speakerCvUploadSchema = new mongoose.Schema({
 }, { timestamps: true });
 speakerCvUploadSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const speakerInviteSchema = new mongoose.Schema({
+const speakerInviteSchema = new documents.Schema({
   clubId: { type: Number, required: true, index: true },
   clubName: { type: String, required: true, trim: true, maxlength: 120 },
   createdByEmail: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
@@ -356,7 +356,7 @@ speakerInviteSchema.index(
   { unique: true, partialFilterExpression: { stableToken: true, revokedAt: null } }
 );
 
-const auditLogSchema = new mongoose.Schema({
+const auditLogSchema = new documents.Schema({
   id: { type: Number, required: true, unique: true, index: true },
   actorEmail: { type: String, required: true, trim: true, index: true },
   actorRole: { type: String, default: 'admin' },
@@ -369,8 +369,8 @@ const auditLogSchema = new mongoose.Schema({
   timestamp: { type: Date, default: Date.now, index: true }
 }, { timestamps: true });
 
-const eventRegistrationSchema = new mongoose.Schema({
-  studentAccountId: { type: mongoose.Schema.Types.ObjectId, ref: 'StudentAccount' },
+const eventRegistrationSchema = new documents.Schema({
+  studentAccountId: { type: documents.Schema.Types.ObjectId, ref: 'StudentAccount' },
   eventRequestId: { type: Number },
   registrationKey: { type: String },
   id: { type: Number, required: true, unique: true, index: true },
@@ -385,7 +385,7 @@ eventRegistrationSchema.index({ clubId: 1, eventIndex: 1, email: 1 });
 eventRegistrationSchema.index({ clubId: 1, eventRequestId: 1, email: 1 }, { unique: true, partialFilterExpression: { eventRequestId: { $type: 'number' } } });
 eventRegistrationSchema.index({ registrationKey: 1 }, { unique: true, sparse: true });
 
-const attendanceSessionSchema = new mongoose.Schema({
+const attendanceSessionSchema = new documents.Schema({
   clubId: { type: Number, required: true, index: true },
   sourceType: { type: String, enum: ['club', 'miu'], default: 'club', index: true },
   attendanceAudience: { type: String, enum: ['members', 'all_students'], default: 'members', index: true },
@@ -405,7 +405,7 @@ const attendanceSessionSchema = new mongoose.Schema({
 }, { timestamps: true });
 attendanceSessionSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1, active: 1 });
 
-const attendanceActivityClosureSchema = new mongoose.Schema({
+const attendanceActivityClosureSchema = new documents.Schema({
   clubId: { type: Number, required: true, index: true },
   itemType: { type: String, enum: ['event', 'booth'], required: true },
   eventRequestId: { type: Number, required: true },
@@ -417,7 +417,7 @@ const attendanceActivityClosureSchema = new mongoose.Schema({
 }, { timestamps: true });
 attendanceActivityClosureSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1 }, { unique: true });
 
-const attendanceAssignmentSchema = new mongoose.Schema({
+const attendanceAssignmentSchema = new documents.Schema({
   clubId: { type: Number, required: true, index: true },
   clubName: { type: String, required: true, trim: true },
   itemType: { type: String, enum: ['event', 'booth'], required: true },
@@ -441,9 +441,9 @@ attendanceAssignmentSchema.index({ activeMemberDayKey: 1 }, {
   partialFilterExpression: { activeMemberDayKey: { $type: 'string' } }
 });
 
-const attendanceRecordSchema = new mongoose.Schema({
+const attendanceRecordSchema = new documents.Schema({
   accountEventKey: { type: String, unique: true, sparse: true },
-  reverseAttendance: { type: mongoose.Schema.Types.Mixed },
+  reverseAttendance: { type: documents.Schema.Types.Mixed },
   eventParticipation: {
     role: { type: String, enum: ['attendee', 'organizer', 'usher', 'president', 'head'] }
   },
@@ -453,7 +453,7 @@ const attendanceRecordSchema = new mongoose.Schema({
   membershipStatus: { type: String, enum: ['member', 'non_member', 'unknown'], default: 'unknown', index: true },
   memberClubNames: { type: [String], default: [] },
   supervisorEmail: { type: String, default: '', lowercase: true, trim: true },
-  sessionId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
+  sessionId: { type: documents.Schema.Types.ObjectId, required: true, index: true },
   clubId: { type: Number, required: true, index: true },
   itemType: { type: String, enum: ['event', 'booth'], default: 'event', index: true },
   eventRequestId: { type: Number, required: true },
@@ -480,7 +480,7 @@ attendanceRecordSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1, device
   partialFilterExpression: { deviceHash: { $type: 'string' } }
 });
 
-const studentAccountSchema = new mongoose.Schema({
+const studentAccountSchema = new documents.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   name: { type: String, required: true, trim: true, maxlength: 160 },
   universityId: { type: String, default: '', trim: true, maxlength: 40 },
@@ -495,7 +495,7 @@ const studentAccountSchema = new mongoose.Schema({
   lastLoginAt: { type: Date, default: null }
 }, { timestamps: true });
 
-const studentInterestSchema = new mongoose.Schema({
+const studentInterestSchema = new documents.Schema({
   studentEmail: { type: String, required: true, lowercase: true, trim: true },
   clubId: { type: Number, required: true },
   eventIndex: { type: Number, required: true },
@@ -507,7 +507,7 @@ const studentInterestSchema = new mongoose.Schema({
 studentInterestSchema.index({ studentEmail: 1, clubId: 1, eventIndex: 1 }, { unique: true });
 studentInterestSchema.index({ clubId: 1, eventIndex: 1 });
 
-const studentEmailCodeSchema = new mongoose.Schema({
+const studentEmailCodeSchema = new documents.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   name: { type: String, required: true, trim: true, maxlength: 160 },
   salt: { type: String, required: true },
@@ -518,7 +518,7 @@ const studentEmailCodeSchema = new mongoose.Schema({
 }, { timestamps: true });
 studentEmailCodeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const loginAttemptSchema = new mongoose.Schema({
+const loginAttemptSchema = new documents.Schema({
   sourceHash: { type: String, required: true, unique: true },
   windowStart: { type: Date, required: true },
   failures: { type: Number, required: true, default: 0 },
@@ -527,7 +527,7 @@ const loginAttemptSchema = new mongoose.Schema({
 }, { timestamps: true });
 loginAttemptSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const passwordResetTokenSchema = new mongoose.Schema({
+const passwordResetTokenSchema = new documents.Schema({
   accountType: { type: String, enum: ['admin', 'club', 'student'], required: true },
   email: { type: String, required: true, lowercase: true, trim: true },
   tokenHash: { type: String, required: true, unique: true },
@@ -536,7 +536,7 @@ const passwordResetTokenSchema = new mongoose.Schema({
 passwordResetTokenSchema.index({ accountType: 1, email: 1 }, { unique: true });
 passwordResetTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const passwordRecoveryRateLimitSchema = new mongoose.Schema({
+const passwordRecoveryRateLimitSchema = new documents.Schema({
   sourceHash: { type: String, required: true, unique: true },
   windowStart: { type: Date, required: true },
   count: { type: Number, required: true, default: 0 },
@@ -544,7 +544,7 @@ const passwordRecoveryRateLimitSchema = new mongoose.Schema({
 }, { timestamps: true });
 passwordRecoveryRateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const notificationDispatchSchema = new mongoose.Schema({
+const notificationDispatchSchema = new documents.Schema({
   eventKey: { type: String, required: true, unique: true, index: true },
   status: { type: String, enum: ['sending', 'sent', 'no_recipient', 'failed'], required: true },
   providerMessageId: { type: String, default: '' },
@@ -552,7 +552,7 @@ const notificationDispatchSchema = new mongoose.Schema({
   attemptedAt: { type: Date, default: Date.now }
 }, { timestamps: true });
 
-const adminAuthStateSchema = new mongoose.Schema({
+const adminAuthStateSchema = new documents.Schema({
   googleSub: { type: String, unique: true, sparse: true },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   salt: { type: String, required: true },
@@ -562,8 +562,8 @@ const adminAuthStateSchema = new mongoose.Schema({
   lastLoginAt: { type: Date, default: null }
 }, { timestamps: true });
 
-const supervisorReviewSchema = new mongoose.Schema({
-  supervisorId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'ClubAccount' },
+const supervisorReviewSchema = new documents.Schema({
+  supervisorId: { type: documents.Schema.Types.ObjectId, required: true, ref: 'ClubAccount' },
   supervisorEmail: { type: String, required: true, lowercase: true, trim: true },
   clubId: { type: Number, required: true, index: true },
   targetType: { type: String, enum: ['content', 'speaker'], required: true },
@@ -571,35 +571,35 @@ const supervisorReviewSchema = new mongoose.Schema({
   note: { type: String, required: true, trim: true, maxlength: 2000 }
 }, { timestamps: true });
 supervisorReviewSchema.index({ supervisorId: 1, clubId: 1, targetType: 1, targetId: 1 }, { unique: true });
-const SupervisorReview = mongoose.models.SupervisorReview || mongoose.model('SupervisorReview', supervisorReviewSchema);
+const SupervisorReview = documents.models.SupervisorReview || documents.model('SupervisorReview', supervisorReviewSchema);
 
-const EventRegistration = mongoose.models.EventRegistration || mongoose.model('EventRegistration', eventRegistrationSchema);
-const AttendanceSession = mongoose.models.AttendanceSession || mongoose.model('AttendanceSession', attendanceSessionSchema);
-const AttendanceActivityClosure = mongoose.models.AttendanceActivityClosure || mongoose.model('AttendanceActivityClosure', attendanceActivityClosureSchema);
-const AttendanceAssignment = mongoose.models.AttendanceAssignment || mongoose.model('AttendanceAssignment', attendanceAssignmentSchema);
-const AttendanceRecord = mongoose.models.AttendanceRecord || mongoose.model('AttendanceRecord', attendanceRecordSchema);
-const StudentAccount = mongoose.models.StudentAccount || mongoose.model('StudentAccount', studentAccountSchema);
-const StudentInterest = mongoose.models.StudentInterest || mongoose.model('StudentInterest', studentInterestSchema);
-const StudentEmailCode = mongoose.models.StudentEmailCode || mongoose.model('StudentEmailCode', studentEmailCodeSchema);
-const LoginAttempt = mongoose.models.LoginAttempt || mongoose.model('LoginAttempt', loginAttemptSchema);
-const PasswordResetToken = mongoose.models.PasswordResetToken || mongoose.model('PasswordResetToken', passwordResetTokenSchema);
-const PasswordRecoveryRateLimit = mongoose.models.PasswordRecoveryRateLimit || mongoose.model('PasswordRecoveryRateLimit', passwordRecoveryRateLimitSchema);
-const NotificationDispatch = mongoose.models.NotificationDispatch || mongoose.model('NotificationDispatch', notificationDispatchSchema);
-const AdminAuthState = mongoose.models.AdminAuthState || mongoose.model('AdminAuthState', adminAuthStateSchema);
+const EventRegistration = documents.models.EventRegistration || documents.model('EventRegistration', eventRegistrationSchema);
+const AttendanceSession = documents.models.AttendanceSession || documents.model('AttendanceSession', attendanceSessionSchema);
+const AttendanceActivityClosure = documents.models.AttendanceActivityClosure || documents.model('AttendanceActivityClosure', attendanceActivityClosureSchema);
+const AttendanceAssignment = documents.models.AttendanceAssignment || documents.model('AttendanceAssignment', attendanceAssignmentSchema);
+const AttendanceRecord = documents.models.AttendanceRecord || documents.model('AttendanceRecord', attendanceRecordSchema);
+const StudentAccount = documents.models.StudentAccount || documents.model('StudentAccount', studentAccountSchema);
+const StudentInterest = documents.models.StudentInterest || documents.model('StudentInterest', studentInterestSchema);
+const StudentEmailCode = documents.models.StudentEmailCode || documents.model('StudentEmailCode', studentEmailCodeSchema);
+const LoginAttempt = documents.models.LoginAttempt || documents.model('LoginAttempt', loginAttemptSchema);
+const PasswordResetToken = documents.models.PasswordResetToken || documents.model('PasswordResetToken', passwordResetTokenSchema);
+const PasswordRecoveryRateLimit = documents.models.PasswordRecoveryRateLimit || documents.model('PasswordRecoveryRateLimit', passwordRecoveryRateLimitSchema);
+const NotificationDispatch = documents.models.NotificationDispatch || documents.model('NotificationDispatch', notificationDispatchSchema);
+const AdminAuthState = documents.models.AdminAuthState || documents.model('AdminAuthState', adminAuthStateSchema);
 
-const Club = mongoose.models.Club || mongoose.model('Club', clubSchema);
-const Application = mongoose.models.Application || mongoose.model('Application', applicationSchema);
-const SiteSetting = mongoose.models.SiteSetting || mongoose.model('SiteSetting', siteSettingSchema);
-const UniversityContent = mongoose.models.UniversityContent || mongoose.model('UniversityContent', universityContentSchema);
-const SiteVisitor = mongoose.models.SiteVisitor || mongoose.model('SiteVisitor', siteVisitorSchema);
-const SiteNetwork = mongoose.models.SiteNetwork || mongoose.model('SiteNetwork', siteNetworkSchema);
-const SiteVisitorPresence = mongoose.models.SiteVisitorPresence || mongoose.model('SiteVisitorPresence', siteVisitorPresenceSchema);
-const ClubAccount = mongoose.models.ClubAccount || mongoose.model('ClubAccount', clubAccountSchema);
-const ContentRequest = mongoose.models.ContentRequest || mongoose.model('ContentRequest', contentRequestSchema);
-const SpeakerRequest = mongoose.models.SpeakerRequest || mongoose.model('SpeakerRequest', speakerRequestSchema);
-const SpeakerCvUpload = mongoose.models.SpeakerCvUpload || mongoose.model('SpeakerCvUpload', speakerCvUploadSchema);
-const SpeakerInvite = mongoose.models.SpeakerInvite || mongoose.model('SpeakerInvite', speakerInviteSchema);
-const AuditLog = mongoose.models.AuditLog || mongoose.model('AuditLog', auditLogSchema);
+const Club = documents.models.Club || documents.model('Club', clubSchema);
+const Application = documents.models.Application || documents.model('Application', applicationSchema);
+const SiteSetting = documents.models.SiteSetting || documents.model('SiteSetting', siteSettingSchema);
+const UniversityContent = documents.models.UniversityContent || documents.model('UniversityContent', universityContentSchema);
+const SiteVisitor = documents.models.SiteVisitor || documents.model('SiteVisitor', siteVisitorSchema);
+const SiteNetwork = documents.models.SiteNetwork || documents.model('SiteNetwork', siteNetworkSchema);
+const SiteVisitorPresence = documents.models.SiteVisitorPresence || documents.model('SiteVisitorPresence', siteVisitorPresenceSchema);
+const ClubAccount = documents.models.ClubAccount || documents.model('ClubAccount', clubAccountSchema);
+const ContentRequest = documents.models.ContentRequest || documents.model('ContentRequest', contentRequestSchema);
+const SpeakerRequest = documents.models.SpeakerRequest || documents.model('SpeakerRequest', speakerRequestSchema);
+const SpeakerCvUpload = documents.models.SpeakerCvUpload || documents.model('SpeakerCvUpload', speakerCvUploadSchema);
+const SpeakerInvite = documents.models.SpeakerInvite || documents.model('SpeakerInvite', speakerInviteSchema);
+const AuditLog = documents.models.AuditLog || documents.model('AuditLog', auditLogSchema);
 
 module.exports = Object.fromEntries(Object.entries({
   SupervisorReview,

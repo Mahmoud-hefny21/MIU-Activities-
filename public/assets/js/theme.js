@@ -6,6 +6,29 @@
   const root = document.documentElement;
   root.dataset.theme = theme;
 
+  const darkLogo = '/assets/img/brand/miu-logo-dark.png?v=20261201newmiulogo';
+  const officialLogo = (image) => {
+    const src = image.getAttribute('src') || '';
+    return src.includes('/miu-activities/static/brand/miu-logo.webp')
+      || src.includes('/miu-activities/static/pics/logo-svg.png')
+      || src === '/assets/img/brand/miu-logo.webp'
+      || src === '/assets/img/pics/logo.svg.png'
+      || image.dataset.lightLogoSrc;
+  };
+  function syncOfficialLogos() {
+    document.querySelectorAll('img').forEach((image) => {
+      const src = image.getAttribute('src') || '';
+      if (!image.dataset.lightLogoSrc && officialLogo(image) && src !== darkLogo) image.dataset.lightLogoSrc = src;
+      if (!image.dataset.lightLogoSrc) return;
+      const next = root.dataset.theme === 'dark' ? darkLogo : image.dataset.lightLogoSrc;
+      if (src !== next) image.setAttribute('src', next);
+      image.style.background = 'transparent';
+      image.style.objectFit = 'contain';
+    });
+  }
+  syncOfficialLogos();
+  new MutationObserver(syncOfficialLogos).observe(document.documentElement, { childList: true, subtree: true });
+
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
   stylesheet.href = '/assets/css/theme-toggle.css?v=20261119ui1';
@@ -29,6 +52,7 @@
   button.addEventListener('click', () => {
     const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = nextTheme;
+    syncOfficialLogos();
     try { localStorage.setItem(storageKey, nextTheme); } catch (_) { /* The current page still changes theme. */ }
     updateButton(nextTheme);
   });

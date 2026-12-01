@@ -125,7 +125,7 @@ test('editing a pending application retains removed answers and snapshots the or
     app: { patch(_path, _guard, callback) { handler = callback; } }, limitMyFormAccessAttempts() {},
     getMyFormToken: () => 'test-token', canManageMyForm: () => true, applications: [record],
     findMyFormByToken: async () => ({ application: record }),
-    mongoReady: true, Club: { findOne: () => query({ applicationFields: [q('why', 'Edited text')] }) },
+    dbReady: true, Club: { findOne: () => query({ applicationFields: [q('why', 'Edited text')] }) },
     Application: { findOneAndUpdate(_filter, { $set }) { Object.assign(record, $set); return query(record); } },
     hashMyFormToken: () => 'test-hash', requireLiveDatabase: () => true, toApiRecord: value => value,
     cleanText: value => String(value || '').trim(), console
@@ -150,7 +150,7 @@ test('interview save rejects invalid choices and preserves removed questions and
   let handler;
   vm.runInNewContext(source.slice(begin, end), {
     require: () => require('../services/club-questions'), app: { patch(_path, _guard, callback) { handler = callback; } }, requireClubAuth() {},
-    applications: [record], accountCanReviewApplication: () => true, mongoReady: true,
+    applications: [record], accountCanReviewApplication: () => true, dbReady: true,
     reviewableApplicationFilter: (account, id) => ({ id }),
     Club: { findOne: () => query({ interviewForms: [] }) }, getInterviewFormScope: () => 'IT', getInterviewFormSections: () => [{ questions: [question] }],
     requireLiveDatabase: () => true, Application: { findOne: () => query({ status: 'pending' }), findOneAndUpdate(_filter, { $set }) { Object.assign(record, $set); return query(record); } },

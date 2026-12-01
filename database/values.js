@@ -1,8 +1,9 @@
-const mongoose = require('mongoose');
+const { ObjectId } = require('bson');
+const { isDate } = require('node:util').types;
 function clone(value) {
   if (value === undefined) return undefined;
-  if (value instanceof Date) return new Date(value);
-  if (value instanceof mongoose.Types.ObjectId) return new mongoose.Types.ObjectId(String(value));
+  if (isDate(value)) return new Date(value);
+  if (value instanceof ObjectId) return new ObjectId(String(value));
   if (Array.isArray(value)) return value.map(clone);
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clone(v)]));
   return value;
@@ -20,14 +21,14 @@ function set(doc, path, value) {
   for (let i = 0; i < keys.length - 1; i++) current = current[keys[i]] ||= /^\d+$/.test(keys[i + 1]) ? [] : {};
   if (value === undefined) delete current[keys.at(-1)]; else current[keys.at(-1)] = value;
 }
-function comparable(v) { return v instanceof Date ? v.getTime() : v instanceof mongoose.Types.ObjectId ? String(v) : v; }
+function comparable(v) { return v instanceof Date ? v.getTime() : v instanceof ObjectId ? String(v) : v; }
 function equal(a, b) {
   if (a == null && b == null) return true;
   a = comparable(a); b = comparable(b);
   return a === b || a && b && typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b);
 }
 function testValue(v, rule) {
-  if (rule && typeof rule === 'object' && !(rule instanceof Date) && !(rule instanceof mongoose.Types.ObjectId) && !Array.isArray(rule)) {
+  if (rule && typeof rule === 'object' && !(rule instanceof Date) && !(rule instanceof ObjectId) && !Array.isArray(rule)) {
     if (!Object.keys(rule).some(k => k.startsWith('$'))) return equal(v, rule);
     return Object.entries(rule).every(([op, x]) => {
       if (op === '$eq') return testValue(v, x);
@@ -61,7 +62,7 @@ function expr(value, doc, vars = {}) {
     if (value.startsWith('$$')) { const [key, ...rest] = value.slice(2).split('.'); return rest.length ? get(vars[key], rest.join('.')) : vars[key]; }
     return value.startsWith('$') ? get(doc, value.slice(1)) : value;
   }
-  if (!value || value instanceof Date || value instanceof mongoose.Types.ObjectId || typeof value !== 'object') return value;
+  if (!value || value instanceof Date || value instanceof ObjectId || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map(v => expr(v, doc, vars));
   const keys = Object.keys(value);
   if (keys.length !== 1 || !keys[0].startsWith('$')) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, expr(v, doc, vars)]));
@@ -92,7 +93,7 @@ function expr(value, doc, vars = {}) {
     case '$map': return ev(input.input).map(item => expr(input.in, doc, { ...vars, [input.as || 'this']: item }));
     case '$mergeObjects': return Object.assign({}, ...input.map(ev));
     case '$type': { const v = ev(input); return v === undefined ? 'missing' : v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v; }
-    case '$convert': { const v = ev(input.input); if (v == null) return input.onNull; if (input.to !== 'string') throw new Error('Unsupported conversion.'); return typeof v === 'object' && !(v instanceof Date) && !(v instanceof mongoose.Types.ObjectId) ? input.onError : String(v); }
+    case '$convert': { const v = ev(input.input); if (v == null) return input.onNull; if (input.to !== 'string') throw new Error('Unsupported conversion.'); return typeof v === 'object' && !(v instanceof Date) && !(v instanceof ObjectId) ? input.onError : String(v); }
     case '$regexMatch': return new RegExp(input.regex).test(String(ev(input.input)));
     default: throw new Error(`Unsupported database expression ${op}`);
   }
@@ -201,7 +202,7 @@ function revive(data, schema) {
   for (const [key, p] of Object.entries(schema.paths)) {
     if (key.includes('.') || result[key] == null) continue;
     if (p.instance === 'Date') result[key] = new Date(result[key]);
-    else if (p.instance === 'ObjectId') result[key] = new mongoose.Types.ObjectId(result[key]);
+    else if (p.instance === 'ObjectId') result[key] = new ObjectId(result[key]);
     else if (p.schema) result[key] = p.instance === 'Array' ? result[key].map(item => revive(item, p.schema)) : revive(result[key], p.schema);
   }
   return result;

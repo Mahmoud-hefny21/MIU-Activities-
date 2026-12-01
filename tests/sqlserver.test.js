@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const mongoose = require('mongoose');
+const persistence = require('../database/document');
 const { sqlConfig, provider } = require('../database/config');
 const { catalog } = require('../database/catalog');
 const { compile } = require('../database/query');
@@ -14,12 +14,12 @@ const { stored, Query } = require('../database/models');
 const runtime = require('../database/runtime');
 const specs = catalog();
 const spec = name => specs.find(s => s.name === name);
-const env = { SQLSERVER_HOST: 'localhost', SQLSERVER_DATABASE: 'test_only', SQLSERVER_USER: 'test_user', SQLSERVER_PASSWORD: 'test_only_password' };
+const env = { DATABASE_PROVIDER: 'sqlserver', SQLSERVER_HOST: 'localhost', SQLSERVER_DATABASE: 'test_only', SQLSERVER_USER: 'test_user', SQLSERVER_PASSWORD: 'test_only_password' };
 
-test('provider defaults to Mongo; SQL credentials are required only when explicitly connecting', () => {
-  assert.equal(provider({}), 'mongodb');
+test('provider defaults to Azure SQL and reads credentials for the selected target', () => {
+  assert.equal(provider({}), 'azuresql');
   assert.throws(() => provider({ DATABASE_PROVIDER: 'typo' }), /DATABASE_PROVIDER/);
-  assert.throws(() => sqlConfig({}), /SQLSERVER_HOST/);
+  assert.throws(() => sqlConfig({}), /AZURE_SQL_HOST/);
   assert.throws(() => sqlConfig({ ...env, SQLSERVER_PASSWORD: 'YOUR_DATABASE_PASSWORD' }), /SQLSERVER_PASSWORD/);
   const config = sqlConfig(env);
   assert.equal(config.options.encrypt, true); assert.equal(config.options.trustServerCertificate, false);
@@ -34,7 +34,7 @@ test('SQL configuration rejects unverified production TLS, bad ports and unsuppo
 });
 test('generated DDL accounts for all declared models, uniqueness, references, global scope and retained review history', () => {
   const sql = schemaSql();
-  assert.equal(fs.readFileSync(path.resolve(__dirname, '../database/migrations/001-platform.sql'), 'utf8'), sql);
+  assert.equal(fs.readFileSync(path.resolve(__dirname, '../database/migrations/001-platform.sql'), 'utf8').replace(/\r\n/g, '\n'), sql);
   assert.equal(specs.length, 37);
   assert.ok(specs.some(model => model.name === 'FeedInteraction'));
   assert.ok(specs.some(model => model.name === 'EventEvaluation'));
@@ -53,8 +53,7 @@ test('generated DDL accounts for all declared models, uniqueness, references, gl
 test('SQL predicates bind attacker-controlled values and reject identifier/operator injection', () => {
   const attack = "' OR 1=1; --";
   const query = compile(spec('StudentAccount'), { email: attack });
-  const model = mongoose.models.StudentAccount;
-  const normalized = model.find({ email: attack }).cast(model).email;
+  const normalized = attack.toLowerCase();
   assert.ok(!query.text.includes(attack)); assert.ok(!query.text.includes(normalized));
   assert.ok(query.parameters.some(p => p.value === normalized));
   assert.throws(() => compile(spec('StudentAccount'), { 'email]; DROP': 'x' }), /field path/);
@@ -71,7 +70,7 @@ test('query compilation preserves null/missing checks, trailing-space equality a
   assert.match(compile(spec('ClubAccount'), { roleAssignments: { $elemMatch: { role: 'software_development' } } }).text, /EXISTS/);
 });
 test('sparse explicit null remains distinguishable from absent keys; strings and numbers are never truncated', () => {
-  const id = new mongoose.Types.ObjectId();
+  const id = new persistence.Types.ObjectId();
   const absent = stored(spec('StudentAccount'), { _id: id, email: 'a@example.test', name: 'A' });
   const explicit = stored(spec('StudentAccount'), { _id: id, email: 'a@example.test', name: 'A', googleSub: null });
   assert.equal(absent._has_googleSub, false); assert.equal(explicit._has_googleSub, true);
@@ -82,10 +81,10 @@ test('sparse explicit null remains distinguishable from absent keys; strings and
   assert.throws(() => stored(spec('Application'), { _id: id, answers: { removed: undefined } }), /undefined/);
 });
 test('Extended JSON payload round trips mixed dates/ObjectIds, Arabic text, leading zero IDs and ordered arrays', () => {
-  const id = new mongoose.Types.ObjectId(), date = new Date('2026-10-14T01:02:03.456Z');
+  const id = new persistence.Types.ObjectId(), date = new Date('2026-10-14T01:02:03.456Z');
   const data = { _id: id, universityId: '00012', answers: [{ text: 'جامعة', when: date, id }, { text: 'Second' }] };
   const encoded = stored(spec('Application'), data)._payload;
-  const roundtrip = mongoose.mongo.BSON.EJSON.parse(encoded);
+  const roundtrip = require('bson').EJSON.parse(encoded);
   assert.equal(canonical(data), canonical(roundtrip));
   assert.ok(roundtrip.answers[0].when instanceof Date);
   assert.equal(roundtrip.universityId, '00012');
@@ -120,7 +119,7 @@ test('report aggregation retains grouped counts and people rather than flattenin
 });
 test('public media projection preserves index-based links and download extraction', () => {
   const { publicClubProjection } = require('../services/public-club-media');
-  const row = { _id: new mongoose.Types.ObjectId(), id: 1, updatedAt: new Date(1000), events: [{ title: 'First', image: 'data:image/png;base64,AAAA' }, { title: 'Second' }] };
+  const row = { _id: new persistence.Types.ObjectId(), id: 1, updatedAt: new Date(1000), events: [{ title: 'First', image: 'data:image/png;base64,AAAA' }, { title: 'Second' }] };
   const [result] = v.aggregate([row], [{ $project: publicClubProjection() }]);
   assert.equal(result.events[0].image, '/api/public-club-media/1/events/0/image?v=1000');
   assert.equal(result.events[1].title, 'Second');
@@ -137,14 +136,14 @@ async function fixture(t, records) {
   const counts = Object.fromEntries(specs.map(s => [s.name, records.filter(r => r.model === s.name).length]));
   const header = { format: 'miu-sqlserver-export-v1', backup: { backupId: 'offline-fixture', sourceDatabase: 'source', restoredDatabase: 'restored', isolatedRestoreVerifiedAt: new Date().toISOString() },
     models: specs.map(s => s.name), collectionMetadata: specs.map(s => ({ name: s.model.collection.collectionName, options: {}, indexes: s.indexes.map(i => ({ key: i.keys, ...i.options })) })) };
-  fs.writeFileSync(file, [header, ...records, { end: true, counts }].map(item => mongoose.mongo.BSON.EJSON.stringify(item)).join('\n'));
+  fs.writeFileSync(file, [header, ...records, { end: true, counts }].map(item => require('bson').EJSON.stringify(item)).join('\n'));
   return file;
 }
 test('offline dry run validates unchanged records and detects duplicate accounts without SQL credentials', async t => {
   const first = new (spec('StudentAccount').model)({ email: 'a@example.test', name: 'A' }).toObject();
   let file = await fixture(t, [{ model: 'StudentAccount', document: first }]);
   assert.equal((await preflight(file)).rejected.length, 0);
-  file = await fixture(t, [{ model: 'StudentAccount', document: first }, { model: 'StudentAccount', document: { ...first, _id: new mongoose.Types.ObjectId() } }]);
+  file = await fixture(t, [{ model: 'StudentAccount', document: first }, { model: 'StudentAccount', document: { ...first, _id: new persistence.Types.ObjectId() } }]);
   const result = await preflight(file); assert.equal(result.rejected.length, 1); assert.match(result.rejected[0].reason, /Duplicate/);
 });
 test('offline dry run rejects missing parents and incomplete export footers; historical supervisor IDs remain intact', async t => {
@@ -276,7 +275,7 @@ test('projected SQL documents retain their implicit identity and can save with o
   let writes = 0, expectedVersion;
   runtime.transaction = async (_session, callback) => callback({});
   runtime.request = () => ({ input(name, _type, value) { if (name === 'expectedVersion') expectedVersion = value; return this; }, async query(text) {
-    if (text.startsWith('SELECT')) return { recordset: [{ _payload: mongoose.mongo.BSON.EJSON.stringify(data), _version: 6 }] };
+    if (text.startsWith('SELECT')) return { recordset: [{ _payload: require('bson').EJSON.stringify(data), _version: 6 }] };
     writes++; return { rowsAffected: [1] };
   } });
   t.after(() => { runtime.request = originalRequest; runtime.transaction = originalTransaction; });
@@ -300,7 +299,7 @@ test('optimistic write conflicts roll back and cannot return a confirmed updated
   runtime.transaction = async (_, fn) => { try { const result = await fn({}); calls.push('commit'); return result; } catch (error) { calls.push('rollback'); throw error; } };
   runtime.request = () => ({ input() { return this; }, async query(text) {
     statements.push(text);
-    if (text.startsWith('SELECT')) return { recordset: [{ _payload: mongoose.mongo.BSON.EJSON.stringify(data), _version: 3 }] };
+    if (text.startsWith('SELECT')) return { recordset: [{ _payload: require('bson').EJSON.stringify(data), _version: 3 }] };
     return { rowsAffected: [0] };
   } });
   t.after(() => { runtime.request = originalRequest; runtime.transaction = originalTransaction; });

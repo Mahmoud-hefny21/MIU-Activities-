@@ -7,9 +7,9 @@ const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 test('staff session renews during use, survives a day of inactivity, and still enforces revocation and inactivity expiry', async () => {
   let now = Date.now();
   let account = { email: 'fixture@example.test', clubId: 1, role: 'president', sessionVersion: 3 };
-  const context = { crypto, Buffer, Date: { now: () => now }, sessionSecret: 'fixture-stable-secret', mongoReady: true, clubAccounts: [],
+  const context = { crypto, Buffer, Date: { now: () => now }, sessionSecret: 'fixture-stable-secret', dbReady: true, clubAccounts: [],
     ClubAccount: { findOne: () => ({ lean: async () => account }) },
-    ensureReady: async () => { context.mongoReady = true; },
+    ensureReady: async () => { context.dbReady = true; },
     secureCookieSuffix: () => '',
     require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name)
   };
@@ -19,7 +19,7 @@ test('staff session renews during use, survives a day of inactivity, and still e
   assert.equal(Number(cookie.split('.')[2]) - now, 30 * 24 * 60 * 60 * 1000);
   now += 24 * 60 * 60 * 1000;
   const req = { headers: { cookie: 'miu_club=' + cookie } };
-  context.mongoReady = false;
+  context.dbReady = false;
   assert.equal((await context.getClubAccountFromRequest(req)).email, account.email);
   account = { ...account, sessionVersion: 4 };
   assert.equal(await context.getClubAccountFromRequest(req), null);

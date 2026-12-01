@@ -20,7 +20,7 @@ async function fixture(t) {
     crypto: require('node:crypto'),
     attendanceTokenHash: value => `hash:${value}`,
     assignedMiuAttendanceToken: (id, email) => `miu:${id}:${email}`,
-    mongoose: { Types: { ObjectId: class { constructor() { this.value = `session-${++nextId}`; } toString() { return this.value; } } } },
+    persistence: { Types: { ObjectId: class { constructor() { this.value = `session-${++nextId}`; } toString() { return this.value; } } } },
     UniversityContent: { findOne: () => query({ id: 7, type: 'event', title: 'MIU Open Day', date: '2026-10-13', time: '10:00', attendanceEnabled: true, attendanceAudience: 'all_students' }) },
     Club: { findOne: () => query(null) },
     ClubAccount: {

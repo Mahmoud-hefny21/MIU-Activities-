@@ -1,5 +1,5 @@
 const { clone, get, set, matches, expr, projection, sort } = require('./values');
-const EJSON = require('mongoose').mongo.BSON.EJSON;
+const EJSON = require('bson').EJSON;
 const keyOf = value => EJSON.stringify(value, { relaxed: false });
 
 async function* transform(source, operator, spec) {

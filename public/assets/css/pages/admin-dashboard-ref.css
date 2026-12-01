@@ -301,10 +301,8 @@
 /* Sidebar campus photo blends into the burgundy (no hard line splitting the sidebar in two) */
 @media (min-width: 760px) {
   :root:not([data-theme="dark"]) body.admin-v2 .v2-sidebar {
-    background:
-      linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
-      #6e1222;
+    padding-bottom: calc(var(--dashboard-sidebar-photo-height) + 10px);
+    background: var(--dashboard-sidebar-campus);
   }
 }
 
@@ -318,8 +316,20 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
 
 /* Top bar: slimmer, with clear readable links */
 @media (min-width: 760px) {
-  .admin-v2 .v2-admin-topbar { min-height: 68px; }
-  .admin-v2 .v2-sidebar { top: 68px !important; height: calc(100dvh - 68px) !important; }
+  .admin-v2 { --admin-header-height: 73px; }
+  .admin-v2 .v2-admin-topbar { min-height: calc(var(--admin-header-height) - 1px); }
+  .admin-v2 .v2-sidebar {
+    top: var(--admin-header-height);
+    height: calc(100dvh - var(--admin-header-height));
+    width: var(--dashboard-sidebar-width);
+    flex-basis: var(--dashboard-sidebar-width);
+    min-width: 0;
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
+    overflow-wrap: anywhere;
+  }
   .admin-v2 .v2-quick-nav { gap: 6px; }
   .admin-v2 .v2-quick-nav a { padding: 9px 14px; font-size: 13.5px; font-weight: 700; border-radius: 999px; color: var(--text-main); }
   .admin-v2 .v2-quick-nav a:hover { background: var(--bg-soft); color: var(--primary-700); }

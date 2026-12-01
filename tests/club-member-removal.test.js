@@ -23,7 +23,7 @@ function harness({ roster = [], accepted = [], count = roster.length, failSave =
     requireClubAuth(req, res, next) { return req.clubAccount ? next() : res.status(401).json({}); },
     requireClubPresident(req, res, next) { return req.clubAccount.role === 'president' ? next() : res.status(403).json({}); },
     requireLiveDatabase(res) { if (!ready) res.status(503).json({}); return ready; },
-    mongoose: { startSession: async () => session }, clubs, applications,
+    persistence: { startSession: async () => session }, clubs, applications,
     Club: { findOne(filter) {
       const value = filter.id === dbClub.id ? { ...structuredClone(dbClub), async save(options) {
         assert.equal(options.session, session);

@@ -1,12 +1,10 @@
 require('dotenv').config();
 const fs = require('node:fs'), path = require('node:path');
-const db = require('../database');
 const file = path.join(__dirname, '../database/migrations/012-university-publisher.sql');
 
-// Adds UniversityContent publisher columns (MIU or faculty). MongoDB needs no change.
+// Adds UniversityContent publisher columns (MIU or faculty).
 async function main() {
   if (!process.argv.includes('--apply')) throw new Error('Run with --apply to add the UniversityContent publisher columns.');
-  if (!db.isSqlProvider) { console.log('MongoDB stores the publisher fields without a schema change. Nothing to apply.'); return; }
   require('./sqlserver-migrate.cjs').targetGate();
   const sql = require('mssql'), { sqlConfig, sqlPrefix } = require('../database/config');
   const config = sqlConfig(), prefix = sqlPrefix();

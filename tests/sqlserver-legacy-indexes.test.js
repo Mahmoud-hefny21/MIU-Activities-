@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { catalog } = require('../database/catalog');
 const { schemaSql } = require('../scripts/sqlserver-schema.cjs');
 
-test('reviewed live legacy indexes retain their uniqueness in SQL without changing Mongo declarations', () => {
+test('reviewed live legacy indexes retain their uniqueness in the generated SQL DDL', () => {
   const specs = catalog();
   const expected = { StudentFeedback: 1, AttendanceRecord: 2, AttendanceSession: 1 };
   const sql = schemaSql();

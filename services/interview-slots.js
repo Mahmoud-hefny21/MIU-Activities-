@@ -46,7 +46,7 @@ function cleanSlot(input) {
 
 async function bookedCounts(Application, clubId) {
   const rows = await Application.find({ clubId, status: { $in: ACTIVE_STATUSES }, interviewSlotId: { $exists: true, $ne: '' } })
-    .select('interviewSlotId').read('primary').readConcern('majority').lean();
+    .select('interviewSlotId').lean();
   const counts = new Map();
   for (const row of rows) counts.set(row.interviewSlotId, (counts.get(row.interviewSlotId) || 0) + 1);
   return counts;
@@ -79,17 +79,16 @@ async function resolveBooking({ Application, club, slotId, ownSlotId = '', now =
 // Takes a seat atomically: the club record is locked inside a transaction, the slot's active bookings are counted
 // and the application is written in that same transaction, so parallel requests can never overbook a time.
 // `write(session, seatFree)` saves the application; `excludeId` leaves the applicant's own booking out of the count.
-async function bookWithLock({ database, Club, Application, clubId, slotId, capacity, excludeId = null, write }) {
+async function bookWithLock({ database, Application, clubId, slotId, capacity, excludeId = null, write }) {
   const session = await database.startSession();
   try {
     let result;
     await session.withTransaction(async () => {
-      if (!database.isSqlProvider) await Club.updateOne({ id: clubId, archivedAt: null }, { $inc: { registrationRevision: 1 } }, { session });
       const filter = { clubId, interviewSlotId: slotId, status: { $in: ACTIVE_STATUSES } };
       if (excludeId !== null) filter.id = { $ne: excludeId };
       const booked = await Application.countDocuments(filter).session(session);
       result = await write(session, booked < capacity);
-    }, { writeConcern: { w: 'majority' } });
+    });
     return result;
   } finally { await session.endSession(); }
 }
@@ -122,7 +121,7 @@ function registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, 
     try {
       if (!requireLiveDatabase(res)) return;
       const clubId = Number(req.clubAccount.clubId);
-      const club = await Club.findOne({ id: clubId, archivedAt: null }).select('id interviewSlots').read('primary').lean();
+      const club = await Club.findOne({ id: clubId, archivedAt: null }).select('id interviewSlots').lean();
       if (!club) return res.status(404).json({ message: 'Your club could not be found.' });
       const counts = await bookedCounts(Application, clubId);
       const slots = (club.interviewSlots || []).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start))
@@ -152,7 +151,7 @@ function registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, 
     try {
       if (!requireLiveDatabase(res)) return;
       const clubId = Number(req.clubAccount.clubId);
-      const current = await Club.findOne({ id: clubId, archivedAt: null }).select('id interviewSlots').read('primary').lean();
+      const current = await Club.findOne({ id: clubId, archivedAt: null }).select('id interviewSlots').lean();
       if (!current) return res.status(404).json({ message: 'Your club could not be found.' });
       const counts = await bookedCounts(Application, clubId);
       for (const old of current.interviewSlots || []) {
@@ -163,7 +162,7 @@ function registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, 
         if (kept.capacity < booked) return res.status(409).json({ message: `${slotLabel(old)} already has ${booked} bookings; seats cannot be fewer than that.` });
         if (kept.date !== old.date || kept.start !== old.start || kept.end !== old.end) return res.status(409).json({ message: `${slotLabel(old)} already has bookings, so its day and time cannot change.` });
       }
-      await Club.updateOne({ id: clubId, archivedAt: null }, { $set: { interviewSlots: slots } }, { runValidators: true, writeConcern: { w: 'majority' } });
+      await Club.updateOne({ id: clubId, archivedAt: null }, { $set: { interviewSlots: slots } }, { runValidators: true });
       res.json({ message: 'Interview times saved.', slots: slots.map((slot) => ({ ...slot, label: slotLabel(slot), booked: counts.get(slot.id) || 0, past: isPast(slot) })) });
     } catch (error) {
       console.error('Interview slots save failed:', error.name);

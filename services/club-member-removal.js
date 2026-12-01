@@ -1,6 +1,6 @@
 const normalizeEmail = value => String(value || '').trim().toLowerCase();
 
-function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident, requireLiveDatabase, mongoose, Club, Application, clubs, applications }) {
+function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications }) {
   app.delete('/api/club/members/:memberId', requireClubAuth, requireClubPresident, async (req, res) => {
     const memberId = String(req.params.memberId || '').trim();
     if (!memberId || memberId.length > 100) return res.status(400).json({ message: 'Invalid member.' });
@@ -11,7 +11,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
     let session;
     try {
       if (!requireLiveDatabase(res)) return;
-      session = await mongoose.startSession();
+      session = await persistence.startSession();
       let result;
       await session.withTransaction(async () => {
         result = null;
@@ -43,7 +43,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         club.members = identities.size;
         await club.save({ session });
         result = { memberRoster: remainingRoster, removedMembers: club.removedMembers, totalCount: club.members, removedApplications };
-      }, { writeConcern: { w: 'majority' } });
+      });
       if (!result) return res.status(404).json({ message: 'Member not found in your club.' });
       const cachedClub = clubs.find(club => club.id === req.clubAccount.clubId);
       if (cachedClub) Object.assign(cachedClub, { memberRoster: result.memberRoster, removedMembers: result.removedMembers, members: result.totalCount });

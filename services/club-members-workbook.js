@@ -80,11 +80,11 @@ async function clubMembersWorkbook(clubs) {
 const APPLICATION_FIELDS = 'id clubId studentName email universityId major phone age committee memberPosition memberType updatedAt';
 
 async function sendMembersWorkbook(res, { Club, Application, buildClubMemberListing }, clubFilter, label) {
-  const clubDocs = await Club.find(clubFilter).select('id name memberRoster').read('primary').readConcern('majority').sort({ name: 1 }).lean();
+  const clubDocs = await Club.find(clubFilter).select('id name memberRoster').sort({ name: 1 }).lean();
   if (!clubDocs.length) return res.status(404).json({ message: 'No clubs found.' });
   const clubIds = clubDocs.map((club) => Number(club.id));
   const acceptedApplications = await Application.find({ clubId: { $in: clubIds }, status: 'accepted' })
-    .select(APPLICATION_FIELDS).read('primary').readConcern('majority').sort({ updatedAt: -1 }).lean();
+    .select(APPLICATION_FIELDS).sort({ updatedAt: -1 }).lean();
   const clubsForSheet = clubDocs.map((club) => ({
     name: club.name || `Club ${club.id}`,
     members: buildClubMemberListing(club, acceptedApplications.filter((application) => Number(application.clubId) === Number(club.id))).members

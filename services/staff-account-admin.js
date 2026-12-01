@@ -43,7 +43,7 @@ function validateStaffAssignments(body) {
 }
 
 async function verifyStaffAssignmentsSaved(ClubAccount, email, expectedAssignments) {
-  const persisted = await ClubAccount.findOne({ email }).read('primary').readConcern('majority').lean();
+  const persisted = await ClubAccount.findOne({ email }).lean();
   const actualAssignments = persisted ? staffRoleAssignments(persisted) : [];
   if (!persisted || JSON.stringify(actualAssignments) !== JSON.stringify(expectedAssignments)) {
     throw new Error('STAFF_ASSIGNMENTS_SAVE_UNCONFIRMED');
@@ -52,10 +52,9 @@ async function verifyStaffAssignmentsSaved(ClubAccount, email, expectedAssignmen
 }
 
 async function countOtherSoftwareDevelopmentAccounts(ClubAccount, email) {
-  const query = ClubAccount.countDocuments({ email: { $ne: email }, $or: [
+  return ClubAccount.countDocuments({ email: { $ne: email }, $or: [
     { role: 'software_development' }, { roleAssignments: { $elemMatch: { role: 'software_development' } } }
   ] });
-  return query.read('primary').readConcern('majority');
 }
 
 function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, isAdminEmail = () => false }) {
@@ -73,14 +72,12 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
         if (!/^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i.test(email) || email.length > 254) {
           return res.status(400).json({ message: 'Enter a valid MIU Google email.' });
         }
-        const account = await ClubAccount.findOne({ email }).select('email role roleAssignments clubId assignedClubIds committee updatedAt')
-          .read('primary').readConcern('majority').lean();
+        const account = await ClubAccount.findOne({ email }).select('email role roleAssignments clubId assignedClubIds committee updatedAt').lean();
         const hasRoles = account && staffRoleAssignments(account).length > 0;
         return res.json({ account: hasRoles ? publicAccount(account) : null });
       }
       const [storedAccounts, clubs] = await Promise.all([
-        ClubAccount.find({}).select('email role roleAssignments clubId assignedClubIds committee updatedAt')
-          .read('primary').readConcern('majority').sort({ updatedAt: -1, email: 1 }).lean(),
+        ClubAccount.find({}).select('email role roleAssignments clubId assignedClubIds committee updatedAt').sort({ updatedAt: -1, email: 1 }).lean(),
         Club.find({ archivedAt: null }).select('id name').sort({ name: 1 }).lean()
       ]);
       const accounts = storedAccounts.filter(account => staffRoleAssignments(account).length > 0);
@@ -103,7 +100,7 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
       if (ids.length && await Club.countDocuments({ id: { $in: ids }, archivedAt: null }) !== ids.length) {
         return res.status(400).json({ message: 'Select existing, active clubs.' });
       }
-      const existing = await ClubAccount.findOne({ email: value.email }).read('primary').readConcern('majority').lean();
+      const existing = await ClubAccount.findOne({ email: value.email }).lean();
       // Custom assignments are edited in the role builder; built-in staff edits preserve them.
       value.roleAssignments.push(...staffRoleAssignments(existing).filter(item => require('./staff-role-keys').isCustomRole(item.role)));
       if (staffRoleAssignments(existing).some(item => item.role === 'software_development')
@@ -120,13 +117,13 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
         const accountVersionFilter = { _id: existing._id, email: value.email, $or: versionMatch };
         if (existing.sessionVersion != null) accountVersionFilter.sessionVersion = currentSessionVersion;
         saved = await ClubAccount.findOneAndUpdate(accountVersionFilter,
-          { $set: { ...value, ...passwordFields }, $inc: { sessionVersion: 1 } }, { new: true, runValidators: true, writeConcern: { w: 'majority' } }).lean();
+          { $set: { ...value, ...passwordFields }, $inc: { sessionVersion: 1 } }, { new: true, runValidators: true }).lean();
         if (!saved) return res.status(409).json({ message: 'This account changed while saving. Reload its current roles and try again.' });
         writeAcknowledged = true;
       } else {
         const secret = crypto.randomBytes(48).toString('base64url');
         const credentials = req.body.password ? passwordFields : await hashAccountPassword(secret);
-        const created = await ClubAccount.create({ ...value, ...credentials, sessionVersion: 0 }, { writeConcern: { w: 'majority' } });
+        const created = await ClubAccount.create({ ...value, ...credentials, sessionVersion: 0 });
         saved = created.toObject();
         writeAcknowledged = true;
       }
@@ -142,7 +139,7 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
       res.json({ ...publicAccount(verified), savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message });
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
-        ? 'MongoDB acknowledged the write, but the final account state could not be verified. Reload the account before retrying.'
+        ? 'The database acknowledged the write, but the final account state could not be verified. Reload the account before retrying.'
         : 'The staff role was not confirmed as saved. Check the connection and try again.' });
     }
   });
@@ -155,16 +152,16 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
       return res.status(400).json({ message: 'Enter a valid MIU Google email.' });
     }
     try {
-      const account = await ClubAccount.findOne({ email }).read('primary').lean();
+      const account = await ClubAccount.findOne({ email }).lean();
       if (!account || !staffRoleAssignments(account).length) return res.status(404).json({ message: 'No saved staff dashboard roles match this email.' });
       if (staffRoleAssignments(account).some(item => item.role === 'software_development')
         && await countOtherSoftwareDevelopmentAccounts(ClubAccount, email) < 1) {
         return res.status(409).json({ message: 'Assign Software Development to another account before deleting this one.' });
       }
-      const result = await ClubAccount.deleteOne({ _id: account._id, email }, { writeConcern: { w: 'majority' } });
+      const result = await ClubAccount.deleteOne({ _id: account._id, email });
       if (result.deletedCount !== 1) return res.status(409).json({ message: 'The account changed. Reload the staff list and try again.' });
-      const remaining = await ClubAccount.findOne({ _id: account._id }).read('primary').readConcern('majority').select('_id').lean();
-      if (remaining) return res.status(503).json({ message: 'MongoDB acknowledged deletion, but it could not be verified. Reload before retrying.' });
+      const remaining = await ClubAccount.findOne({ _id: account._id }).select('_id').lean();
+      if (remaining) return res.status(503).json({ message: 'The database acknowledged deletion, but it could not be verified. Reload before retrying.' });
       removeAccount(account);
       return res.json({ email, deletedFromDatabase: true, message: 'Staff dashboard roles were deleted and verified in the database.' });
     } catch {

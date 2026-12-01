@@ -1,20 +1,15 @@
-require('dotenv').config();
-const mongoose = require('mongoose');
-const { provider, isSqlProvider } = require('./config');
+const { Types, isValidObjectId } = require('./document');
+const { loadEnvironment, provider } = require('./config');
+loadEnvironment();
 const name = provider();
 const runtime = require('./runtime');
-const sql = isSqlProvider(name);
-const overrides = sql ? {
+module.exports = {
+  providerName: name,
+  isSqlProvider: true,
+  Types,
+  isValidObjectId,
+  bindModel: model => require('./models').bindModel(model),
   connection: runtime.connection,
   connect: () => runtime.connect(), disconnect: runtime.disconnect,
   startSession: async () => new runtime.Session()
-} : {};
-module.exports = new Proxy(mongoose, {
-  get(target, key) {
-    if (key === 'providerName') return name;
-    if (key === 'isSqlProvider') return sql;
-    if (key === 'bindModel') return model => sql ? require('./models').bindModel(model) : model;
-    if (Object.hasOwn(overrides, key)) return overrides[key];
-    return Reflect.get(target, key);
-  }
-});
+};

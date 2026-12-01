@@ -5,7 +5,7 @@ const cors = require('cors');
 const httpSecurity = require('./services/http-security');
 const { validSponsorAttachment } = require('./services/attachment-validation');
 const studentFields = require('./public/assets/js/student-fields');
-const mongoose = require('./database');
+const persistence = require('./database');
 const { readAdminSessionData } = require('./services/admin-session-read');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -138,10 +138,10 @@ app.use('/api', (req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 app.use('/api', require('./services/security-audit').auditMiddleware({
-  model: AuditLog, ready: () => mongoReady, ip: getVisitorIpAddress, adminEmail: getConfiguredAdminEmail
+  model: AuditLog, ready: () => dbReady, ip: getVisitorIpAddress, adminEmail: getConfiguredAdminEmail
 }));
 app.use('/api', require('./services/public-abuse-limits').publicAbuseLimits({
-  model: PasswordRecoveryRateLimit, ready: () => mongoReady, ip: getVisitorIpAddress, secret: () => sessionSecret
+  model: PasswordRecoveryRateLimit, ready: () => dbReady, ip: getVisitorIpAddress, secret: () => sessionSecret
 }));
 
 // Public, non-sensitive deployment marker used by installed PWAs to detect a
@@ -584,25 +584,24 @@ function writePrivateClubAccountsFile() {
   try {
     writeJsonFile(clubAccountsFile, privateAccounts);
   } catch (error) {
-    // MongoDB is the source of truth; cache failure must not turn a confirmed
+    // The SQL database is the source of truth; cache failure must not turn a confirmed
     // database write into a misleading failure response.
     console.error('Club credential cache update failed:', error.name);
   }
 }
 
-let mongoReady = false;
+let dbReady = false;
 
 // Important submissions must never be reported as saved unless they were
-// actually persisted to MongoDB. When the database is unavailable the client
+// actually persisted to the database. When the database is unavailable the client
 // gets a clear error and keeps the user's entered data.
 function requireLiveDatabase(res) {
-  if (mongoReady && mongoose.connection.readyState === 1) return true;
+  if (dbReady && persistence.connection.readyState === 1) return true;
   res.status(503).json({ message: 'This form was not saved. Please try again.' });
   return false;
 }
 function databaseErrorReason(error) {
-  if (mongoose.isSqlProvider) return require('./database/diagnostics').sqlConnectionDiagnostic(error);
-  return error?.name || 'Database operation failed';
+  return require('./database/diagnostics').sqlConnectionDiagnostic(error);
 }
 function isTransientDatabaseConnectivityError(error) {
   const codes = new Set(['DATABASE_UNAVAILABLE', 'ETIMEOUT', 'ESOCKET', 'ECONNCLOSED', 'ENOCONN', 'ECONNRESET', 'ECONNREFUSED', 'ENOTFOUND', 'EHOSTUNREACH', 'ENOTOPEN', 'EALREADYCONNECTED', 'EINSTLOOKUP']);
@@ -612,7 +611,7 @@ function isTransientDatabaseConnectivityError(error) {
     const current = pending.shift();
     if (!current || typeof current !== 'object' || seen.has(current)) continue;
     seen.add(current);
-    if ((mongoose.isSqlProvider && current.name === 'ConnectionError') || codes.has(current.code)) return true;
+    if (current.name === 'ConnectionError' || codes.has(current.code)) return true;
     pending.push(current.originalError, current.cause, ...(Array.isArray(current.precedingErrors) ? current.precedingErrors : []));
   }
   return false;
@@ -762,12 +761,12 @@ function matchesScryptPassword(password, salt, storedHash) {
 }
 
 async function loadAdminAuthState(email = getConfiguredAdminEmail()) {
-  if (email && !mongoReady) {
+  if (email && !dbReady) {
     await ensureReady();
-    if (!mongoReady) throw Object.assign(new Error('Session storage is temporarily unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
+    if (!dbReady) throw Object.assign(new Error('Session storage is temporarily unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
   }
-  if (mongoReady && email) {
-    adminAuthState = await readAdminSessionData(() => AdminAuthState.findOne({ email }).lean(), mongoose);
+  if (dbReady && email) {
+    adminAuthState = await readAdminSessionData(() => AdminAuthState.findOne({ email }).lean(), persistence);
   }
   return adminAuthState?.email === email ? adminAuthState : null;
 }
@@ -803,9 +802,9 @@ function createAdminSession() {
 async function isSoftwareDevelopmentSession(req, res = null) {
   const staffCookie = String(req.headers.cookie || '').split(';').map(value => value.trim()).find(value => value.startsWith('miu_club='));
   if (!staffCookie) return false;
-  if (!mongoReady) {
+  if (!dbReady) {
     await ensureReady();
-    if (!mongoReady) throw Object.assign(new Error('Session storage is temporarily unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
+    if (!dbReady) throw Object.assign(new Error('Session storage is temporarily unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
   }
   const parts = staffCookie.slice('miu_club='.length).split('.');
   if (![5, 6].includes(parts.length)) return false;
@@ -816,7 +815,7 @@ async function isSoftwareDevelopmentSession(req, res = null) {
     const cached = clubAccounts.find(item => item.email === email && item.clubId === Number(parts[0]));
     if (cached && cached.role !== 'software_development') return false;
   }
-  const staff = await readAdminSessionData(() => getClubAccountFromRequest(req, res), mongoose);
+  const staff = await readAdminSessionData(() => getClubAccountFromRequest(req, res), persistence);
   if (staff?.role === 'software_development') req.securityActor = { email: staff.email, role: staff.role };
   return staff?.role === 'software_development';
 }
@@ -1030,16 +1029,16 @@ async function getClubAccountFromRequest(req, res = null) {
 
   const expectedSignature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedSignature, 'hex'))) return null;
-  if (!mongoReady) {
+  if (!dbReady) {
     await ensureReady();
-    if (!mongoReady) throw Object.assign(new Error('Session storage is temporarily unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
+    if (!dbReady) throw Object.assign(new Error('Session storage is temporarily unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
   }
-  if (!account && mongoReady && [5, 6].includes(cookieParts.length)) {
+  if (!account && dbReady && [5, 6].includes(cookieParts.length)) {
     const email = Buffer.from(cookieParts[1], 'base64url').toString('utf8').toLowerCase();
     account = await ClubAccount.findOne(cookieParts.length === 6 ? { email } : { clubId: Number(clubIdText), email }).lean();
   }
   if (!account || ['supervisor', 'miu_events', 'software_development'].includes(account.role) && ![5, 6].includes(cookieParts.length)) return null;
-  if (mongoReady) {
+  if (dbReady) {
     let storedAccount = await ClubAccount.findOne(cookieParts.length === 6
       ? { email: account.email } : { clubId: Number(clubIdText), email: account.email }).lean();
     if (!storedAccount || Number(storedAccount.sessionVersion) !== version) return null;
@@ -1143,7 +1142,7 @@ async function recordSuccessfulSignIn(accountType, emailValue) {
   const lastLoginAt = new Date();
   try {
     if (accountType === 'admin') {
-      if (mongoReady) {
+      if (dbReady) {
         adminAuthState = await AdminAuthState.findOneAndUpdate(
           { email }, { $set: { lastLoginAt } }, { new: true }
         ).lean() || adminAuthState;
@@ -1151,7 +1150,7 @@ async function recordSuccessfulSignIn(accountType, emailValue) {
       return;
     }
     if (accountType === 'club') {
-      if (mongoReady) {
+      if (dbReady) {
         await ClubAccount.updateOne({ email }, { $set: { lastLoginAt } });
       } else {
         const account = clubAccounts.find((item) => item.email === email);
@@ -1162,7 +1161,7 @@ async function recordSuccessfulSignIn(accountType, emailValue) {
       }
       return;
     }
-    if (accountType === 'student' && mongoReady) {
+    if (accountType === 'student' && dbReady) {
       await StudentAccount.updateOne({ email }, { $set: { lastLoginAt } });
     }
   } catch (error) {
@@ -1176,7 +1175,7 @@ function getVisitorToken(req) {
 }
 
 function getVisitorTrackingSecret() {
-  return process.env.VISITOR_TRACKING_SECRET || process.env.ADMIN_SESSION_SECRET || process.env.MONGO_URI || sessionSecret;
+  return process.env.VISITOR_TRACKING_SECRET || process.env.ADMIN_SESSION_SECRET || sessionSecret;
 }
 
 async function identifySiteVisitor(req, res = null) {
@@ -1212,8 +1211,8 @@ function getVisitorIpHash(ipAddress) {
 
 let visitorAnalyticsConnectivityFailureLogged = false;
 app.post('/api/site/visitor-ping', async (req, res) => {
-  if (!mongoReady || mongoose.connection.readyState !== 1) {
-    if (mongoose.isSqlProvider) void recoverSqlConnection();
+  if (!dbReady || persistence.connection.readyState !== 1) {
+    void recoverSqlConnection();
     return res.status(503).json({ message: 'Visitor analytics are temporarily unavailable.' });
   }
   const visitorToken = getVisitorToken(req);
@@ -1231,28 +1230,20 @@ app.post('/api/site/visitor-ping', async (req, res) => {
     };
     const networkUpdate = { $setOnInsert: { firstSeenAt: now }, $set: { lastSeenAt: now } };
     const presenceUpdate = { $set: { ipAddress, expiresAt: new Date(now.getTime() + 6 * 60 * 1000) } };
-    if (mongoose.isSqlProvider) {
-      // SQL writes share the application write lock. Keep this ping's three
-      // records in one transaction instead of racing three independent locks.
-      const session = await mongoose.startSession();
-      try {
-        await session.withTransaction(async () => {
-          await SiteVisitor.updateOne({ visitorId }, visitorUpdate, { upsert: true, session });
-          if (ipHash) await SiteNetwork.updateOne({ ipHash }, networkUpdate, { upsert: true, session });
-          await SiteVisitorPresence.updateOne({ visitorId }, presenceUpdate, { upsert: true, session });
-          // Merge records created before visitor tokens were hashed so one
-          // browser does not appear twice after the tracking format changed.
-          if (visitorToken !== visitorId) await SiteVisitor.deleteOne({ visitorId: visitorToken }, { session });
-        });
-      } finally {
-        await session.endSession();
-      }
-    } else {
-      const writes = [SiteVisitor.updateOne({ visitorId }, visitorUpdate, { upsert: true })];
-      if (ipHash) writes.push(SiteNetwork.updateOne({ ipHash }, networkUpdate, { upsert: true }));
-      writes.push(SiteVisitorPresence.updateOne({ visitorId }, presenceUpdate, { upsert: true }));
-      await Promise.all(writes);
-      if (visitorToken !== visitorId) await SiteVisitor.deleteOne({ visitorId: visitorToken });
+    // SQL writes share the application write lock. Keep this ping's three
+    // records in one transaction instead of racing three independent locks.
+    const session = await persistence.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await SiteVisitor.updateOne({ visitorId }, visitorUpdate, { upsert: true, session });
+        if (ipHash) await SiteNetwork.updateOne({ ipHash }, networkUpdate, { upsert: true, session });
+        await SiteVisitorPresence.updateOne({ visitorId }, presenceUpdate, { upsert: true, session });
+        // Merge records created before visitor tokens were hashed so one
+        // browser does not appear twice after the tracking format changed.
+        if (visitorToken !== visitorId) await SiteVisitor.deleteOne({ visitorId: visitorToken }, { session });
+      });
+    } finally {
+      await session.endSession();
     }
     visitorAnalyticsConnectivityFailureLogged = false;
     const secure = secureCookieSuffix(req);
@@ -1264,7 +1255,7 @@ app.post('/api/site/visitor-ping', async (req, res) => {
       console.error('Visitor analytics update failed:', databaseErrorReason(error));
     }
     visitorAnalyticsConnectivityFailureLogged = isTransientDatabaseConnectivityError(error);
-    if (visitorAnalyticsConnectivityFailureLogged && mongoose.isSqlProvider) void recoverSqlConnection();
+    if (visitorAnalyticsConnectivityFailureLogged) void recoverSqlConnection();
     res.status(503).json({ message: 'Visitor analytics are temporarily unavailable.' });
   }
 });
@@ -1281,7 +1272,7 @@ async function getGoogleStudentAccountFromRequest(req, res = null) {
 }
 
 async function getStudentAccountFromRequest(req, res, allowGoogleStaff = true) {
-  if (!mongoReady) return null;
+  if (!dbReady) return null;
   const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith('miu_student='));
   if (!cookie) return allowGoogleStaff ? getGoogleStudentAccountFromRequest(req, res) : null;
   const parts = cookie.slice('miu_student='.length).split('.');
@@ -1293,7 +1284,7 @@ async function getStudentAccountFromRequest(req, res, allowGoogleStaff = true) {
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex'))) return null;
   let email;
   try { email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase(); } catch { return null; }
-  const account = await StudentAccount.findOne({ email }).select('email name universityId major phone age sessionVersion googleSub emailNotificationsEnabled').read('primary').readConcern('majority').lean();
+  const account = await StudentAccount.findOne({ email }).select('email name universityId major phone age sessionVersion googleSub emailNotificationsEnabled').lean();
   if (!account || Number(account.sessionVersion || 0) !== Number(versionText)) return null;
   // Browsers cap persistent cookies near 400 days. Renew active student
   // sessions so students remain signed in while they continue using the site.
@@ -1303,7 +1294,7 @@ async function getStudentAccountFromRequest(req, res, allowGoogleStaff = true) {
 
 async function requireStudentAuth(req, res, next) {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Student sign-in is temporarily unavailable.' });
+    if (!dbReady) return res.status(503).json({ message: 'Student sign-in is temporarily unavailable.' });
     const account = await getStudentAccountFromRequest(req, res);
     if (!account) {
       // A staff session signed in with a password has no verified student identity; say so instead of
@@ -1497,8 +1488,7 @@ function uploadSpeakerCv(buffer, publicId) {
 function deriveStableSpeakerInviteToken(inviteId) {
   const secret = process.env.SPEAKER_INVITE_SECRET
     || process.env.ADMIN_SESSION_SECRET
-    || adminCredentials?.sessionSecret
-    || process.env.MONGO_URI;
+    || adminCredentials?.sessionSecret;
   if (!secret) throw new Error('Configure SPEAKER_INVITE_SECRET to create stable speaker links.');
   return crypto.createHmac('sha256', secret).update(`miu-speaker-invite:v1:${inviteId}`).digest('hex');
 }
@@ -1516,7 +1506,7 @@ async function getOrCreateStableSpeakerInvite(club, actor, rotate = false) {
     await SpeakerInvite.updateMany(ownerFilter, { $set: { revokedAt: new Date() } });
   }
 
-  const inviteId = new mongoose.Types.ObjectId();
+  const inviteId = new persistence.Types.ObjectId();
   const token = deriveStableSpeakerInviteToken(inviteId);
   try {
     const invite = await SpeakerInvite.create({
@@ -1564,7 +1554,7 @@ async function workflowActor(req, res) {
   return student ? { email: student.email.toLowerCase(), role: 'student', assignments: [] } : null;
 }
 const dynamicWorkflowEngine = require('./services/workflow-engine').createWorkflowEngine({
-  database: mongoose, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, adminEmail: getConfiguredAdminEmail,
+  database: persistence, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, adminEmail: getConfiguredAdminEmail,
   customRoles: require('./services/custom-staff-role-model').CustomStaffRole,
   transport: getPasswordRecoveryTransport,
   afterCommit: async record => {
@@ -1615,9 +1605,8 @@ const workflowDeliveryTimer = setInterval(async () => {
   // A SQL pool may still report ready while requests time out. Back off the
   // background jobs during connectivity failures and log once per outage.
   if (Date.now() < workflowMaintenanceRetryAt || workflowMaintenanceRunning) return;
-  if (mongoose.isSqlProvider && Date.now() - lastHttpActivityAt > 10 * 60 * 1000) return;
-  if (!mongoReady || mongoose.connection.readyState !== 1) {
-    if (!mongoose.isSqlProvider) return;
+  if (Date.now() - lastHttpActivityAt > 10 * 60 * 1000) return;
+  if (!dbReady || persistence.connection.readyState !== 1) {
     workflowMaintenanceRunning = true;
     try {
       if (!await recoverSqlConnection()) throw Object.assign(new Error('SQL Server is unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
@@ -1652,7 +1641,7 @@ const workflowDeliveryTimer = setInterval(async () => {
       workflowMaintenanceRetryDelay = Math.min(workflowMaintenanceRetryDelay * 2, 5 * 60 * 1000);
       if (!workflowConnectivityFailureLogged) console.error(label, databaseErrorReason(error));
       workflowConnectivityFailureLogged = true;
-      if (mongoose.isSqlProvider) void recoverSqlConnection();
+      void recoverSqlConnection();
       return;
     }
     console.error(label, databaseErrorReason(error));
@@ -1662,7 +1651,7 @@ const workflowDeliveryTimer = setInterval(async () => {
 }, 30000);
 workflowDeliveryTimer.unref();
 const customStaffRoleService = require('./services/custom-staff-roles').createCustomRoleService({
-  database: mongoose, ClubAccount, Club, AuditLog,
+  database: persistence, ClubAccount, Club, AuditLog,
   refreshAccount(account) { const index = clubAccounts.findIndex(item => item.email === account.email); if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account; },
   removeAccount(account) { clubAccounts = clubAccounts.filter(item => item.email !== account.email); }
 });
@@ -1919,7 +1908,7 @@ app.post('/api/club/speaker-requests/:id/decision', requireClubAuth, async (req,
   if (!validClubSpeakerDecision('pending_club', action)) return res.status(400).json({ message: 'Choose accept or reject.' });
   if (action === 'reject' && !comment) return res.status(400).json({ message: 'Add a short reason before rejecting this request.' });
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Speaker request not found.' });
+    if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Speaker request not found.' });
     const existing = await SpeakerRequest.findById(req.params.id).select('clubId status requesterEmail assignedHeadEmail').lean();
     if (!existing || Number(existing.clubId) !== Number(req.clubAccount.clubId)) return res.status(404).json({ message: 'Speaker request not found.' });
     if (!canClubReviewSpeakerRequest(req.clubAccount, existing)) return res.status(403).json({ message: 'You cannot review this request. It may be assigned to another head, or you submitted it yourself.' });
@@ -1949,7 +1938,7 @@ app.patch('/api/speaker-requests/:id/resubmit', requireSpeakerManager, async (re
     if (!identity) return res.status(401).json({ message: 'Sign in to update your speaker request.' });
     const validated = validateSpeakerPayload(req.body);
     if (validated.error) return res.status(400).json({ message: validated.error });
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This request is not available for changes.' });
+    if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This request is not available for changes.' });
     const existing = await SpeakerRequest.findOne({ _id: req.params.id, status: 'changes_requested' }).select('status speakerEmail clubId hostingType requesterType requesterId requesterEmail assignedHeadEmail clubReviewedAt speakerAttachments cvPublicId cvFormat cvName').lean();
     if (!existing) return res.status(404).json({ message: 'This request is not available for changes.' });
     const isStudentOwner = identity.type === 'student' && existing.requesterType === 'student' && existing.requesterId === identity.id;
@@ -1995,7 +1984,7 @@ app.get('/api/speaker-requests/:id/cv', async (req, res) => {
   try {
     const identity = await getSpeakerRequester(req, res);
     const committee = await getClubAccountFromRequest(req, res);
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Speaker request not found.' });
+    if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Speaker request not found.' });
     const record = await SpeakerRequest.findById(req.params.id).lean();
     if (!record) return res.status(404).json({ message: 'Speaker request not found.' });
     const owner = identity && (record.requesterType === 'student' && identity.type === 'student' && record.requesterId === identity.id
@@ -2045,7 +2034,7 @@ app.post('/api/dean/speaker-requests/:id/decision', requireClubAuth, async (req,
   if (!validSpeakerDecision('pending_dean', action)) return res.status(400).json({ message: 'Choose approve, reject, or request changes.' });
   if (action === 'request_changes' && !comment) return res.status(400).json({ message: 'Add a comment explaining what changes are needed.' });
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Speaker request not found.' });
+    if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Speaker request not found.' });
     const existing = await SpeakerRequest.findById(req.params.id).select('status requesterEmail').lean();
     if (!existing) return res.status(404).json({ message: 'Speaker request not found.' });
     if (!canReviewSpeakerRequest(req.clubAccount.role, existing.requesterEmail, req.clubAccount.email)) {
@@ -2185,12 +2174,11 @@ function toPublicClubRecord(record) {
 
 app.use('/api/ask-ai', createAskAiRouter({
   getPublicClubs: async () => {
-    if (!mongoReady || mongoose.connection.readyState !== 1) {
+    if (!dbReady || persistence.connection.readyState !== 1) {
       throw new Error('Live club data is unavailable.');
     }
     const records = await Club.find({ archivedAt: null })
-      .select('id sortOrder name committee category tagline description requirements applicationIntro status committeeAvailability events posts')
-      .read('primary').readConcern('majority').sort({ sortOrder: 1, id: 1 }).lean();
+      .select('id sortOrder name committee category tagline description requirements applicationIntro status committeeAvailability events posts').sort({ sortOrder: 1, id: 1 }).lean();
     return records.map(toPublicClubRecord);
   }
 }));
@@ -2272,9 +2260,8 @@ function studentApplicationOwnerFilter(account) {
 // created it). When the application belongs to a student account, the code also needs that same account
 // to be signed in; applications sent without signing in are opened by their code alone.
 async function findMyFormByToken(req, res, token, id = null) {
-  if (!mongoReady) return { status: 503, message: 'This form is temporarily unavailable.' };
-  const application = await Application.findOne({ managementTokenHash: hashMyFormToken(token), ...(id === null ? {} : { id }) })
-    .read('primary').readConcern('majority').lean();
+  if (!dbReady) return { status: 503, message: 'This form is temporarily unavailable.' };
+  const application = await Application.findOne({ managementTokenHash: hashMyFormToken(token), ...(id === null ? {} : { id }) }).lean();
   if (!application || !canManageMyForm(application, token)) return { status: 404, message: id === null ? 'That My Forms code was not found.' : 'This form could not be found.' };
   if (application.studentAccountId) {
     let student = req.studentAccount || null;
@@ -2284,98 +2271,6 @@ async function findMyFormByToken(req, res, token, id = null) {
     }
   }
   return { application };
-}
-
-async function initializeMongoData() {
-  // Index builds and one-time data migrations run once per deployment, not on every
-  // serverless cold start. Local and non-Vercel runs keep running them each start.
-  const deploymentVersion = process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || '';
-  const maintenanceKey = 'startup-maintenance';
-  const maintenanceDone = deploymentVersion
-    && (await SiteSetting.findOne({ key: maintenanceKey }).select('title').lean())?.title === deploymentVersion;
-  if (!maintenanceDone) await runStartupMaintenance();
-  adminAuthState = await AdminAuthState.findOne().lean();
-
-  let homepageRecord = await SiteSetting.findOne({ key: 'homepage' });
-  if (!homepageRecord) {
-    homepageRecord = await SiteSetting.create({ key: 'homepage', ...homepageSettings });
-  }
-  homepageSettings = { title: homepageRecord.title, subtitle: homepageRecord.subtitle };
-
-  // These reads are independent; keep initialization gated until all succeed.
-  const [clubRecords, applicationRecords, accountRecords] = await Promise.all([
-    Club.find().sort({ sortOrder: 1, id: 1 }).lean(),
-    Application.find().sort({ id: 1 }).lean(),
-    ClubAccount.find().sort({ clubId: 1, role: 1, committee: 1 }).lean()
-  ]);
-  ({ clubs, applications, clubAccounts } = require('./database/cache-snapshot').cacheSnapshot(
-    { clubRecords, applicationRecords, accountRecords }, toApiRecord));
-}
-
-async function runStartupMaintenance() {
-  await require('./services/event-registration-indexes').removeLegacyPositionalUniqueIndex({
-    EventRegistration,
-    db: mongoose.connection.db
-  });
-  await Promise.all([
-    ...Object.values(require('./services/workflow-models')).map(model => model.init()),
-    require('./services/custom-staff-role-model').CustomStaffRole.init(),
-    require('./services/event-reports').EventReport.init(),
-    Club.init(), Application.init(), SiteSetting.init(), UniversityContent.init(), SiteVisitor.init(), SiteNetwork.init(), SiteVisitorPresence.init(), EventRegistration.init(), AttendanceSession.init(), AttendanceAssignment.init(), AttendanceRecord.init(), LoginAttempt.init(),
-    PasswordResetToken.init(), PasswordRecoveryRateLimit.init(), NotificationDispatch.init(), AdminAuthState.init()
-  ]);
-  const clubAccountCollectionName = ClubAccount.collection.collectionName;
-  const accountCollectionExists = await mongoose.connection.db
-    .listCollections({ name: clubAccountCollectionName }, { nameOnly: true }).hasNext();
-  if (accountCollectionExists) {
-    const accountIndexes = await ClubAccount.collection.indexes();
-    const uniqueClubIdIndex = accountIndexes.find((index) => index.unique && index.key?.clubId === 1);
-    if (uniqueClubIdIndex) await ClubAccount.collection.dropIndex(uniqueClubIdIndex.name);
-  }
-  await ClubAccount.createIndexes();
-  await SupervisorReview.createIndexes();
-
-  if (!await Club.exists({})) {
-    await Club.insertMany(clubs);
-  }
-  if (!await Application.exists({})) {
-    await Application.insertMany(applications);
-  }
-  if (clubAccounts.length) {
-    await ClubAccount.bulkWrite(clubAccounts.map(({ clubId, email, salt, passwordHash, role, committee, assignedClubIds }) => ({
-      updateOne: {
-        filter: { email },
-        update: { $setOnInsert: { clubId, email, salt, passwordHash, role: ['vice_president', 'head', 'pr', 'english', 'security', 'sso', 'dean', 'supervisor', 'miu_events', 'software_development'].includes(role) ? role : 'president', committee: committee || '', assignedClubIds: assignedClubIds || [] } },
-        upsert: true
-      }
-    })));
-  }
-  await ClubAccount.updateMany(
-    { role: { $exists: false } },
-    { $set: { role: 'president', committee: '' } }
-  );
-  await ClubAccount.updateMany(
-    { sessionVersion: { $exists: false } },
-    { $set: { sessionVersion: 0 } }
-  );
-  // Legacy feed posts used the generic "post" type; normalize them to "feed".
-  await ContentRequest.updateMany({ type: 'post' }, { $set: { type: 'feed' } });
-
-  // Permits previously sent from Security directly to the Dean need the PR's final approval.
-  const permitsAwaitingDean = await ContentRequest.find({ type: 'entry_permit', status: 'pending_dean', workflow: { $exists: false } });
-  for (const record of permitsAwaitingDean) {
-    record.status = 'pending_pr';
-    record.resubmitTo = 'pending_pr';
-    record.clubNotice = 'Security Office review is complete. Waiting for PR final approval.';
-    appendWorkflowEvent(record, 'security', 'sent_to_pr_final_review', 'pending_dean', 'pending_pr');
-    await record.save();
-  }
-
-  const deploymentVersion = process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || '';
-  if (deploymentVersion) {
-    await SiteSetting.updateOne({ key: 'startup-maintenance' },
-      { $set: { title: deploymentVersion, subtitle: 'Startup indexes and migrations completed' } }, { upsert: true });
-  }
 }
 
 function requireClubPresident(req, res, next) {
@@ -2397,7 +2292,7 @@ function accountCanReviewApplication(account, application) {
 }
 
 registerPublicClubMedia(app, { Club, requireLiveDatabase,
-  readMedia: mongoose.isSqlProvider ? require('./database/public-club-media').readPublicClubMedia : null,
+  readMedia: require('./database/public-club-media').readPublicClubMedia,
   ensureDatabaseReady: ensureReady });
 require('./services/public-content-pagination').registerPublicContentPagination(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase,
@@ -2407,13 +2302,13 @@ require('./services/public-content-pagination').registerPublicContentPagination(
     return (await findStudentClubMemberships(account)).map(({ club }) => club.id);
   },
   errorReason: databaseErrorReason,
-  readPage: mongoose.isSqlProvider ? require('./database/public-content-pagination').readPublicContentPage : null
+  readPage: require('./database/public-content-pagination').readPublicContentPage
 });
 require('./services/feed-interactions').registerFeedInteractions(app, {
   Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest
 });
 require('./services/public-data-stream').registerPublicDataStream(app, {
-  database: mongoose, ready: () => mongoReady,
+  database: persistence, ready: () => dbReady,
   collections: {
     [Club.collection.name]: ['clubs'],
     [Application.collection.name]: ['clubs'],
@@ -2429,7 +2324,7 @@ require('./services/public-data-stream').registerPublicDataStream(app, {
 // list stays small; `?media=links` is still accepted for existing callers.
 app.get('/api/clubs', async (req, res) => {
   try {
-    if (!mongoReady) await ensureReady();
+    if (!dbReady) await ensureReady();
     if (!requireLiveDatabase(res)) return;
     const variant = 'links';
     const publicClubListCache = globalThis.miuPublicClubListCache ||= new Map();
@@ -2450,7 +2345,7 @@ async function readPublicClubList(req) {
   {
     const [clubsFromDatabase, acceptedMemberGroups] = await Promise.all([
       Club.aggregate([{ $match: { archivedAt: null } }, { $sort: { sortOrder: 1, id: 1 } },
-        { $project: publicClubProjection() }]).read('primary').readConcern('majority'),
+        { $project: publicClubProjection() }]),
       Application.aggregate([
         { $match: { status: 'accepted' } },
         { $project: { clubId: 1, email: { $toLower: { $trim: { input: { $ifNull: ['$email', ''] } } } } } },
@@ -2459,7 +2354,7 @@ async function readPublicClubList(req) {
           emails: { $addToSet: '$email' },
           blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } }
         } }
-      ]).read('primary').readConcern('majority')
+      ])
     ]);
     const applicationWindows = clubsFromDatabase.map((club) => ({
       clubId: club.id,
@@ -2519,12 +2414,12 @@ app.get('/api/miu-hub', async (req, res) => {
   if (req.query.type !== undefined && !['', 'event', 'announcement'].includes(req.query.type)) return res.status(400).json({ message: 'type must be event or announcement.' });
   if (req.query.page !== undefined && !/^[1-9]\d{0,4}$/.test(String(req.query.page))) return res.status(400).json({ message: 'page must be a positive whole number.' });
   try {
-    if (mongoose.isSqlProvider && (!mongoReady || mongoose.connection.readyState !== 1)) await ensureReady();
-    if (!mongoReady || (mongoose.isSqlProvider && mongoose.connection.readyState !== 1)) return res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
+    if ((!dbReady || persistence.connection.readyState !== 1)) await ensureReady();
+    if (!dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
     const { queryFields: fields, toPublicUniversityContent } = require('./services/university-content');
     const type = ['event', 'announcement'].includes(req.query.type) ? req.query.type : '';
     const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200).toLowerCase() : '';
-    const records = (await UniversityContent.find(type ? { type } : {}).select(fields).read('primary').readConcern('majority').lean())
+    const records = (await UniversityContent.find(type ? { type } : {}).select(fields).lean())
       .map(toPublicUniversityContent)
       .filter(item => !search || [item.title, item.description, item.location, item.organization?.name]
         .some(value => String(value || '').toLowerCase().includes(search)));
@@ -2547,15 +2442,14 @@ app.get('/api/miu-hub', async (req, res) => {
 
 app.get('/api/university-content', async (req, res) => {
   try {
-    if (mongoose.isSqlProvider && (!mongoReady || mongoose.connection.readyState !== 1)) await ensureReady();
-    if (!mongoReady || (mongoose.isSqlProvider && mongoose.connection.readyState !== 1)) return res.status(503).json({ message: 'University updates are temporarily unavailable.' });
+    if ((!dbReady || persistence.connection.readyState !== 1)) await ensureReady();
+    if (!dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'University updates are temporarily unavailable.' });
     const records = await UniversityContent.find()
-      .select(require('./services/university-content').queryFields)
-      .read('primary').readConcern('majority').sort({ createdAt: -1, id: -1 }).lean();
+      .select(require('./services/university-content').queryFields).sort({ createdAt: -1, id: -1 }).lean();
     sendRevalidatedPublicJson(req, res, records.map(require('./services/university-content').toPublicUniversityContent));
   } catch (error) {
     console.error('University content read failed:', databaseErrorReason(error));
-    if (isTransientDatabaseConnectivityError(error) && mongoose.isSqlProvider) void recoverSqlConnection();
+    if (isTransientDatabaseConnectivityError(error)) void recoverSqlConnection();
     res.status(503).json({ message: 'University updates are temporarily unavailable.' });
   }
 });
@@ -2616,7 +2510,7 @@ require('./services/account-photo').registerAccountPhotoRoutes(app, {
       console.error('Account photo reminder failed:', error.name);
     }
   },
-  databaseReady: () => mongoReady,
+  databaseReady: () => dbReady,
   sameOrigin: isSameOriginRequest,
   validatePhoto: (url, publicId) => readCloudinaryAsset(url, publicId, cloudinaryFolders.applicant),
   getEmail: async (req, res) => {
@@ -2631,7 +2525,7 @@ require('./services/account-photo').registerAccountPhotoRoutes(app, {
 app.get('/api/site/account-session', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    if (mongoose.isSqlProvider && (!mongoReady || mongoose.connection.readyState !== 1) && !await ensureReady()) {
+    if ((!dbReady || persistence.connection.readyState !== 1) && !await ensureReady()) {
       return res.status(503).json({ authenticated: false, message: 'Account status is temporarily unavailable.' });
     }
     // A browser may have both a student login and staff logins. Keep the
@@ -2645,8 +2539,8 @@ app.get('/api/site/account-session', async (req, res) => {
     const signedStaff = await getClubAccountFromRequest(req, res);
     if (!signedStaff && await isAdminSessionValid(req, res)) {
       const configuredEmail = getConfiguredAdminEmail();
-      const staff = mongoReady && configuredEmail
-        ? await ClubAccount.findOne({ email: configuredEmail }).read('primary').readConcern('majority').lean()
+      const staff = dbReady && configuredEmail
+        ? await ClubAccount.findOne({ email: configuredEmail }).lean()
         : null;
       return res.json({ authenticated: true, type: staff?.role === 'software_development' ? 'club' : 'admin', role: staff?.role === 'software_development' ? staff.role : 'admin',
         name: staff?.role === 'software_development' ? 'Software Development team' : 'Administrator', email: staff?.role === 'software_development' ? staff.email : getConfiguredAdminEmail() || '',
@@ -2672,7 +2566,7 @@ app.get('/api/site/account-session', async (req, res) => {
     return res.json({ authenticated: false });
   } catch (error) {
     console.error('Site account session check failed:', databaseErrorReason(error));
-    if (isTransientDatabaseConnectivityError(error) && mongoose.isSqlProvider) void recoverSqlConnection();
+    if (isTransientDatabaseConnectivityError(error)) void recoverSqlConnection();
     return res.status(503).json({ authenticated: false, message: 'Account status is temporarily unavailable.' });
   }
 });
@@ -2806,7 +2700,7 @@ async function dispatchSpeakerRequestStatusPush(request) {
     changes_requested: 'Changes were requested to your speaker request. Sign in to review the feedback.'
   };
   if (request?.requesterType !== 'student' || !statusMessages[request.status]
-    || !mongoose.isValidObjectId(request.requesterId)) return;
+    || !persistence.isValidObjectId(request.requesterId)) return;
 
   const appId = String(process.env.ONESIGNAL_APP_ID || '').trim();
   const apiKey = String(process.env.ONESIGNAL_REST_API_KEY || '').trim();
@@ -2876,7 +2770,7 @@ async function dispatchPublishedContentNotifications({ source, contentId, revisi
   const kind = kindLabels[type];
   let students;
   try {
-    students = await StudentAccount.find({}).select('_id emailNotificationsEnabled').read('primary').readConcern('majority').lean();
+    students = await StudentAccount.find({}).select('_id emailNotificationsEnabled').lean();
   } catch (error) {
     console.error('Published content notification recipients unavailable:', error.name);
     return;
@@ -2933,7 +2827,7 @@ app.post('/api/events/:clubId/:eventIndex/view', async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     const club = await Club.findOne({ id: clubId, archivedAt: null })
-      .select('events').read('primary').readConcern('majority').lean();
+      .select('events').lean();
     if (!club?.events?.[eventIndex]) return res.status(404).json({ message: 'This event could not be found.' });
     const eventRequestId = Number(club.events[eventIndex]?.requestId);
     const key = eventRequestId > 0 ? `${clubId}:request:${eventRequestId}` : `${clubId}:${eventIndex}`;
@@ -2953,14 +2847,14 @@ app.post('/api/events/:clubId/:eventIndex/view', async (req, res) => {
             $set: { eventTitle: cleanText(club.events[eventIndex].title, 140), lastViewedAt: new Date() },
             $inc: { detailViews: 1 }
           },
-          { upsert: true, writeConcern: { w: 'majority' } }
+          { upsert: true }
         );
       } catch (error) {
         if (error.code !== 11000) throw error;
         await StudentInterest.updateOne(interestKey, {
           $set: { eventTitle: cleanText(club.events[eventIndex].title, 140), lastViewedAt: new Date() },
           $inc: { detailViews: 1 }
-        }, { writeConcern: { w: 'majority' } });
+        });
       }
     }
     res.setHeader('Cache-Control', 'no-store');
@@ -2988,7 +2882,7 @@ app.get('/api/club-auth/session', async (req, res) => {
     });
   }
   const club = account && clubs.find((item) => item.id === account.clubId);
-  const hasAssignedContent = account?.role === 'head' && mongoReady
+  const hasAssignedContent = account?.role === 'head' && dbReady
     ? Boolean(await ContentRequest.exists({
       clubId: account.clubId,
       assignedHeadEmail: account.email,
@@ -3014,16 +2908,16 @@ app.get('/api/club-auth/session', async (req, res) => {
 app.post('/api/club-auth/switch-dashboard', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
-  if (!mongoReady) return res.status(503).json({ message: 'Dashboard access is temporarily unavailable.' });
+  if (!dbReady) return res.status(503).json({ message: 'Dashboard access is temporarily unavailable.' });
   try {
     let account = await getClubAccountFromRequest(req, res);
     if (!account && await isAdminSessionValid(req, res)) {
       const email = getConfiguredAdminEmail();
-      if (email) account = await ClubAccount.findOne({ email }).read('primary').readConcern('majority').lean();
+      if (email) account = await ClubAccount.findOne({ email }).lean();
     }
     if (!account) return res.status(401).json({ message: 'Sign in to switch dashboards.' });
     if (req.body?.role === 'student') {
-      const studentAccount = await StudentAccount.findOne({ email: account.email }).read('primary').readConcern('majority').lean();
+      const studentAccount = await StudentAccount.findOne({ email: account.email }).lean();
       if (!studentAccount) return res.status(403).json({ message: 'A student dashboard is not linked to this account.' });
       await reverseAttendanceService.bindDevice(studentAccount, req, res);
       setStudentSessionCookie(req, res, studentAccount);
@@ -3067,7 +2961,7 @@ async function revokeSessionsOnLogout(req) {
 }
 
 app.post('/api/club-auth/logout', async (req, res) => {
-  if (mongoReady) await revokeSessionsOnLogout(req);
+  if (dbReady) await revokeSessionsOnLogout(req);
   res.setHeader('Set-Cookie', [
     `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`,
     `miu_club=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`,
@@ -3089,7 +2983,7 @@ app.get('/api/club/dashboard', requireClubAuth, (req, res) => {
   });
 });
 
-// Public event registration — saved to MongoDB, one registration per email per event.
+// Public event registration — saved to the database, one registration per email per event.
 app.patch('/api/club/status', requireClubAuth, async (req, res) => {
   if (req.clubAccount.role !== 'president') {
     return res.status(403).json({ message: 'Only the club president can change club status.' });
@@ -3102,8 +2996,7 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     const currentClub = await Club.findOne({ id: clubId, archivedAt: null })
-      .select('id name status applicationCycleStartedAt')
-      .read('primary').readConcern('majority').lean();
+      .select('id name status applicationCycleStartedAt').lean();
     if (!currentClub) return res.status(404).json({ message: 'Your club could not be found.' });
     const statusUpdate = { status };
     if (status === 'open' && currentClub.status !== 'open') {
@@ -3112,12 +3005,12 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
     const saved = await Club.findOneAndUpdate(
       { id: clubId, archivedAt: null, status: currentClub.status },
       { $set: statusUpdate },
-      { new: true, runValidators: true, writeConcern: { w: 'majority' } }
-    ).select('id name status applicationCycleStartedAt').read('primary').lean();
+      { new: true, runValidators: true }
+    ).select('id name status applicationCycleStartedAt').lean();
     if (!saved) return res.status(409).json({ message: 'The club status changed. Refresh and try again.' });
     const applicationQuery = { clubId };
     if (saved.applicationCycleStartedAt) applicationQuery.createdAt = { $gte: saved.applicationCycleStartedAt };
-    const applicantCount = await Application.countDocuments(applicationQuery).read('primary').readConcern('majority');
+    const applicantCount = await Application.countDocuments(applicationQuery);
     const clubIndex = clubs.findIndex((item) => Number(item.id) === clubId);
     if (clubIndex >= 0) clubs[clubIndex] = {
       ...clubs[clubIndex],
@@ -3134,18 +3027,18 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
 });
 
 require('./services/student-event-registration').registerStudentEvents(app, {
-  Club, Application, EventRegistration, StudentInterest, mongoose, requireStudentAuth,
-  sameOrigin: isSameOriginRequest, databaseReady: () => mongoReady
+  Club, Application, EventRegistration, StudentInterest, persistence, requireStudentAuth,
+  sameOrigin: isSameOriginRequest, databaseReady: () => dbReady
 });
 const reverseAttendanceService = require('./services/reverse-attendance').createReverseAttendance({
-  database: mongoose, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, AuditLog,
+  database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, AuditLog,
   DeviceBinding: require('./services/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
   deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: isItCommitteeHead,
   bindAssignedDevice: (assignment, source, email, req, res) => source === 'miu' ? bindUsherDevice(assignment, email, req, res) : bindMemberAttendanceDevice(assignment, email, req, res)
 });
 require('./services/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
 require('./services/reverse-attendance-routes').registerReverseAttendance(app, {
-  service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord, ready: () => mongoReady, sameOrigin: isSameOriginRequest,
+  service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord, ready: () => dbReady, sameOrigin: isSameOriginRequest,
   actorFor: async (req, res) => { const staff = await getClubAccountFromRequest(req, res); if (staff) return staff; if (await isAdminSessionValid(req, res)) return { admin: true, role: 'admin', email: adminAuthState?.email || getConfiguredAdminEmail() }; return getStudentAccountFromRequest(req, res); }
 });
 // Existing all-student MIU registration keeps the public form, while member-only
@@ -3166,13 +3059,13 @@ async function handleUniversityEventRegistration(req, res) {
   if (!requireLiveDatabase(res)) return;
   try { if (!req.studentAccount) req.studentAccount = await getStudentAccountFromRequest(req, res); }
   catch { return res.status(503).json({ message: 'Registration identity could not be confirmed. Please retry.' }); }
-  return require('./services/university-event-registration').handleUniversityRegistration(req, res, { Club, UniversityContent, Application, EventRegistration, database: mongoose, sameOrigin: isSameOriginRequest });
+  return require('./services/university-event-registration').handleUniversityRegistration(req, res, { Club, UniversityContent, Application, EventRegistration, database: persistence, sameOrigin: isSameOriginRequest });
 }
 app.get('/api/university-content/:id/registrations', requireMiuMemberRegistrationAuth, handleUniversityEventRegistration);
 app.post('/api/university-content/:id/registrations', requireMiuMemberRegistrationAuth, handleUniversityEventRegistration);
 app.delete('/api/university-content/:id/registrations', requireStudentAuth, handleUniversityEventRegistration);
 
-// Attendance sessions are backed by MongoDB. Only a club president or an IT
+// Attendance sessions are backed by the database. Only a club president or an IT
 // committee head can create sessions and review the resulting attendance.
 app.get('/api/club/attendance-events', requireClubAuth, async (req, res) => {
   if (!['president', 'head'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Attendance is available to club presidents and committee heads.' });
@@ -3235,7 +3128,7 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
   }
   try {
     if (!requireLiveDatabase(res)) return;
-    const club = await Club.findOne({ id: clubId, archivedAt: null }).select('id events booths').read('primary').readConcern('majority').lean();
+    const club = await Club.findOne({ id: clubId, archivedAt: null }).select('id events booths').lean();
     const items = itemType === 'event' ? club?.events : club?.booths;
     let selected = eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === eventRequestId) : null;
     if (eventRequestId < 0) {
@@ -3255,14 +3148,14 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
     try {
       const result = await AttendanceActivityClosure.updateOne(key, { $setOnInsert: {
         ...key, eventTitle, eventDate, endedByEmail: account.email, endedByRole: account.role, endedAt
-      } }, { upsert: true, writeConcern: { w: 'majority' } });
+      } }, { upsert: true });
       alreadyEnded = !result.upsertedCount;
     } catch (error) {
       if (error.code !== 11000) throw error;
       alreadyEnded = true;
     }
-    await AttendanceSession.updateMany({ ...key, active: true }, { $set: { active: false } }, { writeConcern: { w: 'majority' } });
-    const closure = await AttendanceActivityClosure.findOne(key).read('primary').readConcern('majority').lean();
+    await AttendanceSession.updateMany({ ...key, active: true }, { $set: { active: false } });
+    const closure = await AttendanceActivityClosure.findOne(key).lean();
     if (!closure) throw new Error('Attendance closure could not be confirmed in the database.');
     await notifyAttendanceWorkflow(key, 'pending_supervisor', 'submitted', closure.endedAt);
     res.setHeader('Cache-Control', 'no-store');
@@ -3280,14 +3173,14 @@ app.post('/api/miu/attendance-events/:eventRequestId/end', requireAttendanceSess
   if (!Number.isSafeInteger(eventRequestId) || eventRequestId <= 0) return res.status(400).json({ message: 'Choose a valid MIU event.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const event = await UniversityContent.findOne({ id: eventRequestId, type: 'event', attendanceEnabled: true }).select('id title date').read('primary').readConcern('majority').lean();
+    const event = await UniversityContent.findOne({ id: eventRequestId, type: 'event', attendanceEnabled: true }).select('id title date').lean();
     if (!event || !isActivityScheduledToday(event.date)) return res.status(409).json({ message: 'Attendance can only be ended for a published MIU event on its event day.' });
     const key = { clubId: 0, itemType: 'event', eventRequestId };
     const endedAt = new Date();
     await AttendanceActivityClosure.updateOne(key, { $setOnInsert: { ...key, eventTitle: event.title, eventDate: event.date,
-      endedByEmail: account.email, endedByRole: account.role, endedAt } }, { upsert: true, writeConcern: { w: 'majority' } });
-    await AttendanceSession.updateMany({ ...key, sourceType: 'miu', active: true }, { $set: { active: false } }, { writeConcern: { w: 'majority' } });
-    const closure = await AttendanceActivityClosure.findOne(key).read('primary').readConcern('majority').lean();
+      endedByEmail: account.email, endedByRole: account.role, endedAt } }, { upsert: true });
+    await AttendanceSession.updateMany({ ...key, sourceType: 'miu', active: true }, { $set: { active: false } });
+    const closure = await AttendanceActivityClosure.findOne(key).lean();
     if (!closure) throw new Error('MIU attendance closure could not be confirmed.');
     await notifyAttendanceWorkflow(key, 'pending_supervisor', 'submitted', closure.endedAt);
     res.json({ ended: true, endedAt: closure.endedAt });
@@ -3323,7 +3216,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     universityId = studentFields.normalizeMiuId(selfProfile?.universityId) || universityId;
     major = selfProfile?.major || major;
     const club = await Club.findOne({ id: clubId, archivedAt: null })
-      .select('id name events booths').read('primary').readConcern('majority').lean();
+      .select('id name events booths').lean();
     const items = itemType === 'event' ? club?.events : club?.booths;
     let selected = eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === eventRequestId) : null;
     if (eventRequestId < 0) {
@@ -3345,7 +3238,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     const existing = await AttendanceRecord.findOne({
       clubId, itemType, eventRequestId,
       $or: [{ email }, { deviceHash: { $in: deviceHashes } }]
-    }).select('+deviceHash email').read('primary').readConcern('majority').lean();
+    }).select('+deviceHash email').lean();
     if (String(existing?.email || '').trim().toLowerCase() === email) {
       if (existing.deviceHash && !deviceHashes.includes(existing.deviceHash)) return res.status(409).json({ message: 'Your attendance for this activity is tied to another device.' });
       await AttendanceRecord.updateOne({ _id: existing._id, email }, { $set: { eventParticipation: { role: account.role } } });
@@ -3370,8 +3263,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
         ...await require('./services/attendance-participation').membershipSnapshot(email, { Club, Application })
       });
-      const confirmed = await AttendanceRecord.findById(record._id).select('email clubId eventRequestId')
-        .read('primary').readConcern('majority').lean();
+      const confirmed = await AttendanceRecord.findById(record._id).select('email clubId eventRequestId').lean();
       if (!confirmed || confirmed.email !== email || confirmed.clubId !== clubId || confirmed.eventRequestId !== eventRequestId) {
         throw new Error('Self check-in could not be confirmed in the database.');
       }
@@ -3379,7 +3271,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
       if (error.code === 11000) {
         await AttendanceSession.deleteOne({ _id: session._id }).catch(() => {});
         const accountRecord = await AttendanceRecord.findOne({ clubId, itemType, eventRequestId, email })
-          .select('email').read('primary').readConcern('majority').lean();
+          .select('email').lean();
         if (error.keyPattern?.email || accountRecord) {
           return res.json({ savedToDatabase: true, alreadyRecorded: true, message: 'Your attendance is already recorded for this event or booth.' });
         }
@@ -3477,7 +3369,7 @@ app.post('/api/club/attendance-sessions', requireAttendanceSessionManager, async
       assignedSupervisorEmail = miuAssignments[0].supervisorEmail;
       assignedMemberEmail = miuAssignments[0].attendanceTakerEmail;
     }
-    const sessionId = new mongoose.Types.ObjectId();
+    const sessionId = new persistence.Types.ObjectId();
     const token = isMiuSession ? assignedMiuAttendanceToken(sessionId, assignedMemberEmail) : crypto.randomBytes(32).toString('base64url');
     const attendanceAudience = isMiuSession
       ? (selectedEvent.attendanceAudience === 'members' ? 'members' : 'all_students')
@@ -3504,7 +3396,7 @@ app.post('/api/club/attendance-sessions', requireAttendanceSessionManager, async
       const createdSessions = [];
       try {
         for (const assignment of miuAssignments) {
-          const assignedId = new mongoose.Types.ObjectId();
+          const assignedId = new persistence.Types.ObjectId();
           const assignedToken = assignedMiuAttendanceToken(assignedId, assignment.attendanceTakerEmail);
           const created = await AttendanceSession.create({ ...sessionFields, _id: assignedId,
             assignedSupervisorEmail: assignment.supervisorEmail, assignedMemberEmail: assignment.attendanceTakerEmail,
@@ -3538,7 +3430,7 @@ app.post('/api/club/attendance-sessions', requireAttendanceSessionManager, async
 });
 
 app.post('/api/member/attendance-assignments/:id/session', requireStudentAuth, async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance assignment could not be found.' });
+  if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance assignment could not be found.' });
   try {
     if (!requireLiveDatabase(res)) return;
     const assignment = await currentMemberAttendanceAssignment(req.studentAccount.email);
@@ -3548,7 +3440,7 @@ app.post('/api/member/attendance-assignments/:id/session', requireStudentAuth, a
     const assignedDeviceHash = await bindMemberAttendanceDevice(assignment, req.studentAccount.email, req, res);
     if (!assignedDeviceHash) return res.status(403).json({ message: 'This attendance task is tied to the device where you accepted it.' });
     if (!isActivityScheduledToday(assignment.eventDate)) return res.status(409).json({ message: 'The attendance QR is available only on the event or booth date.' });
-    const club = await Club.findOne({ id: assignment.clubId, archivedAt: null }).select('id name events booths').read('primary').readConcern('majority').lean();
+    const club = await Club.findOne({ id: assignment.clubId, archivedAt: null }).select('id name events booths').lean();
     const items = assignment.itemType === 'event' ? club?.events : club?.booths;
     let selected = assignment.eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === assignment.eventRequestId) : null;
     if (assignment.eventRequestId < 0) {
@@ -3577,12 +3469,12 @@ app.post('/api/member/attendance-assignments/:id/session', requireStudentAuth, a
         clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId,
         assignedMemberEmail: String(assignment.memberEmail || '').trim().toLowerCase(), active: true,
         _id: { $ne: session._id }
-      }, { $set: { active: false } }, { writeConcern: { w: 'majority' } });
+      }, { $set: { active: false } });
     } catch (error) {
       await AttendanceSession.deleteOne({ _id: session._id }).catch(() => {});
       throw error;
     }
-    const confirmed = await AttendanceSession.findById(session._id).read('primary').readConcern('majority').lean();
+    const confirmed = await AttendanceSession.findById(session._id).lean();
     if (!confirmed || confirmed.tokenHash !== attendanceTokenHash(token) || confirmed.createdBy !== req.studentAccount.email
       || confirmed.assignedMemberEmail !== String(assignment.memberEmail || '').trim().toLowerCase()
       || confirmed.assignedDeviceHash !== assignedDeviceHash) {
@@ -3650,7 +3542,7 @@ app.post('/api/miu-attendance-task/accept', requireAttendanceTaskAuth, async (re
     if (!session) return res.status(404).json({ message: 'No MIU attendance task is assigned to your account.' });
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'This attendance task is only available on the event day.' });
     session.assignedMemberAccepted = true; session.assignedAcceptedAt = new Date();
-    await session.save({ writeConcern: { w: 'majority' } });
+    await session.save();
     res.json({ accepted: true, message: 'Task accepted. Open the QR panel on the device you will use at the event.' });
   } catch { res.status(503).json({ message: 'Your attendance task acceptance could not be saved.' }); }
 });
@@ -3673,7 +3565,7 @@ app.post('/api/miu-attendance-task/qr-challenge', requireAttendanceTaskAuth, asy
   try {
     if (!requireLiveDatabase(res)) return;
     const session = await AttendanceSession.findOne({ tokenHash: attendanceTokenHash(token), sourceType: 'miu', active: true,
-      assignedMemberEmail: req.attendanceTaskAccount.email, assignedMemberAccepted: true }).select('_id clubId itemType eventRequestId eventDate assignedDeviceHash').read('primary').readConcern('majority').lean();
+      assignedMemberEmail: req.attendanceTaskAccount.email, assignedMemberAccepted: true }).select('_id clubId itemType eventRequestId eventDate assignedDeviceHash').lean();
     if (!session || !isActivityScheduledToday(session.eventDate) || await isAttendanceActivityManuallyEnded(0, 'event', session.eventRequestId)) return res.status(410).json({ message: 'This attendance task is no longer active.' });
     if (!await bindUsherDevice(session, req.attendanceTaskAccount.email, req, res)) return res.status(403).json({ message: 'This attendance task is tied to the device where you first opened it.' });
     res.setHeader('Cache-Control', 'no-store'); res.json(attendanceQrChallenge(token));
@@ -3694,7 +3586,7 @@ async function bindUsherDevice(session, email, req, res) {
   const result = await AttendanceSession.updateOne({ _id: session._id, sourceType: 'miu', active: true,
     assignedMemberEmail: email, assignedMemberAccepted: true,
     $or: [{ assignedDeviceHash: '' }, { assignedDeviceHash: { $exists: false } }]
-  }, { $set: { assignedDeviceHash: deviceHash } }, { writeConcern: { w: 'majority' } });
+  }, { $set: { assignedDeviceHash: deviceHash } });
   return result.modifiedCount === 1;
 }
 
@@ -3788,11 +3680,10 @@ async function bindMemberAttendanceDevice(assignment, email, req, res) {
     memberEmail: normalizedEmail,
     status: 'accepted',
     $or: [{ checkInDeviceHash: '' }, { checkInDeviceHash: { $exists: false } }]
-  }, { $set: { checkInDeviceHash: deviceHash } }, { new: true, writeConcern: { w: 'majority' } })
-    .read('primary').readConcern('majority').lean();
+  }, { $set: { checkInDeviceHash: deviceHash } }, { new: true }).lean();
   if (updated?.checkInDeviceHash === deviceHash) return deviceHash;
   const current = await AttendanceAssignment.findOne({ _id: assignment._id, memberEmail: normalizedEmail, status: 'accepted' })
-    .select('checkInDeviceHash').read('primary').readConcern('majority').lean();
+    .select('checkInDeviceHash').lean();
   return current?.checkInDeviceHash === deviceHash ? deviceHash : '';
 }
 
@@ -3844,7 +3735,7 @@ app.post('/api/member/attendance-qr-challenge', requireStudentAuth, async (req, 
   try {
     if (!requireLiveDatabase(res)) return;
     const session = await AttendanceSession.findOne({ tokenHash: attendanceTokenHash(token), active: true })
-      .select('clubId sourceType itemType eventRequestId eventDate createdBy assignedMemberEmail assignedDeviceHash assignedMemberAccepted').read('primary').readConcern('majority').lean();
+      .select('clubId sourceType itemType eventRequestId eventDate createdBy assignedMemberEmail assignedDeviceHash assignedMemberAccepted').lean();
     const assignedMiuUsher = session?.sourceType === 'miu' && session.assignedMemberEmail === req.studentAccount.email && session.assignedMemberAccepted === true;
     if (!session || session.createdBy !== req.studentAccount.email && !assignedMiuUsher || !isActivityScheduledToday(session.eventDate)) {
       return res.status(403).json({ message: 'This QR session is no longer available to your account.' });
@@ -3858,7 +3749,7 @@ app.post('/api/member/attendance-qr-challenge', requireStudentAuth, async (req, 
     if (assignedMiuUsher) {
       if (session.assignedDeviceHash && !memberHashMatches) return res.status(403).json({ message: 'This attendance task is tied to the device where you accepted it.' });
       if (!session.assignedDeviceHash) {
-        const updated = await AttendanceSession.updateOne({ _id: session._id, assignedMemberEmail: req.studentAccount.email, assignedMemberAccepted: true, assignedDeviceHash: '' }, { $set: { assignedDeviceHash: memberDeviceHash } }, { writeConcern: { w: 'majority' } });
+        const updated = await AttendanceSession.updateOne({ _id: session._id, assignedMemberEmail: req.studentAccount.email, assignedMemberAccepted: true, assignedDeviceHash: '' }, { $set: { assignedDeviceHash: memberDeviceHash } });
         if (!updated.modifiedCount && !memberHashMatches) return res.status(403).json({ message: 'This attendance task has already been opened on another device.' });
       }
     } else if (!assignment || assignment.status !== 'accepted' || assignment.clubId !== session.clubId
@@ -3876,7 +3767,7 @@ app.post('/api/member/attendance-qr-challenge', requireStudentAuth, async (req, 
 });
 
 app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance assignment could not be found.' });
+  if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance assignment could not be found.' });
   const email = String(req.studentAccount.email || '').trim().toLowerCase();
   try {
     if (!requireLiveDatabase(res)) return;
@@ -3893,8 +3784,8 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     const assignedDeviceHash = await bindMemberAttendanceDevice(assignment, email, req, res);
     if (!assignedDeviceHash) return res.status(403).json({ message: 'This attendance task is tied to the device where you accepted it.' });
     const [club, acceptedApplication] = await Promise.all([
-      Club.findOne({ id: assignment.clubId, archivedAt: null }).select('id name memberRoster events booths').read('primary').readConcern('majority').lean(),
-      Application.findOne({ clubId: assignment.clubId, status: 'accepted', email }).select('id universityId major studentName').read('primary').readConcern('majority').lean()
+      Club.findOne({ id: assignment.clubId, archivedAt: null }).select('id name memberRoster events booths').lean(),
+      Application.findOne({ clubId: assignment.clubId, status: 'accepted', email }).select('id universityId major studentName').lean()
     ]);
     const rosterMember = (club?.memberRoster || []).find((member) => String(member.email || '').trim().toLowerCase() === email);
     if (!club || (!rosterMember && !acceptedApplication)) {
@@ -3921,7 +3812,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     const existing = await AttendanceRecord.findOne({
       clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId,
       $or: [{ email }, { deviceHash: { $in: deviceHashes } }]
-    }).select('+deviceHash email').read('primary').readConcern('majority').lean();
+    }).select('+deviceHash email').lean();
     if (existing?.email === email) {
       if (existing.deviceHash && !deviceHashes.includes(existing.deviceHash)) return res.status(409).json({ message: 'Your attendance for this activity is tied to another device.' });
       await AttendanceRecord.updateOne({ _id: existing._id, email }, { $set: { eventParticipation: { role: 'organizer' } } });
@@ -3949,8 +3840,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
         ...await require('./services/attendance-participation').membershipSnapshot(email, { Club, Application })
       });
-      const confirmed = await AttendanceRecord.findById(record._id).select('email clubId itemType eventRequestId')
-        .read('primary').readConcern('majority').lean();
+      const confirmed = await AttendanceRecord.findById(record._id).select('email clubId itemType eventRequestId').lean();
       if (!confirmed || confirmed.email !== email || confirmed.clubId !== assignment.clubId
         || confirmed.itemType !== assignment.itemType || confirmed.eventRequestId !== assignment.eventRequestId) {
         throw new Error('Member self check-in could not be confirmed in the database.');
@@ -4171,9 +4061,9 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     const isAllStudents = session.attendanceAudience === 'all_students';
     const [activityClub, acceptedApplication, memberClubs, acceptedMemberships] = await Promise.all([
       session.clubId > 0 ? Club.findOne({ id: session.clubId, archivedAt: null })
-        .select('name memberRoster').read('primary').readConcern('majority').lean() : Promise.resolve(null),
+        .select('name memberRoster').lean() : Promise.resolve(null),
       session.clubId > 0 ? Application.findOne({ clubId: session.clubId, status: 'accepted', email: normalizedEmail })
-        .select('_id').read('primary').readConcern('majority').lean() : Promise.resolve(null),
+        .select('_id').lean() : Promise.resolve(null),
       isAllStudents || isMiuSession ? Club.find({ archivedAt: null, 'memberRoster.email': normalizedEmail }).select('name memberRoster').lean() : Promise.resolve([]),
       isAllStudents || isMiuSession ? Application.find({ email: normalizedEmail, status: 'accepted' }).select('clubId').lean() : Promise.resolve([])
     ]);
@@ -4252,10 +4142,9 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       note,
       attendedAt: new Date()
     });
-    await attendanceRecord.save({ writeConcern: { w: 'majority' } });
+    await attendanceRecord.save();
     const savedRecord = await AttendanceRecord.findById(attendanceRecord._id)
-      .select('clubId itemType eventRequestId email')
-      .read('primary').readConcern('majority').lean();
+      .select('clubId itemType eventRequestId email').lean();
     if (!savedRecord || savedRecord.clubId !== session.clubId || savedRecord.itemType !== itemType
       || savedRecord.eventRequestId !== session.eventRequestId || savedRecord.email !== email) {
       return res.status(503).json({ message: 'Attendance could not be confirmed in the database. Please retry only after checking your attendance status.' });
@@ -4268,7 +4157,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       const accountRecord = await AttendanceRecord.findOne({
         clubId: session.clubId, itemType: session.itemType || 'event', eventRequestId: session.eventRequestId,
         email: normalizedEmail
-      }).select('email').read('primary').readConcern('majority').lean();
+      }).select('email').lean();
       if (error.keyPattern?.email || accountRecord) return res.json({ alreadyRecorded: true, message: 'You are already checked in for this event or booth.' });
       return res.status(409).json({ message: 'Attendance has already been recorded from this device for this event.' });
     }
@@ -4285,8 +4174,8 @@ app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     const [club, records] = await Promise.all([
-      Club.findOne({ id: req.clubAccount.clubId, archivedAt: null }).select('id events').read('primary').lean(),
-      EventRegistration.find({ clubId: req.clubAccount.clubId }).sort({ createdAt: -1 }).read('primary').lean()
+      Club.findOne({ id: req.clubAccount.clubId, archivedAt: null }).select('id events').lean(),
+      EventRegistration.find({ clubId: req.clubAccount.clubId }).sort({ createdAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const events = (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
@@ -4408,7 +4297,7 @@ function sameCommittee(left, right) {
 async function currentMemberAttendanceAssignment(email) {
   const assignments = await AttendanceAssignment.find({
     memberEmail: email, status: { $in: ['assigned', 'accepted'] }
-  }).read('primary').readConcern('majority').sort({ createdAt: -1 }).limit(1000).lean();
+  }).sort({ createdAt: -1 }).limit(1000).lean();
   const todayAssignments = assignments.filter((assignment) => isActivityScheduledToday(assignment.eventDate));
   if (!todayAssignments.length) return null;
   const closures = await AttendanceActivityClosure.find({
@@ -4417,7 +4306,7 @@ async function currentMemberAttendanceAssignment(email) {
       itemType: assignment.itemType === 'booth' ? 'booth' : 'event',
       eventRequestId: Number(assignment.eventRequestId)
     }))
-  }).select('clubId itemType eventRequestId').read('primary').readConcern('majority').lean();
+  }).select('clubId itemType eventRequestId').lean();
   const closedKeys = new Set(closures.map(attendanceActivityKey));
   return todayAssignments.find((assignment) => !closedKeys.has(attendanceActivityKey(assignment))) || null;
 }
@@ -4431,10 +4320,10 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
       ? { id: req.clubAccount.clubId, archivedAt: null }
       : { archivedAt: null };
     const [databaseClubs, ownClub, acceptedMembers] = await Promise.all([
-      Club.find(activityClubFilter).select('id name events booths').read('primary').readConcern('majority').lean(),
-      Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster').read('primary').readConcern('majority').lean(),
+      Club.find(activityClubFilter).select('id name events booths').lean(),
+      Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster').lean(),
       Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' })
-        .select('studentName email committee').read('primary').readConcern('majority').sort({ studentName: 1 }).lean()
+        .select('studentName email committee').sort({ studentName: 1 }).lean()
     ]);
     const membersByEmail = new Map();
     [...(ownClub?.memberRoster || []), ...acceptedMembers].forEach((member) => {
@@ -4485,10 +4374,10 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
   try {
     if (!requireLiveDatabase(res)) return;
     const [activityClub, memberClub, acceptedMember] = await Promise.all([
-      Club.findOne({ id: clubId, archivedAt: null }).select('id name events booths').read('primary').readConcern('majority').lean(),
-      Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster').read('primary').readConcern('majority').lean(),
+      Club.findOne({ id: clubId, archivedAt: null }).select('id name events booths').lean(),
+      Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster').lean(),
       Application.findOne({ clubId: req.clubAccount.clubId, status: 'accepted', email: memberEmail })
-        .select('studentName email committee').read('primary').readConcern('majority').lean()
+        .select('studentName email committee').lean()
     ]);
     const matchesEligibleCommittee = (member) => Boolean(member) && (isPresident || sameCommittee(member.committee, req.clubAccount.committee));
     const rosterMember = (memberClub?.memberRoster || []).find((member) => String(member.email || '').toLowerCase() === memberEmail
@@ -4516,7 +4405,7 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
       .update(`attendance-assignment.${memberEmail}.${cairoDateKey()}`).digest('hex');
     const existingActiveAssignments = await AttendanceAssignment.find({
       memberEmail, status: { $in: ['assigned', 'accepted'] }
-    }).select('eventDate').read('primary').readConcern('majority').lean();
+    }).select('eventDate').lean();
     if (existingActiveAssignments.some((assignment) => isActivityScheduledToday(assignment.eventDate))) {
       return res.status(409).json({ message: 'This member already has an attendance assignment for today.' });
     }
@@ -4526,7 +4415,7 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
       memberEmail, memberName: cleanText(member.name || member.studentName, 160),
       committee: cleanText(member.committee, 100), assignedBy: req.clubAccount.email, activeMemberDayKey
     });
-    const saved = await AttendanceAssignment.findById(assignment._id).read('primary').readConcern('majority').lean();
+    const saved = await AttendanceAssignment.findById(assignment._id).lean();
     if (!saved || saved.memberEmail !== memberEmail || saved.eventRequestId !== eventRequestId
       || saved.activeMemberDayKey !== activeMemberDayKey || !isActivityScheduledToday(saved.eventDate)) {
       await AttendanceAssignment.deleteOne({ _id: assignment._id }).catch(() => {});
@@ -4561,7 +4450,7 @@ app.get('/api/member/attendance-assignments', requireStudentAuth, async (req, re
 });
 
 app.post('/api/member/attendance-assignments/:id/accept', requireStudentAuth, async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance assignment could not be found.' });
+  if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance assignment could not be found.' });
   try {
     if (!requireLiveDatabase(res)) return;
     const requested = await currentMemberAttendanceAssignment(req.studentAccount.email);
@@ -4571,8 +4460,8 @@ app.post('/api/member/attendance-assignments/:id/accept', requireStudentAuth, as
     const assignment = await AttendanceAssignment.findOneAndUpdate(
       { _id: req.params.id, memberEmail: req.studentAccount.email, status: 'assigned' },
       { $set: { status: 'accepted', acceptedAt: new Date() } },
-      { new: true, writeConcern: { w: 'majority' } }
-    ).read('primary').readConcern('majority').lean();
+      { new: true }
+    ).lean();
     if (!assignment) return res.status(409).json({ message: 'This task is no longer waiting for your response.' });
     res.setHeader('Cache-Control', 'no-store');
     res.json({ savedToDatabase: true, id: String(assignment._id), status: assignment.status });
@@ -4674,7 +4563,7 @@ const { parseYearPlanWorkbook, buildYearPlanTemplate, YearPlanError } = require(
 
 async function readClubYearPlan(clubId) {
   const club = await Club.findOne({ id: clubId, archivedAt: null })
-    .select('id yearPlan yearPlanUpdatedAt').read('primary').lean();
+    .select('id yearPlan yearPlanUpdatedAt').lean();
   if (!club) return null;
   return { entries: Array.isArray(club.yearPlan) ? club.yearPlan : [], updatedAt: club.yearPlanUpdatedAt || null };
 }
@@ -4801,7 +4690,7 @@ app.delete('/api/club/year-plan', requireClubAuth, requireClubPresident, async (
 });
 
 app.get('/api/club/heads', requireClubAuth, requireClubPresident, async (req, res) => {
-  if (!mongoReady) return res.status(503).json({ message: 'Committee head records need the database.' });
+  if (!dbReady) return res.status(503).json({ message: 'Committee head records need the database.' });
   try {
     const heads = await committeeHeads.listHeads(ClubAccount, req.clubAccount.clubId);
     res.json(heads.map(({ email, committee }) => ({ email, committee })));
@@ -4860,10 +4749,9 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
     if (!requireLiveDatabase(res)) return;
     const [club, acceptedApplications] = await Promise.all([
       Club.findOne({ id: req.clubAccount.clubId })
-        .select('id name members memberRoster').read('primary').readConcern('majority').lean(),
+        .select('id name members memberRoster').lean(),
       Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' })
-        .select('id studentName email universityId committee memberPosition memberType updatedAt')
-        .read('primary').readConcern('majority').sort({ updatedAt: -1 }).lean()
+        .select('id studentName email universityId committee memberPosition memberType updatedAt').sort({ updatedAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const committees = getManagedCommittees(req.clubAccount.clubId);
@@ -4916,12 +4804,12 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
       };
       const application = await Application.findOneAndUpdate(filter, {
         $set: { memberPosition: position, memberType }
-      }, { new: true, runValidators: true }).read('primary');
+      }, { new: true, runValidators: true });
       if (!application) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
       return res.json({ member: { id: memberId, name: application.studentName, email: application.email, committee: application.committee, position: application.memberPosition, memberType: application.memberType } });
     }
 
-    const club = await Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster').read('primary');
+    const club = await Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster');
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const member = club.memberRoster.find((item) => item.id === memberId
       && (req.clubAccount.role !== 'head' || String(item.committee || '').trim().toLowerCase() === String(req.clubAccount.committee || '').trim().toLowerCase()));
@@ -4937,16 +4825,14 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
 });
 
 require('./services/club-member-removal').registerClubMemberRemoval(app, {
-  requireClubAuth, requireClubPresident, requireLiveDatabase, mongoose, Club, Application, clubs, applications
+  requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications
 });
 
 async function getClubMemberDirectory() {
-  if (!mongoReady || mongoose.connection.readyState !== 1) throw new Error('Live club data is unavailable.');
+  if (!dbReady || persistence.connection.readyState !== 1) throw new Error('Live club data is unavailable.');
   const [directoryClubs, acceptedApplications] = await Promise.all([
-    Club.find({}).select('id name members memberRoster')
-      .read('primary').readConcern('majority').sort({ name: 1 }).lean(),
-    Application.find({ status: 'accepted' }).select('id clubId studentName committee updatedAt')
-      .read('primary').readConcern('majority').sort({ updatedAt: -1 }).lean()
+    Club.find({}).select('id name members memberRoster').sort({ name: 1 }).lean(),
+    Application.find({ status: 'accepted' }).select('id clubId studentName committee updatedAt').sort({ updatedAt: -1 }).lean()
   ]);
   const acceptedByClub = new Map();
   acceptedApplications.forEach((application) => {
@@ -4963,7 +4849,7 @@ app.post('/api/club/members', requireClubAuth, requireClubPresident, async (req,
   if (!club) return res.status(404).json({ message: 'Club not found.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const persistedClub = await Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms').read('primary').readConcern('majority').lean();
+    const persistedClub = await Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms').lean();
     if (!persistedClub) return res.status(404).json({ message: 'Club not found.' });
     const interviewScope = getInterviewFormScope(req.clubAccount);
     const interviewSections = getInterviewFormSections(persistedClub.interviewForms, interviewScope);
@@ -5022,7 +4908,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName }) {
   if (!requireLiveDatabase(res)) return;
   let oldCommittee = '';
   try {
-    const session = await mongoose.startSession();
+    const session = await persistence.startSession();
     try {
       session.startTransaction();
       const args = { ClubAccount, session, clubId, committee, blockedEmail: emailMatches };
@@ -5055,7 +4941,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName }) {
     }
   }
   for (const changedEmail of new Set([oldEmail, email].filter(Boolean))) {
-    const account = await ClubAccount.findOne({ email: changedEmail }).read('primary').lean().catch(() => undefined);
+    const account = await ClubAccount.findOne({ email: changedEmail }).lean().catch(() => undefined);
     if (account === undefined) continue;
     const index = clubAccounts.findIndex((item) => item.email === changedEmail);
     if (account) { if (index >= 0) clubAccounts[index] = account; else clubAccounts.push(account); }
@@ -5160,7 +5046,7 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/ap
   try {
     if (!requireLiveDatabase(res)) return;
     const pendingRecords = await AttendanceRecord.find({ $and: [reviewFilter, stageFilter] })
-      .select('clubId itemType eventRequestId eventDate').read('primary').readConcern('majority').lean();
+      .select('clubId itemType eventRequestId eventDate').lean();
     if (!pendingRecords.length) return res.status(409).json({ message: `This activity is no longer waiting for ${attendanceApprovalNames[role]} approval.` });
     const closureMap = await attendanceClosureMapFor(pendingRecords);
     if (pendingRecords.some((record) => !isAttendanceActivityEnded(record.eventDate)
@@ -5471,7 +5357,7 @@ app.get('/api/club/content', requireClubAuth, async (req, res) => {
     return res.status(403).json({ message: 'Only club presidents and heads can manage content.' });
   }
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const filter = { clubId: req.clubAccount.clubId };
     if (req.clubAccount.role === 'head') {
       filter.assignedHeadEmail = req.clubAccount.email;
@@ -5492,7 +5378,7 @@ app.patch('/api/club/content/:id/assignment', requireClubAuth, async (req, res) 
   }
   const email = cleanText(req.body.email, 254).toLowerCase();
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId });
     if (!record) return res.status(404).json({ message: 'Content not found.' });
     if (email) {
@@ -5563,7 +5449,7 @@ async function rejectIfEventReportsPending(res, clubId) {
 
 async function createContentRequest(req, res, type) {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     if (type === 'event' && await rejectIfEventReportsPending(res, req.clubAccount.clubId)) return;
     let media;
     try { media = await validateFeedMedia(type, req.body, '', { cloudinary, cloudName: cloudinaryCredentials?.cloud_name }); }
@@ -5643,7 +5529,7 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     return res.status(403).json({ message: 'Only club presidents and assigned committee heads can manage this content.' });
   }
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId });
     if (!record) return res.status(404).json({ message: 'Content not found.' });
     if (req.clubAccount.role === 'head' && (record.type === 'entry_permit' || record.assignedHeadEmail !== req.clubAccount.email)) {
@@ -5761,7 +5647,7 @@ app.delete('/api/club/content/:id', requireClubAuth, async (req, res) => {
     return res.status(403).json({ message: 'Only the club president can delete content.' });
   }
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId });
     if (!record) return res.status(404).json({ message: 'Content not found.' });
     if (record.status === 'deleted') return res.status(409).json({ message: `This ${contentSingularLabel(record.type)} was deleted by the Dean and is retained in the review history.` });
@@ -5785,7 +5671,7 @@ app.delete('/api/club/content/:id', requireClubAuth, async (req, res) => {
 
 app.get('/api/committee/requests', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const stage = committeeStage[req.clubAccount.role];
     const filter = req.clubAccount.role === 'security'
       ? { status: stage, type: 'entry_permit' }
@@ -5806,7 +5692,7 @@ app.get('/api/committee/requests', requireClubAuth, requireCommitteeRole, async 
 
 app.get('/api/committee/status', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const filter = req.clubAccount.role === 'security'
       ? { type: 'entry_permit' }
       : req.clubAccount.role === 'english' ? { type: { $ne: 'entry_permit' } } : {};
@@ -5827,7 +5713,7 @@ app.get('/api/committee/status', requireClubAuth, requireCommitteeRole, async (r
 
 app.get('/api/committee/status/:id', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), workflow: { $exists: false } }).lean();
     if (!record) return res.status(404).json({ message: 'Request not found.' });
     if (!committeeCanAccessRequest(req.clubAccount.role, record.type)) {
@@ -5843,7 +5729,7 @@ app.get('/api/committee/status/:id', requireClubAuth, requireCommitteeRole, asyn
 
 app.post('/api/committee/requests/:id/reopen', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const role = req.clubAccount.role;
     if (!['pr', 'english', 'security'].includes(role)) return res.status(403).json({ message: 'This account cannot restart the review process.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id) });
@@ -5885,7 +5771,7 @@ app.post('/api/committee/requests/:id/reopen', requireClubAuth, requireCommittee
 
 app.post('/api/committee/requests/:id/return-to-committee', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     if (req.clubAccount.role !== 'dean') return res.status(403).json({ message: 'Only the Dean can return a request to a committee.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id) });
     if (!record) return res.status(404).json({ message: 'Request not found.' });
@@ -5931,7 +5817,7 @@ app.post('/api/committee/requests/:id/return-to-committee', requireClubAuth, req
 
 app.delete('/api/committee/requests/:id', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     if (req.clubAccount.role !== 'dean') return res.status(403).json({ message: 'Only the Dean can delete a request.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id) });
     if (!record) return res.status(404).json({ message: 'Request not found.' });
@@ -5961,7 +5847,7 @@ app.delete('/api/committee/requests/:id', requireClubAuth, requireCommitteeRole,
 
 app.delete('/api/committee/requests/:id/comment', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id) });
     if (!record) return res.status(404).json({ message: 'Request not found.' });
     if (!committeeCanAccessRequest(req.clubAccount.role, record.type)) {
@@ -5998,7 +5884,7 @@ app.delete('/api/committee/requests/:id/comment', requireClubAuth, requireCommit
 
 app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Content storage needs MongoDB.' });
+    if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id) });
     if (!record) return res.status(404).json({ message: 'Request not found.' });
     if (!committeeCanAccessRequest(req.clubAccount.role, record.type)) {
@@ -6101,13 +5987,13 @@ const LOGIN_LOCK_MS = 15 * 60 * 1000;
 function loginAttemptKey(req, scope = 'account') {
   const sourceAddress = httpSecurity.trustedClientIp(req) || 'unknown';
   const email = scope === 'account' ? String(req.body?.email || '').trim().toLowerCase().slice(0, 254) : '';
-  const hashSecret = process.env.LOGIN_ATTEMPT_SECRET || process.env.ADMIN_SESSION_SECRET || process.env.MONGO_URI || sessionSecret;
+  const hashSecret = process.env.LOGIN_ATTEMPT_SECRET || process.env.ADMIN_SESSION_SECRET || sessionSecret;
   return crypto.createHmac('sha256', hashSecret).update(`${scope}|${sourceAddress}|${email}`).digest('hex');
 }
 
 async function loginLockExpiry(key) {
   const now = new Date();
-  if (mongoReady) {
+  if (dbReady) {
     const entry = await LoginAttempt.findOne({ sourceHash: key, lockedUntil: { $gt: now } })
       .select('lockedUntil').lean();
     return entry?.lockedUntil || null;
@@ -6123,7 +6009,7 @@ async function loginLockExpiry(key) {
 
 async function recordLoginFailure(key, threshold = MAX_LOGIN_FAILURES) {
   const now = Date.now();
-  if (mongoReady) {
+  if (dbReady) {
     const resetWindow = {
       $or: [
         { $eq: [{ $ifNull: ['$windowStart', null] }, null] },
@@ -6167,7 +6053,7 @@ async function recordLoginFailure(key, threshold = MAX_LOGIN_FAILURES) {
 }
 
 async function clearLoginFailures(key) {
-  if (mongoReady) {
+  if (dbReady) {
     await LoginAttempt.deleteOne({ sourceHash: key });
     return;
   }
@@ -6281,8 +6167,8 @@ app.post('/api/student-auth/google/redirect', async (req, res) => {
 
 async function completeGoogleSignIn(req, res, verifyIdentity) {
   if (await checkLoginSourceLock(req, res)) return;
-  if (!mongoReady) await ensureReady();
-  if (!mongoReady) return res.status(503).json({ message: 'Sign-in is temporarily unavailable because the database could not be reached. Please try again shortly.' });
+  if (!dbReady) await ensureReady();
+  if (!dbReady) return res.status(503).json({ message: 'Sign-in is temporarily unavailable because the database could not be reached. Please try again shortly.' });
   try {
     const identity = await verifyIdentity();
     if (identity.email === getConfiguredAdminEmail()) {
@@ -6379,7 +6265,7 @@ app.post('/api/student-auth/google/link', requireStudentAuth, async (req, res) =
   res.setHeader('Cache-Control', 'no-store');
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Google account linking request was blocked. Reload this page and try again.' });
   if (await checkLoginSourceLock(req, res)) return;
-  if (!mongoReady) return res.status(503).json({ message: 'Google account linking requires the database.' });
+  if (!dbReady) return res.status(503).json({ message: 'Google account linking requires the database.' });
   try {
     const identity = await verifyGoogleRequest(req, res);
     if (identity.email !== String(req.studentAccount.email || '').toLowerCase()) {
@@ -6404,7 +6290,7 @@ app.post('/api/student-auth/google/link', requireStudentAuth, async (req, res) =
       email: req.studentAccount.email,
       sessionVersion: req.studentAccount.sessionVersion,
       $or: [{ googleSub: { $exists: false } }, { googleSub: null }, { googleSub: identity.googleSub }]
-    }, { $set: { googleSub: identity.googleSub } }, { writeConcern: { w: 'majority' } });
+    }, { $set: { googleSub: identity.googleSub } });
     if (!result.matchedCount) return res.status(409).json({ message: 'A different Google account is already linked, or this session expired. Sign in again and retry.' });
     if (!await clearLoginSourceFailures(req, res)) return;
     return res.json({ linked: true });
@@ -6464,8 +6350,8 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
     const updated = await StudentAccount.findOneAndUpdate(
       { email: req.studentAccount.email, sessionVersion: req.studentAccount.sessionVersion },
       { $set: profile },
-      { new: true, runValidators: true, writeConcern: { w: 'majority' } }
-    ).read('primary').readConcern('majority').lean();
+      { new: true, runValidators: true }
+    ).lean();
     if (!updated) return res.status(401).json({ message: 'Your session ended. Sign in again to save your profile.' });
     if (updated.name !== profile.name || updated.universityId !== profile.universityId
       || updated.major !== profile.major || updated.phone !== profile.phone || updated.age !== profile.age) {
@@ -6483,13 +6369,12 @@ app.post('/api/student-auth/logout', async (req, res) => {
   const secure = secureCookieSuffix(req);
   const clearedCookies = ['miu_student', 'miu_club', 'miu_admin'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`);
   try {
-    if (!mongoReady || mongoose.connection.readyState !== 1) throw new Error('DATABASE_UNAVAILABLE');
+    if (!dbReady || persistence.connection.readyState !== 1) throw new Error('DATABASE_UNAVAILABLE');
     const account = await getStudentAccountFromRequest(req);
     if (account) {
       const result = await StudentAccount.updateOne(
         { email: account.email, sessionVersion: account.sessionVersion },
-        { $inc: { sessionVersion: 1 } },
-        { writeConcern: { w: 'majority' } }
+        { $inc: { sessionVersion: 1 } }
       );
       if (!result.modifiedCount) throw new Error('SESSION_REVOCATION_NOT_CONFIRMED');
     }
@@ -6525,8 +6410,8 @@ app.post('/api/auth/login', async (req, res) => {
 
   let account;
   try {
-    if (!mongoReady) return res.status(503).json({ message: 'Sign-in storage is temporarily unavailable. Please try again.' });
-    account = await ClubAccount.findOne({ email }).read('primary').readConcern('majority').lean();
+    if (!dbReady) return res.status(503).json({ message: 'Sign-in storage is temporarily unavailable. Please try again.' });
+    account = await ClubAccount.findOne({ email }).lean();
   } catch (error) {
     console.error('Club login failed:', error.name);
     return res.status(503).json({ message: 'Login is temporarily unavailable. Please try again shortly.' });
@@ -6562,7 +6447,7 @@ app.post('/api/auth/login', async (req, res) => {
     if (await countLoginSourceFailure(req, res)) return;
     return res.status(401).json({ message: 'Incorrect email or password.' });
   }
-  const studentAccount = mongoReady ? await StudentAccount.findOne({ email }).lean().catch((error) => {
+  const studentAccount = dbReady ? await StudentAccount.findOne({ email }).lean().catch((error) => {
     console.error('Student login failed:', error.name);
     return null;
   }) : null;
@@ -6591,7 +6476,7 @@ app.post('/api/admin/setup', async (req, res) => {
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     return res.status(409).json({ message: 'The admin account is managed by environment settings and cannot be changed here.' });
   }
-  if (!mongoReady) {
+  if (!dbReady) {
     return res.status(503).json({ message: 'The admin account was not changed because the database is unavailable. Try again after it reconnects.' });
   }
 
@@ -6613,8 +6498,8 @@ app.post('/api/admin/setup', async (req, res) => {
     sessionSecret: adminCredentials?.sessionSecret || sessionSecret
   };
   let savedAccount = null;
-  if (mongoReady) {
-    const databaseSession = await mongoose.startSession();
+  if (dbReady) {
+    const databaseSession = await persistence.startSession();
     try {
       await databaseSession.withTransaction(async () => {
         await AdminAuthState.deleteMany({}).session(databaseSession);
@@ -6627,8 +6512,8 @@ app.post('/api/admin/setup', async (req, res) => {
           passwordChangedAt: new Date(),
           lastLoginAt: null
         }], { session: databaseSession });
-      }, { writeConcern: { w: 'majority' } });
-      savedAccount = await AdminAuthState.findOne({ email }).read('primary').readConcern('majority').lean();
+      });
+      savedAccount = await AdminAuthState.findOne({ email }).lean();
       if (!savedAccount || !matchesScryptPassword(password, savedAccount.salt, savedAccount.passwordHash)) {
         throw new Error('ADMIN_CREDENTIAL_VERIFICATION_FAILED');
       }
@@ -6678,7 +6563,7 @@ app.post('/api/admin/login', async (req, res) => {
 });
 
 app.post('/api/admin/logout', async (req, res) => {
-  if (mongoReady) await revokeSessionsOnLogout(req);
+  if (dbReady) await revokeSessionsOnLogout(req);
   const secure = secureCookieSuffix(req);
   res.setHeader('Set-Cookie', ['miu_admin', 'miu_club', 'miu_student'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`));
   res.status(204).end();
@@ -6722,7 +6607,7 @@ function getPasswordResetBaseUrl() {
 }
 
 async function limitPasswordResetRequests(req, res, next) {
-  if (!mongoReady) {
+  if (!dbReady) {
     return res.status(503).json({ message: 'Password recovery is temporarily unavailable. Please try again later.' });
   }
 
@@ -6765,18 +6650,18 @@ async function limitPasswordResetRequests(req, res, next) {
 
 async function findRecoverableAccount(email) {
   const [studentAccount, clubAccount] = await Promise.all([
-    StudentAccount.findOne({ email }).select('_id').read('primary').lean(),
-    ClubAccount.findOne({ email }).select('_id').read('primary').lean()
+    StudentAccount.findOne({ email }).select('_id').lean(),
+    ClubAccount.findOne({ email }).select('_id').lean()
   ]);
   if (!clubAccount) return null;
   return 'club';
 }
 
 async function requestClubPasswordReset(email) {
-  if (!mongoReady) throw new Error('Password recovery is temporarily unavailable. Please try again later.');
+  if (!dbReady) throw new Error('Password recovery is temporarily unavailable. Please try again later.');
   const [studentAccount, clubAccount] = await Promise.all([
-    StudentAccount.findOne({ email }).select('_id').read('primary').lean(),
-    ClubAccount.findOne({ email }).select('email role').read('primary').readConcern('majority').lean()
+    StudentAccount.findOne({ email }).select('_id').lean(),
+    ClubAccount.findOne({ email }).select('email role').lean()
   ]);
   if (studentAccount && !clubAccount) return { status: 'student' };
   if (!clubAccount) return { status: 'not_found' };
@@ -6792,19 +6677,18 @@ async function requestClubPasswordReset(email) {
     await PasswordResetToken.findOneAndUpdate(
       { accountType: 'club', email },
       { $set: { accountType: 'club', email, tokenHash, expiresAt } },
-      { upsert: true, new: true, runValidators: true, writeConcern: { w: 'majority' } }
+      { upsert: true, new: true, runValidators: true }
     );
   } catch (error) {
     if (error.code !== 11000) throw error;
     await PasswordResetToken.findOneAndUpdate(
       { accountType: 'club', email },
       { $set: { tokenHash, expiresAt } },
-      { new: true, runValidators: true, writeConcern: { w: 'majority' } }
+      { new: true, runValidators: true }
     );
   }
 
-  const savedToken = await PasswordResetToken.findOne({ accountType: 'club', email, tokenHash })
-    .read('primary').readConcern('majority').lean();
+  const savedToken = await PasswordResetToken.findOne({ accountType: 'club', email, tokenHash }).lean();
   if (!savedToken || savedToken.expiresAt <= new Date()) throw new Error('The reset request could not be confirmed in the database.');
 
   const resetUrl = new URL('/pages/reset-password.html', baseUrl);
@@ -6845,7 +6729,7 @@ app.post('/api/password-reset/request', limitPasswordResetRequests, async (req, 
 
   const transporter = getPasswordRecoveryTransport();
   const baseUrl = getPasswordResetBaseUrl();
-  if (!transporter || !baseUrl || !mongoReady) {
+  if (!transporter || !baseUrl || !dbReady) {
     return res.status(503).json({ message: 'Password recovery is temporarily unavailable. Please try again later.' });
   }
 
@@ -6861,19 +6745,18 @@ app.post('/api/password-reset/request', limitPasswordResetRequests, async (req, 
       await PasswordResetToken.findOneAndUpdate(
         { accountType, email },
         { $set: { accountType, email, tokenHash, expiresAt } },
-        { upsert: true, new: true, runValidators: true, writeConcern: { w: 'majority' } }
+        { upsert: true, new: true, runValidators: true }
       );
     } catch (error) {
       if (error.code !== 11000) throw error;
       await PasswordResetToken.findOneAndUpdate(
         { accountType, email },
         { $set: { tokenHash, expiresAt } },
-        { new: true, runValidators: true, writeConcern: { w: 'majority' } }
+        { new: true, runValidators: true }
       );
     }
 
-    const savedToken = await PasswordResetToken.findOne({ accountType, email, tokenHash })
-      .read('primary').readConcern('majority').lean();
+    const savedToken = await PasswordResetToken.findOne({ accountType, email, tokenHash }).lean();
     if (!savedToken || savedToken.expiresAt <= new Date()) {
       throw new Error('PASSWORD_RESET_NOT_CONFIRMED');
     }
@@ -6939,7 +6822,7 @@ app.post('/api/password-reset/confirm', limitPasswordResetRequests, async (req, 
     const passwordHash = crypto.scryptSync(newPassword, salt, 64).toString('hex');
     const now = new Date();
     let updatedAccount = null;
-    const session = await mongoose.startSession();
+    const session = await persistence.startSession();
     try {
       await session.withTransaction(async () => {
         const consumed = await PasswordResetToken.findOneAndDelete({ tokenHash, expiresAt: { $gt: new Date() } })
@@ -6956,7 +6839,7 @@ app.post('/api/password-reset/confirm', limitPasswordResetRequests, async (req, 
           { new: true, session }
         ).lean();
         if (!updatedAccount || !clubPasswordMatches(newPassword, updatedAccount)) throw new Error('RESET_ACCOUNT_UNAVAILABLE');
-      }, { writeConcern: { w: 'majority' } });
+      });
     } finally {
       await session.endSession();
     }
@@ -7008,7 +6891,7 @@ app.get('/api/admin/login-settings', (req, res) => {
     environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
 });
 require('./services/staff-account-admin').registerStaffAccountAdmin(app, {
-  ClubAccount, Club, databaseReady: () => mongoReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches,
+  ClubAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches,
   refreshAccount(account) {
     const index = clubAccounts.findIndex(item => item.email === account.email);
     if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account;
@@ -7020,7 +6903,7 @@ require('./services/staff-account-admin').registerStaffAccountAdmin(app, {
   }
 });
 require('./services/supervisor-admin').registerSupervisorAdmin(app, {
-  ClubAccount, StudentAccount, Club, databaseReady: () => mongoReady, sameOrigin: isSameOriginRequest,
+  ClubAccount, StudentAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
   isAdminEmail: emailMatches,
   removeAccount(email) {
     clubAccounts = clubAccounts.filter(account => account.email !== email);
@@ -7033,7 +6916,7 @@ require('./services/supervisor-admin').registerSupervisorAdmin(app, {
   }
 });
 const universityPublishingDeps = {
-  UniversityContent, EventRegistration, databaseReady: () => mongoReady, sameOrigin: isSameOriginRequest, cleanText, parseInteraction,
+  UniversityContent, EventRegistration, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, cleanText, parseInteraction,
   readCloudinaryAsset, cloudinary, cloudinaryFolders, cloudinaryConfigured,
   dispatchPublishedContentNotifications, toApiRecord, requireMiuEventsDashboard,
   actorEmail: req => req.clubAccount?.email || getConfiguredAdminEmail() || 'MIU Admin'
@@ -7041,7 +6924,7 @@ const universityPublishingDeps = {
 require('./services/miu-event-admin').registerMiuEventAdmin(app, universityPublishingDeps);
 require('./services/report-downloads').registerReportDownloads(app, {
   Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration, StudentAccount,
-  databaseReady: () => mongoReady,
+  databaseReady: () => dbReady,
   getAccount: async (req, res) => {
     const account = await getClubAccountFromRequest(req, res);
     if (account) return account.role === 'software_development' ? { role: 'admin' } : account;
@@ -7049,7 +6932,7 @@ require('./services/report-downloads').registerReportDownloads(app, {
   }
 });
 require('./services/event-reports').registerEventReports(app, {
-  getAccount: getClubAccountFromRequest, databaseReady: () => mongoReady,
+  getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,
   Club, EventRegistration, AttendanceRecord, sameOrigin: isSameOriginRequest
 });
 // Event report photos are verified Cloudinary uploads; small inline images are accepted when Cloudinary is not configured.
@@ -7067,10 +6950,10 @@ function verifyEventReportPhoto(photo) {
 const postEventReports = require('./services/post-event-reports').registerPostEventReports(app, {
   Club, AttendanceActivityClosure, getAccount: getClubAccountFromRequest, isAdminSessionValid,
   getStudentAccount: getStudentAccountFromRequest, requireStudentAuth, sameOrigin: isSameOriginRequest,
-  databaseReady: () => mongoReady, verifyPhoto: verifyEventReportPhoto
+  databaseReady: () => dbReady, verifyPhoto: verifyEventReportPhoto
 });
 require('./services/supervisor-dashboard').registerSupervisorDashboard(app, {
-  getAccount: getClubAccountFromRequest, databaseReady: () => mongoReady,
+  getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,
   Club, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, EventRegistration, Review: SupervisorReview,
   sameOrigin: isSameOriginRequest, publicSpeakerRequest,
   notifyContent: notifyContentRequest, notifySpeaker: notifySpeakerWorkflow, notifyAttendance: notifyAttendanceWorkflow,
@@ -7113,7 +6996,7 @@ app.post('/api/admin/accounts/password', limitPasswordResetRequests, async (req,
   if (!requireLiveDatabase(res)) return;
 
   try {
-    const studentAccount = await StudentAccount.findOne({ email }).select('_id').read('primary').lean();
+    const studentAccount = await StudentAccount.findOne({ email }).select('_id').lean();
     if (studentAccount && !await ClubAccount.exists({ email })) {
       return res.status(422).json({ message: 'Student accounts use Google sign-in. They cannot have a portal password set here; contact the MIU IT Office for access help.' });
     }
@@ -7123,11 +7006,11 @@ app.post('/api/admin/accounts/password', limitPasswordResetRequests, async (req,
     const updatedAccount = await ClubAccount.findOneAndUpdate(
       { email },
       { $set: { salt, passwordHash, passwordChangedAt: new Date() }, $inc: { sessionVersion: 1 } },
-      { new: true, runValidators: true, writeConcern: { w: 'majority' } }
-    ).read('primary').readConcern('majority').lean();
+      { new: true, runValidators: true }
+    ).lean();
     if (!updatedAccount) return res.status(404).json({ message: 'No club or dashboard account was found for this email.' });
 
-    const verifiedAccount = await ClubAccount.findOne({ email }).read('primary').readConcern('majority').lean();
+    const verifiedAccount = await ClubAccount.findOne({ email }).lean();
     if (!verifiedAccount || verifiedAccount.passwordHash !== passwordHash || verifiedAccount.salt !== salt
       || !clubPasswordMatches(password, verifiedAccount)) {
       return res.status(503).json({ message: 'The database could not confirm the new password. Do not treat it as saved; try again after checking the account.' });
@@ -7146,8 +7029,8 @@ app.post('/api/admin/accounts/password', limitPasswordResetRequests, async (req,
 require('./services/university-content-admin').registerUniversityContentAdmin(app, universityPublishingDeps, '/api/admin/university-content');
 
 app.get('/api/admin/visitor-analytics', async (req, res) => {
-  if (!mongoReady || mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'Visitor analytics are unavailable while MongoDB is disconnected.' });
+  if (!dbReady || persistence.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Visitor analytics are unavailable while the database is disconnected.' });
   }
   try {
     const activeSince = new Date(Date.now() - 5 * 60 * 1000);
@@ -7208,7 +7091,7 @@ app.get('/api/admin/visitor-analytics', async (req, res) => {
 });
 
 app.get('/api/admin/system/data-status', async (req, res) => {
-  if (!mongoReady || mongoose.connection.readyState !== 1) {
+  if (!dbReady || persistence.connection.readyState !== 1) {
     return res.status(503).json({ message: 'The database is not connected. Live database totals are unavailable.' });
   }
 
@@ -7285,15 +7168,15 @@ app.get('/api/admin/club-views', (req, res) => {
 });
 
 app.get('/api/admin/event-analytics', async (req, res) => {
-  if (!mongoReady || mongoose.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'Live database analytics are unavailable while MongoDB is disconnected.' });
+  if (!dbReady || persistence.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Live database analytics are unavailable while the database is disconnected.' });
   }
   try {
     const [clubRecords, registrations, attendance, studentInterests] = await Promise.all([
       Club.find({ archivedAt: null }).select('id name events').sort({ name: 1 }).lean(),
       EventRegistration.find({}).select('clubId eventIndex eventTitle').lean(),
       AttendanceRecord.find({ itemType: 'event' }).select('clubId eventRequestId eventTitle').lean(),
-      StudentInterest.find({}).select('clubId eventIndex registered').read('primary').readConcern('majority').lean()
+      StudentInterest.find({}).select('clubId eventIndex registered').lean()
     ]);
     const registrationCounts = new Map();
     for (const registration of registrations) {
@@ -7369,7 +7252,7 @@ app.get('/api/admin/clubs/archived', async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     res.setHeader('Cache-Control', 'no-store');
-    const records = (await Club.find({ archivedAt: { $ne: null } }).read('primary').readConcern('majority')
+    const records = (await Club.find({ archivedAt: { $ne: null } })
       .sort({ archivedAt: -1, name: 1 }).lean()).map(toApiRecord);
     res.json(records);
   } catch (error) {
@@ -7397,7 +7280,7 @@ const clubImportUndoFields = club => ({ name: club.name, category: club.category
 const clubImportUndoId = () => crypto.randomUUID();
 const clubImportUndoDoneAction = 'club_import_undo_done';
 async function readClubImportUndo(importId) {
-  const records = await AuditLog.find({ action: clubImportUndoAction, targetId: importId }).sort({ timestamp: 1 }).read('primary').lean();
+  const records = await AuditLog.find({ action: clubImportUndoAction, targetId: importId }).sort({ timestamp: 1 }).lean();
   if (!records.length) return null;
   const snapshot = { version: 1, clubs: [], accounts: [], undoneAt: null };
   for (const record of records) {
@@ -7419,7 +7302,7 @@ app.get('/api/admin/clubs/import/undo/latest', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!requireLiveDatabase(res)) return;
   try {
-    const record = (await AuditLog.find({ action: clubImportUndoAction }).sort({ timestamp: -1 }).limit(1).read('primary').lean())[0];
+    const record = (await AuditLog.find({ action: clubImportUndoAction }).sort({ timestamp: -1 }).limit(1).lean())[0];
     if (!record) return res.json({ available: false });
     const { snapshot } = await readClubImportUndo(record.targetId);
     if (snapshot.undoneAt) return res.json({ available: false });
@@ -7442,15 +7325,15 @@ app.post('/api/admin/clubs/import/undo', async (req, res) => {
     const stored = await readClubImportUndo(importId);
     if (!stored) return res.status(404).json({ message: 'This import is no longer available to undo.' });
     const { snapshot } = stored;
-    const latest = (await AuditLog.find({ action: clubImportUndoAction }).sort({ timestamp: -1 }).limit(1).read('primary').lean())[0];
+    const latest = (await AuditLog.find({ action: clubImportUndoAction }).sort({ timestamp: -1 }).limit(1).lean())[0];
     if (latest?.targetId !== importId || snapshot.undoneAt) {
       return res.status(409).json({ message: 'Only the latest completed import can be undone. A later import has replaced this undo option.' });
     }
-    const session = await mongoose.startSession();
+    const session = await persistence.startSession();
     const restoredClubs = [], deletedClubIds = [];
     const restoredAccounts = new Map();
     try {
-      session.startTransaction({ writeConcern: { w: 'majority' } });
+      session.startTransaction();
       for (const entry of snapshot.clubs) {
         const current = await Club.findOne({ id: entry.id }).session(session).lean();
         if (!current || clubImportUndoService.fingerprint(clubImportUndoFields(current)) !== entry.afterFingerprint) {
@@ -7547,7 +7430,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
   let commitAttempted = false;
   try {
     const normalized = [];
-    const existingClubNames = new Set((await Club.find({}).select('name').read('primary').lean()).flatMap(club => [normalizeName(club.name), importKey(club.name)]));
+    const existingClubNames = new Set((await Club.find({}).select('name').lean()).flatMap(club => [normalizeName(club.name), importKey(club.name)]));
     for (let index = 0; index < records.length; index += 1) {
       const row = records[index] || {};
       const rowNumber = Number.isSafeInteger(row.rowNumber) && row.rowNumber >= 2 && row.rowNumber <= 1048576 ? row.rowNumber : index + 2;
@@ -7595,7 +7478,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
         } });
     }
 
-    const currentClubs = await Club.find({}).select('id name category description archivedAt image imagePublicId sortOrder members memberRoster committeeAvailability applicants applicationFields profile officers updatedAt').read('primary').lean();
+    const currentClubs = await Club.find({}).select('id name category description archivedAt image imagePublicId sortOrder members memberRoster committeeAvailability applicants applicationFields profile officers updatedAt').lean();
     const byName = new Map(currentClubs.map(club => [normalizeName(club.name), club]));
     const findClubByImportName = name => byName.get(normalizeName(name)) || byName.get(importKey(name)) || null;
     for (const row of normalized) {
@@ -7613,9 +7496,9 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       if (!email || accountBefore.has(email)) return;
       accountBefore.set(email, await ClubAccount.findOne({ email }).session(session).lean());
     };
-    const session = await mongoose.startSession();
+    const session = await persistence.startSession();
     try {
-      session.startTransaction({ writeConcern: { w: 'majority' } });
+      session.startTransaction();
       let nextId = (Math.max(0, ...currentClubs.map(club => Number(club.id) || 0))) + 1;
       for (const row of normalized) {
         let club = findClubByImportName(row.name);
@@ -7707,7 +7590,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       const index = clubAccounts.findIndex(item => item.email === account.email);
       if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account;
     }
-    const priorUndo = (await AuditLog.find({ action: clubImportUndoAction }).sort({ timestamp: -1 }).limit(2).read('primary').lean())
+    const priorUndo = (await AuditLog.find({ action: clubImportUndoAction }).sort({ timestamp: -1 }).limit(2).lean())
       .find(entry => entry.targetId !== importId);
     if (priorUndo) {
       try {
@@ -7746,7 +7629,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
 app.get('/api/admin/applications', async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
-    const records = (await Application.find().read('primary').readConcern('majority').sort({ id: -1 }).lean())
+    const records = (await Application.find().sort({ id: -1 }).lean())
       .map(toApiRecord);
     res.setHeader('Cache-Control', 'no-store');
     res.json(records);
@@ -7806,7 +7689,7 @@ app.delete('/api/admin/applications/:id', async (req, res) => {
 app.get('/api/admin/club-heads', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
-    const heads = mongoReady ? await committeeHeads.listHeads(ClubAccount) : committeeHeads.headsOf(clubAccounts);
+    const heads = dbReady ? await committeeHeads.listHeads(ClubAccount) : committeeHeads.headsOf(clubAccounts);
     res.json(heads.map((head) => ({ ...head, clubName: clubs.find((club) => club.id === head.clubId)?.name || `Club ${head.clubId}` })));
   } catch (error) {
     console.error('Committee head lookup failed:', error.name);
@@ -7834,7 +7717,7 @@ app.delete('/api/admin/club-heads/:email', async (req, res) => {
 
 require('./services/admin-dashboard-pages').registerAdminDashboardPages(app, { root: __dirname, requireAdmin, Club });
 require('./services/admin-dashboard-live').registerAdminDashboardLive(app, {
-  database: mongoose, requireAdmin, sessionSecret, ready: () => mongoReady && mongoose.connection.readyState === 1
+  database: persistence, requireAdmin, sessionSecret, ready: () => dbReady && persistence.connection.readyState === 1
 });
 
 app.get('/dashboards/miu-events-dashboard.html', requireMiuEventsDashboard, (req, res) => {
@@ -7845,7 +7728,7 @@ app.get('/dashboards/miu-events-dashboard.html', requireMiuEventsDashboard, (req
 app.get('/api/admin/homepage', async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
-    const settings = await SiteSetting.findOne({ key: 'homepage' }).read('primary').readConcern('majority').lean();
+    const settings = await SiteSetting.findOne({ key: 'homepage' }).lean();
     res.json(settings
       ? { title: settings.title, subtitle: settings.subtitle }
       : { title: 'University Clubs', subtitle: 'Explore all clubs and apply to the ones that match your interests.' });
@@ -7914,7 +7797,7 @@ app.post('/api/admin/clubs', async (req, res) => {
     }
     if (club.status === 'open') club.applicationCycleStartedAt = new Date();
     const savedAccounts = [];
-    const session = await mongoose.startSession();
+    const session = await persistence.startSession();
     try {
       session.startTransaction();
       await Club.create([club], { session });
@@ -7995,7 +7878,7 @@ app.patch('/api/admin/clubs/:id', async (req, res) => {
   let updatedClub;
   try {
     if (!requireLiveDatabase(res)) return;
-    previousClub = await Club.findOne({ id: clubId }).read('primary').lean();
+    previousClub = await Club.findOne({ id: clubId }).lean();
     if (!previousClub) return res.status(404).json({ message: 'Club not found.' });
     updatedClub = await makeClub(req.body, previousClub, clubId);
     if (!updatedClub) {
@@ -8004,7 +7887,7 @@ app.patch('/api/admin/clubs/:id', async (req, res) => {
     updatedClub.applicationCycleStartedAt = updatedClub.status === 'open' && previousClub.status !== 'open'
       ? new Date() : previousClub.applicationCycleStartedAt || null;
     const savedClub = await Club.findOneAndUpdate({ id: clubId, status: previousClub.status }, { $set: updatedClub },
-      { new: true, writeConcern: { w: 'majority' } });
+      { new: true });
     if (!savedClub) return res.status(409).json({ message: 'Club status changed. Refresh and try again.' });
     clubs[clubIndex] = updatedClub;
     if (previousClub.image !== updatedClub.image) await removeClubImage(previousClub);
@@ -8069,8 +7952,7 @@ app.get('/api/club/applications', requireClubAuth, async (req, res) => {
   const clubId = req.clubAccount.clubId;
   try {
     if (!requireLiveDatabase(res)) return;
-    const records = (await Application.find({ clubId, ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {}) })
-      .read('primary').readConcern('majority').sort({ id: 1 }).lean()).map(toApiRecord);
+    const records = (await Application.find({ clubId, ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {}) }).sort({ id: 1 }).lean()).map(toApiRecord);
     res.json(records);
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -8083,8 +7965,7 @@ app.get('/api/club/:id/applications', requireClubAuth, async (req, res) => {
   if (clubId !== req.clubAccount.clubId) return res.status(403).json({ message: 'This club account cannot access another club.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const filtered = (await Application.find({ clubId, ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {}) })
-      .read('primary').readConcern('majority').sort({ id: 1 }).lean()).map(toApiRecord);
+    const filtered = (await Application.find({ clubId, ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {}) }).sort({ id: 1 }).lean()).map(toApiRecord);
     res.json(filtered);
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -8095,7 +7976,7 @@ app.get('/api/club/:id/applications', requireClubAuth, async (req, res) => {
 app.get('/api/applications', requireAdmin, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
-    const records = (await Application.find().read('primary').readConcern('majority').sort({ id: 1 }).lean())
+    const records = (await Application.find().sort({ id: 1 }).lean())
       .map(toApiRecord);
     res.json(records);
   } catch (error) {
@@ -8116,7 +7997,7 @@ app.post('/api/applications', async (req, res) => {
   let selectedClub;
   try {
     if (!requireLiveDatabase(res)) return;
-    selectedClub = await Club.findOne({ id: clubId, archivedAt: null }).read('primary').readConcern('majority').lean();
+    selectedClub = await Club.findOne({ id: clubId, archivedAt: null }).lean();
   } catch (error) {
     console.error('Database operation failed:', error.name);
     return res.status(503).json({ message: 'The data store is temporarily unavailable.' });
@@ -8151,7 +8032,7 @@ app.post('/api/applications', async (req, res) => {
       );
     }
     const existingApplication = await Application.findOne({ clubId, status: { $ne: 'removed' }, $or: duplicateIdentityFilters })
-      .select('id').read('primary').readConcern('majority').lean();
+      .select('id').lean();
     if (existingApplication) {
       return res.status(409).json({ message: 'You have already submitted an application to this club. Check My Forms for its status.' });
     }
@@ -8227,8 +8108,8 @@ app.post('/api/applications', async (req, res) => {
       const savedProfile = await StudentAccount.findOneAndUpdate(
         { email: signedInStudent.email, sessionVersion: signedInStudent.sessionVersion },
         { $set: profile },
-        { new: true, runValidators: true, writeConcern: { w: 'majority' } }
-      ).read('primary').readConcern('majority').lean();
+        { new: true, runValidators: true }
+      ).lean();
       if (!savedProfile || savedProfile.name !== profile.name || savedProfile.universityId !== profile.universityId
         || savedProfile.major !== profile.major || savedProfile.phone !== profile.phone || savedProfile.age !== profile.age) {
         return res.status(503).json({ message: 'Your profile could not be verified as saved. Your application was not submitted.' });
@@ -8248,7 +8129,7 @@ app.post('/api/applications', async (req, res) => {
     if (newApplication.interviewSlotId) {
       const bookedSlot = { slot: newApplication.slot, interviewSlotId: newApplication.interviewSlotId };
       const capacity = Number((selectedClub.interviewSlots || []).find((slot) => slot?.id === bookedSlot.interviewSlotId)?.capacity) || 0;
-      await interviewSlots.bookWithLock({ database: mongoose, Club, Application, clubId, slotId: bookedSlot.interviewSlotId, capacity,
+      await interviewSlots.bookWithLock({ database: persistence, Application, clubId, slotId: bookedSlot.interviewSlotId, capacity,
         write: async (session, seatFree) => {
           Object.assign(newApplication, seatFree ? bookedSlot : { slot: '', interviewSlotId: '' });
           slotNotice = seatFree ? '' : 'That interview time filled up a moment ago. Your application was saved; choose another interview time from My Forms.';
@@ -8271,8 +8152,7 @@ app.post('/api/applications', async (req, res) => {
 app.get('/api/student/my-forms', requireStudentAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
-    const records = await Application.find(studentApplicationOwnerFilter(req.studentAccount))
-      .read('primary').readConcern('majority').sort({ createdAt: -1 }).lean();
+    const records = await Application.find(studentApplicationOwnerFilter(req.studentAccount)).sort({ createdAt: -1 }).lean();
     res.setHeader('Cache-Control', 'no-store');
     res.json({ forms: records.map((record) => {
       const application = toApiRecord(record);
@@ -8336,8 +8216,7 @@ app.get('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     application = found.application;
   } else if (account) {
     try {
-      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) })
-        .read('primary').readConcern('majority').lean();
+      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) }).lean();
     } catch (error) {
       console.error('Student form lookup failed:', error.name);
       return res.status(503).json({ message: 'This form is temporarily unavailable.' });
@@ -8359,8 +8238,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     application = found.application;
   } else if (account) {
     try {
-      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) })
-        .read('primary').readConcern('majority').lean();
+      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) }).lean();
     } catch (error) {
       console.error('Student form lookup failed:', error.name);
       return res.status(503).json({ message: 'This form is temporarily unavailable.' });
@@ -8373,7 +8251,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
 
   let selectedClub;
   try {
-    selectedClub = mongoReady
+    selectedClub = dbReady
       ? await Club.findOne({ id: application.clubId, archivedAt: null }).select('id applicationFields committeeAvailability interviewSlots').lean()
       : clubs.find((club) => club.id === application.clubId && !club.archivedAt);
   } catch (error) {
@@ -8455,7 +8333,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     // A new interview time is booked under the club lock, so two students cannot both take its last seat.
     const newSlotId = updates.interviewSlotId;
     const updated = newSlotId
-      ? await require('./services/interview-slots').bookWithLock({ database: mongoose, Club, Application, clubId: application.clubId, slotId: newSlotId,
+      ? await require('./services/interview-slots').bookWithLock({ database: persistence, Application, clubId: application.clubId, slotId: newSlotId,
         capacity: Number((selectedClub.interviewSlots || []).find((slot) => slot?.id === newSlotId)?.capacity) || 0, excludeId: application.id,
         write: async (session, seatFree) => {
           if (!seatFree) throw Object.assign(new Error('This interview time is full. Choose another time.'), { status: 409 });
@@ -8490,8 +8368,7 @@ app.delete('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   }
   if (!token && account) {
     try {
-      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) })
-        .read('primary').readConcern('majority').lean();
+      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) }).lean();
     } catch (error) {
       console.error('Student form lookup failed:', error.name);
       return res.status(503).json({ message: 'This form is temporarily unavailable.' });
@@ -8547,7 +8424,7 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
   }
   try {
     if (Array.isArray(req.body.interviewAnswers)) {
-      const club = mongoReady
+      const club = dbReady
         ? await Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms').lean()
         : clubs.find((item) => item.id === req.clubAccount.clubId);
       const scope = getInterviewFormScope(req.clubAccount);
@@ -8709,69 +8586,33 @@ app.use((error, req, res, next) => {
   return sendHttpErrorPage(res, status, pageTitle, pageDetail);
 });
 
-const connectMongo = async () => {
+const connectDatabase = async () => {
   try {
-    if (mongoose.isSqlProvider) {
-      await mongoose.connect();
-      // SQL DDL/import/validation are explicit CLI operations. Never run the
-      // legacy Mongo startup seeding or workflow rewrites against migrated data.
-      const [clubRecords, applicationRecords, accountRecords, homepageRecord, authState] = await Promise.all([
-        Club.find().sort({ sortOrder: 1, id: 1 }).lean(), Application.find().sort({ id: 1 }).lean(),
-        ClubAccount.find().sort({ clubId: 1, role: 1, committee: 1 }).lean(),
-        SiteSetting.findOne({ key: 'homepage' }).lean(), AdminAuthState.findOne().lean()
-      ]);
-      ({ clubs, applications, clubAccounts } = require('./database/cache-snapshot').cacheSnapshot(
-        { clubRecords, applicationRecords, accountRecords }, toApiRecord));
-      if (homepageRecord) homepageSettings = { title: homepageRecord.title, subtitle: homepageRecord.subtitle };
-      adminAuthState = authState;
-      mongoReady = true;
-      console.log(`${mongoose.providerName === 'azuresql' ? 'Azure SQL' : 'SQL Server'} connected; validated data loaded.`);
-      return;
-    }
-    if (!process.env.MONGO_URI) {
-      console.log('MONGO_URI is not configured. Using local demo data.');
-      return;
-    }
-
-    await mongoose.connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 8000,
-      // Negotiate wire compression for legacy embedded media during hydration.
-      compressors: ['zlib'],
-      zlibCompressionLevel: 4,
-      // Keep each serverless instance's connection footprint small. Vercel can
-      // scale many function instances at once, each with its own Mongo pool.
-      maxPoolSize: 5,
-      minPoolSize: 0,
-      maxIdleTimeMS: 45000,
-      readPreference: 'primary',
-      readConcern: { level: 'majority' },
-      writeConcern: { w: 'majority' }
-    });
-    await initializeMongoData();
-    mongoReady = true;
-    console.log('MongoDB connected successfully');
+    await persistence.connect();
+    // SQL DDL/import/validation are explicit CLI operations; startup only
+    // loads caches from already validated tables.
+    const [clubRecords, applicationRecords, accountRecords, homepageRecord, authState] = await Promise.all([
+      Club.find().sort({ sortOrder: 1, id: 1 }).lean(), Application.find().sort({ id: 1 }).lean(),
+      ClubAccount.find().sort({ clubId: 1, role: 1, committee: 1 }).lean(),
+      SiteSetting.findOne({ key: 'homepage' }).lean(), AdminAuthState.findOne().lean()
+    ]);
+    ({ clubs, applications, clubAccounts } = require('./database/cache-snapshot').cacheSnapshot(
+      { clubRecords, applicationRecords, accountRecords }, toApiRecord));
+    if (homepageRecord) homepageSettings = { title: homepageRecord.title, subtitle: homepageRecord.subtitle };
+    adminAuthState = authState;
+    dbReady = true;
+    console.log(`${persistence.providerName === 'azuresql' ? 'Azure SQL' : 'SQL Server'} connected; validated data loaded.`);
   } catch (error) {
-    mongoReady = false;
-    await mongoose.disconnect().catch(() => {});
-    if (mongoose.isSqlProvider) {
-      // Do not log the driver message: it can include host/login information.
-      console.error('SQL Server unavailable; database-dependent requests remain unavailable:', error.code || error.name);
-      console.error('SQL connection check:', require('./database/diagnostics').sqlConnectionDiagnostic(error));
-      return;
-    }
-    console.error('MongoDB unavailable; using local demo data:', error.name);
-    const safeMongoError = (message) => String(message || '').replace(/mongodb(?:\+srv)?:\/\/[^\s"'<>]+/gi, '<redacted MongoDB URI>');
-    console.error('MongoDB connection details:', safeMongoError(error.message));
-    if (error.reason?.servers) {
-      for (const [address, server] of error.reason.servers) {
-        console.error(`MongoDB server ${address}: ${server.error?.name || server.type}${server.error?.message ? ` — ${safeMongoError(server.error.message)}` : ''}`);
-      }
-    }
+    dbReady = false;
+    await persistence.disconnect().catch(() => {});
+    // Do not log the driver message: it can include host/login information.
+    console.error('SQL Server unavailable; database-dependent requests remain unavailable:', error.code || error.name);
+    console.error('SQL connection check:', require('./database/diagnostics').sqlConnectionDiagnostic(error));
   }
 };
 
 const startServer = async () => {
-  await connectMongo();
+  await connectDatabase();
   const server = app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}`);
   });
@@ -8782,36 +8623,34 @@ const startServer = async () => {
     } else {
       console.error('Server failed to start:', error.name);
     }
-    await mongoose.disconnect().catch(() => {});
+    await persistence.disconnect().catch(() => {});
     process.exit(1);
   });
 };
 
 let connectPromise = null;
 let sqlRecoveryPromise = null;
-let lastMongoConnectAttemptAt = 0;
-const MONGO_RETRY_COOLDOWN_MS = 5000;
+let lastDatabaseConnectAttemptAt = 0;
+const DATABASE_RETRY_COOLDOWN_MS = 5000;
 function ensureReady() {
-  if (mongoReady && mongoose.connection.readyState === 1) return Promise.resolve(true);
-  if (!mongoose.isSqlProvider && !process.env.MONGO_URI) return Promise.resolve(false);
+  if (dbReady && persistence.connection.readyState === 1) return Promise.resolve(true);
   if (connectPromise) return connectPromise;
-  if (Date.now() - lastMongoConnectAttemptAt < MONGO_RETRY_COOLDOWN_MS) return Promise.resolve(false);
+  if (Date.now() - lastDatabaseConnectAttemptAt < DATABASE_RETRY_COOLDOWN_MS) return Promise.resolve(false);
 
-  lastMongoConnectAttemptAt = Date.now();
-  connectPromise = connectMongo().then(() => mongoReady && mongoose.connection.readyState === 1)
+  lastDatabaseConnectAttemptAt = Date.now();
+  connectPromise = connectDatabase().then(() => dbReady && persistence.connection.readyState === 1)
     .finally(() => { connectPromise = null; });
   return connectPromise;
 }
 
 function recoverSqlConnection() {
-  if (!mongoose.isSqlProvider) return ensureReady();
   if (sqlRecoveryPromise) return sqlRecoveryPromise;
   if (connectPromise) return connectPromise;
-  mongoReady = false;
-  lastMongoConnectAttemptAt = 0;
+  dbReady = false;
+  lastDatabaseConnectAttemptAt = 0;
   sqlRecoveryPromise = (async () => {
-    await mongoose.disconnect().catch(() => {});
-    lastMongoConnectAttemptAt = 0;
+    await persistence.disconnect().catch(() => {});
+    lastDatabaseConnectAttemptAt = 0;
     return ensureReady();
   })().finally(() => { sqlRecoveryPromise = null; });
   return sqlRecoveryPromise;

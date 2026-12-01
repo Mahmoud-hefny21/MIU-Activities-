@@ -17,7 +17,7 @@ function matchesAccountPassword(password, account) {
   return crypto.timingSafeEqual(Buffer.from(account.passwordHash, 'hex'), crypto.scryptSync(password, account.salt, 64));
 }
 async function verifyAccountPasswordSaved(ClubAccount, saved, password) {
-  const account = await ClubAccount.findOne({ email: saved.email }).read('primary').readConcern('majority').lean();
+  const account = await ClubAccount.findOne({ email: saved.email }).lean();
   if (!account || account.salt !== saved.salt || account.passwordHash !== saved.passwordHash
     || !matchesAccountPassword(password, account)) throw new Error('PASSWORD_SAVE_UNCONFIRMED');
   return account;

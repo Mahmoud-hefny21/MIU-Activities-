@@ -33,7 +33,7 @@ async function serveSqlPublicDataStream(req, res, { runtime = require('../databa
     previous = revision;
   };
   emit(current);
-  // SQL/Azure expose a committed revision row, not MongoDB's watch cursor.
+  // SQL and Azure SQL expose a committed revision row.
   // Only metadata is checked here; browsers never poll or redownload lists.
   const check = async () => {
     if (stopped) return;

@@ -28,14 +28,10 @@ function createEventContext({ Club, UniversityContent, Application, EventRegistr
     if (ref.eventRequestId !== undefined && (!Number.isSafeInteger(Number(ref.eventRequestId)) || Number(ref.eventRequestId) < 1)) fail(400, 'INVALID_EVENT', 'Choose a valid event identity.');
     let club, event;
     if (source === 'club') {
-      // SQL Session already holds the platform transaction write lock. MongoDB
-      // needs the parent write to serialize capacity and attendance decisions.
-      if (lock && !database?.isSqlProvider) await Club.updateOne({ id: clubId, archivedAt: null }, { $inc: { registrationRevision: 1 } }, { session });
       club = await Club.findOne({ id: clubId, archivedAt: null }).session(session).lean();
       if (ref.eventRequestId !== undefined) eventIndex = club?.events?.findIndex(item => Number(item.requestId) === Number(ref.eventRequestId)) ?? -1;
       event = club?.events?.[eventIndex];
     } else {
-      if (lock && !database?.isSqlProvider) await UniversityContent.updateOne({ id: eventIndex, type: 'event' }, { $inc: { __v: 1 } }, { session });
       event = await UniversityContent.findOne({ id: eventIndex, type: 'event' }).session(session).lean();
       if (ref.eventRequestId !== undefined && Number(ref.eventRequestId) !== eventIndex) fail(409, 'WRONG_EVENT', 'This reference belongs to a different university event.');
     }

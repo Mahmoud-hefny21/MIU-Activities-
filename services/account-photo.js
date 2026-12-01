@@ -1,12 +1,12 @@
-const mongoose = require('mongoose');
+const documents = require('../database/document');
 
-const schema = new mongoose.Schema({
+const schema = new documents.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   url: { type: String, default: '' },
   publicId: { type: String, default: '' },
   promptDismissed: { type: Boolean, default: false }
 }, { timestamps: true });
-const AccountPhoto = require('../database').bindModel(mongoose.models.AccountPhoto || mongoose.model('AccountPhoto', schema));
+const AccountPhoto = require('../database').bindModel(documents.models.AccountPhoto || documents.model('AccountPhoto', schema));
 
 function registerAccountPhotoRoutes(app, { getEmail, databaseReady, sameOrigin, validatePhoto, notifyLater = async () => {}, model = AccountPhoto }) {
   const handle = (save, remove = false) => async (req, res) => {
@@ -24,7 +24,7 @@ function registerAccountPhotoRoutes(app, { getEmail, databaseReady, sameOrigin, 
         if (!photo) return res.status(422).json({ message: 'Choose a valid PNG, JPG, or WebP photo up to 10 MB.' });
         photo.promptDismissed = true;
         photo = await model.findOneAndUpdate({ email }, { $set: photo },
-          { upsert: true, new: true, runValidators: true, writeConcern: { w: 'majority' } }).lean();
+          { upsert: true, new: true, runValidators: true }).lean();
         if (!remove && req.body?.promptDismissed === true && !photo?.url) {
           Promise.resolve().then(() => notifyLater(req, email)).catch(() => {});
         }

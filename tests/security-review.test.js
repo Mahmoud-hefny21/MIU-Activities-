@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
 
-const server = fs.readFileSync(require.resolve('../server'), 'utf8');
+const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
 const slice = (from, to) => { const a = server.indexOf(from), b = server.indexOf(to, a); assert.ok(a >= 0 && b > a, from); return server.slice(a, b); };
 const listen = async (t, app) => { const s = await new Promise(r => { const x = app.listen(0, '127.0.0.1', () => r(x)); }); t.after(() => new Promise(r => s.close(r))); return `http://127.0.0.1:${s.address().port}`; };
 
@@ -135,7 +135,7 @@ test('ATT-01..05 and BL-01 are covered by the existing suites', () => {
 // --- Fixes applied after the review (F1–F4, F7) --------------------------------------------------
 test('F1 / AUTH-07: club logout ends the club and student sessions on the server, not only in the browser', async t => {
   const app = express(), updates = [];
-  const ctx = { app, console, mongoReady: true, secureCookieSuffix: () => '',
+  const ctx = { app, console, dbReady: true, secureCookieSuffix: () => '',
     getClubAccountFromRequest: async () => ({ email: 'president@miuegypt.edu.eg', role: 'president' }),
     getStudentAccountFromRequest: async () => ({ email: 'student@miuegypt.edu.eg' }),
     ClubAccount: { updateOne: async (filter, update) => { updates.push(['club', filter.email, update.$inc.sessionVersion]); } },
@@ -154,7 +154,7 @@ test('F1 / AUTH-07: club logout ends the club and student sessions on the server
 test('F1 / AUTH-07: admin logout ends the admin session; a developer staff session does not end the admin\'s', async t => {
   const make = async (adminValid) => {
     const app = express(), updates = [];
-    const ctx = { app, console, mongoReady: true, secureCookieSuffix: () => '', getClubAccountFromRequest: async () => null, getStudentAccountFromRequest: async () => null,
+    const ctx = { app, console, dbReady: true, secureCookieSuffix: () => '', getClubAccountFromRequest: async () => null, getStudentAccountFromRequest: async () => null,
       ClubAccount: { updateOne: async () => {} }, StudentAccount: { updateOne: async () => {} },
       AdminAuthState: { updateOne: async (filter, update, options) => { updates.push([filter.email, update.$inc.sessionVersion, options.upsert]); } },
       isAdminSessionValid: async req => adminValid && /^miu_admin=/.test(req.headers.cookie), getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg', loadAdminAuthState: async () => null };

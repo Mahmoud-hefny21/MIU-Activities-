@@ -6,7 +6,7 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 const signature = item => JSON.stringify(editableKeys.map(key => item[key] ?? (key === 'options' ? [] : key.endsWith('Enabled') ? false : '')));
 function createUniversityPublisher(deps) {
   const { UniversityContent, cleanText, parseInteraction, readCloudinaryAsset, cloudinaryFolders } = deps;
-  const read = id => UniversityContent.findById(id).read('primary').readConcern('majority').lean();
+  const read = id => UniversityContent.findById(id).lean();
   async function fields(body, previous) {
     const type = ['event', 'announcement'].includes(body.type) ? body.type : '';
     const title = cleanText(body.title, 140), description = cleanText(body.description, 2000);
@@ -77,14 +77,14 @@ function createUniversityPublisher(deps) {
     }
   }
   async function update(id, body) {
-    const previous = await UniversityContent.findOne({ id }).read('primary').readConcern('majority').lean();
+    const previous = await UniversityContent.findOne({ id }).lean();
     if (!previous) throw fail(404, 'University post not found.');
     const stamp = value => value ? new Date(value).getTime() : null;
     if (!Object.hasOwn(body, 'updatedAt') || stamp(body.updatedAt) !== stamp(previous.updatedAt || previous.createdAt)) throw fail(409, 'This update has changed. Refresh the list before editing again.');
     if (body.type !== previous.type) throw fail(400, 'Keep the existing post type to preserve event registrations and links.');
     const value = await fields(body, previous);
     const saved = await UniversityContent.findOneAndUpdate({ id, updatedAt: previous.updatedAt || null }, { $set: value },
-      { new: true, runValidators: true, writeConcern: { w: 'majority' } }).read('primary').lean();
+      { new: true, runValidators: true }).lean();
     if (!saved) throw fail(409, 'This update has changed. Refresh the list before editing again.');
     return saved;
   }
@@ -101,7 +101,7 @@ function registerUniversityContentAdmin(app, deps, basePath, { canWrite = () => 
   app.get(basePath, async (req, res) => {
     try {
       if (!databaseReady()) return res.status(503).json({ message: 'MIU event storage is temporarily unavailable.' });
-      const records = await UniversityContent.find().read('primary').readConcern('majority').sort({ createdAt: -1, id: -1 }).lean();
+      const records = await UniversityContent.find().sort({ createdAt: -1, id: -1 }).lean();
       res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Can-Publish', canWrite(req) ? '1' : '0'); res.json(records.map(output));
     } catch (error) { console.error('University content list failed:', error.name); res.status(503).json({ message: 'Could not load MIU updates right now.' }); }
   });
@@ -127,10 +127,10 @@ function registerUniversityContentAdmin(app, deps, basePath, { canWrite = () => 
     if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ message: 'Choose a valid MIU post.' });
     try {
       if (!databaseReady()) return res.status(503).json({ message: 'MIU event storage is temporarily unavailable.' });
-      const record = await UniversityContent.findOne({ id }).read('primary').readConcern('majority').lean();
+      const record = await UniversityContent.findOne({ id }).lean();
       if (!record) return res.status(404).json({ message: 'University post not found.' });
-      const deleted = await UniversityContent.deleteOne({ id, updatedAt: record.updatedAt }, { writeConcern: { w: 'majority' } });
-      if (deleted.deletedCount !== 1 || await UniversityContent.exists({ id }).read('primary').readConcern('majority')) throw new Error('Deletion was not confirmed.');
+      const deleted = await UniversityContent.deleteOne({ id, updatedAt: record.updatedAt });
+      if (deleted.deletedCount !== 1 || await UniversityContent.exists({ id })) throw new Error('Deletion was not confirmed.');
       if (record.imagePublicId && deps.cloudinaryConfigured) deps.cloudinary.uploader.destroy(record.imagePublicId, { resource_type: 'image' }).catch(() => {});
       res.setHeader('Cache-Control', 'no-store'); res.status(204).end();
     } catch (error) { console.error('University content delete failed:', error.name); res.status(503).json({ message: 'Could not confirm removal of this MIU post.' }); }

@@ -41,7 +41,7 @@ async function fixture(t) {
     uploadSpeakerCv: async (_buffer, publicId) => { uploads.push(publicId); return { public_id: publicId, format: 'pdf', bytes: 20 }; },
     SpeakerCvUpload: { create: async value => { grants.push(value); } },
     cloudinary: { uploader: { destroy: async () => {} } },
-    mongoose: { isValidObjectId: () => true }, console
+    persistence: { isValidObjectId: () => true }, console
   };
   const start = source.indexOf("app.get('/api/speaker-requests/context'");
   const end = source.indexOf("app.post('/api/club/speaker-requests/:id/decision'", start);

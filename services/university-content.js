@@ -32,7 +32,7 @@ function registerPublicUniversityContentDetail(app, { UniversityContent, ensureR
     try {
       await ensureReady();
       if (!requireLiveDatabase(res)) return;
-      const record = await UniversityContent.findOne({ id, type: 'event' }).select(queryFields).read('primary').readConcern('majority').lean();
+      const record = await UniversityContent.findOne({ id, type: 'event' }).select(queryFields).lean();
       res.setHeader('Cache-Control', 'no-store');
       if (!record) return res.status(404).json({ message: 'This university event is no longer available.' });
       res.json(toPublicUniversityContent(record));

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { resolveLegacyImage } = require('../services/legacy-images');
 const root = path.resolve(__dirname, '..');
 const publicRoot = path.join(root, 'public');
 function walk(dir) {
@@ -30,8 +31,10 @@ function checkAsset(url, source) {
     assert.match(read(path.join(root,'server.js')), /app\.get\('\/assets\/vendor\/jsQR\.js'/);
     references++; return;
   }
-  const file = path.join(publicRoot, url.split(/[?#]/)[0]);
-  assert.ok(fs.existsSync(file) && fs.statSync(file).isFile(), `${relative(source)} references missing asset ${url}`);
+  const pathname = url.split(/[?#]/)[0];
+  const file = path.join(publicRoot, pathname);
+  assert.ok((fs.existsSync(file) && fs.statSync(file).isFile()) || resolveLegacyImage(pathname) !== pathname,
+    `${relative(source)} references missing asset ${url}`);
   references++;
 }
 for (const file of files) {

@@ -93,7 +93,7 @@ function registerSupervisorDashboard(app, deps) {
       const clubId = req.supervisorClubId;
       const [club, records] = await Promise.all([
         Club.findOne({ id: clubId, archivedAt: null }).select('id name events').lean(),
-        EventRegistration.find({ clubId }).sort({ createdAt: -1 }).read('primary').lean()
+        EventRegistration.find({ clubId }).sort({ createdAt: -1 }).lean()
       ]);
       if (!club) return res.status(404).json({ message: 'Assigned club not found.' });
       const events = (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {

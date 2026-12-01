@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261119swipe1'; document.head.append(navigationScript);
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261201back2';
-  const drawerScript = document.createElement('script'); drawerScript.src = '/assets/js/mobile-sidebars.js?v=20261120menus1';
+  const drawerScript = document.createElement('script'); drawerScript.src = '/assets/js/mobile-sidebars.js?v=20261201close1';
   let drawerStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261201menu7';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
@@ -734,8 +734,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  inject('site-header', '/components/site-header.html?v=20261201avatar1');
-  inject('site-footer', '/components/site-footer.html?v=20261130foot2');
+  inject('site-header', '/components/site-header.html?v=20261201brand3');
+  inject('site-footer', '/components/site-footer.html?v=20261201brand3');
   const workflowShortcuts = document.createElement('script');
   workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261018workflowNavigation1';
   document.head.appendChild(workflowShortcuts);

@@ -1,12 +1,10 @@
 require('dotenv').config();
 const fs = require('node:fs'), path = require('node:path');
-const db = require('../database');
 const file = path.join(__dirname, '../database/migrations/010-year-plan-content.sql');
 
-// Lets ContentRequest accept type 'year_plan'. MongoDB needs no change; SQL Server needs its type CHECK widened.
+// Extends the SQL content-request type constraint to include yearly plans.
 async function main() {
   if (!process.argv.includes('--apply')) throw new Error('Run with --apply to widen the ContentRequest type check.');
-  if (!db.isSqlProvider) { console.log('MongoDB stores the new type without a schema change. Nothing to apply.'); return; }
   require('./sqlserver-migrate.cjs').targetGate();
   const sql = require('mssql'), { sqlConfig, sqlPrefix } = require('../database/config');
   const config = sqlConfig(), prefix = sqlPrefix();

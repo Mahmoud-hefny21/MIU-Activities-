@@ -4,7 +4,7 @@ async function readAdminSessionData(read, database) {
   try { return await read(); }
   catch (error) {
     const code = error?.code || error?.originalError?.code;
-    if (!database.isSqlProvider || !['DATABASE_UNAVAILABLE', 'ESOCKET', 'ECONNCLOSED', 'ENOCONN', 'ETIMEOUT'].includes(code)) throw error;
+    if (!['DATABASE_UNAVAILABLE', 'ESOCKET', 'ECONNCLOSED', 'ENOCONN', 'ETIMEOUT'].includes(code)) throw error;
     await database.connect();
     return read();
   }

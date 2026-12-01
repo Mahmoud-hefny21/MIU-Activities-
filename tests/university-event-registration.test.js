@@ -22,7 +22,7 @@ async function fixture(t, options = {}) {
     }
   };
   const context = {
-    app, ...records, crypto, getStudentAccountFromRequest: async () => null, mongoose: { startSession: async () => ({ withTransaction: async fn => fn(), endSession: async () => {} }) },
+    app, ...records, crypto, getStudentAccountFromRequest: async () => null, persistence: { startSession: async () => ({ withTransaction: async fn => fn(), endSession: async () => {} }) },
     cleanText: (value, max) => String(value || '').trim().slice(0, max),
     requireLiveDatabase(res) { if (!options.databaseDown) return true; res.status(503).json({ message: 'Database unavailable.' }); return false; },
     isSameOriginRequest: () => true,
@@ -38,7 +38,7 @@ async function fixture(t, options = {}) {
   vm.createContext(context);
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   const start = source.indexOf('async function requireMiuMemberRegistrationAuth');
-  const end = source.indexOf('// Attendance sessions are backed by MongoDB.', start);
+  const end = source.indexOf('// Attendance sessions are backed by the database.', start);
   assert.ok(start >= 0 && end > start);
   vm.runInContext(source.slice(start, end), context);
   const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });

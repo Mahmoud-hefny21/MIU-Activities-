@@ -47,7 +47,7 @@ function sessionFixture(staff, admin = null) {
   const end = source.indexOf('async function requireStudentAuth', start);
   const db = model();
   const context = {
-    mongoReady: true, StudentAccount: db,
+    dbReady: true, StudentAccount: db,
     getClubAccountFromRequest: async req => req.headers.cookie?.includes('valid-staff') ? staff : null,
     isAdminSessionValid: async req => Boolean(admin && req.headers.cookie?.includes('valid-admin')),
     loadAdminAuthState: async () => admin, getConfiguredAdminEmail: () => identity.email,
@@ -88,7 +88,7 @@ test('event registration status accepts the existing Google multi-role cookie wi
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   const start = source.indexOf('async function requireStudentAuth');
   const end = source.indexOf('async function getSpeakerRequester', start);
-  const context = { mongoReady: true, getStudentAccountFromRequest: state.get, reverseAttendanceService: { bindDevice: async () => {} }, console,
+  const context = { dbReady: true, getStudentAccountFromRequest: state.get, reverseAttendanceService: { bindDevice: async () => {} }, console,
     getClubAccountFromRequest: async req => (req.headers.cookie || '').includes('miu_club=password-staff') ? { email: 'staff@miuegypt.edu.eg' } : null };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
   const app = express();

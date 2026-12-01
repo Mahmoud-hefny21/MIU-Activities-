@@ -54,7 +54,7 @@ function registerAdminMemberImport(app, { Club, requireLiveDatabase, isSameOrigi
     const dryRun = req.body?.dryRun === true, grid = req.body?.grid;
     if (Array.isArray(grid) ? !grid.length || grid.length > 3100 : !Array.isArray(rows) || !rows.length || rows.length > 3000) return res.status(400).json({ message: 'Send between 1 and 3,000 member rows.' });
     try {
-      const clubs = await Club.find({ archivedAt: null }).select('id name memberRoster members').read('primary').lean();
+      const clubs = await Club.find({ archivedAt: null }).select('id name memberRoster members').lean();
       // A raw sheet is cleaned first: header found, columns recognised, mistakes and formatting fixed (see excel-autofix).
       let fixes = null;
       if (Array.isArray(grid)) {
@@ -88,7 +88,7 @@ function registerAdminMemberImport(app, { Club, requireLiveDatabase, isSameOrigi
       if (!dryRun) {
         // Same write path as editing a member in the club dashboard: load the club, change its roster, save.
         for (const { club, entries } of plan.values()) {
-          const doc = await Club.findOne({ id: club.id, archivedAt: null }).select('memberRoster members').read('primary');
+          const doc = await Club.findOne({ id: club.id, archivedAt: null }).select('memberRoster members');
           if (!doc) throw Object.assign(new Error(`${club.name} was archived or removed during the import.`), { status: 409 });
           let added = 0;
           for (const { _changed, ...entry } of entries.values()) {

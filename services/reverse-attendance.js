@@ -25,7 +25,7 @@ function createReverseAttendance(deps) {
   async function transaction(fn) { const session = await database.startSession(); try { let value; await session.withTransaction(async () => { value = await fn(session); }); return value; } finally { await session.endSession(); } }
   async function audit(actor, action, ctx, details, session) {
     // IDs are exact IEEE-754 integers within this range and work with both
-    // Mongo and SQL's numeric audit key. Random entropy avoids clock and
+    // the numeric audit key. Random entropy avoids clock and
     // multi-process collisions; the process counter guarantees local ordering.
     const candidate = crypto.randomInt(1, 2 ** 48);
     lastAuditId = Math.max(candidate, lastAuditId + 1);

@@ -1,3 +1,4 @@
+const { EJSON } = require('bson');
 const runtime = require('./runtime');
 const { describe, identifier } = require('./schema');
 const { compile } = require('./query');
@@ -26,7 +27,7 @@ async function rows(spec, filter, options = {}, session, lock = false) {
     top = `TOP (${options.limit}) `;
   }
   const result = await bindParameters(runtime.request(session), where.parameters).query(`SELECT ${top}[_payload], [_version] FROM ${spec.table}${lock ? ' WITH (UPDLOCK, HOLDLOCK)' : ''} WHERE ${where.text}${suffix};`);
-  return result.recordset.map(row => ({ data: values.revive(require('mongoose').mongo.BSON.EJSON.parse(row._payload), spec.model.schema), version: Number(row._version) }));
+  return result.recordset.map(row => ({ data: values.revive(EJSON.parse(row._payload), spec.model.schema), version: Number(row._version) }));
 }
 async function* streamRows(spec, filter, session) {
   if (session?.pending) await session.pending;
@@ -37,7 +38,7 @@ async function* streamRows(spec, filter, session) {
   const completion = request.query(`SELECT [_payload] FROM ${spec.table} WHERE ${where.text};`)
     .then(() => { completed = true; }, error => { failure = error; stream.destroy(error); });
   try {
-    for await (const row of stream) yield values.revive(require('mongoose').mongo.BSON.EJSON.parse(row._payload), spec.model.schema);
+    for await (const row of stream) yield values.revive(EJSON.parse(row._payload), spec.model.schema);
     await completion;
     if (failure) throw failure;
   } finally {
@@ -72,8 +73,7 @@ function materialize(spec, row, query) {
   if (query.options.lean) return data;
   const selected = selectionMap(query.options.selection);
   const selection = selected ? { ...selected } : selected;
-  // Inclusive Mongo projections retain _id unless explicitly excluded. Mongoose
-  // hydrate needs that inclusion stated explicitly or subsequent save loses its key.
+  // Preserve the identity of any projected record that can be saved.
   if (selection && Object.values(selection).some(flag => flag === 1) && selection._id === undefined && data._id !== undefined) selection._id = 1;
   const doc = spec.model.hydrate(data, selection);
   return attach(spec, doc, row.version, query.sessionValue);
@@ -109,7 +109,7 @@ function stored(spec, data) {
   }
   check(data);
   const result = Object.fromEntries(spec.columns.map(c => [c.name, scalarValue(c, data[c.name])]));
-  result._payload = require('mongoose').mongo.BSON.EJSON.stringify(data);
+  result._payload = EJSON.stringify(data);
   for (const key of new Set(spec.indexes.filter(i => i.options.sparse).flatMap(i => Object.keys(i.keys)))) result[`_has_${key}`] = Object.hasOwn(data, key) && data[key] !== undefined;
   if (spec.columns.some(c => c.name === 'clubId') && spec.name !== 'Club') result._clubReference = data.clubId || null;
   return result;
@@ -185,7 +185,6 @@ async function mutate(spec, method, filter, operation, options, session) {
       let data = values.update(row.data, operation);
       if (spec.model.schema.options.timestamps && options.timestamps !== false) data.updatedAt = new Date();
       const validated = spec.model.hydrate(data);
-      // Mongoose is retained only for schema casting, defaults and validation.
       if (options.runValidators) await validated.validate();
       const casted = validated.toObject({ depopulate: true, flattenMaps: true });
       // Retain undeclared legacy fields and exact absence while applying casting
@@ -207,8 +206,6 @@ class Query {
   limit(value) { this.options.limit = value; return this; }
   lean(value = true) { this.options.lean = value; return this; }
   session(value) { this.sessionValue = value; return this; }
-  read(value) { if (value !== 'primary') throw new Error('SQL queries support primary reads only.'); return this; }
-  readConcern(value) { if (value !== 'majority') throw new Error('Unsupported consistency policy.'); return this; }
   then(resolve, reject) { return this.exec().then(resolve, reject); }
   catch(reject) { return this.exec().catch(reject); }
   finally(fn) { return this.exec().finally(fn); }
@@ -275,7 +272,6 @@ function bindModel(model) {
     }
     return result;
   });
-  methods.init = methods.createIndexes = async () => { if (!runtime.connection.readyState) throw new Error('SQL schema is not ready. Apply versioned migrations explicitly.'); return spec.proxy; };
   spec.proxy = new Proxy(model, {
     get(target, key) { if (Object.hasOwn(methods, key)) return methods[key]; return Reflect.get(target, key); },
     construct(target, args) { return attach(spec, new target(...args), 0); }

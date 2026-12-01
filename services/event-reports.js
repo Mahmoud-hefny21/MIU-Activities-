@@ -1,5 +1,5 @@
 const express = require('express');
-const mongoose = require('mongoose');
+const documents = require('../database/document');
 const crypto = require('crypto');
 const { assignedIds } = require('./supervisor-dashboard');
 const fields = ['summary', 'objectives', 'activities', 'outcomes', 'lessonsLearned'];
@@ -7,7 +7,7 @@ const fields = ['summary', 'objectives', 'activities', 'outcomes', 'lessonsLearn
 // draft -> pending_supervisor -> pending_pr -> pending_english -> pending_dean -> approved.
 const REPORT_STATUSES = ['draft', 'submitted', 'changes_requested', 'reviewed',
   'pending_supervisor', 'pending_pr', 'pending_english', 'pending_dean', 'approved'];
-const schema = new mongoose.Schema({
+const schema = new documents.Schema({
   clubId: { type: Number, required: true }, eventKey: { type: String, required: true },
   summary: String, objectives: String, activities: String, outcomes: String, lessonsLearned: String,
   status: { type: String, enum: REPORT_STATUSES, required: true },
@@ -18,12 +18,12 @@ const schema = new mongoose.Schema({
   eventTitle: String, eventDate: String, eventLocation: String,
   totalParticipants: { type: Number, min: 0, default: null },
   externalBeneficiaries: { type: Number, min: 0, default: null },
-  photos: { type: [mongoose.Schema.Types.Mixed], default: [] },
-  approvals: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  photos: { type: [documents.Schema.Types.Mixed], default: [] },
+  approvals: { type: [documents.Schema.Types.Mixed], default: [] },
   fullyApprovedAt: { type: Date, default: null }
 }, { timestamps: true });
 schema.index({ clubId: 1, eventKey: 1 }, { unique: true });
-const EventReport = require('../database').bindModel(mongoose.models.EventReport || mongoose.model('EventReport', schema));
+const EventReport = require('../database').bindModel(documents.models.EventReport || documents.model('EventReport', schema));
 function date(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;

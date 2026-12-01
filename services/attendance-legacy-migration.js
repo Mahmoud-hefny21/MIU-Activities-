@@ -14,7 +14,6 @@ async function migrateLegacyEvents(models, database) {
     const session = await database.startSession();
     try {
       await session.withTransaction(async () => {
-        if (!database.isSqlProvider) await models.Club.updateOne({ id: club.id }, { $inc: { registrationRevision: 1 } }, { session });
         const current = await models.Club.findOne({ id: club.id }).session(session).lean();
         const ids = new Set(current.events.map(event => Number(event.requestId)));
         const changes = {};

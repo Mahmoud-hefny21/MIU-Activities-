@@ -1,6 +1,5 @@
 require('dotenv').config();
 const fs = require('node:fs'), path = require('node:path');
-const db = require('../database');
 const { EventReport } = require('../services/event-reports');
 const { EventEvaluation } = require('../services/post-event-reports');
 const { describe, createTable, foreignKeys, identifier, literal } = require('../database/schema');
@@ -40,11 +39,6 @@ COMMIT TRANSACTION;
 async function main() {
   if (process.argv.includes('--generate')) { fs.writeFileSync(file, migration()); console.log('Post-event report migration generated; no database changed.'); return; }
   if (!process.argv.includes('--apply')) throw new Error('Choose --generate or --apply.');
-  if (!db.isSqlProvider) {
-    await db.connect(process.env.MONGO_URI || process.env.MONGODB_URI);
-    try { await EventEvaluation.createIndexes(); console.log('MongoDB evaluation indexes ensured.'); } finally { await db.disconnect(); }
-    return;
-  }
   require('./sqlserver-migrate.cjs').targetGate();
   const sql = require('mssql'), { sqlConfig, sqlPrefix } = require('../database/config');
   const config = sqlConfig(), prefix = sqlPrefix();

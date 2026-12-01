@@ -37,19 +37,19 @@ test('SQL media reader preserves bytes and avoids the generic aggregate path', a
 
 test('public media preserves bytes, restricts fields, excludes archived/version-changed records and handles DB failure', async (t) => {
   const app = express();
-  const pipelines = [];
+  const queries = [];
   const bytes = Buffer.from('exact image payload');
   let fail = false;
-  const Club = { aggregate(pipeline) {
-    pipelines.push(pipeline);
-    return { read() { return this; }, async readConcern() {
+  t.mock.method(require('../database/runtime'), 'request', () => {
+    const parameters = {};
+    return { input(name, type, value) { parameters[name] = value; return this; }, async query(sql) {
+      queries.push({ sql, parameters });
       if (fail) throw new Error('Unavailable');
-      if (pipeline[0].$match.updatedAt.getTime() !== 1234) return [];
-      const pdf = pipeline[1].$project.value.$let.in.endsWith('sponsorAttachment');
-      return [{ value: `data:${pdf ? 'application/pdf' : 'image/png'};base64,${bytes.toString('base64')}` }];
+      if (parameters.updatedAt.getTime() !== 1234) return { recordset: [] };
+      return { recordset: [{ value: `data:image/png;base64,${bytes.toString('base64')}` }] };
     } };
-  } };
-  registerPublicClubMedia(app, { Club, requireLiveDatabase: () => true });
+  });
+  registerPublicClubMedia(app, { requireLiveDatabase: () => true });
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   t.after(() => new Promise((resolve) => server.close(resolve)));
@@ -61,8 +61,8 @@ test('public media preserves bytes, restricts fields, excludes archived/version-
   assert.match(image.headers.get('cache-control'), /public, max-age=3600/);
   assert.equal(image.headers.get('x-content-type-options'), 'nosniff');
   assert.match(image.headers.get('content-security-policy'), /sandbox/);
-  assert.equal(pipelines[0][0].$match.archivedAt, null);
-  assert.equal(pipelines[0][0].$match.id, 1);
+  assert.match(queries[0].sql, /\[archivedAt\] IS NULL/);
+  assert.equal(queries[0].parameters.clubId, 1);
   const pdf = await fetch(base + 'sponsors/0/sponsorAttachment?v=1234');
   assert.equal(pdf.status, 400, 'Private sponsor attachments cannot be fetched publicly');
 

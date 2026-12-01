@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miu-clubs-static-v50';
+const CACHE_NAME = 'miu-clubs-static-v65';
 const OFFLINE_URL = '/offline.html';
 const MAIN_PAGES = ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html'];
 const PRECACHE_URLS = [
@@ -6,17 +6,19 @@ const PRECACHE_URLS = [
   '/components/site-header.html?v=20261130brand2',
   '/components/site-footer.html?v=20261130foot2',
   OFFLINE_URL,
-  '/assets/css/offline.css?v=20261123csp1',
+  '/assets/css/offline.css?v=20261201miulogo1',
   '/manifest.webmanifest',
   '/assets/css/base.css',
   '/assets/css/responsive.css',
-  '/assets/css/dark.css',
+  '/assets/css/dark.css?v=20261201miulogo2',
   '/assets/css/features.css',
   '/assets/js/site-loading.js',
-  '/assets/js/theme.js',
+  '/assets/js/theme.js?v=20261201darklogo2',
+  '/assets/js/layout.js?v=20261201brand3',
   '/assets/js/offline-theme.js?v=20261122csp1',
-  '/assets/js/inline-actions.js?v=20261122csp1'
-  // Images live on Cloudinary (not in the code), so they are cached at runtime, not precached here.
+  '/assets/js/inline-actions.js?v=20261122csp1',
+  '/assets/img/brand/miu-logo-dark.png?v=20261201newmiulogo',
+  '/assets/img/brand/miu-campus-wide.webp'
 ];
 
 self.addEventListener('install', (event) => {

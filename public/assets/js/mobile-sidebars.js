@@ -46,6 +46,10 @@
       new MutationObserver(syncLabel).observe(sidebar, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-current'] });
       const heading = document.createElement('div'); heading.className = 'dashboard-drawer-heading';
       const title = document.createElement('strong'); title.textContent = 'Dashboard'; heading.append(title);
+      const closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.className = 'dashboard-drawer-close';
+      closeButton.textContent = '×'; closeButton.setAttribute('aria-label', 'Close dashboard menu'); closeButton.title = 'Close menu';
+      closeButton.addEventListener('click', () => { close(); button.focus(); });
+      heading.append(closeButton);
       sidebar.prepend(heading);
       const entry = { sidebar, button }; drawers.push(entry); sidebar.inert = mobile.matches;
       let touchStartY = null;

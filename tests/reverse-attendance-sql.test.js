@@ -47,7 +47,7 @@ test('real SQL reverse attendance: encrypted QR, concurrent duplicate, shared de
     // first event's registration or attendance identity.
     const club=await models.Club.findOne({id:clubId}).lean(),original=club.events[0];
     await models.Club.updateOne({id:clubId},{$set:{events:[{...original,requestId:eventId+1,title:'Other event'},original]}});
-    let clubRegister;require('../services/student-event-registration').registerStudentEvents({get(){},delete(){},post(path,auth,handler){clubRegister=handler;}},{...models,mongoose:database,requireStudentAuth(){},sameOrigin:()=>true,databaseReady:()=>true});
+    let clubRegister;require('../services/student-event-registration').registerStudentEvents({get(){},delete(){},post(path,auth,handler){clubRegister=handler;}},{...models,persistence:database,requireStudentAuth(){},sameOrigin:()=>true,databaseReady:()=>true});
     const response={statusCode:200,setHeader(){},status(value){this.statusCode=value;return this;},json(value){this.body=value;return this;}};
     await clubRegister({method:'POST',params:{clubId:String(clubId),eventIndex:'0'},query:{eventRequestId:String(eventId+1)},studentAccount:a,body:{}},response);
     assert.equal(response.statusCode,201);assert.equal(await models.EventRegistration.countDocuments({clubId,email:emailA}),2);

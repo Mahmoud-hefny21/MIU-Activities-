@@ -14,7 +14,7 @@ async function fixture(t){
   const service=createReverseAttendance({...store.models,database:store.database,secret:'api-test-secret-with-more-than-thirty-two-chars',clock:()=>localInstant(event.date,'11:50'),deviceHash:req=>req.headers['x-device']||req.headers['x-account']});
   const sameOrigin=req=>req.headers.origin!=='https://untrusted.test';
   registerReverseAttendance(app,{...store.models,service,requireStudentAuth,ready:()=>ready,sameOrigin,actorFor:async req=>req.headers['x-admin']==='true'?{admin:true,email:'admin@example.test'}:students.find(s=>s.name===req.headers['x-account'])});
-  registerStudentEvents(app,{...store.models,mongoose:store.database,requireStudentAuth,sameOrigin,databaseReady:()=>ready});
+  registerStudentEvents(app,{...store.models,persistence:store.database,requireStudentAuth,sameOrigin,databaseReady:()=>ready});
   for(const method of ['get','post','delete'])app[method]('/api/university-content/:id/registrations',requireStudentAuth,(req,res)=>handleUniversityRegistration(req,res,{...store.models,database:store.database,sameOrigin}));
   const server=await new Promise(resolve=>{const server=app.listen(0,'127.0.0.1',()=>resolve(server));});t.after(()=>new Promise(resolve=>server.close(resolve)));
   async function request(path,method='GET',body,headers={}){const response=await fetch('http://127.0.0.1:'+server.address().port+path,{method,headers:{'Content-Type':'application/json','x-account':'a',...headers},...(body?{body:JSON.stringify(body)}:{})});return {status:response.status,data:await response.json()};}

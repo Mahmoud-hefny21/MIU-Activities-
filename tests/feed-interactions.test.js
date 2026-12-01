@@ -4,7 +4,7 @@ const express = require('express');
 const { aggregate, matches, sort } = require('../database/values');
 const { feedEntryKey } = require('../services/feed-entry');
 const { registerFeedInteractions } = require('../services/feed-interactions');
-const { options, serialize, mongoPipeline, registerPublicContentPagination } = require('../services/public-content-pagination');
+const { options, serialize, registerPublicContentPagination } = require('../services/public-content-pagination');
 const { pageQuery } = require('../database/public-content-pagination');
 
 const post = { requestId: 9, title: 'Campus photo walk', description: 'See campus through a new lens.' };
@@ -94,7 +94,7 @@ test('Likes and comments persist per account and post, including retried writes 
   assert.equal((await request(`/${key}/like`, 'PUT', { liked: true })).status, 404);
 });
 
-test('My Clubs limits both database providers to the signed-in roster and disables public caching', async t => {
+test('My Clubs limits results to the signed-in roster and disables public caching', async t => {
   const app = express();
   const calls = [];
   registerPublicContentPagination(app, {
@@ -113,6 +113,5 @@ test('My Clubs limits both database providers to the signed-in roster and disabl
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.deepEqual(calls[0].memberClubIds, []);
   const config = { ...options('feed', { filter: 'my-clubs' }), memberClubIds: [3, 7] };
-  assert.deepEqual(mongoPipeline({}, {}, config)[0].$match.id, { $in: [3, 7] });
   assert.match(pageQuery(config), /OPENJSON\(@memberClubIds\)/);
 });

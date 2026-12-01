@@ -4,10 +4,6 @@ const path = require('node:path');
 
 async function main() {
   if (!process.argv.includes('--apply')) throw new Error('Run with --apply to install Feed interaction storage.');
-  if (!require('../database').isSqlProvider) {
-    console.log('MongoDB creates Feed interaction storage on first use.');
-    return;
-  }
   require('./sqlserver-migrate.cjs').targetGate();
   const sql = require('mssql');
   const { sqlConfig, sqlPrefix } = require('../database/config');

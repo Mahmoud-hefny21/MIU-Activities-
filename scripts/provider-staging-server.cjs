@@ -1,23 +1,8 @@
-// Isolated verification server. Caller must supply a restored Mongo or SQL profile.
-require('dotenv').config();
-if (process.env.DATABASE_PROVIDER === 'mongodb') {
-  // This Windows verification host cannot reliably reach Atlas over IPv6.
-  // Keep the connectivity workaround confined to the isolated test server.
-  const mongoose = require('mongoose');
-  const connect = mongoose.connect.bind(mongoose);
-  mongoose.connect = (uri, options = {}) => connect(uri, { ...options, family: 4, serverSelectionTimeoutMS: 30000, connectTimeoutMS: 10000 });
-}
+// Isolated verification server using the selected SQL profile.
 let reason = 'pending';
 const originalError = console.error;
 console.error = (...args) => {
-  const message = String(args[0]);
-  if (message.startsWith('MongoDB unavailable') || message.startsWith('SQL Server unavailable')) reason = String(args[1] || 'database failure');
-  if (message.startsWith('MongoDB connection details')) {
-    const detail = String(args[1] || '');
-    if (/not authorized|requires authentication/i.test(detail)) reason = 'Mongo permissions';
-    else if (/authentication failed|bad auth/i.test(detail)) reason = 'Mongo authentication';
-    else if (/duplicate key/i.test(detail)) reason = 'Mongo duplicate key';
-  }
+  if (String(args[0]).startsWith('SQL Server unavailable')) reason = String(args[1] || 'database failure');
   originalError(...args);
 };
 const app = require('../server');

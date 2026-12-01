@@ -16,7 +16,7 @@ function headsOf(accounts, clubId = null) {
 
 async function listHeads(ClubAccount, clubId = null) {
   const filter = clubId === null ? { $or: [{ role: 'head' }, { 'roleAssignments.role': 'head' }] } : headFilter(clubId);
-  return headsOf(await ClubAccount.find(filter).select('email role clubId committee assignedClubIds roleAssignments').read('primary').lean(), clubId);
+  return headsOf(await ClubAccount.find(filter).select('email role clubId committee assignedClubIds roleAssignments').lean(), clubId);
 }
 
 async function saveAssignments(ClubAccount, session, existing, email, assignments, signOut) {

@@ -8,10 +8,7 @@
     "check:frontend": "node scripts/build-frontend.cjs --check && node tests/verify-structure.js",
     "start": "node server.js",
     "dev": "node dev.js",
-    "seed": "node seed.js",
     "test:speaker-requests": "node tests/speaker-request-workflow.js",
-    "backup:watch": "node scripts/database-backup-worker.js",
-    "backup:restore": "node scripts/restore-database-backup.js",
     "sql:schema:generate": "node scripts/sqlserver-schema.cjs",
     "sql:schema:apply": "node scripts/sqlserver-migrate.cjs --schema",
     "sql:year-plan:apply": "node scripts/year-plan-schema.cjs --apply",
@@ -19,7 +16,6 @@
     "sql:university-publisher:apply": "node scripts/university-publisher-schema.cjs --apply",
     "sql:feed-interactions:apply": "node scripts/feed-interactions-schema.cjs --apply",
     "sql:live:schema:apply": "node scripts/sqlserver-live-schema.cjs --apply",
-    "sql:export": "node scripts/sqlserver-migrate.cjs --export",
     "sql:dry-run": "node scripts/sqlserver-migrate.cjs --dry-run",
     "sql:import": "node scripts/sqlserver-migrate.cjs --import",
     "sql:validate": "node scripts/sqlserver-migrate.cjs --validate",
@@ -27,16 +23,13 @@
     "sql:backup": "node scripts/sqlserver-operations.cjs backup",
     "sql:operations:verify": "node scripts/verify-sql-operations.cjs",
     "azure:restrict-runtime": "node scripts/azuresql-restrict-runtime.cjs --apply",
-    "test:sql":"node --test tests/sqlserver*.test.js",
+    "test:sql": "node --test tests/sqlserver*.test.js",
     "sql:routes:verify": "node scripts/verify-provider-routes.cjs --write",
-    "sql:api:compare": "node scripts/verify-database-api-parity.cjs",
     "vercel-build": "node scripts/stamp-sw.cjs",
-    "db:sync:preview": "node scripts/sync-databases.cjs",
-    "db:sync": "node scripts/sync-databases.cjs --apply --prefer-sql",
-    "test:e2e": "node scripts/e2e-workflows.cjs setup && echo Restart the test server WITHOUT push (set ONESIGNAL_APP_ID= empty), then run: node scripts/e2e-workflows.cjs run, then: node scripts/e2e-workflows.cjs cleanup",
-    "test:security-local": "node tests/local-security-e2e.cjs"
+    "test:e2e": "node scripts/e2e-workflows.cjs setup && echo Restart the test server WITHOUT push (set ONESIGNAL_APP_ID= empty), then run: node scripts/e2e-workflows.cjs run, then: node scripts/e2e-workflows.cjs cleanup"
   },
   "dependencies": {
+    "bson": "^6.10.4",
     "cloudinary": "^2.11.0",
     "compression": "^1.8.2",
     "cors": "^2.8.5",
@@ -45,21 +38,12 @@
     "express": "^4.19.2",
     "google-auth-library": "^11.2.0",
     "jsqr": "1.4.0",
-    "mongoose": "^8.6.1",
     "mssql": "^12.7.8",
     "nodemailer": "^10.0.16"
   },
   "overrides": {
     "exceljs": {
       "uuid": "11.1.1"
-    }
-  },
-  "devDependencies": {
-    "mongodb-memory-server": "^10.4.3"
-  },
-  "config": {
-    "mongodbMemoryServer": {
-      "disablePostinstall": "1"
     }
   }
 }

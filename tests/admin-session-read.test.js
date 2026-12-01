@@ -24,10 +24,10 @@ test('persistent SQL errors fail closed after one retry', async () => {
   await assert.rejects(readAdminSessionData(async () => { reads++; throw Object.assign(new Error('offline'), { code: 'ESOCKET' }); }, { isSqlProvider: true, connect: async () => {} }), /offline/);
   assert.equal(reads, 2);
 });
-test('configuration errors and MongoDB errors are not retried', async () => {
-  for (const [isSqlProvider, code] of [[true, 'ELOGIN'], [true, 'EREQUEST'], [false, 'ETIMEOUT']]) {
+test('configuration and SQL statement errors are not retried', async () => {
+  for (const code of ['ELOGIN', 'EREQUEST']) {
     let reads = 0;
-    await assert.rejects(readAdminSessionData(async () => { reads++; throw Object.assign(new Error('failure'), { code }); }, { isSqlProvider, connect() { throw new Error('Unexpected reconnect'); } }), /failure/);
+    await assert.rejects(readAdminSessionData(async () => { reads++; throw Object.assign(new Error('failure'), { code }); }, { connect() { throw new Error('Unexpected reconnect'); } }), /failure/);
     assert.equal(reads, 1);
   }
 });

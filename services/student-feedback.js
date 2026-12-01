@@ -1,6 +1,6 @@
-const mongoose = require('mongoose');
+const documents = require('../database/document');
 
-const schema = new mongoose.Schema({
+const schema = new documents.Schema({
   kind: { type: String, enum: ['club', 'university'], required: true },
   targetId: { type: Number, required: true },
   targetKey: { type: String, required: true },
@@ -9,7 +9,7 @@ const schema = new mongoose.Schema({
   comment: { type: String, default: '', maxlength: 1000 }
 }, { timestamps: true });
 schema.index({ kind: 1, targetKey: 1, email: 1 }, { unique: true });
-const StudentFeedback = require('../database').bindModel(mongoose.models.StudentFeedback || mongoose.model('StudentFeedback', schema));
+const StudentFeedback = require('../database').bindModel(documents.models.StudentFeedback || documents.model('StudentFeedback', schema));
 
 function parseInteraction(body) {
   const interaction = body.interaction || 'none';
@@ -69,13 +69,12 @@ function registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAu
     if (!Number.isInteger(value) || value < (poll ? 0 : 1) || value > (poll ? target.options.length - 1 : 5)) return res.status(400).json({ message: 'Choose a valid option or a rating from 1 to 5.' });
     const comment = typeof req.body.comment === 'string' ? req.body.comment.trim() : '';
     if (comment.length > 1000) return res.status(400).json({ message: 'Keep comments within 1,000 characters.' });
-    await feedbackModel.init();
     const key = { kind, targetId, targetKey: String(target._id), email: req.studentAccount.email };
     try {
-      await feedbackModel.updateOne(key, { $set: { value, comment: poll ? '' : comment } }, { upsert: true, runValidators: true, writeConcern: { w: 'majority' } });
+      await feedbackModel.updateOne(key, { $set: { value, comment: poll ? '' : comment } }, { upsert: true, runValidators: true });
     } catch (error) {
       if (error.code !== 11000) throw error;
-      await feedbackModel.updateOne(key, { $set: { value, comment: poll ? '' : comment } }, { runValidators: true, writeConcern: { w: 'majority' } });
+      await feedbackModel.updateOne(key, { $set: { value, comment: poll ? '' : comment } }, { runValidators: true });
     }
     res.json({ message: 'Your response has been saved. Submitting again updates your response.' });
   }));

@@ -171,7 +171,7 @@ test('real session validation accepts signed supervisor accounts on another inst
   const start = source.indexOf('function createClubSession(account');
   const end = source.indexOf('function setClubSessionCookie', start);
   let account = { _id: 'doctor', clubId: 1, email: 'doctor@example.edu', role: 'supervisor', sessionVersion: 2, assignedClubIds: [1] };
-  const context = { crypto, Buffer, Date, mongoReady: true, sessionSecret: 'unit-test-only', clubAccounts: [],
+  const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [],
     require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
@@ -194,7 +194,7 @@ test('signed dashboard choice grants only the saved role and its exact scope', a
       { role: 'supervisor', clubId: 0, assignedClubIds: [1, 2], committee: '' },
       { role: 'dean', clubId: 0, assignedClubIds: [], committee: '' }
     ] };
-  const context = { crypto, Buffer, Date, mongoReady: true, sessionSecret: 'unit-test-only', clubAccounts: [],
+  const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [],
     require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
@@ -232,7 +232,7 @@ test('private speaker downloads verify current club assignments before issuing s
     requireLiveDatabase: () => true, cloudinaryConfigured: true,
     getSpeakerRequester: async () => null,
     getClubAccountFromRequest: async () => ({ role: 'supervisor', assignedClubIds: [1] }),
-    mongoose: { isValidObjectId: () => true },
+    persistence: { isValidObjectId: () => true },
     SpeakerRequest: { findById: () => query({ clubId, cvPublicId: 'private/material', cvFormat: 'pdf' }) },
     cloudinary: { utils: { private_download_url: () => { signed++; return 'https://example.test/signed'; } } },
     console

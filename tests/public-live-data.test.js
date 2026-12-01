@@ -2,7 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { registerPublicDataStream } = require('../services/public-data-stream');
 
 function browser(storage = new Map(), fetcher = async () => new Response('[]')) {
   const timers = new Map(), events = {}, documentEvents = {}, sources = [];
@@ -134,59 +133,4 @@ test('transient stream reconnects keep the cache; bounded fallback refreshes onl
   app.sources[0].send('ready');
   await app.flush();
   assert.equal(app.timers.size, 0, 'A healthy live stream needs no polling timer');
-});
-
-async function streamRequest({ token, changes = [], ready = true, sql = false, expired = false } = {}) {
-  let handler, closed = 0;
-  const opens = [], output = [], headers = {};
-  const database = { isSqlProvider: sql, connection: { db: { watch(pipeline, options) {
-    opens.push({ pipeline, options });
-    let index = 0;
-    return {
-      resumeToken: { _data: 'ABCD' }, close: async () => { closed++; },
-      tryNext: async () => {
-        if (expired && opens.length === 1) throw Object.assign(new Error('expired'), { code: 286 });
-        if (index < changes.length) return changes[index++];
-        throw new Error('test disconnect');
-      }
-    };
-  } } } };
-  registerPublicDataStream({ get: (path, fn) => { handler = fn; } }, {
-    database, ready: () => ready, collections: { clubs: ['clubs'], universitycontents: ['universityContent'] }
-  });
-  const res = {
-    code: 200, status(code) { this.code = code; return this; }, json() {}, on() {},
-    setHeader(key, value) { headers[key] = value; }, flushHeaders() {},
-    write(value) { output.push(value); }, end() {}
-  };
-  await handler({ get: () => token, query: {} }, res);
-  return { opens, output: output.join(''), closed, res, headers };
-}
-
-test('server resumes change streams and sends dataset names without private documents', async () => {
-  const token = Buffer.from(JSON.stringify({ _data: '1234' })).toString('base64url');
-  const app = await streamRequest({ token, changes: [null, { _id: { _data: 'ABCD' }, ns: { coll: 'clubs' }, fullDocument: { private: 'secret' } }] });
-  assert.deepEqual(app.opens[0].options.resumeAfter, { _data: '1234' });
-  assert.match(app.output, /event: ready/);
-  assert.match(app.output, /"keys":\["clubs"\]/);
-  assert.doesNotMatch(app.output, /secret|private/);
-  assert.equal(app.closed, 1);
-  assert.equal(app.headers['Content-Type'], 'text/event-stream');
-});
-
-test('expired resume tokens reset both public snapshots once and reopen the stream', async () => {
-  const token = Buffer.from(JSON.stringify({ _data: '1234' })).toString('base64url');
-  const app = await streamRequest({ token, expired: true, changes: [null] });
-  assert.equal(app.opens.length, 2);
-  assert.equal(app.opens[1].options.resumeAfter, undefined);
-  assert.match(app.output, /"keys":\["clubs","universityContent"\]/);
-  assert.equal(app.closed, 2);
-});
-
-test('unavailable Mongo and SQL notification backends reject stream requests', async () => {
-  for (const options of [{ ready: false }, { sql: true }]) {
-    const app = await streamRequest(options);
-    assert.equal(app.res.code, 503);
-    assert.equal(app.opens.length, 0);
-  }
 });

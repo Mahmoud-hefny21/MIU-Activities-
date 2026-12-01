@@ -1,4 +1,4 @@
-// Replace embedded media in public listing responses inside MongoDB, before
+// Replace embedded media in public listing responses inside the database query, before
 // large base64 values cross the database connection. Stored data is unchanged.
 const collections = new Set(['events', 'posts', 'sponsors', 'booths']);
 const fields = new Set(['image', 'sponsorLogo']);
@@ -54,7 +54,7 @@ function publicClubProjection() {
   return projection;
 }
 
-function registerPublicClubMedia(app, { Club, requireLiveDatabase, readMedia, ensureDatabaseReady }) {
+function registerPublicClubMedia(app, { requireLiveDatabase, readMedia = require('../database/public-club-media').readPublicClubMedia, ensureDatabaseReady }) {
   app.get('/api/public-club-media/:clubId/:collection/:index/:field', async (req, res) => {
     const { collection, field } = req.params;
     const clubId = Number(req.params.clubId);
@@ -67,13 +67,7 @@ function registerPublicClubMedia(app, { Club, requireLiveDatabase, readMedia, en
     try {
       if (ensureDatabaseReady) await ensureDatabaseReady();
       if (!requireLiveDatabase(res)) return;
-      const record = readMedia ? { value: await readMedia({ clubId, collection, index, field, version }) } : (await Club.aggregate([
-        { $match: { id: clubId, archivedAt: null,
-          ...(version ? { updatedAt: new Date(version) } : { updatedAt: null }) } },
-        { $project: { _id: 0, value: { $let: {
-          vars: { item: { $arrayElemAt: [`$${collection}`, index] } }, in: `$$item.${field}`
-        } } } }
-      ]).read('primary').readConcern('majority'))[0];
+      const record = { value: await readMedia({ clubId, collection, index, field, version }) };
       const match = typeof record?.value === 'string'
         && /^data:([\w.+/-]+);base64,([A-Za-z0-9+/=\r\n]+)$/.exec(record.value);
       if (!match) return res.status(404).end();

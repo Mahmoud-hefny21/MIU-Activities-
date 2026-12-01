@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g, '\n');
 
 test('BUG-03: committee names match regardless of "Committee", case, spacing and punctuation', () => {
   const block = serverSource.match(/function committeeKey[\s\S]*?\n}\nfunction sameCommittee[\s\S]*?\n}/)[0];

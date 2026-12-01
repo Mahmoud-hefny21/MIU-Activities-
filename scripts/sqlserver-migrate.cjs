@@ -1,15 +1,14 @@
-// Explicit CLI only. Does not import server.js or write to MongoDB.
-require('dotenv').config();
+// Explicit SQL schema, import and validation CLI.
+require('../database/config').loadEnvironment();
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const readline = require('node:readline');
-const mongoose = require('mongoose');
+const { EJSON } = require('bson');
 const { catalog } = require('../database/catalog');
 const { stored, write } = require('../database/models');
 const { matches } = require('../database/values');
 const runtime = require('../database/runtime');
-const EJSON = mongoose.mongo.BSON.EJSON;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 function canonical(value) {
   const plain = EJSON.serialize(value, { relaxed: false });
@@ -58,7 +57,7 @@ async function preflight(file) {
     if (!header) {
       if (entry.format !== 'miu-sqlserver-export-v1') throw new Error('Missing/unsupported source manifest.');
       backupEvidence(entry.backup);
-      if (!Array.isArray(entry.models) || entry.models.length !== specs.length || specs.some(s => !entry.models.includes(s.name))) throw new Error('Export must account for all 30 declared models.');
+      if (!Array.isArray(entry.models) || entry.models.length !== specs.length || specs.some(s => !entry.models.includes(s.name))) throw new Error('Export must account for all declared models.');
       if (!Array.isArray(entry.collectionMetadata)) throw new Error('Source index/collection metadata is required.');
       for (const metadata of entry.collectionMetadata) {
         const spec = specs.find(s => s.model.collection.collectionName === metadata.name);
@@ -118,31 +117,6 @@ async function preflight(file) {
   for (const spec of specs) if (counts[spec.name] && !header.collectionMetadata.some(m => m.name === spec.model.collection.collectionName)) throw new Error('Missing live index metadata for a populated collection.');
   for (const ref of refs) if (!ids.get(ref.target)?.has(ref.id)) rejected.push({ model: ref.from, ordinal: ref.ordinal, reason: 'Missing referenced ' + ref.target });
   return { specs, header, counts, rejected, digests, indexMappings, sourceHash: await fileHash(file) };
-}
-async function exportSource(file, evidenceFile) {
-  const evidence = JSON.parse(fs.readFileSync(evidenceFile, 'utf8')); backupEvidence(evidence);
-  if (process.env.MIGRATION_SOURCE_IS_ISOLATED_RESTORE !== 'true' || !process.env.MIGRATION_SOURCE_URI) throw new Error('Provide a read-only MIGRATION_SOURCE_URI for the verified isolated restore and confirm MIGRATION_SOURCE_IS_ISOLATED_RESTORE=true.');
-  const client = new mongoose.mongo.MongoClient(process.env.MIGRATION_SOURCE_URI, { serverSelectionTimeoutMS: 8000, readPreference: 'primary' });
-  const handle = await fs.promises.open(file, 'wx', 0o600);
-  try {
-    await client.connect(); const db = client.db();
-    if (db.databaseName !== evidence.restoredDatabase) throw new Error('Source database does not match verified isolated restore evidence.');
-    const specs = catalog(), byCollection = new Map(specs.map(s => [s.model.collection.collectionName, s]));
-    const collections = await db.listCollections({}, { nameOnly: false }).toArray();
-    if (collections.some(c => !c.name.startsWith('system.') && !byCollection.has(c.name))) throw new Error('Unknown source collections must be mapped before export.');
-    const collectionMetadata = [];
-    for (const c of collections.filter(c => !c.name.startsWith('system.'))) collectionMetadata.push({ name: c.name, options: c.options, indexes: await db.collection(c.name).listIndexes().toArray() });
-    await handle.write(EJSON.stringify({ format: 'miu-sqlserver-export-v1', exportedAt: new Date(), backup: evidence, models: specs.map(s => s.name), collectionMetadata }) + '\n');
-    const counts = Object.fromEntries(specs.map(s => [s.name, 0]));
-    // The restored source MUST be frozen/read-only throughout extraction. This
-    // tool intentionally does not claim to make a live changing source consistent.
-    for (const spec of specs) {
-      for await (const document of db.collection(spec.model.collection.collectionName).find({}).sort({ _id: 1 })) {
-        await handle.write(EJSON.stringify({ model: spec.name, document }) + '\n'); counts[spec.name]++;
-      }
-    }
-    await handle.write(EJSON.stringify({ end: true, counts }) + '\n');
-  } finally { await handle.close(); await client.close(); }
 }
 async function verifyTarget(audit) {
   const counts = {}; let mismatches = 0;
@@ -231,9 +205,8 @@ async function main() {
     await runtime.request().batch(require('./sqlserver-schema.cjs').schemaSql());
     console.log('SQL schema v1 applied to the explicitly selected empty target.'); return;
   }
-  if (!['--export', '--dry-run', '--import', '--validate'].includes(action)) throw new Error('Usage: sqlserver-migrate.cjs --schema|--export|--dry-run|--import|--validate. See database/README.md.');
+  if (!['--dry-run', '--import', '--validate'].includes(action)) throw new Error('Usage: sqlserver-migrate.cjs --schema|--dry-run|--import|--validate. See database/README.md.');
   const file = protectedPath(process.env.MIGRATION_EXPORT_FILE);
-  if (action === '--export') { await exportSource(file, protectedPath(process.env.MIGRATION_BACKUP_EVIDENCE_FILE)); console.log('Private source export completed. Run --dry-run next.'); return; }
   const reportFile = protectedPath(process.env.MIGRATION_REPORT_FILE);
   if (reportFile === file || fs.existsSync(reportFile)) throw new Error('Choose a new report file; existing artifacts are never overwritten.');
   const audit = await preflight(file);
@@ -258,4 +231,4 @@ async function main() {
   if (audit.rejected.length || report.result?.passed === false) process.exitCode = 1;
 }
 if (require.main === module) main().catch(error => { console.error('SQL migration stopped:', error.code || error.name, 'Review the private configuration and migration instructions. Target is never automatically enabled after failure.'); process.exitCode = 1; }).finally(() => runtime.disconnect());
-module.exports = { canonical, preflight, verifyTarget, importSource, exportSource, protectedPath, backupEvidence, targetGate };
+module.exports = { canonical, preflight, verifyTarget, importSource, protectedPath, backupEvidence, targetGate };

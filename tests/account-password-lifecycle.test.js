@@ -14,15 +14,13 @@ const secondPassword = 'Test-second-password-456';
 
 async function fixture(t) {
   const records = new Map(); let available = true; let failConfirmation = false; let studentShadow = null;
-  function query(value) {
-    let majority = false;
-    return { read() { return this; }, select() { return this; }, sort() { return this; },
-      readConcern() { majority = true; return this; },
-      async lean() { if (majority && failConfirmation) throw new Error('READ_CONFIRMATION_FAILED'); return value?.toObject ? value.toObject() : value; },
+  function query(value, { confirmation = false } = {}) {
+    return { select() { return this; }, sort() { return this; },
+      async lean() { if (confirmation && failConfirmation) throw new Error('READ_CONFIRMATION_FAILED'); return value?.toObject ? value.toObject() : value; },
       then(resolve, reject) { return Promise.resolve(value).then(resolve, reject); } };
   }
   const ClubAccount = {
-    findOne: filter => query(records.get(filter.email) || null),
+    findOne: filter => query(records.get(filter.email) || null, { confirmation: true }),
     async create(value) { const account = new AccountModel(value); await account.validate(); records.set(value.email, account); return account; },
     findOneAndUpdate(filter, update) {
       const account = [...records.values()].find(record => String(record._id) === String(filter._id));
@@ -33,7 +31,7 @@ async function fixture(t) {
   };
   const app = express(); app.use(express.json());
   const context = { reverseAttendanceService: { bindDevice: async () => {} },
-    app, crypto, ClubAccount, StudentAccount: { findOne: () => query(studentShadow) }, mongoReady: true,
+    app, crypto, ClubAccount, StudentAccount: { findOne: () => query(studentShadow) }, dbReady: true,
     clubAccounts: [], checkLoginSourceLock: async () => false, countLoginSourceFailure: async () => false,
     clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {},
     emailMatches: () => false, passwordMatches: async () => false,
@@ -58,7 +56,7 @@ async function fixture(t) {
     return { status: response.status, body: await response.json() };
   }
   return { records, request, context, fail: () => { failConfirmation = true; },
-    offline: () => { available = false; context.mongoReady = false; }, shadow: value => { studentShadow = value; } };
+    offline: () => { available = false; context.dbReady = false; }, shadow: value => { studentShadow = value; } };
 }
 
 test('supervisor creation saves a usable password; replacement rejects the old password and preserves Google binding', async t => {

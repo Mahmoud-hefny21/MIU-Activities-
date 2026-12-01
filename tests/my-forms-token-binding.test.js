@@ -18,7 +18,7 @@ async function harness(t) {
   const matches = (row, filter) => Object.entries(filter).every(([key, value]) => key === '$or' ? value.some(part => matches(row, part))
     : value && typeof value === 'object' && '$ne' in value ? row[key] !== value.$ne : String(row[key]) === String(value));
   const context = {
-    app, crypto, Buffer, console, applications: [], mongoReady: true, clubs: [],
+    app, crypto, Buffer, console, applications: [], dbReady: true, clubs: [],
     limitMyFormAccessAttempts: (req, res, next) => next(),
     requireLiveDatabase: () => true,
     getStudentAccountFromRequest: async req => req.headers['x-student'] ? { _id: req.headers['x-student'], email: req.headers['x-student'] + '@miuegypt.edu.eg' } : null,
@@ -34,7 +34,7 @@ async function harness(t) {
   };
   vm.createContext(context);
   vm.runInContext(slice('const MY_FORM_CODE_ALPHABET', 'async function limitMyFormAccessAttempts')
-    + slice('function getMyFormToken', 'async function initializeMongoData')
+    + slice('function getMyFormToken', 'function requireClubPresident')
     + slice("app.post('/api/my-forms/access'", "app.patch('/api/applications/:id/status'"), context);
   const code = () => vm.runInContext('generateMyFormCode()', context);
   const hash = value => vm.runInContext(`hashMyFormToken(${JSON.stringify(value)})`, context);

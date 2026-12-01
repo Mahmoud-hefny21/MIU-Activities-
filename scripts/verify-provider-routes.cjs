@@ -13,24 +13,23 @@ function registeredRoutes(stack, prefix = '') {
 function inspectProvider(name) {
   return JSON.parse(execFileSync(process.execPath, [__filename, '--child'], {
     cwd: path.resolve(__dirname, '..'), windowsHide: true, encoding: 'utf8', maxBuffer: 2 * 1024 * 1024,
-    env: { ...process.env, DATABASE_PROVIDER: name, MONGO_URI: '', NODE_ENV: 'test' }
+    env: { ...process.env, DATABASE_PROVIDER: name, NODE_ENV: 'test' }
   }));
 }
 function verifyRoutes() {
-  const providers = ['mongodb', 'sqlserver', 'azuresql'];
-  const snapshots = providers.map(inspectProvider), mongo = snapshots[0];
-  if (snapshots.some(s => JSON.stringify(mongo.routes) !== JSON.stringify(s.routes))) throw new Error('The providers register different HTTP routes.');
+  const providers = ['sqlserver', 'azuresql'];
+  const snapshots = providers.map(inspectProvider), baseline = snapshots[0];
+  if (snapshots.some(s => JSON.stringify(baseline.routes) !== JSON.stringify(s.routes))) throw new Error('The providers register different HTTP routes.');
   if (snapshots.some(s => s.connectionState !== 0)) throw new Error('Route audit unexpectedly opened a database connection.');
-  return { passed: true, providers, checkedAt: new Date().toISOString(), routeCount: mongo.routes.length,
+  return { passed: true, providers, checkedAt: new Date().toISOString(), routeCount: baseline.routes.length,
     scope: 'Actual Express method/path/router registration, without database connections or requests. Does not prove database contents or HTTP response parity.',
-    routes: mongo.routes };
+    routes: baseline.routes };
 }
 if (require.main === module && process.argv.includes('--child')) {
   // Prevent both providers from accessing a real database while registering routes.
   console.log = console.warn = console.error = () => {};
   const unavailable = async () => { throw Object.assign(new Error('Offline route audit.'), { code: 'OFFLINE_ROUTE_AUDIT' }); };
   require('../database/runtime').connect = unavailable;
-  require('mongoose').connect = unavailable;
   const app = require('../server');
   process.stdout.write(JSON.stringify({ routes: registeredRoutes(app._router?.stack), connectionState: require('../database').connection.readyState }));
 } else if (require.main === module) {

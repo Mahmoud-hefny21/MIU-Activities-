@@ -54,11 +54,11 @@ test('SQL SSE resumes unchanged cached data without requesting full lists', asyn
   assert.ok(result.reads >= 1);
 });
 
-test('SQL SSE sends only changed dataset names and resets foreign Mongo tokens once', async () => {
+test('SQL SSE sends only changed dataset names and resets foreign resume tokens once', async () => {
   const result = await session({ token: tokenFor(revision), rows: [revision, { ...revision, clubs: '9007199254740994' }] });
   assert.match(result.output, /event: invalidate\ndata: \{"keys":\["clubs"\]\}/);
   assert.equal((result.output.match(/event: invalidate/g) || []).length, 1);
-  const fresh = await session({ token: 'mongo-resume-token' });
+  const fresh = await session({ token: 'foreign-resume-token' });
   assert.match(fresh.output, /"keys":\["clubs","universityContent"\]/);
   assert.equal((fresh.output.match(/event: invalidate/g) || []).length, 1);
 });

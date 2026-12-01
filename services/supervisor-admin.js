@@ -36,7 +36,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
         const saved = await ClubAccount.findOneAndUpdate({ _id: account._id, sessionVersion: account.sessionVersion || 0 }, {
           $set: { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds, committee: primary.committee, roleAssignments: remaining },
           $inc: { sessionVersion: 1 }
-        }, { new: true, runValidators: true, writeConcern: { w: 'majority' } }).lean();
+        }, { new: true, runValidators: true }).lean();
         if (!saved) return res.status(409).json({ message: 'This account changed. Reload the list.' });
         writeAcknowledged = true;
         const verified = await verifyAssignments(ClubAccount, email, remaining);
@@ -44,14 +44,14 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
         refreshAccount(verified);
         return res.json({ deleted: true, accountDeleted: false, savedToDatabase: true, email });
       }
-      const deleted = await ClubAccount.findOneAndDelete({ _id: account._id, sessionVersion: account.sessionVersion || 0 }, { writeConcern: { w: 'majority' } });
+      const deleted = await ClubAccount.findOneAndDelete({ _id: account._id, sessionVersion: account.sessionVersion || 0 });
       if (!deleted) return res.status(409).json({ message: 'This account changed. Reload the list.' });
       writeAcknowledged = true;
       if (await readPersistedAccount(ClubAccount, email)) throw new Error('SUPERVISOR_DELETE_UNCONFIRMED');
       removeAccount(email);
       res.json({ deleted: true, accountDeleted: true, savedToDatabase: true, email });
     } catch { res.status(503).json({ message: writeAcknowledged
-      ? 'MongoDB acknowledged the change, but its final state could not be verified. Reload before retrying.'
+      ? 'The database acknowledged the change, but its final state could not be verified. Reload before retrying.'
       : 'The supervisor account change was not confirmed. Reload before retrying.' }); }
   });
   app.get('/api/admin/supervisors', async (req, res) => {
@@ -103,7 +103,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
           { $set: { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds,
             committee: primary.committee, roleAssignments: updatedAssignments,
             ...(primary.role === 'supervisor' ? { assignedClubIds: ids, clubId: ids[0] || 0 } : {}), ...passwordFields }, $inc: { sessionVersion: 1 } },
-          { new: true, runValidators: true, writeConcern: { w: 'majority' } });
+          { new: true, runValidators: true });
         writeAcknowledged = Boolean(saved);
       } else {
         const password = googleOnly ? crypto.randomBytes(48).toString('base64url') : req.body.password;
@@ -112,8 +112,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
         }
         const credentials = req.body.password ? passwordFields : await hashAccountPassword(password);
         saved = await ClubAccount.create({ email, role: 'supervisor', assignedClubIds: ids,
-          clubId: ids[0] || 0, roleAssignments: [{ role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' }], ...credentials },
-        { writeConcern: { w: 'majority' } });
+          clubId: ids[0] || 0, roleAssignments: [{ role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' }], ...credentials });
         writeAcknowledged = true;
       }
       if (!saved) return res.status(409).json({ message: 'Account changed. Reload and try again.' });
@@ -131,7 +130,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
         savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message: req.body.password ? 'Account saved and verified in the database. Use the new password to sign in.' : account ? 'Assignments saved and verified in the database. The existing password was kept; MIU accounts can also use Google.' : 'Account saved and verified in the database. Use MIU Google sign-in; no portal password was set.' });
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
-        ? 'MongoDB acknowledged the assignment write, but the final saved state could not be verified. Reload before retrying.'
+        ? 'The database acknowledged the assignment write, but the final saved state could not be verified. Reload before retrying.'
         : 'Supervisor assignments were not confirmed as saved. Reload and try again.' });
     }
   });
