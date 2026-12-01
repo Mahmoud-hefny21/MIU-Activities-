@@ -27,7 +27,7 @@ async function setup() {
   const { Club, StudentAccount } = await db();
   if (!await Club.findOne({ id: CLUB_ID }).lean()) {
     await Club.create({ id: CLUB_ID, sortOrder: 9999, name: CLUB_NAME, committee: 'QA Testing', category: 'Testing', tagline: 'Temporary club for automated tests',
-      description: 'Temporary club created by the end-to-end test. Removed after the test.', requirements: 'None', image: '/assets/img/pics/logo.svg.png', imageFit: 'contain',
+      description: 'Temporary club created by the end-to-end test. Removed after the test.', requirements: 'None', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', imageFit: 'contain',
       status: 'open', members: 0, applicants: 0, memberRoster: [], committeeAvailability: [], events: [], booths: [] });
   }
   for (const [i, email] of STUDENTS.entries()) {
