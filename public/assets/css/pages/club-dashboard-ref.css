@@ -10,6 +10,42 @@
   --cd-navy: #1b2340;
   --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45);
 }
+
+/* Student navigation matches the club dashboards in both themes, with no sidebar campus image. */
+html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) {
+  background-color: #781a2d !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #fff !important;
+  padding-bottom: 20px !important;
+}
+html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) :is(.student-sidebar-brand strong, .student-sidebar-brand small, .student-sidebar-label, .student-dashboard-explore) {
+  color: rgba(255, 255, 255, .9) !important;
+}
+html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) .student-dashboard-nav-item {
+  background: transparent !important;
+  color: rgba(255, 255, 255, .94) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) .student-dashboard-nav-item.is-active {
+  background: #fff !important;
+  color: #8e1b2c !important;
+}
+html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) .student-nav-count {
+  background: rgba(255, 255, 255, .18) !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) {
+  background-color: #351521 !important;
+  background-image: none !important;
+}
+:root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) .student-dashboard-nav-item.is-active {
+  background: rgba(255, 255, 255, .16) !important;
+  color: #fff !important;
+}
+
 .president-sidebar-brand img:not([src]) { visibility: hidden; }
 .club-dashboard-subtitle { margin: 4px 0 0; color: var(--text-muted); font-size: .86rem; }
 
