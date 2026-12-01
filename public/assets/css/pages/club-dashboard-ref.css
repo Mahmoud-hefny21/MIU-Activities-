@@ -41,12 +41,12 @@
 
   /* Burgundy sidebar with the campus photo fading in at the bottom */
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar:not(.hidden) {
-    padding: 18px 12px 150px !important;
+    padding: 18px 12px 200px !important;
     border: 0 !important;
     border-radius: 22px !important;
     background:
-      linear-gradient(180deg, #8e1b2c 0%, #761627 58%, rgba(118, 22, 39, .9) 70%, rgba(110, 20, 36, .45) 84%, rgba(90, 14, 28, .75) 100%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
+      linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
+      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
       #6e1222 !important;
     box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
     color: #fff;
@@ -441,7 +441,7 @@
 }
 #myFormsView .my-forms-panel > .admin-header::after {
   z-index: -1;
-  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 100% 30% / cover no-repeat !important;
+  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 100% 17% / cover no-repeat !important;
 }
 @media (max-width: 640px) {
   #myFormsView .my-forms-panel > .admin-header { padding: 18px !important; }
@@ -480,12 +480,12 @@
 
   :root:not([data-theme="dark"]) #myFormsView .student-dashboard-sidebar {
     align-content: start;
-    padding: 18px 12px 150px !important;
+    padding: 18px 12px 200px !important;
     border: 0 !important;
     border-radius: 22px !important;
     background:
-      linear-gradient(180deg, #8e1b2c 0%, #761627 58%, rgba(118, 22, 39, .9) 70%, rgba(110, 20, 36, .45) 84%, rgba(90, 14, 28, .75) 100%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center bottom / auto 30% no-repeat,
+      linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
+      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
       #6e1222 !important;
     box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
     color: #fff;
@@ -628,3 +628,11 @@
   /* Leave room for the bottom navigation bar */
   :is(#headDashboardView, #myFormsView) { padding-bottom: 84px; }
 }
+
+/* Dark mode: every sidebar item the same colour (links were red, buttons white) */
+:root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) { color: #e5e7eb !important; }
+:root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) .sidebar-icon { color: #9ca3af !important; }
+:root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]):hover { color: #fff !important; background: rgb(255 255 255 / .06) !important; }
+/* Dark mode: the curved edge beside the header photo in burgundy instead of bright pink */
+:root[data-theme="dark"] body #headDashboardView .committee-top::before,
+:root[data-theme="dark"] body #myFormsView .my-forms-panel > .admin-header::before { background: linear-gradient(165deg, #6b1f30, #a0283c) !important; }

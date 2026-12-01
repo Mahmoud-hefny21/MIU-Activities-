@@ -5699,7 +5699,7 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 .miu-ref-hero.miu-hero-wide::before {
-  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)100% 12%/cover no-repeat
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)100% 17%/cover no-repeat
 }
 
 .miu-ref-hero.miu-hero-wide::after {
@@ -7180,7 +7180,18 @@ body.home-page:has(#clubView.active) .app-container {
 
 .miu-ref-hero:not(.miu-hero-wide)::before {
   inset: 0;
-  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)right 30%/cover no-repeat
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)right 17%/cover no-repeat
+}
+
+/* Wide desktop headers: show the building from the flags down to the entrance */
+@media (min-width:900px) {
+  .miu-ref-hero:not(.miu-hero-wide)::before {
+    inset: 0 0 0 28%;
+    background-position: right 30%;
+    background-size: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 32%)
+  }
 }
 
 .miu-ref-hero:not(.miu-hero-wide)::after {
@@ -10955,7 +10966,7 @@ html body #headDashboardView .president-quick-grid {
 
 @media (min-width:1025px) {
   html body #headDashboardView .committee-top::after {
-    background: linear-gradient(90deg, rgba(253, 243, 242, .35), transparent 40%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)center/cover no-repeat !important;
+    background: linear-gradient(90deg, rgba(253, 243, 242, .35), transparent 40%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)center 17%/cover no-repeat !important;
     background-blend-mode: normal !important
   }
 }
@@ -10993,4 +11004,79 @@ html body #clubDetail .detail-logo-frame .detail-logo, html body #clubGrid .club
 
 html body #myFormsView .my-form-logo {
   padding: 1px !important
+}
+
+/* Freeze the page behind any open popup: calendar, event details, every <dialog>
+   window, the mobile dashboard drawer, the mobile top menu and the bottom-bar menu */
+html:has(body.modal-open),
+body.modal-open,
+html:has(dialog[open]:modal),
+html:has(body.dashboard-drawer-open),
+html:has(#navLinks.open),
+html:has(.bottom-bar-menu:not([hidden])) {
+  overflow: hidden !important;
+  overscroll-behavior: none
+}
+
+
+/* Approval team dashboards (PR, Supervisor, Dean, English, Security, SSO…):
+   the same burgundy sidebar with the fading campus photo as the club and admin dashboards */
+:root:not([data-theme="dark"]) body .committee-sidebar {
+  padding-bottom: 200px !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  background:
+      linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
+      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
+      #6e1222 !important;
+  box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
+  color: #fff !important;
+}
+:root:not([data-theme="dark"]) body .committee-sidebar :is(h2, h3, h4, p, small, strong, span:not(.sidebar-unread-badge)) { color: rgba(255, 255, 255, .72) !important; }
+:root:not([data-theme="dark"]) body .committee-sidebar :is(a, button) { color: rgba(255, 255, 255, .92) !important; background: transparent !important; box-shadow: none !important; }
+:root:not([data-theme="dark"]) body .committee-sidebar :is(a, button) :is(svg, .sidebar-icon) { color: rgba(255, 255, 255, .85) !important; }
+:root:not([data-theme="dark"]) body .committee-sidebar :is(a, button):not(.is-active):not([aria-current="page"]):hover { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+:root:not([data-theme="dark"]) body .committee-sidebar :is(a, button):is(.is-active, [aria-current="page"]) { background: #fff !important; color: #8e1b2c !important; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .45) !important; }
+:root:not([data-theme="dark"]) body .committee-sidebar :is(a, button):is(.is-active, [aria-current="page"]) :is(svg, .sidebar-icon, span:not(.sidebar-unread-badge)) { color: #8e1b2c !important; }
+:root:not([data-theme="dark"]) body .committee-sidebar :is(a, button)::before { display: none !important; }
+
+/* Desktop: club and approval-team sidebars sit flush against the left edge at full height, like the admin sidebar */
+@media (min-width: 1025px) {
+  :root body main.app-container.committee-dashboard-layout {
+    width: 100% !important; max-width: none !important; margin: 0 !important;
+    padding: 0 40px 40px 0 !important;
+    grid-template-columns: 238px minmax(0, 1fr) !important;
+  }
+  :root body main.app-container.committee-dashboard-layout > :not(.committee-sidebar) { margin-top: 24px; }
+  :root body main.app-container.committee-dashboard-layout > .committee-sidebar.committee-sidebar,
+  body #headDashboardView .president-dashboard-layout.is-president > .president-sidebar {
+    position: sticky !important;
+    top: var(--sticky-site-header-height, 63px) !important;
+    align-self: start !important;
+    height: calc(100dvh - var(--sticky-site-header-height, 63px)) !important;
+    min-height: 0 !important; max-height: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  body main.app-container:has(#headDashboardView.active .president-dashboard-layout.is-president) {
+    width: 100% !important; max-width: none !important; margin: 0 !important; padding-left: 0 !important; padding-top: 0 !important;
+  }
+  body #headDashboardView.active:has(.president-dashboard-layout.is-president),
+  body #headDashboardView.active:has(.president-dashboard-layout.is-president) > .committee-card {
+    width: 100% !important; max-width: none !important; margin-left: 0 !important; margin-top: 0 !important;
+    padding-left: 0 !important; padding-top: 0 !important; border-left: 0 !important; border-top: 0 !important;
+    border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
+  }
+}
+
+/* Phone home hero: shift the photo slightly so the building on the left shows (height unchanged) */
+@media (max-width: 740px) {
+  #homeView > .miu-home-hero::before { background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important; background-size: auto 118% !important; background-position: 34% 28% !important; }
+}
+
+/* Desktop home hero: a larger, sharpened copy of the campus photo so it stays crisp on wide screens */
+@media (min-width: 741px) {
+  #homeView > .miu-home-hero::before { background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:80/q_auto:good/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important; }
 }

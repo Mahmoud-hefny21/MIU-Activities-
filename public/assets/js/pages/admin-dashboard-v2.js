@@ -166,9 +166,7 @@
   function renderShortcuts() {
     const host = $('adminShortcuts'); if (!host) return;
     const chip = (id, label) => { const tool = tools.find(item => item.id === id); return tool ? `<a class="v2-shortcut ${tool.color}" href="${route(id)}"><span class="v2-widget-icon">${icon(tool.symbol)}</span>${escape(label || tool.title)}</a>` : ''; };
-    const recent = readRecent();
-    host.innerHTML = `<div><h2>Quick actions</h2><div class="v2-shortcut-row">${QUICK.map(([id, label]) => chip(id, label)).join('')}</div></div>`
-      + (recent.length ? `<div><h2>Recently used</h2><div class="v2-shortcut-row">${recent.map(id => chip(id)).join('')}</div></div>` : '');
+    host.innerHTML = `<div><h2>Quick actions</h2><div class="v2-shortcut-row">${QUICK.map(([id, label]) => chip(id, label)).join('')}</div></div>`;
   }
   const urls = { clubs: '/api/clubs?media=links', applications: '/api/admin/applications', heads: '/api/admin/club-heads',
     homepage: '/api/admin/homepage', archives: '/api/admin/clubs/archived', members: '/api/admin/club-members',
@@ -224,18 +222,18 @@
     return days < 7 ? `${days} day${days === 1 ? '' : 's'} ago` : shortDate(value);
   };
 
-  // Events per month: two months back, this month, and two months ahead.
+  // Events per month: three months back, this month, and next month.
   function renderEventsChart(clubs) {
     const host = $('overviewEventsChart');
     if (!clubs) { host.innerHTML = '<p>Events could not be loaded.</p>'; return; }
     const days = allEventDays(clubs);
     const now = new Date();
-    const months = [-2, -1, 0, 1, 2].map(offset => new Date(now.getFullYear(), now.getMonth() + offset, 1));
+    const months = [-3, -2, -1, 0, 1].map(offset => new Date(now.getFullYear(), now.getMonth() + offset, 1));
     const counts = months.map(month => days.filter(day => day.getFullYear() === month.getFullYear() && day.getMonth() === month.getMonth()).length);
     const max = Math.max(1, ...counts);
     host.setAttribute('aria-label', 'Events per month: ' + months.map((month, index) => `${month.toLocaleDateString('en-US', { month: 'long' })} ${counts[index]}`).join(', '));
     host.innerHTML = `<div class="v2-bars">${months.map((month, index) => `
-      <div class="v2-bar${index === 2 ? ' is-current' : ''}"><span class="v2-bar-value">${counts[index]}</span><span class="v2-bar-fill"></span><span class="v2-bar-label">${month.toLocaleDateString('en-US', { month: 'short' })}</span></div>`).join('')}</div>`;
+      <div class="v2-bar${index === 3 ? ' is-current' : ''}"><span class="v2-bar-value">${counts[index]}</span><span class="v2-bar-fill"></span><span class="v2-bar-label">${month.toLocaleDateString('en-US', { month: 'short' })}</span></div>`).join('')}</div>`;
     // Heights are set through the CSSOM (no inline style attributes, so the CSP can stay strict).
     host.querySelectorAll('.v2-bar-fill').forEach((fill, index) => fill.style.setProperty('--v2-bar', `${Math.max(4, Math.round(100 * counts[index] / max))}%`));
   }
@@ -247,10 +245,12 @@
     if (!host) return;
     const version = ++activityVersion;
     try {
-      const security = await request('/api/admin/security/audit?limit=25', { siteStartupNonBlocking: true });
+      const security = await request('/api/admin/security/audit?limit=40', { siteStartupNonBlocking: true });
       if (version !== activityVersion) return;
       const logs = (Array.isArray(security.logs) ? security.logs : [])
         .filter(entry => !/(?:switch-dashboard|\/login(?:\/|$)|\/logout(?:\/|$)|\/session(?:\/|$))/.test(String(entry.action || '')))
+        // Only entries an admin can understand: a known page action, not technical settings or unlabeled old rows.
+        .filter(entry => { let changes = []; try { changes = JSON.parse(entry.details || '{}').changes || []; } catch { /* older entries */ } const name = actionName(entry.action, Array.isArray(changes) ? changes : []); return !/details unavailable|client id|select by/i.test(name); })
         .slice(0, 4);
       const iconFor = action => /clubs?/i.test(action) ? 'clubs' : /applications?/i.test(action) ? 'clipboard' : /attendance|event/i.test(action) ? 'calendarCheck' : /DELETE/.test(action) ? 'archive' : 'history';
       host.innerHTML = logs.length ? logs.map(entry => {
@@ -258,7 +258,7 @@
         try { const details = JSON.parse(entry.details || '{}'); if (Array.isArray(details.changes)) changes = details.changes; } catch { /* older entries */ }
         return `<article><span class="v2-overview-icon">${icon(iconFor(String(entry.action || '')))}</span><div>
           <strong>${escape(actionName(entry.action, changes))}</strong>
-          <span>${escape([entry.actorEmail, timeAgo(entry.timestamp)].filter(Boolean).join(' · '))}</span>
+          <span>${escape([String(entry.actorEmail || '').split('@')[0], timeAgo(entry.timestamp)].filter(Boolean).join(' · '))}</span>
         </div></article>`;
       }).join('') : '<p>No recent changes yet.</p>';
     } catch {
@@ -292,12 +292,14 @@
       </div><a class="v2-review-link" href="/admin/applications?status=pending">Review</a><span class="v2-row-chevron" aria-hidden="true">›</span></article>
     `).join('') : `<p>${pending ? 'No applications waiting for review.' : 'Applications could not be loaded.'}</p>`;
 
-    $('overviewClubManagement').innerHTML = clubs?.length ? clubs.slice(0, 3).map(club => `
+    const clubIssue = club => club.status === 'closed' ? 'Closed' : club.status === 'full' ? 'Full' : !Number(club.members) ? 'No members yet' : !club.image ? 'No logo' : '';
+    const toCheck = (clubs || []).map(club => ({ club, issue: clubIssue(club) })).sort((a, b) => Boolean(b.issue) - Boolean(a.issue) || Number(a.club.members || 0) - Number(b.club.members || 0));
+    $('overviewClubManagement').innerHTML = clubs?.length ? toCheck.slice(0, 4).map(({ club, issue }) => `
       <article>${club.image
         ? `<img class="v2-club-thumb" src="${escape((window.miuImage || String)(club.image, 96))}" alt="" loading="lazy" decoding="async">`
         : `<span class="v2-overview-icon">${icon('clubs')}</span>`}<div>
         <strong>${escape(club.name)}</strong>
-        <span>${Number(club.members || 0).toLocaleString()} Members · <em class="v2-club-state is-${escape(club.status || 'unknown')}">${escape(statusLabels[club.status] || 'Status unavailable')}</em></span>
+        <span>${Number(club.members || 0).toLocaleString()} Members · <em class="v2-club-state is-${escape(club.status || 'unknown')}">${escape(statusLabels[club.status] || 'Status unavailable')}</em>${issue ? ` · <b class="v2-club-issue">${escape(issue)}</b>` : ''}</span>
       </div><a class="v2-club-edit" href="/admin/clubs?club=${encodeURIComponent(club.id)}" aria-label="Edit ${escape(club.name)}">${icon('edit')}</a></article>
     `).join('') : `<p>${clubs ? 'No clubs to display.' : 'Clubs could not be loaded.'}</p>`;
 

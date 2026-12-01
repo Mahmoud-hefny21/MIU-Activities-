@@ -282,6 +282,10 @@ document.addEventListener('DOMContentLoaded', () => {
       mobileToggle.addEventListener('click', () => setNavOpen(!navMenu.classList.contains('open')));
       navMenu.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', () => setNavOpen(false)));
       onOtherMenuOpen('nav', () => { if (navMenu.classList.contains('open')) setNavOpen(false); });
+      // Tapping anywhere outside the open menu closes it.
+      document.addEventListener('click', (event) => {
+        if (navMenu.classList.contains('open') && !navMenu.contains(event.target) && !mobileToggle.contains(event.target)) setNavOpen(false);
+      });
     }
 
     // 3. Replace Sign In with the right account destination for an active session.

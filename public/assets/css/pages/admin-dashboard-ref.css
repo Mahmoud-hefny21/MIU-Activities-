@@ -302,14 +302,27 @@
 @media (min-width: 760px) {
   :root:not([data-theme="dark"]) body.admin-v2 .v2-sidebar {
     background:
-      linear-gradient(180deg,
-        #8e1b2c 0%,
-        #761627 52%,
-        rgba(118, 22, 39, .92) 60%,
-        rgba(112, 20, 37, .55) 72%,
-        rgba(104, 18, 34, .35) 84%,
-        rgba(90, 14, 28, .7) 100%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center bottom / auto 46% no-repeat,
+      linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
+      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
       #6e1222;
   }
+}
+
+/* "Clubs to check": the reason a club needs attention */
+.v2-club-issue { color: #b45309; font-weight: 700; }
+:root[data-theme="dark"] body .v2-club-issue { color: #fbbf24 !important; }
+
+/* Sidebar sits flush against the left edge of the window */
+html.admin-v2-shell, body.admin-v2 { margin: 0 !important; padding: 0 !important; }
+body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
+
+/* Top bar: slimmer, with clear readable links */
+@media (min-width: 760px) {
+  .admin-v2 .v2-admin-topbar { min-height: 68px; }
+  .admin-v2 .v2-sidebar { top: 68px !important; height: calc(100dvh - 68px) !important; }
+  .admin-v2 .v2-quick-nav { gap: 6px; }
+  .admin-v2 .v2-quick-nav a { padding: 9px 14px; font-size: 13.5px; font-weight: 700; border-radius: 999px; color: var(--text-main); }
+  .admin-v2 .v2-quick-nav a:hover { background: var(--bg-soft); color: var(--primary-700); }
+  .admin-v2 .v2-quick-nav a[aria-current="page"] { background: #8e1b2c; color: #fff; }
+  .admin-v2 .v2-header-search input { font-size: 13.5px; }
 }

@@ -4,7 +4,7 @@ body.admin-v2 { flex-direction: column; }
 html.admin-v2-shell { color-scheme: light; }
 html.admin-v2-shell[data-theme="dark"] { color-scheme: dark; }
 .admin-v2 #site-header, .admin-v2 #site-footer { width: 100%; }
-.v2-workspace { display: flex; flex: 1; width: 100%; max-width: 1900px; margin-inline: auto; }
+.v2-workspace { display: flex; flex: 1; width: 100%; }
 .admin-v2 .v2-sidebar { top: 72px; height: calc(100dvh - 72px); }
 .admin-v2 .v2-main { padding-bottom: 32px; }
 .v2-tool-page { padding-block: 28px; }

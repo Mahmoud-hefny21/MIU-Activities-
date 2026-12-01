@@ -23,6 +23,19 @@
     element.addEventListener('click', onClick);
     return element;
   };
+  // Tapping outside any open <dialog> window closes it, like the calendar.
+  // Kept open: windows marked data-keep-open, and windows where the person has
+  // started typing, so a stray tap never loses a half-filled form.
+  document.addEventListener('input', event => event.target.closest?.('dialog')?.setAttribute('data-edited', ''), true);
+  document.addEventListener('close', event => event.target.removeAttribute?.('data-edited'), true);
+  document.addEventListener('click', event => {
+    const dialog = event.target;
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.open || !dialog.matches(':modal')) return;
+    if (dialog.hasAttribute('data-keep-open') || dialog.hasAttribute('data-edited')) return;
+    const box = dialog.getBoundingClientRect();
+    const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+    if (!inside && event.detail > 0) dialog.close();
+  });
   // Visibility only. Feature owners retain focus, scroll locks and cleanup.
   // Existing CSS owns transitions; do not introduce timers or new animations.
   const modals = Object.freeze({

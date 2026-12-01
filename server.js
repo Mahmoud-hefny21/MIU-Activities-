@@ -111,6 +111,10 @@ const speakerUploadAttempts = new Map();
 
 // Compress HTML, CSS, JavaScript and JSON for every route. The middleware
 // negotiates Accept-Encoding and leaves images/small responses alone.
+// Lets the SQL background job stay quiet while nobody uses the site, so a
+// serverless Azure SQL database can auto-pause.
+let lastHttpActivityAt = Date.now();
+app.use((req, res, next) => { lastHttpActivityAt = Date.now(); next(); });
 app.use(compression({ threshold: 1024, level: 4 }));
 app.disable('x-powered-by');
 app.use(httpSecurity.securityHeaders);
@@ -1078,10 +1082,16 @@ function getStaffDashboardOptions(account) {
     committee: assignment.committee,
     label: account.customRoles?.find(role => role.key === assignment.role)?.name || STAFF_ROLE_LABELS[assignment.role] || assignment.role,
     href: staffRoute(assignment.role),
-    clubName: (assignment.role === 'supervisor' ? assignment.assignedClubIds
+    clubName: staffClubNameLabel((assignment.role === 'supervisor' ? assignment.assignedClubIds
       : ['president', 'vice_president', 'head'].includes(assignment.role) ? [assignment.clubId] : [])
-      .map(id => clubs.find(club => Number(club.id) === Number(id))?.name).filter(Boolean).join(', ')
+      .map(id => clubs.find(club => Number(club.id) === Number(id))?.name).filter(Boolean))
   }));
+}
+
+// A long list of club names squeezes the role menu, so many clubs show as a count.
+function staffClubNameLabel(names) {
+  if (names.length <= 3) return names.join(', ');
+  return names.length >= clubs.length ? 'All clubs' : `${names.length} clubs`;
 }
 
 // Custom dashboards show the name the admin gave them (not the internal custom_… key) on every request.
@@ -1605,6 +1615,7 @@ const workflowDeliveryTimer = setInterval(async () => {
   // A SQL pool may still report ready while requests time out. Back off the
   // background jobs during connectivity failures and log once per outage.
   if (Date.now() < workflowMaintenanceRetryAt || workflowMaintenanceRunning) return;
+  if (mongoose.isSqlProvider && Date.now() - lastHttpActivityAt > 10 * 60 * 1000) return;
   if (!mongoReady || mongoose.connection.readyState !== 1) {
     if (!mongoose.isSqlProvider) return;
     workflowMaintenanceRunning = true;
