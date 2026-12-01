@@ -5198,3 +5198,24 @@ html body .committee-overview-stats .overview-stat-card.is-zero > strong { color
   html body.has-bottom-bar .top-actions > a.secondary-btn[href^="/?explore"], html body.has-bottom-bar .top-actions > a.secondary-btn[href="/"] { display: none !important; }
 }
 @media (max-width: 640px) { html body .committee-overview-stats .overview-stat-card > strong { justify-self: start !important; text-align: left !important; } }
+/* Club dashboard on phones: header buttons side by side; recent applicants as compact rows */
+@media (max-width: 640px) {
+  html body #headDashboardView .committee-card > .committee-top > .top-actions { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  html body #headDashboardView .committee-card > .committee-top > .top-actions > * { width: 100% !important; min-width: 0 !important; margin: 0 !important; font-size: .74rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body #headDashboardView .president-recent-applicant { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; grid-template-rows: auto auto; align-items: center; gap: 6px 10px !important; padding: 10px 12px !important; }
+  html body #headDashboardView .president-recent-applicant::before { display: none !important; }
+  html body #headDashboardView .president-recent-applicant > div:first-of-type { grid-column: 1; grid-row: 1 / span 2; min-width: 0; padding: 0 !important; }
+  html body #headDashboardView .president-recent-applicant > div:first-of-type :is(strong, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #headDashboardView .president-recent-applicant .badge { grid-column: 2; grid-row: 1; justify-self: end; margin: 0 !important; }
+  html body #headDashboardView .president-recent-applicant .secondary-btn { grid-column: 2; grid-row: 2; width: auto !important; min-height: 32px !important; padding: 4px 14px !important; margin: 0 !important; font-size: .76rem !important; }
+  html body #headDashboardView .president-recent-heading { flex-wrap: nowrap !important; align-items: center !important; gap: 8px; }
+  html body #headDashboardView .president-recent-heading .secondary-btn { width: auto !important; flex: none; min-height: 34px !important; padding: 4px 12px !important; font-size: .76rem !important; }
+}
+@media (max-width: 640px) {
+  html body #headDashboardView .committee-card > .committee-top > .top-actions > * { grid-column: auto !important; grid-row: auto !important; flex: none !important; }
+  html body #headDashboardView .president-recent-applicant > div:first-child { grid-column: 1 !important; grid-row: 1 / span 2 !important; }
+  html body #headDashboardView .president-recent-applicant > .badge { grid-column: 2 !important; grid-row: 1 !important; }
+  html body #headDashboardView .president-recent-applicant > .secondary-btn { grid-column: 2 !important; grid-row: 2 !important; justify-self: end !important; }
+  html body #headDashboardView .president-recent-applicant > div:first-child span { margin-top: 2px; color: var(--text-muted); font-size: .76rem; }
+  html body #headDashboardView .president-recent-heading { display: flex !important; justify-content: space-between !important; text-align: left !important; }
+}
