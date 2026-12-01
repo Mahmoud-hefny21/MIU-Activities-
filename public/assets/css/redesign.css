@@ -5220,3 +5220,16 @@ html body .committee-overview-stats .overview-stat-card.is-zero > strong { color
   html body #headDashboardView .president-recent-heading { display: flex !important; justify-content: space-between !important; text-align: left !important; }
 }
 :root[data-theme="dark"] body .committee-overview-stats .overview-stat-card.is-zero > strong { color: #64748b !important; }
+/* Club dashboard (desktop): tiles = icon | number over label; sidebar only as tall as its links */
+html body #headDashboardView .president-dashboard-section .stats-row .stat-box > strong { grid-column: 2 !important; grid-row: 1 !important; justify-self: start !important; text-align: left !important; line-height: 1 !important; }
+html body #headDashboardView .president-dashboard-section .stats-row .stat-box > span { grid-column: 2 !important; grid-row: 2 !important; justify-self: start !important; margin-top: 4px; }
+@media (min-width: 1025px) {
+  html:root body #headDashboardView .president-dashboard-layout.is-president > .president-sidebar:not(.hidden) {
+    min-height: 0 !important; max-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px) !important; overflow-y: auto !important;
+    padding-bottom: 18px !important;
+    background: linear-gradient(180deg, #8e1b2c 0%, #761627 100%) !important;
+  }
+  :root[data-theme="dark"] body #headDashboardView .president-dashboard-layout.is-president > .president-sidebar:not(.hidden) { background: var(--bg-panel) !important; }
+  html body #headDashboardView .committee-top { min-height: 0 !important; }
+}
+html body #headDashboardView .president-quick-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important; }
