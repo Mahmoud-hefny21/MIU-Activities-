@@ -986,3 +986,30 @@ html body.staff-dashboard .committee-overview-stats::before { content: ""; posit
 :root[data-theme="dark"] #headDashboardView .head-completion-label strong { color: var(--miu-dark-accent) !important; }
 /* President overview: the Recruitment Overview and Next Interviews cards follow the four stat tiles. */
 #presidentOverviewPanel #headInterviewOverview { margin-top: 14px; }
+
+/* Committee head hero: the site's page hero look (as on Home, Events and Feed): the wide campus photo washed into
+   the card from the left. Same values as the page hero (.miu-ref-hero) in redesign.css, phones included. */
+#headDashboardView.is-head-interview .committee-top { min-height: clamp(168px, 16vw, 224px); border-radius: 26px !important; background: #fdf4f3 !important; }
+#headDashboardView.is-head-interview .committee-top::before,
+#headDashboardView.is-head-interview .committee-top::after { content: "" !important; display: block !important; position: absolute; clip-path: none !important; }
+#headDashboardView.is-head-interview .committee-top::before {
+  inset: 0 0 0 28% !important; z-index: -2;
+  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 58% / cover no-repeat !important;
+}
+#headDashboardView.is-head-interview .committee-top::after {
+  inset: 0 !important; z-index: -1; background-blend-mode: normal !important;
+  background: linear-gradient(90deg, #fdf3f2 0, #fdf3f2 32%, rgba(253, 243, 242, .92) 44%, rgba(253, 243, 242, .35) 64%, rgba(253, 243, 242, 0) 82%) !important;
+}
+:root[data-theme="dark"] #headDashboardView.is-head-interview .committee-top { background: #21161c !important; }
+:root[data-theme="dark"] #headDashboardView.is-head-interview .committee-top::after {
+  background: linear-gradient(90deg, #1f141a 0, #1f141a 34%, rgba(31, 20, 26, .9) 48%, rgba(31, 20, 26, .45) 68%, rgba(31, 20, 26, .18) 100%) !important;
+}
+@media (max-width: 640px) {
+  #headDashboardView.is-head-interview .committee-top { min-height: 146px; border-radius: 20px !important; }
+  #headDashboardView.is-head-interview .committee-top::before { inset: 0 !important; background-position: 75% center !important; }
+  #headDashboardView.is-head-interview .committee-top::after { background: linear-gradient(90deg, rgba(253, 243, 242, .96) 0, rgba(253, 243, 242, .88) 56%, rgba(253, 243, 242, .35) 100%) !important; }
+  :root[data-theme="dark"] #headDashboardView.is-head-interview .committee-top::after { background: linear-gradient(90deg, rgba(31, 20, 26, .96) 0, rgba(31, 20, 26, .88) 56%, rgba(31, 20, 26, .42) 100%) !important; }
+}
+/* Dark mode keeps the photo (the general dark dashboard hero rule paints this layer burgundy). */
+:root[data-theme="dark"] body #headDashboardView.is-head-interview .committee-top::before { background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 58% / cover no-repeat !important; }
+@media (max-width: 640px) { :root[data-theme="dark"] body #headDashboardView.is-head-interview .committee-top::before { background-position: 75% center !important; } }
