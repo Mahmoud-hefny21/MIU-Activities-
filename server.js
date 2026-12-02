@@ -1580,7 +1580,9 @@ const dynamicWorkflowEngine = require('./services/workflow-engine').createWorkfl
   },
   validatePatch: async (record, patch, actor, session) => {
     const { WorkflowError } = require('./services/workflow-policy');
-    if (patch.image !== undefined) patch.image = await validateFeedMedia(record.type, { image: patch.image }, record.image || '', { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
+    const savedMedia = [record.image, ...(Array.isArray(record.images) ? record.images : [])].filter(Boolean);
+    if (patch.image !== undefined) patch.image = await validateFeedMedia(record.type, { image: patch.image }, savedMedia.includes(patch.image) ? patch.image : record.image || '', { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
+    if (patch.images !== undefined) patch.images = await validateFeedMediaList(record.type, patch.images, savedMedia, { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
     if (patch.sponsorAttachment !== undefined && !validSponsorAttachment(patch.sponsorAttachment)) throw new WorkflowError(422, 'Choose a valid supporting attachment.');
     if (patch.sponsorLogo !== undefined && patch.sponsorLogo && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(patch.sponsorLogo)
       && !isOwnCloudinaryImageUrl(patch.sponsorLogo)) throw new WorkflowError(422, 'Choose a valid company logo image.');

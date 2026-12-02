@@ -5,7 +5,7 @@ const actions = ['approve', 'reject', 'request_changes', 'comment', 'forward', '
 const common = { title: ['Title', 'text', 140, true], description: ['Description', 'textarea', 2000], date: ['Date', 'date', 40], time: ['Time', 'time', 40], location: ['Location', 'text', 140], image: ['Image', 'image', 4194304] };
 const fields = {
   event: { ...common, budget: ['Budget', 'text', 80], registrationEnabled: ['Registration enabled', 'boolean'], attendanceEnabled: ['Record attendance', 'boolean'], attendanceAudience: ['Audience', 'audience'] },
-  feed: { title: common.title, description: common.description, image: common.image },
+  feed: { title: common.title, description: common.description, image: ['Cover photo or video', 'image', 4194304], images: ['More photos and videos', 'media'] },
   sponsor: Object.fromEntries(['sponsorName', 'sponsorCompany', 'sponsorContact', 'sponsorEmail', 'sponsorPhone', 'sponsorType', 'sponsorAmount', 'sponsorBenefits', 'sponsorDescription', 'sponsorLogo', 'sponsorAttachment', 'sponsorNotes'].map(key => [key, [key.replace(/^sponsor/, '').replace(/([A-Z])/g, ' $1').trim(), key === 'sponsorLogo' ? 'image' : key === 'sponsorAttachment' ? 'file' : key.includes('Description') || key.includes('Notes') || key.includes('Benefits') ? 'textarea' : 'text', ['sponsorLogo', 'sponsorAttachment'].includes(key) ? 4194304 : 2000, key === 'sponsorName']])),
   booth: { ...common, ...Object.fromEntries(['boothName', 'boothPurpose', 'boothDescription', 'boothLocation', 'boothSize', 'boothEquipment', 'boothSetupDate', 'boothOpenDate', 'boothCloseDate', 'boothContact', 'boothNotes'].map(key => [key, [key.replace(/^booth/, '').replace(/([A-Z])/g, ' $1').trim(), key.includes('Date') ? 'date' : key.includes('Description') || key.includes('Notes') ? 'textarea' : 'text', 2000, key === 'boothName']])) },
   entry_permit: { title: common.title, description: common.description, date: common.date, time: common.time, location: common.location, permitItems: ['Permit items', 'permit', 0, true] },
@@ -121,7 +121,7 @@ function authorize(actor, record, action) {
   if (!allowed.length) fail(403, 'This action is not permitted at the current stage.');
   return { stage, role: allowed[0] };
 }
-function visibleFields(record) { return Object.fromEntries(Object.keys(fields[record.type || 'speaker']).map(key => [key, record[key] ?? (fields[record.type || 'speaker'][key][1] === 'boolean' ? false : '')])); }
+function visibleFields(record) { return Object.fromEntries(Object.keys(fields[record.type || 'speaker']).map(key => { const kind = fields[record.type || 'speaker'][key][1]; return [key, record[key] ?? (kind === 'boolean' ? false : kind === 'media' ? [] : '')]; })); }
 function revisionPatch(record, patch) {
   if (!patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length) fail(422, 'Enter the requested corrections.');
   const allowed = record.workflow.revisionFields || [], result = {};
@@ -129,6 +129,12 @@ function revisionPatch(record, patch) {
     if (!allowed.includes(key) || !Object.hasOwn(fields[record.type || 'speaker'], key)) fail(403, `Field ${key} is locked for this revision.`);
     const [label, kind, maxLength, required] = fields[record.type || 'speaker'][key];
     if (kind === 'boolean') { if (typeof value !== 'boolean') fail(422, `${label} must be true or false.`); result[key] = value; }
+    else if (kind === 'media') {
+      // Feed post extras: a list of uploaded links (checked against Cloudinary by the server before saving).
+      const link = item => typeof item === 'string' ? item : item && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).every(field => ['url', 'publicId'].includes(field)) && typeof item.url === 'string' && (item.publicId === undefined || typeof item.publicId === 'string') ? item.url : '';
+      if (!Array.isArray(value) || value.length > 9 || value.some(item => !link(item) || link(item).length > 2000)) fail(422, `Provide valid ${label}.`);
+      result[key] = value.map(item => typeof item === 'string' ? item : { url: item.url, ...(item.publicId ? { publicId: item.publicId.slice(0, 300) } : {}) });
+    }
     else if (['permit', 'speaker_files'].includes(kind)) {
       if (!Array.isArray(value) || !value.length || value.length > 100) fail(422, `Provide valid ${label}.`);
       if (kind === 'permit') result[key] = value.map(row => {

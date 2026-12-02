@@ -196,18 +196,29 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       const record = await request(kind, id, actor, session), flow = record.workflow;
       if (!Number.isSafeInteger(body.revision) || body.revision !== flow.revision) P.fail(409, 'This request has changed. Refresh to see the latest version.');
       const action = body.action, comment = P.clean(body.comment);
-      if (!['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign'].includes(action)) P.fail(422, 'Choose a valid action.');
+      if (!['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign', 'remove_media'].includes(action)) P.fail(422, 'Choose a valid action.');
+      // Removing a photo/video from a post is allowed to whoever may approve the current stage.
+      const permission = action === 'remove_media' ? 'approve' : action;
       let stage, role;
       if (actor.admin) {
         stage = flow.definition.stages.find(item => item.id === flow.stageId);
         if (flow.state !== 'review' || !stage) P.fail(409, 'This request is not awaiting a review decision.');
         role = body.reviewRole || (stage.roles.length === 1 ? stage.roles[0] : '');
         if (!stage.roles.includes(role)) P.fail(422, 'Choose a review role from the current stage.');
-        if (!['assign', 'forward'].includes(action) && !stage.permissions[role]?.includes(action)) P.fail(403, 'This action is not enabled for the selected review role.');
-      } else ({ stage, role } = P.authorize(actor, record, action));
+        if (!['assign', 'forward'].includes(action) && !stage.permissions[role]?.includes(permission)) P.fail(403, 'This action is not enabled for the selected review role.');
+      } else ({ stage, role } = P.authorize(actor, record, permission));
       if (['reject', 'request_changes', 'forward', 'assign'].includes(action) && !comment || action === 'approve' && stage.commentOnApprove && !comment || action === 'comment' && !comment) P.fail(422, 'Provide instructions or a reason for this action.');
       const event = { action, comment, stageId: stage.id, actorRole: actor.admin ? 'admin' : role, ...(actor.admin ? { onBehalfOfRole: role } : {}), fromState: flow.state };
-      if (action === 'request_changes') {
+      if (action === 'remove_media') {
+        if (record.type !== 'feed') P.fail(422, 'Only feed posts have photos and videos to remove.');
+        const media = [record.image, ...(Array.isArray(record.images) ? record.images : [])].filter(Boolean);
+        const url = typeof body.mediaUrl === 'string' ? body.mediaUrl : '';
+        if (!media.includes(url)) P.fail(404, 'That photo or video is no longer on this request. Refresh to see the latest version.');
+        if (media.length < 2) P.fail(422, 'Keep at least one photo or video. Request changes instead if it must be replaced.');
+        const rest = media.filter(item => item !== url);
+        record.image = rest[0]; record.images = rest.slice(1);
+        event.removedMedia = url;
+      } else if (action === 'request_changes') {
         if (!Array.isArray(body.fields) || !body.fields.length || body.fields.some(field => !stage.editableFields.includes(field))) P.fail(422, 'Select eligible fields for correction.');
         flow.revisionFields = [...new Set(body.fields)]; flow.fieldComments = {};
         for (const field of flow.revisionFields) flow.fieldComments[field] = P.clean(body.fieldComments?.[field]) || comment;

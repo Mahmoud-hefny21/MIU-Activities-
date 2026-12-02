@@ -20,7 +20,7 @@
   const stateLabel = state => stateLabels[state] || plainWords(state);
   const stateBadge = (state, extra = '') => `<span class="workflow-badge workflow-state-${escape(state)}">${escape(stateLabel(state))}${extra}</span>`;
   const typeLabels = { event: 'Event', feed: 'Feed post', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry permit', year_plan: 'Year plan', speaker: 'Club speaker', speaker_miu: 'MIU speaker', speaker_public: 'External speaker' };
-  const historyLabels = { submitted: 'Submitted', approve: 'Approved', approved: 'Approved', reject: 'Rejected', request_changes: 'Corrections requested', resubmit: 'Corrections resubmitted', resubmitted: 'Corrections resubmitted', comment: 'Comment added', forward: 'Escalated', assign: 'Reviewers assigned', automatic_forward: 'Moved on automatically' };
+  const historyLabels = { remove_media: 'Photo or video removed', submitted: 'Submitted', approve: 'Approved', approved: 'Approved', reject: 'Rejected', request_changes: 'Corrections requested', resubmit: 'Corrections resubmitted', resubmitted: 'Corrections resubmitted', comment: 'Comment added', forward: 'Escalated', assign: 'Reviewers assigned', automatic_forward: 'Moved on automatically' };
   const when = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
   const notify = (host, message, error = false) => { const box = $(host, '[data-workflow-feedback]'); if (box) { box.textContent = message; box.classList.toggle('workflow-error', error); } };
   const blockedReason = blocked => blocked.reason === 'no_reviewers' ? 'No eligible reviewers are available. An administrator can review on behalf of this role, or assign staff.' : blocked.assignedEmails?.length ? 'The assigned reviewers cannot complete this stage. An administrator can review on behalf of the role, or reassign reviewers.' : 'Not enough eligible reviewers for this request. An administrator can review on behalf of the required role, or repair staff assignments.';
@@ -234,7 +234,25 @@
     if (field.kind === 'time' && /^\d{2}:\d{2}/.test(value)) { const [h, min] = value.split(':').map(Number); return new Date(2000, 0, 1, h, min).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
     return String(value);
   }
+  // Feed post media: photos open full size, videos play inline. Reviewers who may approve can remove
+  // an item (data-review-remove); a club fixing a correction can drop items and add new ones.
+  let reviewCanRemoveMedia = false;
+  const isVideoUrl = url => /\/video\/(upload|authenticated|private)\//i.test(String(url));
+  const safeMedia = url => typeof url === 'string' && /^(https:\/\/|\/(api\/public-club-media|assets)\/)/.test(url);
+  function mediaTile(url, { review = false, edit = false } = {}) {
+    if (!safeMedia(url)) return '';
+    const body = isVideoUrl(url) ? `<video class="workflow-image" src="${escape(url)}" controls preload="metadata" playsinline></video>`
+      : `<a class="workflow-image-link" href="${escape(url)}" target="_blank" rel="noopener" aria-label="Open photo full size"><img class="workflow-image" src="${escape(url)}" alt=""></a>`;
+    return `<figure class="workflow-media-tile" data-media-url="${escape(url)}">${body}${review ? `<button type="button" class="secondary-btn is-danger" data-review-remove="${escape(url)}">Remove</button>` : ''}${edit ? '<button type="button" class="secondary-btn" data-media-drop>Remove</button>' : ''}</figure>`;
+  }
   function fieldControl(field, value, editable) {
+    if (field.kind === 'media') {
+      const items = Array.isArray(value) ? value : [];
+      return `<div class="workflow-media" data-field="${escape(field.id)}">${items.map(url => mediaTile(url, { review: reviewCanRemoveMedia && !editable, edit: editable })).join('')}</div>${editable ? '<input type="file" data-media-add multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" aria-label="Add photos or videos">' : ''}<p class="workflow-note">${items.length ? `${items.length} more ${items.length === 1 ? 'item' : 'items'} after the cover.` : 'No other photos or videos.'}</p>`;
+    }
+    if (field.kind === 'image' && field.id === 'image' && isVideoUrl(value) || field.kind === 'image' && reviewCanRemoveMedia && !editable && safeMedia(value)) {
+      return `<div class="workflow-media">${mediaTile(value, { review: reviewCanRemoveMedia && !editable })}</div>${editable ? `<input type="file" data-field="${field.id}" accept="image/png,image/jpeg,image/webp">` : ''}`;
+    }
     if (!editable && ['text', 'textarea', 'date', 'time', 'boolean', 'audience'].includes(field.kind)) {
       return `<p class="workflow-value${field.kind === 'textarea' ? ' is-long' : ''}" data-field="${escape(field.id)}">${escape(readableValue(field, value))}</p>`;
     }
@@ -255,11 +273,20 @@
   function permitRow(row = {}, editable = true) {
     return `<div class="workflow-permit-row"><input type="number" min="1" data-permit-quantity aria-label="Quantity" value="${escape(row.quantity || 1)}"${editable ? ' required' : ' readonly'}><input data-permit-number aria-label="Number or ID" maxlength="80" value="${escape(row.number || '')}"${editable ? ' required' : ' readonly'}><input data-permit-details aria-label="Item details" maxlength="1000" value="${escape(row.details || '')}"${editable ? ' required' : ' readonly'}>${editable ? '<button type="button" class="secondary-btn" data-permit-remove>Remove</button>' : ''}</div>`;
   }
+  // Two-step remove: the first press asks "Remove for good?", the second removes.
+  function confirmRemoval(button) {
+    if (button.dataset.confirming) return true;
+    button.dataset.confirming = '1';
+    button.textContent = 'Press again to remove';
+    setTimeout(() => { if (button.isConnected) { delete button.dataset.confirming; button.textContent = 'Remove'; } }, 4000);
+    return false;
+  }
   const fileData = file => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Could not read the attachment.')); reader.readAsDataURL(file); });
   async function detail(host, kind, id) {
     const data = await request(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}`), flow = data.workflow;
     const stage = flow.definition.stages.find(item => item.id === flow.stageId);
     const editable = data.canResubmit ? flow.revisionFields : [];
+    reviewCanRemoveMedia = data.actions.includes('remove_media');
     host.innerHTML = `<section class="workflow-panel"><h2>${escape(data.title)}</h2><p class="workflow-detail-meta">${escape(data.clubName)} · ${stateBadge(flow.state)} · ${escape(stage ? 'Now with: ' + stage.name : 'Completed')}</p>${stageTracker(flow)}<p class="workflow-note">Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}</p><form data-workflow-revision><div class="workflow-grid">${data.fields.map(field => `<label class="${editable.includes(field.id) ? 'workflow-editable' : ''}">${escape(field.label)} <span class="workflow-locked">${editable.includes(field.id) ? 'Correction requested' : 'Read-only'}</span>${flow.fieldComments?.[field.id] ? `<span class="workflow-instruction">${escape(flow.fieldComments[field.id])}</span>` : ''}${fieldControl(field, data.values[field.id], editable.includes(field.id))}</label>`).join('')}</div>${data.canResubmit ? '<button class="primary-btn" type="submit">Resubmit corrections</button>' : ''}<p data-workflow-feedback role="status"></p></form></section>${data.actions.some(action => ['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign'].includes(action)) ? `<section class="workflow-panel" data-workflow-decision><h2>Review decision</h2><label>Comment and instructions<textarea name="comment" maxlength="2000"></textarea></label>${data.actions.includes('request_changes') ? `<h3>Select fields to correct</h3>${checks(data.fields.filter(field => stage.editableFields.includes(field.id)), [], 'revisionFields')}<div>${data.fields.filter(field => stage.editableFields.includes(field.id)).map(field => `<label>${escape(field.label)} instructions<input data-field-comment="${field.id}" maxlength="2000"></label>`).join('')}</div>` : ''}${data.actions.includes('forward') ? `<label>Forward to<select name="target">${options(flow.definition.stages.filter(item => stage.escalationTargets.includes(item.id)), '')}</select></label>` : ''}${data.actions.includes('assign') ? `<h3>Assign reviewers</h3>${checks(data.eligibleReviewers, flow.assignedEmails || [], 'reviewerEmails')}` : ''}<div class="workflow-actions">${[['approve', 'Approve'], ['request_changes', 'Request changes'], ['reject', 'Reject'], ['comment', 'Add comment'], ['forward', 'Forward'], ['assign', 'Assign reviewers']].filter(([action]) => data.actions.includes(action)).map(([action, label]) => button(label, action, action !== 'approve')).join('')}</div><p data-workflow-feedback role="status"></p></section>` : ''}<section class="workflow-panel"><h2>Approval and revision history</h2><ol class="workflow-history">${flow.history.map(event => `<li class="workflow-history-${escape(event.action)}"><strong>${escape(historyLabels[event.action] || plainWords(event.action))}</strong> · ${escape(event.actorEmail)}${event.comment ? `<p>${escape(event.comment)}</p>` : ''}<small>${escape(flow.definition.stages.find(item => item.id === event.stageId)?.name || event.stageId || '')}${event.stageId ? ' · ' : ''}${escape(when(event.at))}</small>${event.fields ? `<p>Fields: ${escape(event.fields.join(', '))}</p>` : ''}${event.before || event.values ? `<details><summary>${event.before ? 'Values before the change' : 'Submitted details'}</summary>${historyValues(event.before || event.values, data.fields)}</details>` : ''}${event.after ? `<details><summary>Values after the change</summary>${historyValues(event.after, data.fields)}</details>` : ''}</li>`).join('')}</ol></section>`;
     const form = $(host, '[data-workflow-revision]');
     // Tell the club plainly whether anything can be changed.
@@ -278,7 +305,20 @@
       catch (error) { notify(form, error.message, true); }
       finally { download.disabled = false; }
     };
-    form.addEventListener('click', event => {
+    form.addEventListener('click', async event => {
+      const drop = event.target.closest('[data-media-drop]');
+      if (drop) { drop.closest('.workflow-media-tile').remove(); return; }
+      const remove = event.target.closest('[data-review-remove]');
+      if (remove) {
+        if (!confirmRemoval(remove)) return;
+        remove.disabled = true;
+        try {
+          await request(`/api/workflow/requests/${kind}/${id}/decision`, { method: 'POST', body: JSON.stringify({ revision: flow.revision, action: 'remove_media',
+            mediaUrl: remove.dataset.reviewRemove, reviewRole: $(host, '[name=reviewRole]')?.value, comment: '' }) });
+          await detail(host, kind, id);
+        } catch (error) { notify(form, error.message, true); remove.disabled = false; }
+        return;
+      }
       if (event.target.closest('[data-permit-remove]')) event.target.closest('.workflow-permit-row').remove();
       const add = event.target.closest('[data-permit-add]'); if (add) add.insertAdjacentHTML('beforebegin', permitRow());
     });
@@ -288,7 +328,14 @@
         const changes = {};
         for (const field of data.fields.filter(field => editable.includes(field.id))) {
           const control = $(form, `[data-field="${field.id}"]`); let value;
-          if (['image', 'file', 'speaker_files'].includes(field.kind)) {
+          if (field.kind === 'media') {
+            value = [...control.querySelectorAll('[data-media-url]')].map(tile => tile.dataset.mediaUrl);
+            for (const file of $(form, '[data-media-add]')?.files || []) {
+              const video = ['video/mp4', 'video/webm'].includes(file.type);
+              const uploaded = video ? await window.uploadFeedVideo(file) : await window.uploadImageToCloudinary(file, 'feed');
+              value.push(video ? { url: uploaded.url, publicId: uploaded.publicId } : uploaded.url);
+            }
+          } else if (['image', 'file', 'speaker_files'].includes(field.kind)) {
             if (!control.files.length) continue;
             if (field.kind === 'speaker_files') {
               value = [];

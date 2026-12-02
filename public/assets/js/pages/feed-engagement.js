@@ -38,7 +38,7 @@
 
   function paintSummary(key, summary) {
     summaries.set(key, summary);
-    for (const card of list.querySelectorAll('[data-feed-key]')) {
+    for (const card of document.querySelectorAll('#communityFeedList [data-feed-key], #feedPostViewBody [data-feed-key]')) {
       if (card.dataset.feedKey !== key) continue;
       const like = card.querySelector('[data-feed-action="like"]');
       like.setAttribute('aria-pressed', String(summary.liked));
@@ -148,7 +148,7 @@
   function renderThread(comment, open) {
     const replies = comment.replies || [];
     const toggle = replies.length ? `<button type="button" class="feed-replies-toggle" data-toggle-replies aria-expanded="${open}"><span aria-hidden="true"></span>${open ? 'Hide replies' : `View replies (${replies.length})`}</button>` : '';
-    return `<div class="feed-comment-thread" data-thread-id="${escapeHtml(comment.id)}">${renderComment(comment)}
+    return `<div class="feed-comment-thread" data-thread-id="${escapeHtml(comment.id)}" data-likes="${Number(comment.likes) || 0}" data-order="${Date.parse(comment.createdAt) || 0}">${renderComment(comment)}
       ${toggle}<div class="feed-comment-replies"${open ? '' : ' hidden'}>${replies.map(reply => renderComment(reply, comment.id)).join('')}</div></div>`;
   }
 
@@ -161,6 +161,7 @@
       const html = data.comments.map(comment => renderThread(comment, state.open.has(comment.id))).join('');
       if (page === 1) comments.innerHTML = html;
       else comments.insertAdjacentHTML('beforeend', html);
+      if (sortSelect.value !== 'newest') sortSelect.dispatchEvent(new Event('change'));
       state.page = page;
       more.hidden = !data.hasMore;
       form.hidden = false;
@@ -182,8 +183,36 @@
     setReplyTarget(null);
     more.hidden = true;
     notice(commentStatus, 'Loading comments…');
+    void paintMyAvatar();
     discussion.showModal();
     void loadComments(state);
+  }
+
+  // Sort, like Instagram's "For you": newest first or most liked first (the loaded comments).
+  const sortSelect = document.createElement('select');
+  sortSelect.className = 'feed-comment-sort';
+  sortSelect.setAttribute('aria-label', 'Sort comments');
+  sortSelect.innerHTML = '<option value="newest">Newest</option><option value="top">Most liked</option>';
+  discussion.querySelector('.feed-dialog-heading h2')?.after(sortSelect);
+  sortSelect.addEventListener('change', () => {
+    const threads = [...comments.querySelectorAll(':scope > .feed-comment-thread')];
+    const score = el => sortSelect.value === 'top' ? Number(el.dataset.likes || 0) : Number(el.dataset.order || 0);
+    threads.sort((a, b) => score(b) - score(a) || Number(b.dataset.order) - Number(a.dataset.order));
+    comments.append(...threads);
+  });
+  // The signed-in person's photo (or initials) beside the comment box.
+  const myAvatar = document.createElement('span');
+  myAvatar.className = 'feed-comment-avatar feed-comment-me';
+  myAvatar.setAttribute('aria-hidden', 'true');
+  form.prepend(myAvatar);
+  async function paintMyAvatar() {
+    try {
+      const session = await (window.__miuAccountSessionRequest?.() || fetch('/api/site/account-session', { cache: 'no-store' }).then(r => r.json()));
+      const person = session || {};
+      const photo = (await window.loadAccountPhoto?.().catch(() => null))?.url || '';
+      if (/^https:\/\//.test(photo)) myAvatar.innerHTML = `<img src="${escapeHtml(photo)}" alt="">`;
+      else myAvatar.textContent = initials(person.name || person.displayName || 'You');
+    } catch { myAvatar.textContent = 'You'.charAt(0); }
   }
 
   // Replying: a small "Replying to Name ×" bar above the box; the reply joins that comment's thread.
@@ -237,8 +266,9 @@
     } catch { return true; } // If the check fails, let the action try and handle a 401 itself.
   };
 
-  list.addEventListener('click', async event => {
-    const button = event.target.closest('[data-feed-action]');
+  // Cards in the Feed and in the single-post view share these buttons.
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('#communityFeedList [data-feed-action], #feedPostViewBody [data-feed-action]');
     if (!button) return;
     const card = button.closest('[data-feed-key]');
     // Comments: the server decides (students and moderators may read); a 401 sends the visitor to sign in.

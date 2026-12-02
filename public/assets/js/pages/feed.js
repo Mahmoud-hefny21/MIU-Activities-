@@ -151,7 +151,39 @@
     gallery.querySelector('.feed-gallery-controls').hidden = photos.length < 2;
   }
 
-  list.addEventListener('click', async event => {
+  // "Read more" opens the post on its own (full caption, all photos, like / comment / save), like an
+  // Instagram post page; the address bar gets the post's link so it can be shared.
+  const postView = document.createElement('dialog');
+  postView.className = 'feed-post-view';
+  postView.setAttribute('aria-label', 'Post');
+  // The card sits in a copy of the Feed list wrapper so it gets exactly the Feed's card styles.
+  postView.innerHTML = '<header class="feed-dialog-heading"><h2>Post</h2><form method="dialog"><button class="feed-dialog-close" type="submit" aria-label="Close post">&times;</button></form></header>'
+    + '<div id="feedPostViewBody" class="feed-post-view-body"><div id="communityFeedList" class="' + escapeHtml(list.className) + '" data-post-view></div></div>';
+  (list.closest('.social-feed-page') || document.body).append(postView);
+  const postViewBody = postView.querySelector('[data-post-view]');
+  let postViewReturn = '';
+  function openPost(entry, index) {
+    postViewBody.innerHTML = renderCard(entry, index);
+    postViewBody.querySelector('[data-feed-caption]')?.classList.add('is-expanded');
+    postViewBody.querySelector('[data-feed-more]')?.remove();
+    if (entry.feedKey) {
+      postViewReturn = location.href;
+      const url = new URL(location.href);
+      url.searchParams.set('entry', entry.feedKey);
+      history.replaceState(null, '', url);
+    }
+    void engagement.refresh();
+    postView.showModal();
+    postView.scrollTop = 0;
+  }
+  postView.addEventListener('close', () => {
+    if (postViewReturn) history.replaceState(null, '', postViewReturn);
+    postViewReturn = '';
+    postViewBody.replaceChildren();
+  });
+  postView.addEventListener('click', event => { if (event.target === postView) postView.close(); });
+
+  async function handleCardClick(event) {
     const card = event.target.closest('[data-feed-index]');
     const entry = displayed[Number(card?.dataset.feedIndex)];
     if (!entry) return;
@@ -173,11 +205,7 @@
       return;
     }
     const more = event.target.closest('[data-feed-more]');
-    if (more) {
-      more.previousElementSibling?.classList.add('is-expanded');
-      more.hidden = true;
-      return;
-    }
+    if (more) { openPost(entry, Number(card.dataset.feedIndex)); return; }
     const photo = event.target.closest('[data-feed-photo]');
     if (photo) {
       photos = entry.media.filter(source => !window.FeedMedia.isVideo(source));
@@ -194,9 +222,11 @@
         eventIndex: entry.index, university: entry.university === true, universityContentId: entry.item.id });
     } catch (error) { button.textContent = error.message; }
     finally { button.disabled = false; }
-  });
+  }
+  list.addEventListener('click', handleCardClick);
+  postViewBody.addEventListener('click', handleCardClick);
   // Keep each carousel's counter, dots and arrows in step with its scroll position.
-  list.addEventListener('scroll', event => {
+  const syncCarousel = event => {
     const track = event.target;
     if (!track.classList?.contains('feed-carousel-track')) return;
     const carousel = track.closest('[data-feed-carousel]');
@@ -207,11 +237,13 @@
     carousel.querySelectorAll('.feed-carousel-dots i').forEach((dot, index) => dot.classList.toggle('is-on', index === current));
     carousel.querySelector('.is-prev').hidden = current === 0;
     carousel.querySelector('.is-next').hidden = current === total - 1;
-  }, true);
+  };
+  list.addEventListener('scroll', syncCarousel, true);
+  postViewBody.addEventListener('scroll', syncCarousel, true);
   document.getElementById('feedGalleryPrevious').onclick = () => { photoIndex--; showPhoto(); };
   document.getElementById('feedGalleryNext').onclick = () => { photoIndex++; showPhoto(); };
   window.addEventListener('miu:saved-changed', () => {
-    list.querySelectorAll('[data-feed-save]').forEach(button => {
+    document.querySelectorAll('#communityFeedList [data-feed-save], #feedPostViewBody [data-feed-save]').forEach(button => {
       const entry = displayed[Number(button.closest('[data-feed-index]').dataset.feedIndex)];
       const aliases = entry?.isEvent ? ['event:' + entry.club.id + '-' + entry.index] : [];
       button.setAttribute('aria-pressed', String(saved.has(button.dataset.feedSave, aliases)));

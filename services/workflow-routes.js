@@ -39,14 +39,16 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const flow = record.workflow, stage = flow.definition.stages.find(item => item.id === flow.stageId);
     const allowed = stage && flow.state === 'review' ? actor.admin ? stage.roles.flatMap(role => stage.permissions[role] || []) : P.eligibleRoles(actor, record, stage).flatMap(role => (stage.permissions[role] || []).filter(action => P.permitted(actor, role, action))) : [];
     const viewerStage = flow.definition.stages.find(item => item.roles.some(role => P.scoped(actor, role, record) && (item.id === flow.stageId || item.permissions[role]?.includes('view_all') && P.permitted(actor, role, 'view_all'))));
-    const viewFields = actor.admin || P.owner(actor, record) ? Object.keys(P.fields[record.type || 'speaker']) : viewerStage?.reviewFields || [];
+    const baseFields = actor.admin || P.owner(actor, record) ? Object.keys(P.fields[record.type || 'speaker']) : viewerStage?.reviewFields || [];
+    // Reviewers who see a post's cover also see its other photos/videos (older workflow setups predate them).
+    const viewFields = baseFields.includes('image') && record.type === 'feed' && !baseFields.includes('images') ? [...baseFields, 'images'] : baseFields;
     const filterValues = values => values ? Object.fromEntries(Object.entries(values).filter(([key]) => viewFields.includes(key))) : values;
     const canReadHistory = actor.admin || P.owner(actor, record) || viewerStage?.roles.some(role => P.scoped(actor, role, record) && viewerStage.permissions[role]?.includes('history') && P.permitted(actor, role, 'history'));
     const history = canReadHistory ? flow.history.map(event => ({ ...event, before: filterValues(event.before), after: filterValues(event.after), values: filterValues(event.values) })) : [];
     return { kind, id: String(kind === 'content' ? record.id : record._id), title: record.title || record.proposedTopic || record.speakerName,
       type: record.type || 'speaker', clubId: record.clubId, clubName: record.clubName, updatedAt: record.updatedAt,
       values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: { ...flow, history },
-      actions: [...new Set([...allowed, ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
+      actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles: actor.admin && stage && flow.state === 'review' ? stage.roles.map(role => ({ id: role, actions: [...new Set([...(stage.permissions[role] || []), 'assign', ...(stage.escalationTargets.length ? ['forward'] : [])])] })) : [],
       eligibleReviewers: stage && (actor.admin || allowed.includes('assign')) ? (await engine.eligible({ ...record, workflow: { ...flow, assignedEmails: [] } }, stage)).map(account => account.email) : [] };
   }

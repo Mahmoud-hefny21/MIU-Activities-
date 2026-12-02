@@ -299,3 +299,34 @@ html body .feed-discussion .feed-reply-bar:not([hidden]) { margin: 0 16px 6px; }
 html body .feed-discussion .feed-emoji-row:not([hidden]) { flex: none; overflow: hidden; margin: 0; padding: 8px 12px 4px; }
 html body .feed-discussion .feed-emoji-row button { flex: 1 1 0; min-width: 0; padding: 0; font-size: clamp(1.05rem, 4.6vw, 1.35rem); }
 html body .feed-discussion .feed-comment-form:not([hidden]) { flex: none; margin: 4px 12px 14px; }
+
+/* Single post view ("Read more"): the whole post in a centred window, full caption. */
+.feed-post-view { box-sizing: border-box; width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 28px); padding: 0; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 20px; background: var(--bg-panel); color: var(--text-main); }
+.feed-post-view::backdrop, .feed-discussion::backdrop { background: rgb(8 10 18 / .62); }
+.feed-post-view .feed-dialog-heading { position: sticky; top: 0; z-index: 3; margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-panel); }
+.feed-post-view .feed-dialog-heading h2 { flex: 1; text-align: center; font-size: 1.02rem; }
+html body .feed-post-view-body > .feed-social-card { margin: 0; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html body .feed-post-view-body .feed-caption { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; max-height: none; white-space: pre-wrap; }
+html body .feed-post-view-body .feed-social-body { padding: 0; }
+html body .feed-post-view-body .feed-carousel-track { border-radius: 0; }
+html body .feed-post-view-body :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
+html body .feed-post-view-body .feed-carousel .feed-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Comments: sort menu in the header, your photo beside the box. */
+.feed-comment-sort { flex: none; min-height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-soft); color: var(--text-main); font: inherit; font-size: .78rem; font-weight: 700; }
+html body .feed-discussion .feed-dialog-heading h2 { text-align: left; }
+.feed-comment-me { display: grid; place-items: center; overflow: hidden; width: 30px; height: 30px; margin-right: 8px; }
+.feed-comment-me img { width: 100%; height: 100%; object-fit: cover; }
+html body .feed-discussion .feed-comment-form:not([hidden]) { padding-left: 6px; }
+
+/* Phones: comments slide up from the bottom like Instagram, with a grab handle. */
+@media (max-width: 700px) {
+  html body .feed-discussion { width: 100%; max-width: 100%; min-height: 0; height: min(82dvh, 720px); max-height: 82dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; border-bottom: 0; animation: feedSheetUp .26s cubic-bezier(.2, .8, .2, 1); }
+  html body .feed-discussion .feed-dialog-heading { position: relative; padding-top: 22px; }
+  html body .feed-discussion .feed-dialog-heading::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; border-radius: 999px; background: var(--border-color); transform: translateX(-50%); }
+  html body .feed-discussion .feed-comment-form:not([hidden]) { margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .feed-post-view { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+}
+@keyframes feedSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { html body .feed-discussion { animation: none; } }
+html body #feedPostViewBody > #communityFeedList { display: block !important; width: 100%; max-width: none; margin: 0; padding: 0; columns: auto; }
