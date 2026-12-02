@@ -18,92 +18,73 @@
   let settingsError = '';
   let sessionRevision = 0;
   let currentSession = null;
-  let welcomeDialog = null;
+  const reminderKey = 'miu-notification-reminder-at';
+  const reminderDelay = 7 * 24 * 60 * 60 * 1000;
+  let reminderAt = 0;
+  let automaticAttempted = false;
+  let permissionPending = false;
+  let notificationOptions;
+  try { reminderAt = Number(localStorage.getItem(reminderKey)) || 0; } catch {}
 
-  function welcomeStorageKey() {
-    return 'miu-notification-welcome-seen';
+  function remindLater() {
+    reminderAt = Date.now() + reminderDelay;
+    try { localStorage.setItem(reminderKey, String(reminderAt)); } catch {}
+    notificationOptions?.remove();
   }
 
-  function markWelcomeSeen() {
-    const key = welcomeStorageKey();
-    if (!key) return;
-    try { localStorage.setItem(key, 'seen'); }
-    catch (_) { try { sessionStorage.setItem(key, 'seen'); } catch (_) { /* Keep the prompt available when storage is unavailable. */ } }
+  function notificationDue() {
+    return Boolean(currentSession?.authenticated && oneSignalInstance?.Notifications.isPushSupported()
+      && !oneSignalInstance.User.PushSubscription.optedIn
+      && (typeof Notification === 'undefined' || Notification.permission !== 'denied')
+      && Date.now() >= reminderAt);
   }
 
-  function hasSeenWelcome() {
-    const key = welcomeStorageKey();
-    try { return Boolean(localStorage.getItem(key)); }
-    catch (_) { try { return Boolean(sessionStorage.getItem(key)); } catch (_) { return false; } }
+  async function requestWelcomePermission() {
+    if (!notificationDue() || permissionPending) return;
+    automaticAttempted = true;
+    permissionPending = true;
+    try {
+      // Run optIn directly in the tap handler for browsers that require a user gesture.
+      await oneSignalInstance.User.PushSubscription.optIn();
+      if (!oneSignalInstance.User.PushSubscription.optedIn
+        && (typeof Notification === 'undefined' || Notification.permission === 'default')) remindLater();
+    } catch {
+      remindLater();
+    } finally {
+      permissionPending = false;
+      if (!notificationDue()) notificationOptions?.remove();
+      render();
+    }
   }
 
-  let autoAskTried = false;
+  function showNotificationOptions(dialog) {
+    if (!notificationDue() || !dialog?.open || notificationOptions?.isConnected) return;
+    notificationOptions = document.createElement('section');
+    notificationOptions.className = 'startup-notification-options';
+    notificationOptions.setAttribute('aria-label', 'Notifications');
+    notificationOptions.innerHTML = `<p>Get alerts for club events and announcements.</p>
+      <div class="account-photo-prompt-actions">
+        <button type="button" data-notification-enable>Enable notifications</button>
+        <button type="button" data-notification-later>Not now</button>
+      </div>`;
+    notificationOptions.querySelector('[data-notification-enable]').addEventListener('click', requestWelcomePermission);
+    notificationOptions.querySelector('[data-notification-later]').addEventListener('click', remindLater);
+    dialog.append(notificationOptions);
+    dialog.addEventListener('close', () => {
+      if (notificationOptions?.parentElement === dialog) notificationOptions.remove();
+    }, { once: true });
+  }
+
   function maybeShowNotificationWelcome() {
-    if (!oneSignalInstance || !oneSignalInstance.Notifications.isPushSupported()) return;
-    if (oneSignalInstance.User.PushSubscription.optedIn) return;
-    if (typeof Notification !== 'undefined' && Notification.permission === 'denied') return;
-    if (hasSeenWelcome()) return;
-
-    // Ask the device directly when it allows it: browsers only show their permission prompt from a tap, so the
-    // first tap anywhere on the page asks. The in-page card below is the fallback when that cannot work.
-    if (!autoAskTried && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      autoAskTried = true;
-      const ask = (event) => {
-        if (event.target.closest?.('a[href], dialog, input, textarea, select')) return;
-        document.removeEventListener('click', ask, true);
-        Promise.resolve(oneSignalInstance.User.PushSubscription.optIn())
-          .then(() => { markWelcomeSeen(); render(); })
-          .catch(() => { if (Notification.permission === 'default') window.setTimeout(maybeShowNotificationWelcome, 400); });
-      };
-      document.addEventListener('click', ask, true);
-      return;
-    }
-
-    if (!welcomeDialog) {
-      welcomeDialog = document.createElement('dialog');
-      welcomeDialog.className = 'notification-welcome-dialog';
-      welcomeDialog.setAttribute('aria-labelledby', 'notificationWelcomeTitle');
-      welcomeDialog.innerHTML = `
-        <div class="notification-welcome-icon" aria-hidden="true">🔔</div>
-        <h2 id="notificationWelcomeTitle">Stay up to date with MIU Activities</h2>
-        <p>Get a notification when a club posts an announcement, event, or update. You can turn this off any time from your account menu.</p>
-        <p class="notification-welcome-feedback" role="status" aria-live="polite"></p>
-        <div class="notification-welcome-actions">
-          <button class="notification-welcome-enable" type="button">Turn on notifications</button>
-          <button class="notification-welcome-later" type="button">Maybe later</button>
-        </div>`;
-      document.body.append(welcomeDialog);
-      welcomeDialog.querySelector('.notification-welcome-later').addEventListener('click', () => {
-        markWelcomeSeen();
-        welcomeDialog.close();
-      });
-      welcomeDialog.addEventListener('cancel', markWelcomeSeen);
-      welcomeDialog.querySelector('.notification-welcome-enable').addEventListener('click', async (event) => {
-        const button = event.currentTarget;
-        const feedback = welcomeDialog.querySelector('.notification-welcome-feedback');
-        button.disabled = true;
-        feedback.textContent = '';
-        try {
-          // Call optIn directly from the user's click so the browser can show its permission prompt.
-          const optIn = oneSignalInstance.User.PushSubscription.optIn();
-          await optIn;
-          markWelcomeSeen();
-          welcomeDialog.close();
-          render();
-        } catch (error) {
-          feedback.textContent = 'Notifications could not be enabled right now. You can try again from your account menu.';
-          button.disabled = false;
-          console.warn('Welcome notification opt-in failed:', error.name || 'Error');
-        }
-      });
-    }
-
-    window.queueSitePrompt('notifications', welcomeDialog, {
-      eligible: () => Boolean(currentSession?.authenticated && oneSignalInstance
-        && !hasSeenWelcome() && !oneSignalInstance.User.PushSubscription.optedIn
-        && (typeof Notification === 'undefined' || Notification.permission !== 'denied'))
-    });
+    showNotificationOptions(document.querySelector('.account-photo-prompt[open], .notification-welcome-dialog[open]'));
   }
+
+  window.addEventListener('miu:startup-prompt-open', event => showNotificationOptions(event.detail.dialog));
+  document.addEventListener('click', event => {
+    if (!event.isTrusted || automaticAttempted || !notificationDue()) return;
+    if (event.target.closest?.('dialog, a[href], input, textarea, select, #headerNotificationToggle')) return;
+    void requestWelcomePermission();
+  }, true);
 
   function withTimeout(promise, milliseconds, code) {
     let timer;
@@ -415,7 +396,6 @@
 
   window.addEventListener('miu:push-account-session-changed', (event) => setSession(event.detail).catch(() => {}));
   async function prepareFirstVisitPrompt() {
-    if (hasSeenWelcome()) return;
     try {
       let session = window.__miuAccountSession;
       if (!session) {

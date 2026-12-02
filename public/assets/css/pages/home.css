@@ -111,9 +111,6 @@
   box-sizing: border-box;
   min-height: 150px;
   padding: 11px 52px 8px 20px;
-  border-color: rgba(185, 28, 28, .16);
-  background: linear-gradient(115deg, #fff 0%, #fff 72%, #fff8f8 100%);
-  box-shadow: 0 8px 24px rgba(31, 41, 55, .045);
 }
 
 #homeView .events-slideshow .slide-prev,

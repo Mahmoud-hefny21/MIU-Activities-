@@ -1281,8 +1281,14 @@ async function getGoogleStudentAccountFromRequest(req, res = null) {
 
 async function getStudentAccountFromRequest(req, res, allowGoogleStaff = true) {
   if (!dbReady) return null;
+  const account = await getStudentCookieAccount(req, res);
+  if (account || !allowGoogleStaff) return account;
+  return getGoogleStudentAccountFromRequest(req, res);
+}
+
+async function getStudentCookieAccount(req, res) {
   const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith('miu_student='));
-  if (!cookie) return allowGoogleStaff ? getGoogleStudentAccountFromRequest(req, res) : null;
+  if (!cookie) return null;
   const parts = cookie.slice('miu_student='.length).split('.');
   if (parts.length !== 4) return null;
   const [encodedEmail, expiresText, versionText, signature] = parts;

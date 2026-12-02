@@ -11,6 +11,10 @@
   const SEEN_KEY = 'miu-seen-stories';
   const PHOTO_MS = 5000;
   let clubs = [];
+  let viewing = [];
+  const summaries = new Map();
+  const pendingLikes = new Set();
+  const summaryRequests = new Map();
 
   const seen = () => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch { return new Set(); } };
   const markSeen = key => {
@@ -21,16 +25,21 @@
   const frames = club => club.stories.flatMap(story => story.share
     ? [{ club, story, share: story.share, key: frameKey(club, story, 0) }]
     : story.media.map((src, index) => ({ club, story, src, key: frameKey(club, story, index) })));
-  const clubSeen = club => frames(club).every(frame => seen().has(frame.key));
   function ago(value) {
     const minutes = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 60000));
     return minutes < 1 ? 'now' : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
   }
 
   function paintRow() {
+    const watched = seen();
+    const groups = clubs.map(club => ({
+      club,
+      latestNew: Math.max(...frames(club).filter(frame => !watched.has(frame.key)).map(frame => Date.parse(frame.story.publishedAt)))
+    })).sort((a, b) => a.latestNew === b.latestNew ? 0 : b.latestNew - a.latestNew);
+    clubs = groups.map(group => group.club);
     row.hidden = !clubs.length;
-    row.innerHTML = clubs.map((club, index) => `
-      <button type="button" class="feed-story-bubble${clubSeen(club) ? ' is-seen' : ''}" data-story-club="${index}" aria-label="View ${escapeHtml(club.name)} story">
+    row.innerHTML = groups.map(({ club, latestNew }, index) => `
+      <button type="button" class="feed-story-bubble${latestNew === -Infinity ? ' is-seen' : ''}" data-story-club="${index}" aria-label="View ${escapeHtml(club.name)} story">
         <span class="feed-story-ring">${club.image ? `<img src="${escapeHtml(image(club.image, 160))}" alt="" loading="lazy">` : `<b>${escapeHtml(club.name.charAt(0) || 'M')}</b>`}</span>
         <span class="feed-story-name">${escapeHtml(club.name)}</span>
       </button>`).join('');
@@ -50,27 +59,27 @@
         <button type="button" class="feed-story-close" aria-label="Close story">&times;</button>
       </header>
       <div class="feed-story-media"></div>
-      <p class="feed-story-caption"></p>
       <button type="button" class="feed-story-nav is-prev" aria-label="Previous"></button>
       <button type="button" class="feed-story-nav is-next" aria-label="Next"></button>
+      <div class="feed-story-footer">
       <section class="feed-story-comments" hidden aria-label="Story comments"><header><strong>Comments</strong><button type="button" data-story-comments-close aria-label="Close comments">&times;</button></header><ol></ol></section>
+      <p class="feed-story-caption"></p>
       <form class="feed-story-reply" data-no-unsaved>
-        <input type="text" maxlength="500" placeholder="Send a comment…" aria-label="Comment on this story">
+        <input type="text" maxlength="500" enterkeyhint="send" placeholder="Send a comment…" aria-label="Comment on this story">
         <button type="button" class="feed-story-icon" data-story-like aria-pressed="false" aria-label="Like story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z"/></svg><span data-story-likes></span></button>
         <button type="button" class="feed-story-icon" data-story-comments aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z"/></svg><span data-story-comment-count></span></button>
         <button type="button" class="feed-story-icon" data-story-share aria-label="Share story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></svg></button>
       </form>
+      </div>
     </div>`;
   document.body.append(viewer);
   const bars = viewer.querySelector('.feed-story-bars');
   const mediaBox = viewer.querySelector('.feed-story-media');
   const pauseButton = viewer.querySelector('.feed-story-pause');
-  let clubIndex = 0, frameIndex = 0, timer = 0, startedAt = 0, elapsed = 0, paused = false, raf = 0;
+  let clubIndex = 0, frameIndex = 0, startedAt = 0, elapsed = 0, paused = false, raf = 0;
   const stageEl = viewer.querySelector('.feed-story-stage');
   const replyForm = viewer.querySelector('.feed-story-reply');
   const replyInput = replyForm.querySelector('input');
-  // The site's dark-mode input colours must not apply on top of the story.
-  for (const [name, value] of [['background', 'transparent'], ['color', '#fff'], ['border', '1px solid rgba(255,255,255,.55)'], ['box-shadow', 'none']]) replyInput.style.setProperty(name, value, 'important');
   const likeButton = replyForm.querySelector('[data-story-like]');
   const commentsPanel = viewer.querySelector('.feed-story-comments');
   const storyApi = frame => `/api/club-stories/${frame.club.id}/${frame.story.id}`;
@@ -106,18 +115,30 @@
   }
 
   // Likes, comments and share for the story on screen.
+  function renderSummary() {
+    const frame = currentFrames()[frameIndex];
+    const key = frame && storyApi(frame);
+    const data = summaries.get(key);
+    likeButton.disabled = pendingLikes.has(key);
+    likeButton.setAttribute('aria-pressed', String(data?.liked ?? false));
+    replyForm.querySelector('[data-story-likes]').textContent = data?.likes || '';
+    replyForm.querySelector('[data-story-comment-count]').textContent = data?.comments || '';
+  }
   async function paintSummary(frame) {
-    likeButton.setAttribute('aria-pressed', 'false');
-    replyForm.querySelector('[data-story-likes]').textContent = '';
-    replyForm.querySelector('[data-story-comment-count]').textContent = '';
+    renderSummary();
+    const key = storyApi(frame);
+    if (pendingLikes.has(key)) return;
+    const request = Symbol();
+    summaryRequests.set(key, request);
     try {
-      const response = await fetch(`${storyApi(frame)}/summary`, { cache: 'no-store', credentials: 'same-origin' });
-      if (!response.ok || currentFrames()[frameIndex]?.key !== frame.key) return;
+      const response = await fetch(`${key}/summary`, { cache: 'no-store', credentials: 'same-origin' });
+      if (!response.ok) return;
       const data = await response.json();
-      likeButton.setAttribute('aria-pressed', String(data.liked));
-      replyForm.querySelector('[data-story-likes]').textContent = data.likes || '';
-      replyForm.querySelector('[data-story-comment-count]').textContent = data.comments || '';
-    } catch { /* counts are optional */ }
+      if (summaryRequests.get(key) !== request) return;
+      summaries.set(key, data);
+      renderSummary();
+    } catch { /* Keep the last confirmed totals. */ }
+    finally { if (summaryRequests.get(key) === request) summaryRequests.delete(key); }
   }
   async function storyRequest(frame, path, options) {
     const response = await fetch(`${storyApi(frame)}${path}`, { credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, ...options });
@@ -129,42 +150,64 @@
   likeButton.addEventListener('click', async event => {
     event.stopPropagation();
     const frame = currentFrames()[frameIndex];
-    const liked = likeButton.getAttribute('aria-pressed') !== 'true';
-    likeButton.setAttribute('aria-pressed', String(liked));
+    if (!frame) return;
+    const key = storyApi(frame);
+    if (pendingLikes.has(key)) return;
+    pendingLikes.add(key);
+    summaryRequests.delete(key);
+    renderSummary();
+    let saved = false;
     try {
+      const before = summaries.get(key) || await storyRequest(frame, '/summary');
+      const liked = !before.liked;
       const data = await storyRequest(frame, '/like', { method: 'PUT', body: JSON.stringify({ liked }) });
-      replyForm.querySelector('[data-story-likes]').textContent = data.likes || '';
-    } catch { likeButton.setAttribute('aria-pressed', String(!liked)); }
+      summaries.set(key, { ...data, comments: summaries.get(key)?.comments ?? data.comments });
+      saved = true;
+    } catch { /* Check whether the write reached the server. */ }
+    finally {
+      pendingLikes.delete(key);
+      if (saved) renderSummary();
+      else void paintSummary(frame);
+    }
   });
   replyForm.addEventListener('submit', async event => {
     event.preventDefault();
     const body = replyInput.value.trim();
     if (!body) return;
     const frame = currentFrames()[frameIndex];
+    if (!frame) return;
     const requestId = crypto.randomUUID?.() || ('00000000-0000-4000-8000-' + String(Date.now()).padStart(12, '0').slice(-12));
     replyInput.disabled = true;
     try {
       const data = await storyRequest(frame, '/comments', { method: 'POST', body: JSON.stringify({ body, requestId }) });
+      const key = storyApi(frame);
+      summaryRequests.delete(key);
+      summaries.set(key, { ...data, ...summaries.get(key), comments: data.comments });
+      renderSummary();
+      if (currentFrames()[frameIndex]?.key !== frame.key) return;
       replyInput.value = '';
       replyInput.placeholder = 'Comment sent';
-      replyForm.querySelector('[data-story-comment-count]').textContent = data.comments || '';
       if (!commentsPanel.hidden) await openComments();
-    } catch (error) { if (error.message) replyInput.placeholder = error.message; }
+    } catch (error) { if (error.message && currentFrames()[frameIndex]?.key === frame.key) replyInput.placeholder = error.message; }
     finally { replyInput.disabled = false; }
   });
   replyInput.addEventListener('focus', () => setPaused(true));
   replyInput.addEventListener('blur', () => { if (commentsPanel.hidden && !replyInput.value) setPaused(false); });
   async function openComments() {
     const frame = currentFrames()[frameIndex];
+    if (!frame) return;
     setPaused(true);
     commentsPanel.hidden = false;
     const list = commentsPanel.querySelector('ol');
     list.innerHTML = '<li class="is-empty">Loading…</li>';
     try {
       const { comments } = await storyRequest(frame, '/comments');
+      if (currentFrames()[frameIndex]?.key !== frame.key) return;
       list.innerHTML = comments.length ? comments.map(comment => `<li><strong>${escapeHtml(comment.name)}</strong> ${escapeHtml(comment.body)}<small>${escapeHtml(ago(comment.createdAt))}</small></li>`).join('')
         : '<li class="is-empty">No comments yet. Be the first.</li>';
-    } catch (error) { list.innerHTML = `<li class="is-empty">${escapeHtml(error.message || '')}</li>`; }
+    } catch (error) {
+      if (currentFrames()[frameIndex]?.key === frame.key) list.innerHTML = `<li class="is-empty">${escapeHtml(error.message || '')}</li>`;
+    }
   }
   replyForm.querySelector('[data-story-comments]').addEventListener('click', event => { event.stopPropagation(); void openComments(); });
   commentsPanel.querySelector('[data-story-comments-close]').addEventListener('click', () => { commentsPanel.hidden = true; setPaused(false); });
@@ -181,9 +224,9 @@
   replyForm.addEventListener('pointerdown', event => event.stopPropagation());
   commentsPanel.addEventListener('pointerdown', event => event.stopPropagation());
 
-  function currentFrames() { return frames(clubs[clubIndex]); }
+  function currentFrames() { return viewing[clubIndex] || []; }
   function show() {
-    cancelAnimationFrame(raf); clearTimeout(timer);
+    cancelAnimationFrame(raf);
     const list = currentFrames();
     const frame = list[frameIndex];
     if (!frame) return close();
@@ -245,7 +288,7 @@
   }
   function next() {
     if (frameIndex < currentFrames().length - 1) { frameIndex += 1; show(); return; }
-    if (clubIndex < clubs.length - 1) { clubIndex += 1; frameIndex = 0; show(); return; }
+    if (clubIndex < viewing.length - 1) { clubIndex += 1; frameIndex = 0; show(); return; }
     close();
   }
   function previous() {
@@ -253,21 +296,20 @@
     if (clubIndex > 0) { clubIndex -= 1; frameIndex = 0; show(); return; }
     show();
   }
-  function open(index) {
+  function open(index, storyId) {
+    const watched = seen();
+    viewing = clubs.map(club => frames(club).sort((a, b) => Number(watched.has(a.key)) - Number(watched.has(b.key))));
     clubIndex = index;
-    // Start at the first story this person has not watched yet.
-    const list = currentFrames();
-    const firstNew = list.findIndex(frame => !seen().has(frame.key));
-    frameIndex = firstNew < 0 ? 0 : firstNew;
+    frameIndex = Math.max(0, currentFrames().findIndex(frame => frame.story.id === storyId));
     viewer.showModal();
     show();
   }
   function close() {
-    cancelAnimationFrame(raf); clearTimeout(timer);
+    cancelAnimationFrame(raf);
     mediaBox.querySelector('video')?.pause();
     if (viewer.open) viewer.close();
   }
-  viewer.addEventListener('close', () => { cancelAnimationFrame(raf); mediaBox.replaceChildren(); paintRow(); });
+  viewer.addEventListener('close', () => { cancelAnimationFrame(raf); viewing = []; mediaBox.replaceChildren(); paintRow(); });
   viewer.querySelector('.feed-story-close').addEventListener('click', close);
   viewer.querySelector('.is-next').addEventListener('click', next);
   viewer.querySelector('.is-prev').addEventListener('click', previous);
@@ -287,9 +329,10 @@
   });
   stage.addEventListener('click', event => { if (held) { event.stopPropagation(); event.preventDefault(); held = false; } }, true);
   viewer.addEventListener('keydown', event => {
+    if (event.target.closest('input')) return;
     if (event.key === 'ArrowRight') next();
     else if (event.key === 'ArrowLeft') previous();
-    else if (event.key === ' ') { event.preventDefault(); setPaused(!paused); }
+    else if (event.key === ' ' && !event.target.closest('button, a')) { event.preventDefault(); setPaused(!paused); }
   });
   row.addEventListener('click', event => {
     const bubble = event.target.closest('[data-story-club]');
@@ -297,27 +340,26 @@
   });
 
   let linkedStory = new URLSearchParams(location.search).get('story');
+  let loading = false;
   async function load() {
+    if (loading) return;
+    loading = true;
     try {
       const response = await fetch('/api/club-stories', { cache: 'no-store' });
       if (!response.ok) return;
       clubs = (await response.json()).clubs || [];
-      // Clubs with something new come first (MIU stays first).
-      clubs.sort((a, b) => Number(b.id === 0) - Number(a.id === 0) || Number(clubSeen(a)) - Number(clubSeen(b)));
       paintRow();
       if (linkedStory && !viewer.open) {
         const [clubId, storyId] = linkedStory.split('-').map(Number);
         linkedStory = null;
-        const index = clubs.findIndex(club => club.id === clubId);
-        if (index >= 0) {
-          open(index);
-          const at = currentFrames().findIndex(frame => frame.story.id === storyId);
-          if (at > 0) { frameIndex = at; show(); }
-        }
+        const index = clubs.findIndex(club => club.id === clubId && club.stories.some(story => story.id === storyId));
+        if (index >= 0) open(index, storyId);
       }
     } catch { /* The Feed works without stories. */ }
+    finally { loading = false; }
   }
   void load();
   window.siteStartup?.watch?.(load);
+  setInterval(() => { if (!document.hidden) void load(); }, 30000);
   window.MiuFeedStories = Object.freeze({ reload: load });
 })();

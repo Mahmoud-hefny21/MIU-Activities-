@@ -28,12 +28,17 @@ window.mountStudentEventRegistration = async (form, feedback, endpoint) => {
     const response = await fetch(endpoint, { credentials: 'same-origin', cache: 'no-store', signal });
     const data = await response.json();
     if (response.status === 401) {
-      feedback.replaceChildren(document.createTextNode('Sign in with your university student account to register. '));
-      const link = document.createElement('a'); link.href = signInUrl(); link.textContent = 'Sign in'; feedback.append(link);
+      const requiresStudentIdentity = data.code === 'STUDENT_SESSION_REQUIRED';
+      const message = requiresStudentIdentity
+        ? 'You’re signed in to a staff account. Verify your MIU email with Google to register.'
+        : 'Sign in with your university student account to register.';
+      feedback.replaceChildren(document.createTextNode(message + ' '));
+      const link = document.createElement('a'); link.href = signInUrl(); link.textContent = requiresStudentIdentity ? 'Continue with Google' : 'Sign in'; feedback.append(link);
       // Registering needs a signed-in student: the button stays usable and goes to sign-in, then back here.
-      needsSignIn = true; submit.disabled = false; submit.textContent = 'Sign in to register'; return;
+      needsSignIn = true; submit.disabled = false; submit.textContent = requiresStudentIdentity ? 'Verify MIU account' : 'Sign in to register'; return;
     }
     if (!response.ok) throw new Error(data.message || 'Could not check registration.');
+    needsSignIn = false;
     feedback.textContent = data.message; submit.textContent = data.registered ? 'Already registered' : data.full ? 'Full Capacity' : 'Register for event';
     submit.disabled = data.registered || !data.eligible; cancel.hidden = !data.cancellationAllowed;
     qr.hidden = !data.registered; if (clubRef && data.eventRequestId) { const url=new URL(qr.href,location.origin);url.searchParams.set('eventRequestId',data.eventRequestId);qr.href=url.href; }
@@ -54,7 +59,7 @@ window.mountStudentEventRegistration = async (form, feedback, endpoint) => {
       const message = error.name === 'TimeoutError' ? 'The server is taking too long to answer.' : error.message || 'Could not confirm registration.';
       // Show what the server actually stored (registered or not) instead of a stale or disabled button.
       try { await status(); } catch { submit.disabled = false; }
-      feedback.textContent = submit.textContent === 'Already registered' && method === 'POST' ? 'You are registered for this event.' : message;
+      if (!needsSignIn) feedback.textContent = submit.textContent === 'Already registered' && method === 'POST' ? 'You are registered for this event.' : message;
     }
     finally { busy = false; cancel.disabled = false; }
   }

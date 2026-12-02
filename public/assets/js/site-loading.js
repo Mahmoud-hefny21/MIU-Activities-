@@ -1,6 +1,9 @@
 (() => {
   const prompts = [];
   const promptKeys = new Set();
+  const promptSessionKey = 'miu:startup-prompt-shown';
+  let startupPromptShown = false;
+  try { startupPromptShown = sessionStorage.getItem(promptSessionKey) === '1'; } catch {}
   let promptTimer;
   const schedulePrompt = () => {
     clearTimeout(promptTimer);
@@ -11,7 +14,7 @@
       || document.documentElement.classList.contains('site-startup-pending')
       || document.querySelector('dialog[open], .modal:not(.hidden), .calendar-modal:not(.hidden), .modal.show, .modal.is-open')) return;
     const next = prompts.shift();
-    if (next.eligible && !next.eligible()) {
+    if ((!next.requested && startupPromptShown) || (next.eligible && !next.eligible())) {
       promptKeys.delete(next.key);
       schedulePrompt();
       return;
@@ -21,12 +24,17 @@
       schedulePrompt();
     }, { once: true });
     next.dialog.showModal();
+    window.dispatchEvent(new CustomEvent('miu:startup-prompt-open', { detail: { key: next.key, dialog: next.dialog } }));
+    startupPromptShown = true;
+    try { sessionStorage.setItem(promptSessionKey, '1'); } catch {}
     next.onOpen?.();
   };
-  window.queueSitePrompt = (key, dialog, { eligible, onOpen } = {}) => {
-    if (promptKeys.has(key) || dialog.open) return;
+  window.queueSitePrompt = (key, dialog, { eligible, onOpen, requested = false } = {}) => {
+    if ((!requested && startupPromptShown) || promptKeys.has(key) || dialog.open) return;
     promptKeys.add(key);
-    prompts.push({ key, dialog, eligible, onOpen });
+    const prompt = { key, dialog, eligible, onOpen, requested };
+    if (requested || key === 'account-photo') prompts.unshift(prompt);
+    else prompts.push(prompt);
     schedulePrompt();
   };
   new MutationObserver(schedulePrompt).observe(document.documentElement, {

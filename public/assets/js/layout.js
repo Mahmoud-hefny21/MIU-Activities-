@@ -225,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
           initHeader();
           if (!document.querySelector('script[data-miu-push-client]')) {
             const pushClient = document.createElement('script');
-            pushClient.src = '/assets/js/onesignal-notifications.js?v=20261201menu1';
+            pushClient.src = '/assets/js/onesignal-notifications.js?v=20261202setup';
             pushClient.async = true;
             pushClient.dataset.miuPushClient = 'true';
             document.head.appendChild(pushClient);
@@ -324,35 +324,34 @@ document.addEventListener('DOMContentLoaded', () => {
       photoPrompt = document.createElement('dialog');
       photoPrompt.className = 'account-photo-prompt';
       photoPrompt.setAttribute('aria-labelledby', 'accountPhotoPromptTitle');
-      photoPrompt.innerHTML = `<h2 id="accountPhotoPromptTitle">Add your profile photo</h2>
-        <p>Your photo will appear on your account and fill personal photo fields in applications.</p>
-        <p>You can add or change it anytime: open the account menu and choose <strong>Add / change photo</strong>.</p>
+      photoPrompt.innerHTML = `<h2 id="accountPhotoPromptTitle">Quick setup</h2>
+        <p>Add a photo for your profile and applications.</p>
         <p data-photo-prompt-status role="status" aria-live="polite"></p>
         <div class="account-photo-prompt-actions"><button type="button" data-photo-add>Add photo</button><button type="button" data-photo-later>Maybe later</button></div>`;
       document.body.append(photoPrompt);
-      photoPrompt.addEventListener('cancel', event => event.preventDefault());
+      const later = photoPrompt.querySelector('[data-photo-later]');
+      photoPrompt.addEventListener('cancel', event => { event.preventDefault(); later.click(); });
       photoPrompt.querySelector('[data-photo-add]').addEventListener('click', () => accountPhotoInput?.click());
-      photoPrompt.querySelector('[data-photo-later]').addEventListener('click', async (event) => {
-        if (event.target.dataset.saved === 'true') { photoPrompt.close(); return; }
-        event.target.disabled = true;
+      later.addEventListener('click', async () => {
+        later.disabled = true;
+        const add = photoPrompt.querySelector('[data-photo-add]');
+        add.disabled = true;
         const status = photoPrompt.querySelector('[data-photo-prompt-status]');
         try {
           const response = await fetch('/api/site/account-photo', {
             method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ promptDismissed: true })
           });
           if (!response.ok) throw new Error('Could not save your choice. Please try again.');
-          status.textContent = 'You can add it later: account menu → Add / change photo.';
-          photoPrompt.querySelector('[data-photo-add]').hidden = true;
-          event.target.textContent = 'Got it';
-          event.target.disabled = false;
-          event.target.dataset.saved = 'true';
+          photoPrompt.close();
         } catch (error) {
           status.textContent = error.message;
-          event.target.disabled = false;
+          later.disabled = false;
+          add.disabled = false;
         }
       });
       const promptEmail = currentHeaderSession?.email;
       window.queueSitePrompt('account-photo', photoPrompt, {
+        requested: requestedPhoto,
         eligible: () => currentHeaderSession?.authenticated && currentHeaderSession?.email === promptEmail
       });
     };
@@ -810,7 +809,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let loader = null;
   const loadCalendar = () => loader || (loader = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = '/assets/js/calendar-popup.js?v=20261201eventbrand1';
+    script.src = '/assets/js/calendar-popup.js?v=20261202registration';
     script.onload = resolve;
     script.onerror = () => { loader = null; reject(new Error('Calendar could not load.')); };
     document.body.append(script);

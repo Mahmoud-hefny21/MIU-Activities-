@@ -96,7 +96,7 @@
     if (typeof window.openEventModal !== 'function') {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = '/assets/js/event-popup-loader.js?v=20261201eventbrand1';
+        script.src = '/assets/js/event-popup-loader.js?v=20261202registration';
         script.onload = resolve;
         script.onerror = reject;
         document.body.append(script);

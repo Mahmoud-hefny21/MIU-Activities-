@@ -126,8 +126,8 @@
   min-height: 0;
   height: auto;
   overflow: visible;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-color);
+  background: transparent;
+  box-shadow: none;
 }
 #homeView #eventsSlideshowTrack .miu-home-event-empty {
   display: grid;
@@ -154,7 +154,6 @@
   font-weight: 750;
 }
 .miu-home-event-empty a:hover { text-decoration: underline; }
-:root[data-theme="dark"] .miu-home-event-empty a { color: #ffc2c7; }
 
 @media (min-width: 741px) {
   #homeView .miu-home-stat { min-height: 58px; }
@@ -793,4 +792,3 @@
 :root[data-theme="dark"] body .miu-home-empty-icon { background: rgb(168 32 47 / .2); color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body .miu-home-event-empty a { border-color: transparent; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff !important; }
 :root[data-theme="dark"] body .miu-home-event-empty p { color: var(--text-main) !important; }
-:root[data-theme="dark"] body #homeView #eventsSlideshowTrack:has(.miu-home-event-empty) { border-color: rgb(255 143 160 / .18); background: linear-gradient(110deg, rgb(52 24 36 / .9), rgb(114 34 55 / .55)); }

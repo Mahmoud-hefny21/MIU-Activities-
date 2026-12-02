@@ -70,7 +70,7 @@ test('validated Google admin session works; absent, revoked and password-only ro
   assert.equal(await sessionFixture(identity).get({ headers: { cookie: 'miu_club=revoked-session' } }), null);
   assert.equal(await sessionFixture({ email: identity.email }).get({ headers: { cookie: 'miu_club=valid-staff' } }), null);
   assert.equal(await sessionFixture(identity).get({ headers: {} }), null);
-  assert.equal(await sessionFixture(identity).get({ headers: { cookie: 'miu_student=invalid; miu_club=valid-staff' } }), null);
+  assert.equal(await sessionFixture(identity).get({ headers: { cookie: 'miu_student=invalid; miu_club=revoked-session' } }), null);
 });
 test('logout clears every role cookie so Google role access cannot silently restore a signed-out account', () => {
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
@@ -104,6 +104,9 @@ test('event registration status accepts the existing Google multi-role cookie wi
   const response = await fetch(url, { headers: { cookie: 'miu_club=valid-staff' } });
   assert.equal(response.status, 200);
   assert.equal((await response.json()).eligible, true);
+  const staleStudentCookie = await fetch(url, { headers: { cookie: 'miu_student=invalid; miu_club=valid-staff' } });
+  assert.equal(staleStudentCookie.status, 200);
+  assert.equal((await staleStudentCookie.json()).eligible, true);
   assert.equal((await fetch(url)).status, 401);
   // A staff session without a Google-verified student identity is told exactly what is missing.
   const staffOnly = await fetch(url, { headers: { cookie: 'miu_club=password-staff' } });

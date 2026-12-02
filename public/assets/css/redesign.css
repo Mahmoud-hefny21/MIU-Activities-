@@ -1181,20 +1181,6 @@ body.admin-v2 .v2-nav button {
   box-shadow: var(--miu-card-shadow)
 }
 
-#homeView .miu-upcoming-section .events-slideshow-track:has(.events-empty) {
-  display: grid;
-  place-items: center;
-  height: auto;
-  min-height: 88px;
-  background: var(--bg-panel)
-}
-
-#homeView .miu-upcoming-section .events-empty {
-  margin: 0;
-  padding: 12px;
-  color: var(--text-muted)
-}
-
 #homeView .miu-upcoming-section .event-slide {
   position: relative;
   isolation: isolate;
@@ -2571,7 +2557,6 @@ html.clubs-page #browseClubs>.miu-section-heading {
 
 @media (min-width:741px) {
   #homeView>.miu-home-hero::before {
-    background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important;
     background-size: cover !important;
     background-position: 75% 60% !important
   }
@@ -9944,14 +9929,17 @@ html:has(.bottom-bar-menu.is-open) {
   :root body main.app-container:has(> #headDashboardView.active #presidentDashboardLayout.is-president) > button.secondary-btn { display: none !important; }
 }
 
-/* Phone home hero: shift the photo slightly so the building on the left shows (height unchanged) */
-@media (max-width: 740px) {
-  #homeView > .miu-home-hero::before { background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important; background-size: cover !important; background-position: 34% 40% !important; }
+/* Keep the same photo and crop while using higher-quality delivery for the home hero. */
+#homeView > .miu-home-hero::before {
+  background-image: url("https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") !important;
 }
 
-/* Desktop home hero: a larger, sharpened copy of the campus photo so it stays crisp on wide screens */
-@media (min-width: 741px) {
-  #homeView > .miu-home-hero::before { background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:80/q_auto:good/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important; }
+@media (max-width: 740px) {
+  #homeView > .miu-home-hero::before {
+    background-image: url("https://res.cloudinary.com/dksecydgj/image/upload/c_limit,w_1440/e_sharpen:60/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") !important;
+    background-size: cover !important;
+    background-position: 34% 40% !important;
+  }
 }
 
 /* Desktop dashboard layouts use their actual content height. */

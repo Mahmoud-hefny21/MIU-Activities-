@@ -95,7 +95,7 @@
   .approval-checkpoint-request, .approval-checkpoint-more-row, .calendar-panel,
   .calendar-detail, .calendar-day, .event-tile, .post-tile, .post-detail,
   .event-timeline-content, .feed-timeline-content, .event-page-content,
-  .event-modal-panel, .calendar-day-events-panel, .events-slideshow, .detail-logo-frame, .detail-requirements, .details-section,
+  .event-modal-panel, .calendar-day-events-panel, .detail-logo-frame, .detail-requirements, .details-section,
   .committee-request-card, .attendance-record-card,
   .member-dialog-inner, .club-review-notice-dialog, .admin-section,
   .empty-state, .my-form-card, .admin-member-directory-card
@@ -172,14 +172,7 @@
 :root[data-theme="dark"] body .today-event-title { color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.footer, .site-footer, #site-footer) { color: var(--text-muted); }
 
-/* The home page's later light-mode gradient otherwise paints over this panel's dark fill. */
-:root[data-theme="dark"] #homeView > .events-slideshow {
-  background: linear-gradient(115deg, #111b2b 0%, #111b2b 72%, #172438 100%) !important;
-  border-color: rgba(240, 120, 128, .3) !important;
-}
-/* Keep the red accent edge on the home hero and carousel in dark mode. */
-:root[data-theme="dark"] body #homeView > .welcome-box.hero-panel,
-:root[data-theme="dark"] body #homeView > .events-slideshow { border-left-color: var(--primary-500) !important; }
+:root[data-theme="dark"] body #homeView > .welcome-box.hero-panel { border-left-color: var(--primary-500) !important; }
 :root[data-theme="dark"] #homeView .event-slide-copy .event-slide-cta { border-color: rgba(255, 146, 153, .35); }
 :root[data-theme="dark"] #homeView .event-slide:hover .event-slide-cta,
 :root[data-theme="dark"] #homeView .events-slideshow .slide-arrow:hover { background: var(--primary-500) !important; border-color: var(--primary-500) !important; color: #fff !important; }
