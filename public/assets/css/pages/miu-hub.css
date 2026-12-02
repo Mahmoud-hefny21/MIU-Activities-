@@ -235,3 +235,30 @@ html body .miu-hub-cover.has-logo-fill.is-uneven > img.university-brand-image {
   html body .miu-hub-page .miu-hub-cover > img.university-brand-image { padding: 8px 8px 28px; }
   html body .miu-hub-page .miu-hub-cover.has-logo-fill > img.university-brand-image { top: calc(50% - 10px); height: calc(100% - 46px) !important; max-width: calc(100% - 14px); }
 }
+
+/* One fixed card size on MIU Hub, Events, Booths and Sponsors: the text never changes the card's
+   height. Title 1 line, 2 detail rows, 2 lines of description (space kept even when there is none);
+   longer text gets "Read more" (shared.js), which opens the card's popup. */
+.miu-hub-page .miu-hub-card h3.miu-hub-title { display: block; -webkit-line-clamp: unset; min-height: 0; height: 1.25em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.miu-hub-page .miu-hub-meta-list { height: 54px; min-height: 0; overflow: hidden; align-content: center; }
+.miu-hub-page .miu-hub-meta-list > :nth-child(n+3) { display: none; }
+.miu-hub-page .miu-hub-card .miu-hub-description { position: relative; flex: none; height: 2.9em; min-height: 0; line-height: 1.45; }
+.miu-hub-page .miu-hub-meta-list:not(:has(~ .miu-hub-description)) { margin-bottom: calc(2.9 * .8rem + 7px); }
+.miu-read-more {
+  position: absolute; right: 0; bottom: 0; padding: 0 0 0 28px; border: 0;
+  background: linear-gradient(90deg, transparent, var(--bg-panel) 26px);
+  color: var(--miu-burgundy, #8e1b2c); font: inherit; font-weight: 750; line-height: 1.45; cursor: pointer;
+}
+.miu-read-more::before { content: "Read more"; }
+:root[data-theme="dark"] .miu-read-more { color: var(--miu-dark-accent); }
+@media (max-width: 679px) {
+  .miu-hub-page .miu-hub-meta-list:not(:has(~ .miu-hub-description)) { margin-bottom: calc(2.9 * .78rem + 5px); }
+}
+/* Popup for long text on cards without their own popup (MIU Hub announcements). */
+.miu-read-more-dialog { width: min(560px, calc(100vw - 32px)); max-height: min(80vh, 640px); padding: 0; border: 0; border-radius: 18px; background: var(--bg-panel); color: var(--text-main); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .5); }
+.miu-read-more-dialog::backdrop { background: rgb(10 14 24 / .55); }
+.miu-read-more-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; background: linear-gradient(110deg, #341824, #722237); color: #fff; }
+.miu-read-more-dialog h2 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+.miu-read-more-dialog header button { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .16); color: #fff; font-size: 1.2rem; cursor: pointer; }
+.miu-read-more-dialog p { margin: 0; padding: 16px 18px 20px; white-space: pre-line; line-height: 1.6; overflow-wrap: anywhere; }
+.miu-hub-page .miu-hub-publisher { min-height: 34px; } /* same footer height with or without the arrow button */

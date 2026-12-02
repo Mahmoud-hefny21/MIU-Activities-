@@ -550,3 +550,49 @@ document.addEventListener('load', (event) => {
   };
   probe.src = src;
 }, true);
+
+// Fixed-size cards (MIU Hub, Events, Booths, Sponsors): a description longer than its two lines gets
+// a "Read more" button that opens the card's popup (or a text popup for cards without one).
+(() => {
+  const mark = () => document.querySelectorAll('.miu-hub-card .miu-hub-description').forEach((text) => {
+    const more = text.querySelector('.miu-read-more');
+    const over = text.scrollHeight > text.clientHeight + 2;
+    if (over && !more) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'miu-read-more';
+      button.setAttribute('aria-label', 'Read more');
+      text.append(button);
+    } else if (!over && more) more.remove();
+  });
+  let queued = false;
+  const schedule = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; mark(); }); };
+  const start = () => {
+    new MutationObserver((records) => {
+      if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && !n.classList.contains('miu-read-more')))) schedule();
+    }).observe(document.body, { childList: true, subtree: true });
+    addEventListener('resize', schedule);
+    schedule();
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+
+  document.addEventListener('click', (event) => {
+    const more = event.target.closest?.('.miu-read-more');
+    if (!more) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const card = more.closest('.miu-hub-card');
+    const open = card?.querySelector('.miu-hub-circle-btn');
+    if (open) { open.click(); return; }
+    const dialog = document.createElement('dialog');
+    dialog.className = 'miu-read-more-dialog';
+    dialog.innerHTML = '<header><h2></h2><button type="button" aria-label="Close">×</button></header><p></p>';
+    dialog.querySelector('h2').textContent = card?.querySelector('.miu-hub-title')?.textContent || '';
+    dialog.querySelector('p').textContent = more.parentElement.textContent;
+    dialog.querySelector('button').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  }, true);
+})();
