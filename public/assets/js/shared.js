@@ -478,3 +478,30 @@ document.addEventListener('click', event => {
   };
   window.MiuSaveFeedback = Object.freeze({ toast, markClean });
 })();
+
+// Logo covers (MIU Hub, Events, Booths, Sponsors cards) sit on white. When a logo has its own
+// background colour (e.g. a black square), fill the rest of the cover with that colour so the
+// cover looks complete. White logos such as MIU's keep the white background.
+document.addEventListener('load', (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || !img.matches('.miu-hub-cover > img.university-brand-image')) return;
+  const probe = new Image();
+  probe.crossOrigin = 'anonymous';
+  probe.onload = () => {
+    try {
+      const size = 24;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(probe, 0, 0, size, size);
+      const corners = [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]]
+        .map(([x, y]) => ctx.getImageData(x, y, 1, 1).data);
+      if (corners.some(c => c[3] < 200)) return; // transparent logo: keep white
+      const avg = [0, 1, 2].map(i => Math.round(corners.reduce((sum, c) => sum + c[i], 0) / 4));
+      const even = corners.every(c => [0, 1, 2].every(i => Math.abs(c[i] - avg[i]) < 24));
+      if (!even || avg.every(v => v > 235)) return; // mixed edges or already white
+      img.style.setProperty('background', `rgb(${avg.join(',')})`, 'important');
+    } catch { /* image not readable: keep white */ }
+  };
+  probe.src = img.currentSrc || img.src;
+}, true);
