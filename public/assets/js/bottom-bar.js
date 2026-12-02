@@ -247,6 +247,9 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       return el;
     };
     const askAi = document.querySelector('#navLinks a[href="/pages/ask-ai.html"]');
+    // Pages already in the bottom bar are left out of the menu, so nothing shows twice.
+    const where = (a) => { const url = new URL(a.getAttribute('href'), location.origin); return url.pathname.replace(/\/index\.html$/, '/') + url.hash; };
+    const inBar = new Set([...bar.querySelectorAll('a[href]')].map(where));
     return [
       entry('Home', 'home', '/'),
       entry('MIU Hub', 'hub', '/pages/miu-hub.html'),
@@ -258,7 +261,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       entry('Sponsors', 'sponsors', '/pages/sponsors.html'),
       entry('Booths', 'booths', '/pages/booths.html'),
       ...(askAi && !askAi.hidden ? [entry('Ask AI', 'ai', '/pages/ask-ai.html')] : [])
-    ];
+    ].filter(el => !(el.matches('a') && inBar.has(where(el))));
   }
   function siteItems(onStudentProfile) {
     const path = location.pathname;

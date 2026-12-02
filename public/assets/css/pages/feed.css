@@ -237,3 +237,35 @@
   .feed-social-body .feed-social-text { font-size: .82rem; }
   .feed-social-actions button { min-height: 36px; }
 }
+
+/* Comments, Instagram style: plain rows, name + text inline, small action row, heart on the right,
+   replies indented under their comment, emoji row and a rounded "Add a comment…" box. */
+.feed-comment-list { gap: 14px; }
+.feed-comment { align-items: flex-start; gap: 10px; padding: 0; border-radius: 0; background: transparent; }
+.feed-comment-avatar { width: 34px; height: 34px; }
+.feed-comment.is-reply .feed-comment-avatar { width: 26px; height: 26px; font-size: .62rem; }
+.feed-comment-text { margin: 0; line-height: 1.4; white-space: pre-wrap; }
+.feed-comment-text strong { margin-right: 2px; font-weight: 750; }
+.feed-comment-you { margin-right: 4px; vertical-align: 1px; }
+.feed-comment-actions { align-items: center; gap: 2px 14px; margin-top: 3px; color: var(--text-light); font-size: .74rem; }
+.feed-comment-actions time, .feed-comment-edited, .feed-comment-likes { color: var(--text-light); font-size: .74rem; font-weight: 600; }
+.feed-comment .feed-comment-actions button { min-height: 28px; color: var(--text-light); font-size: .74rem; font-weight: 700; }
+.feed-comment .feed-comment-actions button.is-danger { color: var(--danger); }
+.feed-comment .feed-comment-heart { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-top: -2px; color: var(--text-light); }
+.feed-comment-heart svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .15s ease; }
+.feed-comment .feed-comment-heart[aria-pressed="true"] { color: #ed4956; }
+.feed-comment-heart[aria-pressed="true"] svg { fill: currentColor; transform: scale(1.1); }
+.feed-comment-replies { display: grid; gap: 12px; margin: 10px 0 0 44px; }
+.feed-comment-replies[hidden] { display: none; }
+.feed-replies-toggle { display: flex; align-items: center; gap: 10px; min-height: 30px; margin: 6px 0 0 44px; padding: 0; border: 0; background: none; color: var(--text-light); font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer; }
+.feed-replies-toggle span { width: 24px; border-top: 1px solid currentColor; }
+.feed-reply-bar:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 6px 10px; border-radius: 10px; background: var(--bg-soft); color: var(--text-muted); font-size: .78rem; }
+.feed-reply-bar button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; }
+.feed-emoji-row:not([hidden]) { display: flex; justify-content: space-between; gap: 2px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.feed-emoji-row button { flex: 1; min-height: 36px; border: 0; border-radius: 10px; background: transparent; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.feed-emoji-row button:hover { background: var(--bg-soft); }
+.feed-comment-form:not([hidden]) { align-items: center; gap: 0; margin-top: 8px; padding: 4px 6px 4px 14px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-panel); }
+.feed-comment-form textarea { min-height: 38px; max-height: 120px; padding: 9px 0; border: 0; border-radius: 0; background: transparent; color: var(--text-main); resize: none; outline: none; }
+.feed-comment-form:focus-within { border-color: var(--miu-burgundy, #8e1b2c); }
+.feed-comment-form .primary-btn { min-height: 34px; padding: 4px 12px; border: 0; background: none; box-shadow: none; color: var(--miu-burgundy, #8e1b2c); font-weight: 800; }
+:root[data-theme="dark"] .feed-comment-form .primary-btn { background: none !important; color: var(--miu-dark-accent) !important; }

@@ -119,23 +119,37 @@
     if (seconds < 7 * 86400) return `${Math.floor(seconds / 86400)} d ago`;
     return time.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: time.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
   }
-  function renderComment(comment) {
+  const heartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z"/></svg>';
+  // Instagram-style comment: avatar, name + text, a small row (time · likes · Reply · Edit · Delete)
+  // and a heart on the right. Replies sit indented under their top comment.
+  function renderComment(comment, parentId) {
     const name = comment.displayName || 'MIU student';
     const avatar = comment.photo && /^https:\/\//.test(comment.photo)
       ? `<img class="feed-comment-avatar" src="${escapeHtml(comment.photo)}" alt="" loading="lazy">`
       : `<span class="feed-comment-avatar" aria-hidden="true">${escapeHtml(initials(name))}</span>`;
     const stamp = comment.createdAt ? `<time datetime="${escapeHtml(new Date(comment.createdAt).toISOString())}" title="${escapeHtml(new Date(comment.createdAt).toLocaleString())}">${escapeHtml(when(comment.createdAt))}</time>` : '';
-    const actions = [comment.canEdit ? `<button type="button" data-edit-comment="${escapeHtml(comment.id)}">Edit</button>` : '',
+    const likes = Number(comment.likes) || 0;
+    const actions = [stamp,
+      comment.editedAt ? '<span class="feed-comment-edited">edited</span>' : '',
+      `<span class="feed-comment-likes" data-comment-likes${likes ? '' : ' hidden'}>${likes} ${likes === 1 ? 'like' : 'likes'}</span>`,
+      `<button type="button" data-reply-comment="${escapeHtml(parentId || comment.id)}" data-reply-name="${escapeHtml(name.split(/\s+/)[0])}">Reply</button>`,
+      comment.canEdit ? `<button type="button" data-edit-comment="${escapeHtml(comment.id)}">Edit</button>` : '',
       comment.canDelete ? `<button type="button" class="is-danger" data-delete-comment="${escapeHtml(comment.id)}">${comment.own ? 'Delete' : 'Remove'}</button>` : ''].join('');
     return `
-        <article class="feed-comment" data-comment-id="${escapeHtml(comment.id)}">
+        <article class="feed-comment${parentId ? ' is-reply' : ''}" data-comment-id="${escapeHtml(comment.id)}">
           ${avatar}
           <div class="feed-comment-main">
-            <header><strong>${escapeHtml(name)}</strong>${comment.own ? '<span class="feed-comment-you">You</span>' : ''}${stamp}${comment.editedAt ? '<span class="feed-comment-edited">· edited</span>' : ''}</header>
-            <p class="feed-comment-body">${escapeHtml(comment.body)}</p>
-            ${actions ? `<div class="feed-comment-actions">${actions}</div>` : ''}
+            <p class="feed-comment-text"><strong>${escapeHtml(name)}</strong>${comment.own ? '<span class="feed-comment-you">You</span>' : ''} <span class="feed-comment-body">${escapeHtml(comment.body)}</span></p>
+            <div class="feed-comment-actions">${actions}</div>
           </div>
+          <button type="button" class="feed-comment-heart" data-heart-comment="${escapeHtml(comment.id)}" aria-pressed="${comment.liked ? 'true' : 'false'}" aria-label="Like comment">${heartIcon}</button>
         </article>`;
+  }
+  function renderThread(comment, open) {
+    const replies = comment.replies || [];
+    const toggle = replies.length ? `<button type="button" class="feed-replies-toggle" data-toggle-replies aria-expanded="${open}"><span aria-hidden="true"></span>${open ? 'Hide replies' : `View replies (${replies.length})`}</button>` : '';
+    return `<div class="feed-comment-thread" data-thread-id="${escapeHtml(comment.id)}">${renderComment(comment)}
+      ${toggle}<div class="feed-comment-replies"${open ? '' : ' hidden'}>${replies.map(reply => renderComment(reply, comment.id)).join('')}</div></div>`;
   }
 
   async function loadComments(state, page = 1) {
@@ -143,7 +157,8 @@
     try {
       const data = await request(`${endpoint}/${state.key}/comments?page=${page}`);
       if (thread !== state) return;
-      const html = data.comments.map(renderComment).join('');
+      state.open ||= new Set();
+      const html = data.comments.map(comment => renderThread(comment, state.open.has(comment.id))).join('');
       if (page === 1) comments.innerHTML = html;
       else comments.insertAdjacentHTML('beforeend', html);
       state.page = page;
@@ -164,11 +179,51 @@
     form.reset();
     form.hidden = true;
     commentDraft = null;
+    setReplyTarget(null);
     more.hidden = true;
     notice(commentStatus, 'Loading comments…');
     discussion.showModal();
     void loadComments(state);
   }
+
+  // Replying: a small "Replying to Name ×" bar above the box; the reply joins that comment's thread.
+  let replyTarget = null;
+  const replyBar = document.createElement('div');
+  replyBar.className = 'feed-reply-bar';
+  replyBar.hidden = true;
+  replyBar.innerHTML = '<span></span><button type="button" aria-label="Cancel reply">&times;</button>';
+  form.before(replyBar);
+  function setReplyTarget(target) {
+    replyTarget = target;
+    replyBar.hidden = !target;
+    replyBar.querySelector('span').textContent = target ? `Replying to ${target.name}` : '';
+    commentInput.placeholder = target ? `Reply to ${target.name}…` : 'Add a comment…';
+  }
+  replyBar.querySelector('button').addEventListener('click', () => {
+    if (replyTarget && commentInput.value.trim() === `@${replyTarget.name}`) commentInput.value = '';
+    setReplyTarget(null);
+    commentInput.focus();
+  });
+  // Quick emoji row, like Instagram, inserted where the cursor is.
+  const emojiRow = document.createElement('div');
+  emojiRow.className = 'feed-emoji-row';
+  emojiRow.setAttribute('aria-label', 'Add an emoji');
+  emojiRow.innerHTML = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'].map(emoji => `<button type="button" aria-label="Add ${emoji}">${emoji}</button>`).join('');
+  form.before(emojiRow);
+  emojiRow.addEventListener('click', event => {
+    const emoji = event.target.closest('button')?.textContent;
+    if (!emoji) return;
+    const start = commentInput.selectionStart ?? commentInput.value.length, finish = commentInput.selectionEnd ?? start;
+    commentInput.setRangeText(emoji, start, finish, 'end');
+    commentInput.focus();
+  });
+  const syncFormParts = () => { emojiRow.hidden = form.hidden; if (form.hidden) replyBar.hidden = true; };
+  new MutationObserver(syncFormParts).observe(form, { attributes: true, attributeFilter: ['hidden'] });
+  syncFormParts();
+  // Enter posts (Shift+Enter for a new line), like Instagram.
+  commentInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
+  });
 
   // Signed-out visitors go straight to the login page (and come back here after).
   const goToLogin = () => {
@@ -203,9 +258,10 @@
     const body = commentInput.value.trim();
     if (!state || !body) return;
     const submit = form.querySelector('button[type="submit"]');
-    if (!commentDraft || commentDraft.body !== body) {
+    const parentId = replyTarget?.id;
+    if (!commentDraft || commentDraft.body !== body || commentDraft.parentId !== parentId) {
       const requestId = crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(18)), byte => byte.toString(16).padStart(2, '0')).join('');
-      commentDraft = { body, requestId };
+      commentDraft = { body, requestId, ...(parentId ? { parentId } : {}) };
     }
     submit.disabled = true;
     notice(commentStatus, '');
@@ -217,6 +273,8 @@
       if (thread !== state) return;
       commentInput.value = '';
       commentDraft = null;
+      if (parentId) (state.open ||= new Set()).add(parentId);
+      setReplyTarget(null);
       await loadComments(state);
     } catch (error) { if (thread === state) notice(commentStatus, error.message, error.status === 401); }
     finally { submit.disabled = false; }
@@ -225,10 +283,46 @@
   comments.addEventListener('click', async event => {
     const state = thread;
     if (!state) return;
+    const toggle = event.target.closest('[data-toggle-replies]');
+    if (toggle) {
+      const threadEl = toggle.closest('.feed-comment-thread');
+      const box = threadEl.querySelector('.feed-comment-replies');
+      const opening = box.hidden;
+      box.hidden = !opening;
+      toggle.setAttribute('aria-expanded', String(opening));
+      toggle.lastChild.textContent = opening ? 'Hide replies' : `View replies (${box.children.length})`;
+      (state.open ||= new Set())[opening ? 'add' : 'delete'](threadEl.dataset.threadId);
+      return;
+    }
     const article = event.target.closest('.feed-comment');
     const id = article?.dataset.commentId;
     const target = event.target.closest('button');
     if (!article || !id || !target) return;
+    if (target.dataset.replyComment !== undefined) {
+      if (!await signedIn()) { goToLogin(); return; }
+      const name = target.dataset.replyName || 'MIU student';
+      setReplyTarget({ id: target.dataset.replyComment, name });
+      if (!commentInput.value.trim()) commentInput.value = `@${name} `;
+      commentInput.focus();
+      commentInput.setSelectionRange(commentInput.value.length, commentInput.value.length);
+      return;
+    }
+    if (target.dataset.heartComment !== undefined) {
+      if (!await signedIn()) { goToLogin(); return; }
+      const liked = target.getAttribute('aria-pressed') !== 'true';
+      const count = article.querySelector('[data-comment-likes]');
+      target.disabled = true;
+      try {
+        const result = await request(`${endpoint}/${state.key}/comments/${id}/like`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liked })
+        });
+        target.setAttribute('aria-pressed', String(result.liked));
+        count.textContent = `${result.likes} ${result.likes === 1 ? 'like' : 'likes'}`;
+        count.hidden = !result.likes;
+      } catch (error) { if (thread === state) notice(commentStatus, error.message, error.status === 401); }
+      finally { target.disabled = false; }
+      return;
+    }
     const main = article.querySelector('.feed-comment-main');
     const body = article.querySelector('.feed-comment-body');
 
@@ -241,7 +335,7 @@
         + '<textarea id="feedEdit-' + escapeHtml(id) + '" rows="2" maxlength="1000" required></textarea>'
         + '<div class="feed-comment-actions"><button type="submit" class="is-primary">Save</button><button type="button" data-cancel-edit>Cancel</button></div>';
       editor.querySelector('textarea').value = body.textContent;
-      body.hidden = true;
+      body.parentElement.hidden = true;
       article.querySelector('.feed-comment-actions').hidden = true;
       main.append(editor);
       editor.querySelector('textarea').focus();
@@ -257,9 +351,9 @@
           });
           if (thread !== state) return;
           body.textContent = result.comment?.body || text;
-          if (!article.querySelector('.feed-comment-edited')) article.querySelector('header').insertAdjacentHTML('beforeend', '<span class="feed-comment-edited">· edited</span>');
+          if (!article.querySelector('.feed-comment-edited')) article.querySelector('.feed-comment-actions time')?.insertAdjacentHTML('afterend', '<span class="feed-comment-edited">edited</span>');
           editor.remove();
-          body.hidden = false;
+          body.parentElement.hidden = false;
           article.querySelector('.feed-comment-actions').hidden = false;
           notice(commentStatus, '');
         } catch (error) { if (thread === state) notice(commentStatus, error.message, error.status === 401); }
@@ -269,7 +363,7 @@
     }
     if (target.dataset.cancelEdit !== undefined) {
       article.querySelector('.feed-comment-editor')?.remove();
-      body.hidden = false;
+      body.parentElement.hidden = false;
       article.querySelector('.feed-comment-actions').hidden = false;
       return;
     }
@@ -292,7 +386,14 @@
         const summary = await request(`${endpoint}/${state.key}/comments/${id}`, { method: 'DELETE' });
         updateSummary(state.key, summary);
         if (thread !== state) return;
-        article.remove();
+        const threadEl = article.closest('.feed-comment-thread');
+        if (!article.classList.contains('is-reply') && threadEl) threadEl.remove();
+        else {
+          article.remove();
+          const box = threadEl?.querySelector('.feed-comment-replies'), toggle = threadEl?.querySelector('[data-toggle-replies]');
+          if (box && !box.children.length) toggle?.remove();
+          else if (toggle) toggle.lastChild.textContent = box.hidden ? `View replies (${box.children.length})` : 'Hide replies';
+        }
         notice(commentStatus, comments.children.length ? '' : 'Be the first to comment.');
       } catch (error) {
         if (thread === state) notice(commentStatus, error.message, error.status === 401);

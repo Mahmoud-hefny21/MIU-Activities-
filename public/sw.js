@@ -14,7 +14,7 @@ const PRECACHE_URLS = [
   '/assets/css/features.css',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261202logo4',
-  '/assets/js/layout.js?v=20261202drawer3',
+  '/assets/js/layout.js?v=20261202nodup1',
   '/assets/js/offline-theme.js?v=20261202logo4',
   '/assets/js/inline-actions.js?v=20261122csp1',
   '/assets/img/brand/miu-logo-dark.png?v=20261202small1',

@@ -81,6 +81,19 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     if (!entry) res.status(404).json({ message: 'This post is no longer available.' });
     return entry;
   }
+  // Replies are stored as comments keyed 'r:<parent comment id>' and hearts on a comment as likes keyed
+  // 'c:<comment id>', so the existing table (kinds 'like' and 'comment') needs no change.
+  const replyKey = id => `r:${id}`;
+  const commentLikeKey = id => `c:${id}`;
+  async function findComment(postKey, id) {
+    if (!/^[a-f0-9]{24}$/.test(String(id))) return null;
+    const comment = await model.findOne({ _id: id, kind: 'comment' }).select('_id entryKey accountKey').lean();
+    if (!comment) return null;
+    if (comment.entryKey === postKey) return comment;
+    const parentId = /^r:([a-f0-9]{24})$/.exec(comment.entryKey)?.[1];
+    const parent = parentId && await model.findOne({ _id: parentId, entryKey: postKey, kind: 'comment' }).select('_id').lean();
+    return parent ? { ...comment, parentId } : null;
+  }
   async function readSummary(entryKeys, accountKey) {
     const group = model.aggregate([{ $match: { entryKey: { $in: entryKeys } } },
       { $group: { _id: { entryKey: '$entryKey', kind: '$kind' }, count: { $sum: 1 } } }]);
@@ -133,13 +146,28 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     const rows = await model.find({ entryKey, kind: 'comment' }).sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * commentPageSize).limit(commentPageSize + 1).lean();
     const visible = rows.slice(0, commentPageSize);
-    const people = await profiles([...new Set(visible.map(comment => comment.accountKey))]);
-    res.json({ comments: visible.map(comment => {
+    const replies = visible.length ? await model.find({ entryKey: { $in: visible.map(comment => replyKey(comment._id)) }, kind: 'comment' })
+      .sort({ createdAt: 1, _id: 1 }).limit(500).lean() : [];
+    const all = [...visible, ...replies];
+    const heartKeys = all.map(comment => commentLikeKey(comment._id));
+    const [heartGroups, ownHearts, people] = await Promise.all([
+      all.length ? model.aggregate([{ $match: { entryKey: { $in: heartKeys }, kind: 'like' } }, { $group: { _id: { entryKey: '$entryKey' }, count: { $sum: 1 } } }]) : [],
+      all.length && accountKey ? model.find({ entryKey: { $in: heartKeys }, accountKey, kind: 'like' }).select('entryKey').lean() : [],
+      profiles([...new Set(all.map(comment => comment.accountKey))])
+    ]);
+    const hearts = new Map(heartGroups.map(row => [row?._id?.entryKey, row.count]));
+    const hearted = new Set(ownHearts.map(row => row.entryKey));
+    const shape = comment => {
       const own = Boolean(accountKey) && comment.accountKey === accountKey, person = people.get(comment.accountKey);
       const edited = comment.updatedAt && comment.createdAt && new Date(comment.updatedAt) - new Date(comment.createdAt) > 1000;
+      const likeKey = commentLikeKey(comment._id);
       return { id: String(comment._id), displayName: person?.name || comment.displayName, photo: person?.photo || '', body: comment.body,
-        createdAt: comment.createdAt, ...(edited ? { editedAt: comment.updatedAt } : {}), own, canEdit: own, canDelete: own || moderator };
-    }), hasMore: rows.length > commentPageSize, moderator });
+        createdAt: comment.createdAt, ...(edited ? { editedAt: comment.updatedAt } : {}), own, canEdit: own, canDelete: own || moderator,
+        likes: hearts.get(likeKey) || 0, liked: hearted.has(likeKey) };
+    };
+    res.json({ comments: visible.map(comment => ({ ...shape(comment),
+      replies: replies.filter(reply => reply.entryKey === replyKey(comment._id)).map(shape) })),
+    hasMore: rows.length > commentPageSize, moderator });
   }));
 
   app.post('/api/feed-interactions/:key/comments', write(async (req, res, account, accountKey) => {
@@ -150,8 +178,15 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     }
     const entryKey = req.params.key;
     if (!await requireEntry(entryKey, res)) return;
+    // A reply always hangs off the top-level comment (replies to a reply join the same thread).
+    let target = entryKey;
+    if (req.body?.parentId !== undefined) {
+      const parent = await findComment(entryKey, req.body.parentId);
+      if (!parent) return res.status(404).json({ message: 'That comment is no longer available.' });
+      target = replyKey(parent.parentId || String(parent._id));
+    }
     const displayName = String(account.name || '').trim().split(/\s+/)[0].replace(/@.*/, '').slice(0, 80) || 'MIU student';
-    await saveOnce({ _id: interactionId(entryKey, accountKey, 'comment', requestId), entryKey, accountKey, kind: 'comment', body, displayName });
+    await saveOnce({ _id: interactionId(entryKey, accountKey, 'comment', requestId), entryKey: target, accountKey, kind: 'comment', body, displayName });
     res.json({ ...(await readSummary([entryKey], accountKey))[entryKey], message: 'Comment posted.' });
   }));
 
@@ -163,11 +198,25 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
       if (!res.headersSent) res.status(404).json({ message: 'Comment not found.' });
       return;
     }
-    const comment = await model.findOne({ _id: id, entryKey, kind: 'comment' }).select('accountKey').lean();
+    const comment = await findComment(entryKey, id);
     if (!comment) return res.status(404).json({ message: 'Comment not found.' });
     if (comment.accountKey !== accountKey) return res.status(403).json({ message: 'You can only edit your own comments.' });
-    await model.updateOne({ _id: id, entryKey, accountKey, kind: 'comment' }, { $set: { body } }, { runValidators: true });
+    await model.updateOne({ _id: id, entryKey: comment.entryKey, accountKey, kind: 'comment' }, { $set: { body } }, { runValidators: true });
     res.json({ message: 'Comment updated.', comment: { id, body } });
+  }));
+
+  // Heart on a comment or reply (one per account), like Instagram.
+  app.put('/api/feed-interactions/:key/comments/:id/like', write(async (req, res, _, accountKey) => {
+    if (typeof req.body?.liked !== 'boolean') return res.status(400).json({ message: 'Choose whether to like this comment.' });
+    const { key: entryKey, id } = req.params;
+    if (!await requireEntry(entryKey, res)) return;
+    if (!await findComment(entryKey, id)) return res.status(404).json({ message: 'Comment not found.' });
+    const likeKey = commentLikeKey(id);
+    const record = { _id: interactionId(likeKey, accountKey, 'like'), entryKey: likeKey, accountKey, kind: 'like' };
+    if (req.body.liked) await saveOnce(record);
+    else await model.deleteOne(record);
+    const [group] = await model.aggregate([{ $match: { entryKey: likeKey, kind: 'like' } }, { $group: { _id: { entryKey: '$entryKey' }, count: { $sum: 1 } } }]);
+    res.json({ likes: group?.count || 0, liked: req.body.liked });
   }));
 
   // Authors delete their own comments; moderators may delete any. Ownership is checked here, not in the browser.
@@ -181,10 +230,14 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
       if (!res.headersSent) res.status(404).json({ message: 'Comment not found.' });
       return;
     }
-    const comment = await model.findOne({ _id: id, entryKey, kind: 'comment' }).select('accountKey').lean();
+    const comment = await findComment(entryKey, id);
     if (!comment) return res.status(404).json({ message: 'Comment not found.' });
     if (comment.accountKey !== accountKey && !moderator) return res.status(403).json({ message: 'You can only delete your own comments.' });
-    await model.deleteOne({ _id: id, entryKey, kind: 'comment', ...(moderator ? {} : { accountKey }) });
+    await model.deleteOne({ _id: id, entryKey: comment.entryKey, kind: 'comment', ...(moderator ? {} : { accountKey }) });
+    // The comment's hearts go with it; a top-level comment also takes its replies and their hearts.
+    const replies = comment.parentId ? [] : await model.find({ entryKey: replyKey(id), kind: 'comment' }).select('_id').lean();
+    await model.deleteMany({ entryKey: { $in: [id, ...replies.map(reply => String(reply._id))].map(commentLikeKey) }, kind: 'like' });
+    if (replies.length) await model.deleteMany({ entryKey: replyKey(id), kind: 'comment' });
     res.json({ ...(await readSummary([entryKey], accountKey))[entryKey], message: 'Comment deleted.' });
   }));
 }

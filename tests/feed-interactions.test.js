@@ -34,6 +34,10 @@ function modelFixture() {
       const index = rows.findIndex(row => matches(row, filter));
       if (index >= 0) rows.splice(index, 1);
     },
+    async deleteMany(filter) {
+      for (let index = rows.length - 1; index >= 0; index--) if (matches(rows[index], filter)) rows.splice(index, 1);
+    },
+    rows,
     async aggregate(pipeline) { return aggregate(rows, pipeline); },
     find(filter) {
       let results = rows.filter(row => matches(row, filter));
@@ -136,4 +140,52 @@ test('My Clubs limits results to the signed-in roster and disables public cachin
   assert.deepEqual(calls[0].memberClubIds, []);
   const config = { ...options('feed', { filter: 'my-clubs' }), memberClubIds: [3, 7] };
   assert.match(pageQuery(config), /OPENJSON\(@memberClubIds\)/);
+});
+
+test('Comments: replies thread under the top comment, hearts count per account, deleting a comment removes its thread', async t => {
+  const users = { first: { _id: 'a'.repeat(24), name: 'Mona Example' }, second: { _id: 'b'.repeat(24), name: 'Nour Example' } };
+  const app = express();
+  app.use(express.json());
+  const model = modelFixture();
+  const club = { id: 3, name: 'Media Club', posts: [post] };
+  registerFeedInteractions(app, {
+    Club: { findOne(filter) { return { select() { return this; }, read() { return this; }, async lean() { return filter.id === club.id ? club : null; } }; } },
+    ensureReady: async () => {}, requireLiveDatabase: () => true, sameOrigin: () => true,
+    getStudentAccount: req => users[req.headers['x-fixture-user']], model
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}/api/feed-interactions/${key}`;
+  const call = (suffix, method = 'GET', body, user = 'first') => fetch(base + suffix, {
+    method, headers: { 'Content-Type': 'application/json', 'X-Fixture-User': user }, ...(body ? { body: JSON.stringify(body) } : {})
+  }).then(async response => ({ status: response.status, data: await response.json() }));
+  const id = n => `${n}2345678-1234-1234-1234-123456789abc`;
+
+  await call('/comments', 'POST', { body: 'Top comment', requestId: id(1) });
+  const [top] = (await call('/comments')).data.comments;
+  assert.equal((await call('/comments', 'POST', { body: 'A reply', requestId: id(2), parentId: top.id }, 'second')).data.comments, 1, 'replies do not count as top-level comments');
+  let [thread] = (await call('/comments')).data.comments;
+  assert.equal(thread.replies.length, 1);
+  // Replying to a reply joins the same thread.
+  await call('/comments', 'POST', { body: '@Nour thanks', requestId: id(3), parentId: thread.replies[0].id });
+  [thread] = (await call('/comments')).data.comments;
+  assert.deepEqual(thread.replies.map(reply => reply.body), ['A reply', '@Nour thanks']);
+  assert.equal((await call('/comments', 'POST', { body: 'x', requestId: id(4), parentId: 'f'.repeat(24) })).status, 404);
+
+  // Hearts: one per account, on comments and replies.
+  assert.equal((await call(`/comments/${top.id}/like`, 'PUT', { liked: true }, 'guest')).status, 401);
+  await call(`/comments/${top.id}/like`, 'PUT', { liked: true });
+  assert.deepEqual((await call(`/comments/${top.id}/like`, 'PUT', { liked: true }, 'second')).data, { likes: 2, liked: true });
+  await call(`/comments/${thread.replies[0].id}/like`, 'PUT', { liked: true });
+  [thread] = (await call('/comments', 'GET', null, 'second')).data.comments;
+  assert.deepEqual([thread.likes, thread.liked, thread.replies[0].likes, thread.replies[0].liked], [2, true, 1, false]);
+  // The post's like count is unaffected by comment hearts.
+  assert.equal((await fetch(`http://127.0.0.1:${server.address().port}/api/feed-interactions?entries=${key}`).then(r => r.json())).entries[key].likes, 0);
+
+  // Only the author edits a reply; deleting the top comment removes its replies and every heart.
+  assert.equal((await call(`/comments/${thread.replies[0].id}`, 'PATCH', { body: 'Hijack' })).status, 403);
+  assert.equal((await call(`/comments/${thread.replies[0].id}`, 'PATCH', { body: 'Edited reply' }, 'second')).status, 200);
+  assert.equal((await call(`/comments/${top.id}`, 'DELETE')).data.comments, 0);
+  assert.equal(model.rows.length, 0);
 });
