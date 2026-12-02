@@ -22,10 +22,13 @@ async function rows(spec, filter, options = {}, session, lock = false) {
     return `${identifier(key)} ${direction === -1 ? 'DESC' : 'ASC'}`;
   }).join(', ');
   let top = '';
-  if (options.limit) {
-    if (!Number.isSafeInteger(options.limit) || options.limit < 0) throw new Error('Invalid limit.');
-    top = `TOP (${options.limit}) `;
-  }
+  if (options.limit && (!Number.isSafeInteger(options.limit) || options.limit < 0)) throw new Error('Invalid limit.');
+  if (options.skip) {
+    // Paging: SQL Server needs ORDER BY for OFFSET/FETCH, so skip requires a sort.
+    if (!Number.isSafeInteger(options.skip) || options.skip < 0) throw new Error('Invalid skip.');
+    if (!suffix) throw new Error('Skipping rows requires a sort.');
+    suffix += ` OFFSET ${options.skip} ROWS${options.limit ? ` FETCH NEXT ${options.limit} ROWS ONLY` : ''}`;
+  } else if (options.limit) top = `TOP (${options.limit}) `;
   const result = await bindParameters(runtime.request(session), where.parameters).query(`SELECT ${top}[_payload], [_version] FROM ${spec.table}${lock ? ' WITH (UPDLOCK, HOLDLOCK)' : ''} WHERE ${where.text}${suffix};`);
   return result.recordset.map(row => ({ data: values.revive(EJSON.parse(row._payload), spec.model.schema), version: Number(row._version) }));
 }
@@ -204,6 +207,7 @@ class Query {
   select(value) { this.options.selection = value; return this; }
   sort(value) { this.options.sort = value; return this; }
   limit(value) { this.options.limit = value; return this; }
+  skip(value) { this.options.skip = value; return this; }
   lean(value = true) { this.options.lean = value; return this; }
   session(value) { this.sessionValue = value; return this; }
   then(resolve, reject) { return this.exec().then(resolve, reject); }

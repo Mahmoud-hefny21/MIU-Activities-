@@ -219,6 +219,28 @@ test('SQL connect retries while Azure SQL resumes (40613) and does not retry oth
   await assert.rejects(runtime.connect({ readiness: false }), { code: 'ELOGIN' });
   assert.equal(pools, 1);
 });
+test('document queries page with OFFSET/FETCH after a sort, and reject skip without a sort', async t => {
+  const sql = require('mssql'), OriginalPool = sql.ConnectionPool;
+  const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  const queries = [];
+  sql.ConnectionPool = class extends require('node:events').EventEmitter {
+    async connect() { this.connected = true; }
+    async close() { this.connected = false; }
+    request() { return { input() { return this; }, query: async text => { queries.push(text); return { recordset: [] }; } }; }
+  };
+  t.after(async () => { await runtime.disconnect(); sql.ConnectionPool = OriginalPool; for (const [k, value] of Object.entries(saved)) if (value === undefined) delete process.env[k]; else process.env[k] = value; });
+  await runtime.connect({ readiness: false });
+  const { FeedInteraction } = require('../services/feed-interactions');
+  queries.length = 0;
+  assert.deepEqual(await FeedInteraction.find({ entryKey: 'k', kind: 'comment' }).sort({ createdAt: -1, _id: -1 }).skip(20).limit(21).lean(), []);
+  assert.match(queries.at(-1), /ORDER BY .*createdAt.* DESC.* OFFSET 20 ROWS FETCH NEXT 21 ROWS ONLY/s);
+  await FeedInteraction.find({ entryKey: 'k' }).sort({ createdAt: -1 }).skip(0).limit(21).lean();
+  assert.match(queries.at(-1), /TOP \(21\)/);
+  assert.doesNotMatch(queries.at(-1), /OFFSET/);
+  await assert.rejects(FeedInteraction.find({ entryKey: 'k' }).skip(5).lean(), /requires a sort/);
+  await assert.rejects(FeedInteraction.find({ entryKey: 'k' }).sort({ createdAt: -1 }).skip(-1).lean(), /Invalid skip/);
+});
 test('SQL unit of work commits successful callbacks and rolls back failures under the transaction-owned lock', async t => {
   const sql = require('mssql');
   const originals = { ConnectionPool: sql.ConnectionPool, Transaction: sql.Transaction, Request: sql.Request };
