@@ -30,13 +30,14 @@
   <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261202undo1">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1">
   <link rel="stylesheet" href="/assets/css/redesign.css?v=20261202banner1" />
+  <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261202events1">
   <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261202undo1">
 </head>
   <body>
     <div class="page-shell">
       <div id="site-header"></div>
 
-      <main class="app-container catalog-page">
+      <main class="app-container catalog-page miu-hub-page">
         <section class="events-page miu-events-listing miu-events-ref">
           <div class="miu-ref-hero">
             <div class="miu-ref-hero-copy">
@@ -64,15 +65,6 @@
             </div>
           </div>
 
-          <section id="upcomingEventsSection" aria-labelledby="upcomingEventsTitle" hidden>
-            <header class="miu-ref-section-head">
-              <h2 id="upcomingEventsTitle">Upcoming Events</h2>
-              <a class="miu-ref-section-meta" href="/#calendar">View All <span aria-hidden="true">→</span></a>
-            </header>
-            <div id="upcomingEventsGrid" class="miu-up-grid ev-timeline" aria-live="polite"></div>
-            <div class="ev-timeline-nav"><div id="upcomingDots" class="ev-timeline-dots" aria-label="Upcoming events pages"></div><button type="button" class="ev-timeline-arrow" data-upcoming-step="-1" aria-label="Previous events">&lsaquo;</button><button type="button" class="ev-timeline-arrow" data-upcoming-step="1" aria-label="Next events">&rsaquo;</button></div>
-          </section>
-
           <header class="miu-ref-section-head miu-all-events-head" id="allEventsHead">
             <h2>All Events</h2>
             <label class="miu-events-sort"><span aria-hidden="true">Sort by:</span>
@@ -84,7 +76,7 @@
             </label>
           </header>
           <p id="eventSavedFeedback" role="status" hidden></p>
-          <div id="eventsList" class="events-timeline miu-ref-events-grid miu-all-grid" aria-live="polite"></div>
+          <div id="eventsList" class="miu-hub-list" aria-live="polite"></div>
         </section>
       </main>
     </div>
@@ -120,7 +112,7 @@
     <script src="/assets/js/public-data-cache.js?v=20261014persistent1" defer></script>
     <script src="/assets/js/content-pagination.js?v=20261130nomyclubs1" defer></script>
     <script src="/assets/js/saved-content.js?v=20261202toast1" defer></script>
-    <script src="/assets/js/pages/events.js?v=20261202cleanup1" defer></script>
+    <script src="/assets/js/pages/events.js?v=20261202hubcards1" defer></script>
     <script src="/assets/js/layout.js?v=20261202drawer3" defer></script>
     <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
   </body>
