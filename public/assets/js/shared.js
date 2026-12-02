@@ -337,27 +337,38 @@ document.addEventListener('click', event => {
   ];
   const ICONS = {
     success: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-    error: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>'
+    error: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
+    saved: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>',
+    removed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/><path d="M4 4l16 16"/></svg>'
   };
   let box, timer;
-  function toast(message, tone = 'success') {
+  function hide() { if (box) box.classList.remove('is-visible'); }
+  // One toast for the whole site (save, submit, Saved items): same look and place everywhere.
+  // tone: success | error | saved | removed. action: optional { label, href } link button.
+  function toast(message, tone = 'success', action = null) {
     if (!document.body) return;
     if (!box) {
       box = document.createElement('div');
       box.className = 'miu-action-toast';
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-live', 'polite');
       document.body.append(box);
+      box.addEventListener('pointerenter', () => clearTimeout(timer));
+      box.addEventListener('pointerleave', () => { timer = setTimeout(hide, 2500); });
     }
     box.dataset.tone = tone;
     box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
-    box.innerHTML = `<span class="miu-action-toast-icon">${ICONS[tone] || ICONS.success}</span><span class="miu-action-toast-text"></span>`;
+    box.setAttribute('aria-live', tone === 'error' ? 'assertive' : 'polite');
+    box.innerHTML = `<span class="miu-action-toast-icon">${ICONS[tone] || ICONS.success}</span><span class="miu-action-toast-text"></span>`
+      + (action && action.href ? '<a class="miu-action-toast-action"></a>' : '')
+      + '<button type="button" class="miu-action-toast-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
     box.querySelector('.miu-action-toast-text').textContent = message;
+    const link = box.querySelector('.miu-action-toast-action');
+    if (link) { link.href = action.href; link.textContent = action.label; }
+    box.querySelector('.miu-action-toast-close').addEventListener('click', () => { clearTimeout(timer); hide(); });
     box.classList.remove('is-visible');
     void box.offsetWidth;
     box.classList.add('is-visible');
     clearTimeout(timer);
-    timer = setTimeout(() => box.classList.remove('is-visible'), tone === 'error' ? 6000 : 3200);
+    timer = setTimeout(hide, tone === 'error' ? 6000 : action ? 4500 : 3200);
   }
 
   // The control that started the current action: a form submit or a button click.

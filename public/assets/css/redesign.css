@@ -11235,11 +11235,6 @@ html body #bottomBarMenu.bottom-bar-menu::-webkit-scrollbar { display: none; }
   :root[data-theme=dark] body #bottomBarMenu .bottom-bar-menu-item svg { background: rgba(255, 255, 255, .92) !important; color: #8e1b2c !important; }
 }
 
-/* "Saved · View saved" toast shown after saving an event or feed post. */
-.miu-saved-toast { white-space: nowrap; width: max-content; position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 10000; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 16px; border-radius: 14px; background: linear-gradient(110deg, #341824, #722237); color: #fff; font: 600 .88rem/1.2 Inter, system-ui, sans-serif; box-shadow: 0 12px 30px rgb(52 24 36 / .35); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
-.miu-saved-toast.is-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-.miu-saved-toast a { padding: 6px 12px; border-radius: 999px; background: #fff; color: #781724; font-weight: 750; text-decoration: none; white-space: nowrap; }
-@media (min-width: 1025px) { .miu-saved-toast { bottom: 28px; } }
 
 
 /* Popup pictures open bigger on tap. */
@@ -11433,17 +11428,30 @@ html body .status-overview-sort { display: flex; width: max-content; height: 32p
 html body .status-overview-sort select { height: 30px; min-height: 0; padding: 0 4px; font-size: .78rem !important; font-weight: 750; }
 
 /* Site-wide save & submit feedback (shared.js): toast, button loading/saved states, unsaved flag. */
-.miu-action-toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 10001; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(440px, calc(100vw - 32px)); padding: 11px 16px 11px 12px; border: 1px solid var(--miu-line, #f0dfe1); border-radius: 14px; background: #fff; color: var(--miu-navy, #1b2340); font: 600 .9rem/1.35 Inter, system-ui, sans-serif; box-shadow: 0 14px 34px -12px rgb(27 35 64 / .28); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
-.miu-action-toast.is-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-.miu-action-toast-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e7f6ee; color: #087443; }
-.miu-action-toast-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.miu-action-toast[data-tone="error"] { border-color: #f6c9cf; }
-.miu-action-toast[data-tone="error"] .miu-action-toast-icon { background: #fdecee; color: var(--miu-red, #b3222f); }
-.miu-action-toast-text { overflow-wrap: anywhere; }
-@media (min-width: 1025px) { .miu-action-toast { bottom: 28px; } }
-:root[data-theme="dark"] .miu-action-toast { background: #202020; border-color: #414141; color: #f8fafc; }
-:root[data-theme="dark"] .miu-action-toast-icon { background: rgb(5 150 105 / .2); color: #6ee7b7; }
-:root[data-theme="dark"] .miu-action-toast[data-tone="error"] .miu-action-toast-icon { background: rgb(225 29 72 / .2); color: #fda4af; }
+.miu-action-toast { --toast-accent: #087443; --toast-accent-bg: #e7f6ee; position: fixed; left: 50%; top: calc(var(--sticky-site-header-height, 70px) + 10px + env(safe-area-inset-top, 0px)); z-index: 10001; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: min(440px, calc(100vw - 24px)); min-height: 52px; padding: 8px 8px 8px 10px; border: 1px solid var(--border-color, #f0dfe1); border-left: 4px solid var(--toast-accent); border-radius: 14px; background: var(--bg-panel, #fff); color: var(--text-main, #1b2340); font: 650 .9rem/1.3 Inter, system-ui, sans-serif; box-shadow: 0 18px 40px -16px rgb(27 35 64 / .35), 0 2px 6px rgb(27 35 64 / .06); transform: translate(-50%, -14px); opacity: 0; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
+.miu-action-toast.is-visible { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: opacity .2s ease, transform .2s ease; }
+.miu-action-toast[data-tone="saved"] { --toast-accent: #8e1b2c; --toast-accent-bg: #fbeff0; }
+.miu-action-toast[data-tone="removed"] { --toast-accent: #64748b; --toast-accent-bg: #f1f5f9; }
+.miu-action-toast[data-tone="error"] { --toast-accent: #b3222f; --toast-accent-bg: #fdecee; }
+.miu-action-toast-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--toast-accent-bg); color: var(--toast-accent); }
+.miu-action-toast-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.miu-action-toast[data-tone="saved"] .miu-action-toast-icon svg { fill: currentColor; stroke-width: 1.8; }
+.miu-action-toast-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.miu-action-toast-action { flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; background: #8e1b2c; color: #fff; font-size: .8rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.miu-action-toast-action:hover { background: #741526; }
+.miu-action-toast-action:focus-visible, .miu-action-toast-close:focus-visible { outline: 2px solid #8e1b2c; outline-offset: 2px; }
+.miu-action-toast-close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted, #64748b); cursor: pointer; }
+.miu-action-toast-close:hover { background: var(--bg-soft, #f6eff0); }
+:root body .miu-action-toast button.miu-action-toast-close { min-width: 0; min-height: 0; border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; color: var(--text-muted, #64748b) !important; }
+:root body .miu-action-toast button.miu-action-toast-close:hover { background: var(--bg-soft, #f6eff0) !important; color: var(--text-main, #1b2340) !important; }
+.miu-action-toast-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+:root[data-theme="dark"] .miu-action-toast { box-shadow: 0 18px 40px -14px rgb(0 0 0 / .75); }
+:root[data-theme="dark"] .miu-action-toast { --toast-accent: #6ee7b7; --toast-accent-bg: rgb(5 150 105 / .18); }
+:root[data-theme="dark"] .miu-action-toast[data-tone="saved"] { --toast-accent: #ff9aa6; --toast-accent-bg: rgb(225 29 72 / .16); }
+:root[data-theme="dark"] .miu-action-toast[data-tone="removed"] { --toast-accent: #cbd5e1; --toast-accent-bg: rgb(148 163 184 / .16); }
+:root[data-theme="dark"] .miu-action-toast[data-tone="error"] { --toast-accent: #fda4af; --toast-accent-bg: rgb(225 29 72 / .18); }
+:root[data-theme="dark"] .miu-action-toast-action { background: #b3222f; }
+@media (prefers-reduced-motion: reduce) { .miu-action-toast, .miu-action-toast.is-visible { transition: none; transform: translate(-50%, 0); } }
 button.is-saving { position: relative; cursor: progress; opacity: .85; }
 button.is-saving::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: miu-save-spin .7s linear infinite; }
 button.is-saved { box-shadow: 0 0 0 3px rgb(8 116 67 / .22); }

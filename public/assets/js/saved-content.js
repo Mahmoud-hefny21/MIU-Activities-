@@ -51,23 +51,10 @@
     changed();
     return canonical;
   }
-  let toastTimer;
+  // Uses the site-wide toast (shared.js) so it matches every other save/submit message.
   function toast(saved) {
-    let box = document.getElementById('miuSavedToast');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'miuSavedToast';
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-live', 'polite');
-      box.className = 'miu-saved-toast';
-      document.body.append(box);
-    }
-    const link = saved && location.pathname !== '/pages/saved.html'
-      ? '<a href="/pages/saved.html">View saved</a>' : '';
-    box.innerHTML = '<span>' + (saved ? 'Saved' : 'Removed from saved') + '</span>' + link;
-    requestAnimationFrame(() => box.classList.add('is-visible'));
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.classList.remove('is-visible'), 3500);
+    const action = saved && location.pathname !== '/pages/saved.html' ? { label: 'View saved', href: '/pages/saved.html' } : null;
+    window.MiuSaveFeedback?.toast(saved ? 'Saved' : 'Removed from saved', saved ? 'saved' : 'removed', action);
   }
   async function set(id, saved, aliases = []) {
     const canonical = await store(id, saved, aliases);
