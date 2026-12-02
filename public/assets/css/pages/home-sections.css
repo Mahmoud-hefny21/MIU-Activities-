@@ -793,3 +793,4 @@
 :root[data-theme="dark"] body .miu-home-empty-icon { background: rgb(168 32 47 / .2); color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body .miu-home-event-empty a { border-color: transparent; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff !important; }
 :root[data-theme="dark"] body .miu-home-event-empty p { color: var(--text-main) !important; }
+:root[data-theme="dark"] body #homeView #eventsSlideshowTrack:has(.miu-home-event-empty) { border-color: rgb(255 143 160 / .18); background: linear-gradient(110deg, rgb(52 24 36 / .9), rgb(114 34 55 / .55)); }

@@ -35,7 +35,7 @@
       </div>` : '';
     const items = data.shareable.length ? data.shareable.map((item, index) => `
       <li class="story-share-item">
-        ${item.image ? `<img src="${escapeHtml(image(item.image, 160))}" alt="" loading="lazy">` : '<span class="story-share-thumb" aria-hidden="true"></span>'}
+        ${item.image ? `<img src="${escapeHtml(image(item.image, 160))}" alt="" loading="lazy">` : '<i class="story-share-thumb" aria-hidden="true"></i>'}
         <span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.kind)}${item.date ? ' · ' + escapeHtml(item.date) : ''}</small></span>
         ${data.canPost ? `<button type="button" class="secondary-btn" data-story-share-item="${index}">Share to story</button>` : ''}
       </li>`).join('') : '<li class="story-share-empty">Nothing published yet.</li>';

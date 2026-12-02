@@ -1327,11 +1327,6 @@ body.admin-v2 .v2-nav button {
   margin-top: 5px
 }
 
-
-
-
-
-
 .miu-events-listing .events-timeline::before {
   display: none
 }
@@ -1497,7 +1492,6 @@ body.admin-v2 .v2-nav button {
     min-height: 27px;
     font-size: .65rem
   }
-
 
   #homeView #searchFilterSection {
     grid-template-columns: minmax(0, 1fr)
@@ -1780,12 +1774,6 @@ body.admin-v2 .v2-nav button {
   .miu-upcoming-actions>a {
     margin-inline-start: 4px
   }
-
-
-
-
-
-
 
 }
 
@@ -3782,385 +3770,6 @@ footer.site-footer .footer-bottom {
   color: var(--miu-dark-accent)
 }
 
-#sponsorsList.miu-ref-sponsors-grid {
-  display: grid !important;
-  align-items: stretch
-}
-
-.miu-ref-sponsor-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  padding: 20px;
-  margin: 0;
-  overflow: clip;
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  background: radial-gradient(240px 140px at 100% 100%, rgba(251, 225, 228, .65), transparent 72%), var(--bg-panel);
-  color: var(--text-main);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--miu-card-shadow);
-  transition: transform .22s var(--miu-ease), box-shadow .22s var(--miu-ease), border-color .22s var(--miu-ease)
-}
-
-:root[data-theme=dark] .miu-ref-sponsor-card {
-  background: radial-gradient(240px 140px at 100% 100%, rgba(168, 32, 47, .16), transparent 72%), var(--bg-panel)
-}
-
-@media (hover:hover) {
-  .miu-ref-sponsor-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--miu-card-shadow-hover);
-    border-color: #d9a7ad
-  }
-}
-
-.miu-ref-sponsor-card:focus-visible {
-  outline: 3px solid var(--border-focus);
-  outline-offset: 2px
-}
-
-.miu-ref-sponsor-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%
-}
-
-.miu-ref-sponsor-logo {
-  display: grid;
-  place-items: center;
-  flex: 0 0 60px;
-  width: 60px;
-  height: 60px;
-  padding: 6px;
-  border: 1px solid var(--border-color);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 4px 12px rgba(27, 35, 64, .08);
-  overflow: clip
-}
-
-.miu-ref-sponsor-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain
-}
-
-.miu-ref-sponsor-badge {
-  display: inline-flex;
-  align-items: center;
-  max-width: 60%;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: #fdf3dc;
-  color: #8a5600;
-  font-size: .72rem;
-  font-weight: 750;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
-}
-
-.miu-ref-sponsor-card:nth-child(3n+2) .miu-ref-sponsor-badge {
-  background: #fbeee6;
-  color: #9a4416
-}
-
-.miu-ref-sponsor-card:nth-child(3n) .miu-ref-sponsor-badge {
-  background: #fde9ec;
-  color: #8e1b2c
-}
-
-:root[data-theme=dark] .miu-ref-sponsor-badge {
-  background: rgba(245, 190, 90, .18);
-  color: #ffd98a
-}
-
-:root[data-theme=dark] .miu-ref-sponsor-card:nth-child(3n) .miu-ref-sponsor-badge {
-  background: rgba(180, 42, 58, .25);
-  color: var(--miu-dark-accent)
-}
-
-.miu-ref-sponsor-body {
-  display: grid;
-  gap: 5px;
-  min-width: 0
-}
-
-.miu-ref-sponsor-title {
-  color: var(--text-main);
-  font-size: 1.15rem;
-  font-weight: 830;
-  line-height: 1.2;
-  overflow-wrap: anywhere
-}
-
-.miu-ref-sponsor-company {
-  color: var(--miu-burgundy);
-  font-size: .78rem;
-  font-weight: 700
-}
-
-:root[data-theme=dark] .miu-ref-booth-row svg, :root[data-theme=dark] .miu-ref-sponsor-company {
-  color: var(--miu-dark-accent)
-}
-
-.miu-ref-sponsor-desc {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  line-clamp: 3;
-  overflow: clip;
-  color: var(--text-muted);
-  font-size: .84rem;
-  line-height: 1.48
-}
-
-.miu-ref-sponsor-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  align-self: center;
-  margin-top: auto;
-  padding: 8px 20px;
-  border: 1px solid rgba(142, 27, 44, .14);
-  border-radius: 999px;
-  background: var(--miu-blush);
-  color: var(--miu-burgundy);
-  font-size: .8rem;
-  font-weight: 750;
-  transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease)
-}
-
-.miu-ref-sponsor-card:hover .miu-ref-sponsor-cta {
-  background: var(--miu-grad);
-  color: #fff;
-  border-color: transparent
-}
-
-:root[data-theme=dark] .miu-ref-sponsor-cta {
-  background: rgba(180, 42, 58, .2);
-  color: var(--miu-dark-accent);
-  border-color: rgba(255, 173, 181, .2)
-}
-
-:is(#boothsList, #sponsorsList).miu-ref-booths-grid {
-  display: grid !important;
-  align-items: stretch
-}
-
-.miu-ref-booth-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  min-width: 0;
-  padding: 16px 16px 18px;
-  margin: 0;
-  overflow: clip;
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  background: var(--bg-panel);
-  color: var(--text-main);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--miu-card-shadow);
-  transition: transform .22s var(--miu-ease), box-shadow .22s var(--miu-ease), border-color .22s var(--miu-ease)
-}
-
-@media (hover:hover) {
-  .miu-ref-booth-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--miu-card-shadow-hover);
-    border-color: #d9a7ad
-  }
-}
-
-.miu-ref-booth-card:focus-visible {
-  outline: 3px solid var(--border-focus);
-  outline-offset: 2px
-}
-
-.miu-ref-booth-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%
-}
-
-.miu-ref-booth-club {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  font-size: .82rem;
-  font-weight: 800;
-  color: var(--text-main)
-}
-
-.miu-ref-booth-club img {
-  display: block;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  padding: 3px;
-  border: 1px solid var(--border-color);
-  border-radius: 50%;
-  background: #fff;
-  object-fit: contain
-}
-
-.miu-ref-booth-club span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis
-}
-
-.miu-ref-booth-status {
-  flex: 0 0 auto;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: .71rem;
-  font-weight: 750
-}
-
-.miu-ref-booth-status.is-open {
-  background: #e6f7ed;
-  color: #16794c
-}
-
-.miu-ref-booth-status.is-upcoming {
-  background: #efeaff;
-  color: #5b42b8
-}
-
-.miu-ref-booth-status.is-scheduled {
-  background: var(--miu-blush);
-  color: var(--miu-burgundy)
-}
-
-:root[data-theme=dark] .miu-ref-booth-status.is-open {
-  background: rgba(22, 121, 76, .24);
-  color: #7ee2b8
-}
-
-:root[data-theme=dark] .miu-ref-booth-status.is-upcoming {
-  background: rgba(120, 96, 224, .24);
-  color: #cbbdff
-}
-
-.miu-ref-booth-info {
-  display: grid;
-  gap: 5px;
-  min-width: 0
-}
-
-.miu-ref-booth-title {
-  color: var(--text-main);
-  font-size: 1.06rem;
-  font-weight: 820;
-  line-height: 1.22;
-  overflow-wrap: anywhere
-}
-
-.miu-ref-booth-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-  font-size: .8rem;
-  line-height: 1.32
-}
-
-.miu-ref-booth-row svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  color: var(--miu-burgundy);
-  opacity: .82
-}
-
-.miu-ref-booth-visual {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16/9;
-  margin-top: auto;
-  border-radius: 14px;
-  overflow: clip;
-  background: #2b181f
-}
-
-.miu-ref-booth-visual img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(.78)
-}
-
-.miu-ref-booth-visual::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(24, 12, 16, .1)0, rgba(24, 12, 16, .68) 100%)
-}
-
-.miu-ref-booth-visual-label {
-  position: absolute;
-  inset: auto 12px 16px;
-  z-index: 1;
-  color: #fff;
-  font-size: .82rem;
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  text-align: center;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, .55)
-}
-
-.miu-ref-booth-cta {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  align-self: center;
-  margin-top: -22px;
-  padding: 8px 18px;
-  border: 1px solid rgba(142, 27, 44, .14);
-  border-radius: 999px;
-  background: #fff;
-  color: var(--miu-burgundy);
-  font-size: .78rem;
-  font-weight: 750;
-  box-shadow: 0 6px 16px -6px rgba(110, 18, 34, .32);
-  transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease)
-}
-
-.miu-ref-booth-card:hover .miu-ref-booth-cta {
-  background: var(--miu-grad);
-  color: #fff;
-  border-color: transparent
-}
-
-:root[data-theme=dark] .miu-ref-booth-cta {
-  background: #261820;
-  color: var(--miu-dark-accent);
-  border-color: rgba(255, 173, 181, .22)
-}
-
 .social-feed-page .community-feed-toolbar {
   gap: 8px;
   margin-bottom: 18px
@@ -4964,7 +4573,7 @@ body.home-page:has(#clubView.active) .app-container {
   white-space: nowrap
 }
 
-:root[data-theme=dark] #clubDetail .club-ref-view-all, :root[data-theme=dark] #sponsorsList .miu-ref-sponsor-meta svg {
+:root[data-theme=dark] #clubDetail .club-ref-view-all {
   color: var(--miu-dark-accent)
 }
 
@@ -6407,216 +6016,8 @@ body.home-page:has(#clubView.active) .app-container {
   }
 }
 
-:is(#boothsList, #sponsorsList).miu-ref-booths-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)) !important;
-  gap: 14px !important
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-card {
-  gap: 8px;
-  padding: 12px 12px 14px;
-  border-radius: 16px
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-club img {
-  width: 30px;
-  height: 30px
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-club span {
-  font-size: .78rem
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-status {
-  padding: 3px 9px;
-  font-size: .66rem
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-title {
-  font-size: .95rem
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-row {
-  font-size: .76rem
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-visual {
-  flex: 0 0 auto;
-  height: 120px;
-  aspect-ratio: auto;
-  border-radius: 12px
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-visual img {
-  height: 100%;
-  object-fit: cover
-}
-
-:is(#boothsList, #sponsorsList) .miu-ref-booth-cta {
-  margin-top: -18px;
-  padding: 6px 14px;
-  font-size: .74rem
-}
-
-#sponsorsList.miu-ref-sponsors-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
-  gap: 16px !important
-}
-
-#sponsorsList .miu-ref-sponsor-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border: 1px solid rgba(142, 27, 44, .1);
-  border-radius: 18px;
-  background: radial-gradient(220px 120px at 100% 100%, rgba(251, 225, 228, .75), transparent 72%), var(--bg-panel);
-  box-shadow: 0 12px 26px -18px rgba(110, 18, 34, .5);
-  text-align: left
-}
-
-:root[data-theme=dark] #sponsorsList .miu-ref-sponsor-card {
-  background: radial-gradient(220px 120px at 100% 100%, rgba(168, 32, 47, .18), transparent 72%), var(--bg-panel)
-}
-
-#sponsorsList .miu-ref-sponsor-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px
-}
-
-#sponsorsList .miu-ref-sponsor-logo {
-  flex: 0 0 72px;
-  width: 72px;
-  height: 72px;
-  padding: 0;
-  overflow: hidden;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 8px 18px -10px rgba(27, 16, 20, .45)
-}
-
-#sponsorsList .miu-ref-sponsor-logo img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover
-}
-
-#sponsorsList .miu-ref-sponsor-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: .72rem;
-  font-weight: 700
-}
-
-#sponsorsList .miu-ref-sponsor-badge svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px
-}
-
-#sponsorsList .miu-ref-sponsor-card:nth-child(3n+1) .miu-ref-sponsor-badge {
-  background: #fdf1d8;
-  color: #9a5b00
-}
-
-#sponsorsList .miu-ref-sponsor-card:nth-child(3n+2) .miu-ref-sponsor-badge {
-  background: #fde9ec;
-  color: #8e1b2c
-}
-
-#sponsorsList .miu-ref-sponsor-card:nth-child(3n) .miu-ref-sponsor-badge {
-  background: #efeaff;
-  color: #5b42b8
-}
-
-#sponsorsList .miu-ref-sponsor-body {
-  gap: 4px
-}
-
-#sponsorsList .miu-ref-sponsor-title {
-  color: var(--miu-navy, #1b2340);
-  font-size: 1.12rem;
-  font-weight: 850
-}
-
-:root[data-theme=dark] #communityFeedList .feed-post-menu summary, :root[data-theme=dark] #communityFeedList .feed-social-actions button, :root[data-theme=dark] #sponsorsList .miu-ref-sponsor-title {
+:root[data-theme=dark] #communityFeedList .feed-post-menu summary, :root[data-theme=dark] #communityFeedList .feed-social-actions button {
   color: var(--text-main)
-}
-
-#sponsorsList .miu-ref-sponsor-desc {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  overflow: hidden;
-  color: var(--text-main);
-  font-size: .82rem;
-  line-height: 1.45
-}
-
-#sponsorsList .miu-ref-sponsor-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 0;
-  min-height: 22px;
-  color: var(--text-main);
-  font-size: .76rem;
-  font-weight: 600
-}
-
-#sponsorsList .miu-ref-sponsor-meta>span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%
-}
-
-#sponsorsList .miu-ref-sponsor-meta>span+span {
-  margin-inline-start: 12px;
-  padding-inline-start: 12px;
-  border-inline-start: 1px solid var(--border-color)
-}
-
-#sponsorsList .miu-ref-sponsor-meta svg {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 15px;
-  color: var(--miu-burgundy, #8e1b2c)
-}
-
-#sponsorsList .miu-ref-sponsor-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 40px;
-  margin-top: auto;
-  padding: 8px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #a8202f, #6e1222);
-  color: #fff;
-  font-size: .82rem;
-  font-weight: 750;
-  box-shadow: 0 8px 16px -10px rgba(110, 18, 34, .8)
-}
-
-#sponsorsList .miu-ref-sponsor-card:hover .miu-ref-sponsor-cta {
-  filter: brightness(1.08);
-  background: linear-gradient(135deg, #a8202f, #6e1222)
 }
 
 @media (min-width:741px) {
@@ -8798,123 +8199,12 @@ html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher {
   }
 }
 
-html body #sponsorsList .miu-ref-sponsor-card {
-  display: flex !important;
-  flex-direction: column;
-  padding: 16px !important;
-  border-radius: 20px !important
-}
-
-html body #sponsorsList .miu-ref-sponsor-logo {
-  width: 60px !important;
-  height: 60px !important;
-  padding: 4px;
-  background: #fff;
-  object-fit: contain
-}
-
-html body #sponsorsList .miu-ref-sponsor-body {
-  flex: 1
-}
-
-html body #sponsorsList .miu-ref-sponsor-title {
-  font-size: 1.08rem !important
-}
-
-html body #sponsorsList .miu-ref-sponsor-cta {
-  margin-top: auto !important;
-  min-height: 40px !important;
-  border-radius: 999px !important;
-  background: #fff4f2 !important;
-  color: #781724 !important;
-  box-shadow: none !important;
-  font-size: .84rem !important
-}
-
-html body #sponsorsList .miu-ref-sponsor-card:hover .miu-ref-sponsor-cta {
-  background: linear-gradient(135deg, #a8202f, #7d1426) !important;
-  color: #fff !important;
-  filter: none
-}
-
-:root[data-theme=dark] body #myFormsView .my-form-actions .secondary-btn, :root[data-theme=dark] body #sponsorsList .miu-ref-sponsor-cta {
+:root[data-theme=dark] body #myFormsView .my-form-actions .secondary-btn {
   background: rgba(180, 42, 58, .22) !important;
   color: #ffd6dc !important
 }
 
 @media (max-width:640px) {
-  html body #sponsorsList .miu-ref-sponsor-card {
-    padding: 12px !important;
-    border-radius: 16px !important
-  }
-
-  html body #sponsorsList .miu-ref-sponsor-logo {
-    width: 46px !important;
-    height: 46px !important
-  }
-
-  html body #sponsorsList .miu-ref-sponsor-badge {
-    font-size: .62rem !important;
-    padding: 2px 7px !important
-  }
-
-  html body #sponsorsList .miu-ref-sponsor-desc, html body #sponsorsList .miu-ref-sponsor-title {
-    font-size: .95rem !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap
-  }
-
-  html body #sponsorsList .miu-ref-sponsor-desc {
-    font-size: .76rem !important
-  }
-
-  html body #sponsorsList .miu-ref-sponsor-meta {
-    flex-wrap: wrap;
-    gap: 4px 8px !important;
-    font-size: .7rem !important
-  }
-
-  html body #sponsorsList .miu-ref-sponsor-meta>*+::before {
-    display: none !important
-  }
-
-  html body #sponsorsList .miu-ref-sponsor-cta {
-    min-height: 34px !important;
-    font-size: .74rem !important
-  }
-}
-
-html body main.miu-sponsors-page .miu-ref-sponsor-logo {
-  flex: none !important;
-  width: 60px !important;
-  height: 60px !important;
-  aspect-ratio: 1 !important;
-  padding: 5px !important;
-  box-sizing: border-box;
-  overflow: hidden;
-  border-radius: 50% !important;
-  background: #fff !important
-}
-
-html body main.miu-sponsors-page .miu-ref-sponsor-logo img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-  border-radius: 50% !important
-}
-
-@media (max-width:640px) {
-  html body main.miu-sponsors-page #sponsorsList .miu-ref-sponsor-card {
-    min-width: 0;
-    padding: 12px !important
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-logo {
-    width: 46px !important;
-    height: 46px !important;
-    padding: 3px !important
-  }
 
   html body main.miu-sponsors-page .miu-ref-pills {
     flex-wrap: nowrap !important;
@@ -8929,71 +8219,6 @@ html body main.miu-sponsors-page .miu-ref-sponsor-logo img {
   html body main.miu-sponsors-page .miu-ref-pill {
     flex: none !important;
     white-space: nowrap
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-top {
-    display: flex !important;
-    align-items: flex-start !important;
-    justify-content: space-between !important;
-    gap: 6px;
-    min-width: 0
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-badge {
-    position: static !important;
-    flex: none;
-    width: 26px !important;
-    height: 26px !important;
-    padding: 0 !important;
-    justify-content: center;
-    font-size: 0 !important;
-    border-radius: 50% !important
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-badge svg {
-    width: 14px !important;
-    height: 14px !important;
-    margin: 0 !important
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-meta {
-    display: grid !important;
-    gap: 4px !important;
-    margin: 8px 0 10px !important;
-    padding: 0 !important;
-    border: 0 !important
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-meta>span {
-    display: flex !important;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-meta>span::before {
-    content: none !important;
-    display: none !important
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-meta svg {
-    flex: none;
-    width: 13px;
-    height: 13px
-  }
-
-  html body main.miu-sponsors-page .miu-ref-sponsor-cta {
-    display: flex !important;
-    width: 100% !important;
-    justify-content: center !important;
-    box-sizing: border-box;
-    padding-inline: 8px !important
   }
 }
 
@@ -9401,10 +8626,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet>.modal-clo
   }
 }
 
-html body :is(.miu-ref-sponsor-card, .miu-ref-booth-card) {
-  cursor: pointer
-}
-
 @media (max-width:640px) {
   html body :is(#boothDetail, #sponsorDetail, #eventModal).event-modal {
     align-items: center !important;
@@ -9604,14 +8825,6 @@ html body .nav-profile-dropdown #headerStudentSignoutBtn::before {
 
 :root[data-theme=dark] body .nav-profile-dropdown #headerStudentSignoutBtn {
   color: #ff8f9c !important
-}
-
-#sponsorsList .miu-ref-booth-row {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: flex
 }
 
 html body #eventModal .booth-sheet-body form:not([hidden]) {
@@ -11232,8 +10445,6 @@ html body #bottomBarMenu.bottom-bar-menu::-webkit-scrollbar { display: none; }
   :root[data-theme=dark] body #bottomBarMenu .bottom-bar-menu-item svg { background: rgba(255, 255, 255, .92) !important; color: #8e1b2c !important; }
 }
 
-
-
 /* Popup pictures open bigger on tap. */
 html body :is(#boothDetail .booth-sheet-logo img, #sponsorDetail .booth-sheet-logo img, #clubDetail .detail-logo-frame img) { cursor: zoom-in; }
 
@@ -11494,3 +10705,5 @@ html body .miu-save-btn:focus-visible { outline: 2px solid currentColor; outline
 html body #clubDetail .club-detail-actions .club-rate-button { width: auto; min-width: 0; }
 html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra { margin-left: .28em; }
 :root[data-theme="dark"] body #clubView #clubDetail .club-ref-feed-footer .event-info-btn { background: rgb(168 32 47 / .22) !important; color: var(--miu-dark-accent) !important; }
+.story-share-thumb { display: block; }
+.story-share-upload .primary-btn { justify-self: start; min-width: 160px; }

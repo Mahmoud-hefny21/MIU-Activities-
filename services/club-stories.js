@@ -70,7 +70,7 @@ function registerClubStories(app, { Club, SiteSetting, ensureReady, requireLiveD
     }
     return `s:${clubId}:${storyId}`;
   }
-  const failed = (res, error) => { console.error('Story interaction failed:', error?.name || 'Error'); if (!res.headersSent) res.status(503).json({ message: 'Please try again.' }); };
+  const failed = (res, error) => { console.error('Story interaction failed:', error?.name || 'Error', String(error?.message || '').slice(0, 200)); if (!res.headersSent) res.status(503).json({ message: 'Please try again.' }); };
   async function summary(key, account) {
     const [groups, mine] = await Promise.all([
       model.aggregate([{ $match: { entryKey: { $in: [key] } } }, { $group: { _id: { entryKey: '$entryKey', kind: '$kind' }, count: { $sum: 1 } } }]),
