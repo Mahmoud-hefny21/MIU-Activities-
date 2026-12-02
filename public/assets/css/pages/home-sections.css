@@ -734,7 +734,13 @@
   align-items: center;
   justify-content: flex-start;
   gap: clamp(14px, 3vw, 45px);
-  min-height: clamp(170px, 12.5vw, 220px);
+  /* Height follows the width (one ratio for every screen), clamped so it never gets thin or tall. */
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 5 / 1;
+  min-height: 170px;
+  max-height: 240px;
   margin: 17px 0 20px;
   padding: 12px clamp(16px, 4vw, 44px);
   border: 1px solid #efcdd0;
@@ -767,10 +773,12 @@
   #homeView .miu-campus-banner {
     justify-content: space-between;
     gap: 10px;
-    min-height: 200px;
+    aspect-ratio: 9 / 5;
+    min-height: 180px;
+    max-height: 240px;
     padding: 18px 20px;
-    background-position: 0 0, 0 0, 0 0, 30% 28%, 0 0;
-    background-size: auto, auto, auto, auto 118%, auto;
+    /* Photo always covers (never scaled by height alone); keep the building in view. */
+    background-position: 0 0, 0 0, 0 0, 30% 40%, 0 0;
   }
   #homeView .miu-banner-heading { flex: 1 1 0%; align-self: center; max-width: 62%; }
   #homeView .miu-banner-heading span { font-size: 1.55rem; line-height: 1.04; letter-spacing: -.04em; }

@@ -6942,8 +6942,8 @@ body.home-page:has(#clubView.active) .app-container {
 @media (max-width:740px) {
   .miu-ref-hero:not(.miu-hero-wide)::before {
     inset: 0 0 0 34%;
-    background-size: auto 150%;
-    background-position: 31% 22%
+    background-size: cover;
+    background-position: 30% 40%
   }
 
   .miu-ref-hero:not(.miu-hero-wide)::after {
@@ -10736,7 +10736,7 @@ html:has(.bottom-bar-menu.is-open) {
 
 /* Phone home hero: shift the photo slightly so the building on the left shows (height unchanged) */
 @media (max-width: 740px) {
-  #homeView > .miu-home-hero::before { background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important; background-size: auto 118% !important; background-position: 34% 28% !important; }
+  #homeView > .miu-home-hero::before { background-image: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) !important; background-size: cover !important; background-position: 34% 40% !important; }
 }
 
 /* Desktop home hero: a larger, sharpened copy of the campus photo so it stays crisp on wide screens */
