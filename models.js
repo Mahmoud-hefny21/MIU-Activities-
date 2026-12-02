@@ -113,7 +113,9 @@ applicationSchema.index({ clubId: 1, createdAt: 1 });
 const siteSettingSchema = new documents.Schema({
   key: { type: String, required: true, unique: true },
   title: { type: String, required: true },
-  subtitle: { type: String, required: true }
+  subtitle: { type: String, required: true },
+  // 'miu-stories' record: MIU Hub stories posted by MIU Events (JSON payload only).
+  stories: { type: [documents.Schema.Types.Mixed], default: undefined }
 }, { timestamps: true });
 
 const universityContentSchema = new documents.Schema({

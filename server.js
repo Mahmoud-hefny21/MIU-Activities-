@@ -2326,7 +2326,8 @@ require('./services/feed-interactions').registerFeedInteractions(app, {
   Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest,
   isAdminSessionValid, getStaffAccount: getClubAccountFromRequest, StudentAccount, AccountPhoto: require('./services/account-photo').AccountPhoto
 });
-require('./services/club-stories').registerClubStories(app, { Club, ensureReady, requireLiveDatabase });
+require('./services/club-stories').registerClubStories(app, { Club, SiteSetting, ensureReady, requireLiveDatabase,
+  getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest, model: require('./services/feed-interactions').FeedInteraction });
 require('./services/saved-content').registerSavedContent(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase, sameOrigin: isSameOriginRequest,
   getEmail: async (req, res) => {
@@ -7012,6 +7013,11 @@ const universityPublishingDeps = {
   actorEmail: req => req.clubAccount?.email || getConfiguredAdminEmail() || 'MIU Admin'
 };
 require('./services/miu-event-admin').registerMiuEventAdmin(app, universityPublishingDeps);
+// Stories: clubs share already-published content; MIU Events posts MIU Hub stories (after the /api/miu-events guard above).
+require('./services/story-sharing').registerStorySharing(app, {
+  Club, SiteSetting, UniversityContent, requireClubAuth, sameOrigin: isSameOriginRequest, clubDatabaseReady: () => dbReady,
+  validateMedia: list => validateFeedMediaList('feed', list, [], { cloudinary, cloudName: cloudinaryCredentials?.cloud_name })
+});
 require('./services/report-downloads').registerReportDownloads(app, {
   Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration, StudentAccount,
   databaseReady: () => dbReady,

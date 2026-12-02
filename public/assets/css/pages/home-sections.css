@@ -789,3 +789,7 @@
 :root[data-theme="dark"] #homeView .miu-banner-heading { color: #ffdedf; }
 :root[data-theme="dark"] #homeView .miu-banner-heading span { color: #fff6f4; }
 :root[data-theme="dark"] #homeView .miu-banner-heading em { color: var(--miu-dark-accent); }
+/* Empty "What's Happening" box in dark mode: burgundy-tinted icon and the site's burgundy button. */
+:root[data-theme="dark"] body .miu-home-empty-icon { background: rgb(168 32 47 / .2); color: var(--miu-dark-accent); }
+:root[data-theme="dark"] body .miu-home-event-empty a { border-color: transparent; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff !important; }
+:root[data-theme="dark"] body .miu-home-event-empty p { color: var(--text-main) !important; }
