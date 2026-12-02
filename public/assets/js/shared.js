@@ -478,3 +478,11 @@ document.addEventListener('click', event => {
   };
   window.MiuSaveFeedback = Object.freeze({ toast, markClean });
 })();
+
+// Logo covers on MIU Hub, Events, Booths and Sponsors cards: give the cover a blurred copy of the
+// logo (CSS --cover-img in pages/miu-hub.css) so it fills the card instead of a plain white box.
+document.addEventListener('load', (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || !img.matches('.miu-hub-cover > img.university-brand-image')) return;
+  img.parentElement.style.setProperty('--cover-img', `url("${(img.currentSrc || img.src).replace(/["\\]/g, '\\$&')}")`);
+}, true);
