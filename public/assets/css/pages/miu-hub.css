@@ -152,7 +152,7 @@
 /* Compact cards (Dec 2026): shorter cover, clamped text, same height in every row,
    and a horizontal thumbnail layout on phones. Functionality and actions are unchanged. */
 .miu-hub-page .miu-hub-list { gap: 14px; }
-.miu-hub-page .miu-hub-card { border-radius: 16px; border-color: var(--miu-line, #f0dfe1); box-shadow: 0 1px 2px rgb(110 18 34 / .04), 0 6px 18px -12px rgb(110 18 34 / .18); }
+.miu-hub-page .miu-hub-card { border-radius: 16px; border: 0; box-shadow: 0 1px 2px rgb(110 18 34 / .04), 0 6px 18px -12px rgb(110 18 34 / .18); }
 .miu-hub-page .miu-hub-cover { aspect-ratio: 3 / 1; }
 .miu-hub-page .miu-hub-card:not(:has(.miu-hub-cover, .miu-hub-announcement-media))::before { height: 110px; }
 .miu-hub-page .miu-hub-card-body { gap: 7px; padding: 12px 14px 12px; }
@@ -209,3 +209,6 @@
 /* Organizer logos used as a card cover (no event photo): show the whole logo, never cropped. */
 .miu-hub-cover img.university-brand-image { box-sizing: border-box; object-fit: contain; padding: 10px; background: #fff; }
 :root[data-theme="dark"] .miu-hub-cover img.university-brand-image { background: #fff; }
+
+/* No outline frame around the cards (light or dark); the shadow separates them from the page. */
+:root[data-theme="dark"] .miu-hub-page .miu-hub-card { border: 0; box-shadow: 0 8px 22px -14px rgb(0 0 0 / .7); }
