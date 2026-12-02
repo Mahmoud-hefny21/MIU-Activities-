@@ -3028,13 +3028,6 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
   }
 }
 
-:is(#sponsorsList, #boothsList) {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
-  align-items: stretch;
-  gap: 16px
-}
-
 :is(#sponsorsList, #boothsList)>.event-timeline-item {
   display: flex;
   height: 100%;

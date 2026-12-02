@@ -34,36 +34,38 @@
       return;
     }
     listEl.innerHTML = sponsors.map((sponsor) => {
-      const logo = sponsor.sponsorLogo || sponsor.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
-      const title = sponsor.title || sponsor.sponsorName || 'Sponsor';
-      const desc = sponsorDescription(sponsor) || sponsor.sponsorCompany || `Supporting ${sponsor.clubName || 'MIU student activities'}.`;
+      const miuLogo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
+      const logo = sponsor.sponsorLogo || sponsor.clubImage || miuLogo;
+      const title = escapeHtml(sponsor.title || sponsor.sponsorName || 'Sponsor');
+      const desc = sponsorDescription(sponsor);
       const company = String(sponsor.sponsorCompany || '').trim();
-      const clubImg = (window.miuImage || String)(sponsor.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 160);
+      const clubImg = (window.miuImage || String)(sponsor.clubImage || miuLogo, 160);
       const icon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">${path}</svg>`;
-      // Same card as the Booths page so the whole site reads as one design.
-      return `
-      <button type="button" class="miu-ref-booth-card sponsor-timeline-item" data-club="${sponsor.clubId}" data-idx="${sponsor.index}" aria-haspopup="dialog">
-        <span class="miu-ref-booth-top">
-          <span class="miu-ref-booth-club">
-            <img src="${escapeHtml(clubImg)}" alt="" loading="lazy" decoding="async" />
-            <span>${escapeHtml(sponsor.clubName || 'MIU Club')}</span>
-          </span>
-          <span class="miu-ref-booth-status is-scheduled">Sponsor</span>
-        </span>
-        <span class="miu-ref-booth-info">
-          <strong class="miu-ref-booth-title">${escapeHtml(title)}</strong>
-          ${company ? `<span class="miu-ref-booth-row">${icon('<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18"/>')}${escapeHtml(company)}</span>` : ''}
-          ${desc && desc.trim().toLowerCase() !== company.toLowerCase() ? `<span class="miu-ref-booth-row">${icon('<path d="M4 6h16M4 12h16M4 18h10"/>')}${escapeHtml(desc)}</span>` : ''}
-        </span>
-        <span class="miu-ref-booth-visual is-logo">
-          <img src="${escapeHtml((window.miuImage || String)(logo, 900))}" alt="" loading="lazy" decoding="async" />
-          <span class="miu-ref-booth-visual-label">${escapeHtml(title)}</span>
-        </span>
-        <span class="miu-ref-booth-cta">View sponsor details <span aria-hidden="true">→</span></span>
-      </button>`;
+      // Same card as MIU Hub and Events (pages/miu-hub.js); the sponsor logo is shown whole.
+      return `<article class="miu-hub-card miu-hub-event sponsor-timeline-item" data-club="${sponsor.clubId}" data-idx="${sponsor.index}">
+        <div class="miu-hub-cover">
+          <img class="miu-hub-media university-brand-image" src="${escapeHtml((window.miuImage || String)(logo, 900))}" alt="" loading="lazy" decoding="async">
+          <span class="miu-hub-type-pill is-event">Sponsor</span>
+        </div>
+        <div class="miu-hub-card-body">
+          <h3 class="miu-hub-title">${title}</h3>
+          <div class="miu-hub-meta-list">
+            <p class="miu-hub-meta">${icon('<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18"/>')}<span>${escapeHtml(company || 'Company not listed')}</span></p>
+            <p class="miu-hub-meta">${icon('<circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>')}<span>Supports ${escapeHtml(sponsor.clubName || 'MIU student activities')}</span></p>
+          </div>
+          ${desc && desc.trim().toLowerCase() !== company.toLowerCase() ? `<p class="miu-hub-description">${escapeHtml(desc)}</p>` : ''}
+          <div class="miu-hub-card-footer">
+            <header class="miu-hub-publisher"><img src="${escapeHtml(clubImg)}" alt="" width="36" height="36" loading="lazy" decoding="async"><div><strong>${escapeHtml(sponsor.clubName || 'MIU Club')}</strong><span>Club Sponsor</span></div></header>
+            <button type="button" class="miu-hub-circle-btn" aria-haspopup="dialog" aria-label="View details for ${title}"><span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </article>`;
     }).join('');
     listEl.querySelectorAll('.sponsor-timeline-item').forEach((tile) => {
-      tile.addEventListener('click', () => openDetail(Number(tile.dataset.club), Number(tile.dataset.idx)));
+      tile.addEventListener('click', () => {
+        if (window.getSelection?.().toString()) return;
+        openDetail(Number(tile.dataset.club), Number(tile.dataset.idx));
+      });
     });
   }
 
