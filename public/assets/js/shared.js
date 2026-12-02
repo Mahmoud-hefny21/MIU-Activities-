@@ -479,12 +479,16 @@ document.addEventListener('click', event => {
   window.MiuSaveFeedback = Object.freeze({ toast, markClean });
 })();
 
-// Logo covers (MIU Hub, Events, Booths, Sponsors cards) sit on white. When a logo has its own
-// background colour (e.g. a black square), fill the rest of the cover with that colour so the
-// cover looks complete. White logos such as MIU's keep the white background.
+// Logo covers (MIU Hub, Events, Booths, Sponsors cards), for every image now and in future:
+// - white or see-through edges: keep the white background (MIU logos);
+// - one solid colour all round the edge (e.g. black TEDx square): fill the cover with that colour;
+// - uneven edges (photo-like or blurred backgrounds): fill with a blurred copy of the image
+//   (.has-blur-fill in pages/miu-hub.css), so no hard square edge shows.
 document.addEventListener('load', (event) => {
   const img = event.target;
   if (!(img instanceof HTMLImageElement) || !img.matches('.miu-hub-cover > img.university-brand-image')) return;
+  const cover = img.parentElement;
+  const src = img.currentSrc || img.src;
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
   probe.onload = () => {
@@ -494,14 +498,24 @@ document.addEventListener('load', (event) => {
       canvas.width = canvas.height = size;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(probe, 0, 0, size, size);
-      const corners = [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]]
-        .map(([x, y]) => ctx.getImageData(x, y, 1, 1).data);
-      if (corners.some(c => c[3] < 200)) return; // transparent logo: keep white
-      const avg = [0, 1, 2].map(i => Math.round(corners.reduce((sum, c) => sum + c[i], 0) / 4));
-      const even = corners.every(c => [0, 1, 2].every(i => Math.abs(c[i] - avg[i]) < 24));
-      if (!even || avg.every(v => v > 235)) return; // mixed edges or already white
-      img.style.setProperty('background', `rgb(${avg.join(',')})`, 'important');
+      const data = ctx.getImageData(0, 0, size, size).data;
+      const edge = [];
+      for (let k = 0; k < size; k += 1) {
+        for (const [x, y] of [[k, 0], [k, size - 1], [0, k], [size - 1, k]]) edge.push(data.subarray((y * size + x) * 4, (y * size + x) * 4 + 4));
+      }
+      if (edge.filter(c => c[3] < 200).length > edge.length / 4) return; // see-through logo: keep white
+      const solid = edge.filter(c => c[3] >= 200);
+      const avg = [0, 1, 2].map(i => Math.round(solid.reduce((sum, c) => sum + c[i], 0) / solid.length));
+      const spread = Math.max(...solid.map(c => Math.max(...[0, 1, 2].map(i => Math.abs(c[i] - avg[i])))));
+      if (avg.every(v => v > 232) && spread < 40) return; // white edges: keep white
+      if (spread < 14) {
+        img.style.setProperty('background', `rgb(${avg.join(',')})`, 'important');
+        return;
+      }
+      cover.style.setProperty('--cover-img', 'url("' + src.replace(/"/g, '%22') + '")');
+      cover.classList.add('has-blur-fill');
+      img.style.setProperty('background', 'transparent', 'important');
     } catch { /* image not readable: keep white */ }
   };
-  probe.src = img.currentSrc || img.src;
+  probe.src = src;
 }, true);
