@@ -314,3 +314,10 @@ window.showMiuEventPicture = function showMiuEventPicture(image, event, width, f
   };
   show(0);
 };
+
+// Any popup picture (booth, sponsor, club logo) opens bigger in the same fixed-size viewer as event pictures.
+document.addEventListener('click', event => {
+  const image = event.target.closest?.('#boothDetail .booth-sheet-logo img, #sponsorDetail .booth-sheet-logo img, #clubDetail .detail-logo-frame img');
+  if (!image?.getAttribute('src') || !window.openMiuEventPhoto) return;
+  window.openMiuEventPhoto({ src: image.currentSrc || image.src, isLogo: true }, image.alt || 'Image');
+});

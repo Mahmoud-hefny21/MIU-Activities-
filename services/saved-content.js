@@ -15,9 +15,9 @@ function parseSavedEntry(value) {
   if (extra !== undefined || !['feed', 'event'].includes(kind) || !key) return null;
   const feed = parseFeedEntryKey(key);
   if (feed) return { kind: feed.collection === 'events' ? 'event' : 'feed', key, ...feed };
-  if (kind !== 'event') return null;
   const university = /^u([1-9]\d{0,15})$/.exec(key);
   if (university && Number.isSafeInteger(Number(university[1]))) return { kind, key, universityId: Number(university[1]) };
+  if (kind !== 'event') return null;
   const legacy = /^([1-9]\d{0,15})-(0|[1-9]\d{0,5})$/.exec(key);
   return legacy && Number.isSafeInteger(Number(legacy[1]))
     ? { kind, key, clubId: Number(legacy[1]), collection: 'events', index: Number(legacy[2]) } : null;
@@ -44,16 +44,20 @@ function registerSavedContent(app, { Club, UniversityContent, ensureReady, requi
     const universityIds = [...new Set(entries.flatMap(([, item]) => item?.universityId ? [item.universityId] : []))];
     const [clubs, university] = await Promise.all([
       clubIds.length ? Club.find({ id: { $in: clubIds }, archivedAt: null }).select('id name posts events').lean() : [],
-      universityIds.length ? UniversityContent.find({ id: { $in: universityIds }, type: 'event' }).select('id title date publisherType publisherKey').lean() : []
+      universityIds.length ? UniversityContent.find({ id: { $in: universityIds } }).select('id type title date publishedAt createdAt publisherType publisherKey').lean() : []
     ]);
     const clubMap = new Map(clubs.map(club => [Number(club.id), club]));
     const universityMap = new Map(university.map(event => [Number(event.id), event]));
     return entries.map(([id, item]) => {
       if (!item) return { id, unavailable: true };
       if (item.universityId) {
-        const event = universityMap.get(item.universityId);
-        return event ? { id, kind: 'event', title: event.title, date: event.date, organizer: require('./university-content').publisherFor(event).name,
-          href: '/pages/event.html?university=' + event.id } : { id, kind: 'event', unavailable: true };
+        const content = universityMap.get(item.universityId);
+        const isEvent = content?.type === 'event';
+        if (!content || isEvent !== (item.kind === 'event')) return { id, kind: item.kind, unavailable: true };
+        const organizer = require('./university-content').publisherFor(content).name;
+        return isEvent
+          ? { id, kind: 'event', title: content.title, date: content.date, organizer, href: '/pages/event.html?university=' + content.id }
+          : { id, kind: 'feed', title: content.title || 'MIU announcement', date: content.publishedAt || content.createdAt, organizer, href: '/pages/miu-hub.html#post-' + content.id };
       }
       const club = clubMap.get(item.clubId);
       const items = club?.[item.collection] || [];

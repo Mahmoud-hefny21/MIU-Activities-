@@ -13,10 +13,11 @@ function fixture({ university, search = '', failRefresh = false }) {
   let watch;
   const window = {
     location: { search }, MiuUI: { escapeHtml: value => String(value ?? '').replace(/</g, '&lt;') },
-    FeedMedia: { render: () => '' }, FeedEngagement: { refresh: async () => {} }, studentFeedbackForm: () => '',
+    FeedMedia: { render: () => '', isVideo: () => false }, FeedEngagement: { refresh: async () => {} }, studentFeedbackForm: () => '',
     // shared.js helper (loaded first on every page): the event's own picture, else the MIU / club logo.
     miuEventPictures: event => [{ src: event.image || event.clubImage || '', isLogo: !event.image }].filter(picture => picture.src),
-    miuImage: url => url,
+    miuImage: url => url, addEventListener() {}, removeEventListener() {},
+    MiuSaved: { load: async () => {}, has: () => false, set: async () => {} },
     siteStartup: { watch: callback => { watch = callback; }, afterStartup: () => {} }
   };
   window.MiuPagination = { create({ render, onError, post: targetPost }) {

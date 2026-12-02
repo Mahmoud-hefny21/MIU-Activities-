@@ -45,3 +45,6 @@ attendance-samples/
 
 # Local database backups (real data) - never commit
 database-backup/
+
+# Spreadsheets with member data stay on this computer.
+/*.xlsx

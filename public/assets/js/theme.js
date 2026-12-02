@@ -6,7 +6,7 @@
   const root = document.documentElement;
   root.dataset.theme = theme;
 
-  const darkLogo = '/assets/img/brand/miu-logo-dark.png?v=20261201newmiulogo';
+  const darkLogo = '/assets/img/brand/miu-logo-dark.png?v=20261202small1';
   const officialLogo = (image) => {
     const src = image.getAttribute('src') || '';
     return src.includes('/miu-activities/static/brand/miu-logo.webp')
@@ -15,12 +15,22 @@
       || src === '/assets/img/pics/logo.svg.png'
       || image.dataset.lightLogoSrc;
   };
+  // True when the logo sits on a white/light box, where the white dark-mode logo would vanish.
+  const onLightBox = (image) => {
+    for (let node = image.parentElement; node && node !== document.body; node = node.parentElement) {
+      const color = getComputedStyle(node).backgroundColor.match(/[\d.]+/g);
+      if (!color || (color[3] !== undefined && Number(color[3]) < 0.5)) continue;
+      return Number(color[0]) > 200 && Number(color[1]) > 200 && Number(color[2]) > 200;
+    }
+    return false;
+  };
   function syncOfficialLogos() {
     document.querySelectorAll('img').forEach((image) => {
       const src = image.getAttribute('src') || '';
       if (!image.dataset.lightLogoSrc && officialLogo(image) && src !== darkLogo) image.dataset.lightLogoSrc = src;
       if (!image.dataset.lightLogoSrc) return;
-      const next = root.dataset.theme === 'dark' ? darkLogo : image.dataset.lightLogoSrc;
+      // Logos drawn on a white box keep the red logo, or white-on-white would vanish.
+      const next = root.dataset.theme === 'dark' && !image.classList.contains('university-brand-image') && !onLightBox(image) ? darkLogo : image.dataset.lightLogoSrc;
       if (src !== next) image.setAttribute('src', next);
       image.style.background = 'transparent';
       image.style.objectFit = 'contain';
@@ -28,10 +38,13 @@
   }
   syncOfficialLogos();
   new MutationObserver(syncOfficialLogos).observe(document.documentElement, { childList: true, subtree: true });
+  // Box colours are only final once the stylesheets are loaded and colour transitions end, so check again then.
+  window.addEventListener('load', syncOfficialLogos);
+  document.addEventListener('transitionend', (event) => { if (event.propertyName === 'background-color') syncOfficialLogos(); });
 
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
-  stylesheet.href = '/assets/css/theme-toggle.css?v=20261119ui1';
+  stylesheet.href = '/assets/css/theme-toggle.css?v=20261202undo1';
   document.head.append(stylesheet);
 
   const button = document.createElement('button');
@@ -53,6 +66,7 @@
     const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = nextTheme;
     syncOfficialLogos();
+    setTimeout(syncOfficialLogos, 450);
     try { localStorage.setItem(storageKey, nextTheme); } catch (_) { /* The current page still changes theme. */ }
     updateButton(nextTheme);
   });

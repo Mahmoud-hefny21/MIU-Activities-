@@ -35,7 +35,7 @@
     }).finally(() => { reading = null; });
     return reading;
   }
-  async function set(id, saved, aliases = []) {
+  async function store(id, saved, aliases = []) {
     if (account === undefined) await load();
     let canonical = id;
     if (account) {
@@ -51,6 +51,29 @@
     changed();
     return canonical;
   }
+  let toastTimer;
+  function toast(saved) {
+    let box = document.getElementById('miuSavedToast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'miuSavedToast';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
+      box.className = 'miu-saved-toast';
+      document.body.append(box);
+    }
+    const link = saved && location.pathname !== '/pages/saved.html'
+      ? '<a href="/pages/saved.html">View saved</a>' : '';
+    box.innerHTML = '<span>' + (saved ? 'Saved' : 'Removed from saved') + '</span>' + link;
+    requestAnimationFrame(() => box.classList.add('is-visible'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove('is-visible'), 3500);
+  }
+  async function set(id, saved, aliases = []) {
+    const canonical = await store(id, saved, aliases);
+    toast(saved);
+    return canonical;
+  }
   window.MiuSaved = {
     load, set, keys,
     hasDeviceItems: () => account === true && deviceKeys().some(id => !accountKeys.includes(id)),
@@ -59,7 +82,7 @@
       const imported = new Map();
       for (const id of new Set(deviceKeys())) {
         if (accountKeys.includes(id)) continue;
-        try { imported.set(id, await set(id, true)); }
+        try { imported.set(id, await store(id, true)); }
         catch { failed = true; }
       }
       writeDeviceKeys([...new Set(deviceKeys().map(id => imported.get(id) || id))]);

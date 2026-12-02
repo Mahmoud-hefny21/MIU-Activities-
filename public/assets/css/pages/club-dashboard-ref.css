@@ -378,7 +378,8 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button):hover { background: var(--cd-blush) !important; }
 :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > #workflowDashboardShortcut { order: 1; }
 :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > #openContentStudioBtn { order: 2; }
-:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { background: var(--bg-soft) !important; color: var(--miu-dark-accent) !important; }
+/* Dark: same as every other secondary button (navy, light text, grey-blue border). */
+:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button) { border-color: var(--border-color) !important; background: var(--bg-soft) !important; color: var(--text-main) !important; }
 @media (min-width: 1025px) {
   :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions { max-width: 52%; }
 }

@@ -20,6 +20,14 @@
   let searchTimer;
   let searchTerm = '';
   let focusedHash = '';
+  const saved = window.MiuSaved;
+  const saveKey = item => (item.type === 'event' ? 'event:u' : 'feed:u') + item.id;
+
+  function saveButton(item) {
+    if (!saved) return '';
+    const key = saveKey(item);
+    return `<button type="button" class="miu-hub-save" data-hub-save="${escapeHtml(key)}" aria-pressed="${saved.has(key)}" aria-label="Save ${escapeHtml(item.title || 'post')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>`;
+  }
 
   function publisherOf(item) {
     return { ...defaultPublisher, ...item.organization };
@@ -65,6 +73,7 @@
       <div class="miu-hub-cover">
         ${media}
         <span class="miu-hub-type-pill is-event">${escapeHtml(kind)}</span>
+        ${saveButton(item)}
         ${item.upcoming ? '<span class="miu-hub-upcoming">Upcoming</span>' : ''}
       </div>
       <div class="miu-hub-card-body">
@@ -94,6 +103,7 @@
       <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
         ${media}
         <span class="miu-hub-type-pill is-announcement">${escapeHtml(label)}</span>
+        ${saveButton(item)}
       </div>
       <div class="miu-hub-card-body">
         <h3 class="miu-hub-title">${escapeHtml(item.title || label)}</h3>
@@ -185,6 +195,25 @@
   // The whole event card opens the details popup; links, buttons and form fields
   // inside the card keep their own behaviour.
   list.addEventListener('click', async (event) => {
+    const save = event.target.closest('[data-hub-save]');
+    if (save) {
+      event.stopPropagation();
+      const id = save.dataset.hubSave;
+      const errorStatus = save.closest('.miu-hub-card')?.querySelector('[data-hub-event-error]');
+      save.disabled = true;
+      try { await saved.set(id, !saved.has(id)); if (errorStatus) errorStatus.hidden = true; }
+      catch (error) { if (errorStatus) { errorStatus.textContent = error.message; errorStatus.hidden = false; } }
+      finally { save.disabled = false; }
+      return;
+    }
+    const photo = event.target.closest('.miu-hub-cover img.miu-hub-media:not(.university-brand-image)');
+    if (photo && window.openMiuEventPhoto) {
+      const item = items.find(entry => 'post-' + entry.id === photo.closest('.miu-hub-card')?.id);
+      if (item?.image) {
+        window.openMiuEventPhoto({ src: window.miuImage(item.image, 1400), isLogo: false }, item.title || 'MIU photo');
+        return;
+      }
+    }
     let button = event.target.closest('[data-hub-event]');
     if (!button) {
       const eventCard = event.target.closest('.miu-hub-event');
@@ -228,6 +257,10 @@
   });
   more.addEventListener('click', () => { void load(); });
   window.addEventListener('hashchange', focusLinkedPost);
+  window.addEventListener('miu:saved-changed', () => {
+    list.querySelectorAll('[data-hub-save]').forEach(button => button.setAttribute('aria-pressed', String(saved.has(button.dataset.hubSave))));
+  });
+  void saved?.load().catch(() => {});
   void load({ reset: true });
   window.siteStartup?.watch?.(() => {
     if (loading || nextPage > 2 || list.contains(document.activeElement)) return;

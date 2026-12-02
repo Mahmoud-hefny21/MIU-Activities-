@@ -686,47 +686,6 @@
   transition: transform .15s ease, box-shadow .15s ease;
 }
 @media (hover: hover) { .ev-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -18px rgb(110 18 34 / .55); } }
-.ev-card-cover {
-  position: relative;
-  isolation: isolate;
-  height: 190px;
-  overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 20%, #1d2547 0%, #0f1530 70%);
-}
-/* soft logo glow behind */
-.ev-card-cover-bg {
-  position: absolute;
-  inset: -20px;
-  z-index: -2;
-  width: calc(100% + 40px);
-  height: calc(100% + 40px);
-  object-fit: cover;
-  filter: blur(26px) saturate(1.2);
-  opacity: .35;
-}
-/* burgundy wave along the bottom */
-.ev-card-cover::after {
-  content: "";
-  position: absolute;
-  inset: auto -10% -2px;
-  z-index: -1;
-  height: 70px;
-  background:
-    radial-gradient(120% 100% at 30% 100%, #a8202f 0 46%, transparent 47%),
-    radial-gradient(120% 100% at 80% 120%, #7d1426 0 50%, transparent 51%);
-  opacity: .9;
-}
-.ev-card-cover-logo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  box-sizing: border-box;
-  width: 62%;
-  height: 78%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 18px rgb(0 0 0 / .35));
-  transform: translate(-50%, -54%);
-}
 .ev-card-type {
   display: inline-flex;
   align-items: center;
@@ -746,26 +705,12 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
-  margin-top: -18px;
-  padding: 20px 18px 18px;
-  border-radius: 22px 22px 0 0;
-  background: #fff;
-}
-.ev-card-body h3 {
-  display: -webkit-box;
+  gap: 12px;
   margin: 0;
-  padding-left: 12px;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  border-left: 5px solid #a8202f;
-  border-radius: 2px;
-  color: #1b2340;
-  font-size: 1.22rem;
-  font-weight: 850;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  padding: 22px 20px 18px;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
 }
 .ev-card-desc {
   display: -webkit-box;
@@ -795,89 +740,14 @@
 }
 .ev-card-chip svg { flex: none; width: 16px; height: 16px; color: #a8202f; }
 .ev-card-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ev-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid #f1e1e3;
-}
-.ev-card-club { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.ev-card-club img {
-  flex: 0 0 44px;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  padding: 3px;
-  border: 1px solid #efcdd0;
-  border-radius: 12px;
-  background: #fff;
-  object-fit: contain;
-}
-.ev-card-club > span { display: grid; gap: 2px; min-width: 0; }
-.ev-card-club strong { overflow: hidden; color: #1b2340; font-size: .86rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-.ev-card-club small { color: #6b6f86; font-size: .74rem; }
-.ev-card-btn {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #a8202f, #7d1426);
-  color: #fff;
-  font: inherit;
-  font-size: .84rem;
-  font-weight: 750;
-  white-space: nowrap;
-  cursor: pointer;
-  box-shadow: 0 8px 16px -8px rgb(110 18 34 / .7);
-}
-.ev-card-btn:hover { filter: brightness(1.08); }
-.ev-card-btn:focus-visible { outline: 3px solid rgb(155 28 44 / .35); outline-offset: 2px; }
 
-@media (max-width: 640px) {
-  .ev-card-cover { height: 170px; }
-  .ev-card-body h3 { font-size: 1.1rem; }
-  .ev-card-btn { padding-inline: 13px; font-size: .8rem; }
-}
 
 /* Dark mode */
 :root[data-theme="dark"] .ev-card { border-color: var(--border-color); background: var(--bg-panel); }
 :root[data-theme="dark"] .ev-card-body { background: var(--bg-panel); }
-:root[data-theme="dark"] .ev-card-body h3,
-:root[data-theme="dark"] .ev-card-club strong { color: var(--text-main) !important; }
-:root[data-theme="dark"] .ev-card-desc,
-:root[data-theme="dark"] .ev-card-club small { color: var(--text-muted); }
+:root[data-theme="dark"] .ev-card-desc { color: var(--text-muted); }
 :root[data-theme="dark"] .ev-card-chip { background: #172438; color: var(--text-main); }
 :root[data-theme="dark"] .ev-card-chip svg { color: var(--miu-dark-accent); }
-:root[data-theme="dark"] .ev-card-footer { border-top-color: var(--border-color); }
-:root[data-theme="dark"] .ev-card-club img { border-color: #344760; }
-.ev-card-cover { height: 220px; }
-.ev-card-cover-bg { opacity: .16; }
-.ev-card-cover-logo { width: auto; max-width: 58%; height: 132px; border-radius: 16px; transform: translate(-50%, -58%); }
-.ev-card-cover::after {
-  height: 90px;
-  background:
-    radial-gradient(140% 120% at 20% 130%, #c42a3a 0 42%, transparent 43%),
-    radial-gradient(130% 110% at 85% 140%, #8e1b2c 0 50%, transparent 51%);
-  opacity: 1;
-}
-@media (max-width: 640px) {
-  .ev-card-cover { height: 196px; }
-  .ev-card-cover-logo { height: 116px; }
-}
-.ev-card-cover::after {
-  inset: auto -15% 0;
-  height: 96px;
-  background:
-    radial-gradient(70% 60% at 18% 100%, transparent 58%, rgb(196 42 58 / .9) 59% 66%, transparent 67%),
-    radial-gradient(80% 70% at 88% 105%, transparent 52%, rgb(142 27 44 / .95) 53% 63%, transparent 64%);
-}
 
 /* All Events card, matched to the reference design. */
 .ev-card {
@@ -886,25 +756,6 @@
   border-radius: 26px;
   background: #fbf1f2;
   box-shadow: 0 18px 36px -22px rgb(110 18 34 / .5);
-}
-.ev-card-cover {
-  height: 250px;
-  border-radius: 26px 26px 0 0;
-  background: radial-gradient(120% 100% at 50% 15%, #1f2850 0%, #111735 60%, #0c1129 100%);
-}
-.ev-card-cover-bg { opacity: .22; filter: blur(30px) saturate(1.1); }
-/* burgundy wave band across the bottom of the cover */
-.ev-card-cover::after {
-  inset: auto 0 0;
-  height: 120px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 46C90 92 190 18 290 40c50 11 85 30 110 22v58H0z' fill='%23c0283a'/%3E%3Cpath d='M0 70c100 34 200-10 300 8 40 7 70 18 100 10v32H0z' fill='%237d1426'/%3E%3Cpath d='M0 52C90 98 190 24 290 46c50 11 85 30 110 22' fill='none' stroke='%23ff8a95' stroke-opacity='.35' stroke-width='1.5'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
-  opacity: 1;
-}
-.ev-card-cover-logo {
-  height: 150px;
-  max-width: 64%;
-  border-radius: 14px;
-  transform: translate(-50%, -64%);
 }
 .ev-card-save {
   position: absolute;
@@ -928,53 +779,12 @@
 .ev-card-save[aria-pressed="true"] svg { fill: currentColor; }
 .ev-card-save:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* white panel set inside the card, overlapping the wave */
-.ev-card-body {
-  gap: 12px;
-  margin: -46px 10px 10px;
-  padding: 22px 20px 18px;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 10px 24px -16px rgb(60 10 20 / .35);
-}
-.ev-card-body h3 {
-  padding-left: 14px;
-  border-left: 0;
-  font-size: 1.45rem;
-  position: relative;
-}
-.ev-card-body h3::before {
-  content: "";
-  position: absolute;
-  top: .12em;
-  bottom: .12em;
-  left: 0;
-  width: 6px;
-  border-radius: 999px;
-  background: #a8202f;
-}
 .ev-card-desc { font-size: .95rem; }
 .ev-card-chips { gap: 10px; }
 .ev-card-chip { padding: 9px 14px; border-radius: 14px; font-size: .88rem; }
 .ev-card-chip svg { width: 18px; height: 18px; }
-.ev-card-footer { padding-top: 16px; }
-.ev-card-club { gap: 12px; }
-.ev-card-club img { flex-basis: 58px; width: 58px; height: 58px; padding: 0; border-radius: 14px; object-fit: cover; }
-.ev-card-club strong { font-size: 1rem; }
-.ev-card-club small { font-size: .84rem; }
-.ev-card-btn { min-height: 46px; padding: 10px 20px; font-size: .92rem; }
 
-@media (max-width: 640px) {
-  .ev-card-cover { height: 220px; }
-  .ev-card-cover-logo { height: 128px; }
-  .ev-card-body h3 { font-size: 1.25rem; }
-  .ev-card-club img { flex-basis: 48px; width: 48px; height: 48px; }
-  .ev-card-btn { min-height: 42px; padding: 8px 15px; font-size: .84rem; }
-}
 :root[data-theme="dark"] .ev-card { border-color: var(--border-color); background: #0e1626; }
-:root[data-theme="dark"] .ev-card-body { background: var(--bg-panel); box-shadow: none; }
-.ev-card-cover-logo { height: 122px; max-width: 46%; transform: translate(-50%, -48%); }
-.ev-card-club img { padding: 3px; background: #fff; object-fit: contain; }
-@media (max-width: 640px) { .ev-card-cover-logo { height: 110px; max-width: 44%; } }
 
 /* Upcoming Events timeline: a sliding row (3 / 2 / 1 per view) with dots + arrows. */
 .miu-events-ref .miu-up-grid.ev-timeline {
@@ -994,9 +804,11 @@
 #upcomingEventsSection[hidden], .ev-timeline-nav[hidden], #allEventsHead[hidden] { display: none !important; }
 #allEventsHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 #allEventsHead h2 { margin: 0; font-size: clamp(.9rem, 4vw, 1.2rem); }
-#allEventsHead .miu-events-sort { gap: 3px; padding: 0 5px 0 8px; font-size: .75rem; white-space: nowrap; }
-#allEventsHead .miu-events-sort span { font-size: .68rem; }
-#allEventsHead .miu-events-sort select { min-height: 36px; padding: 4px 2px; }
+/* Sort control: a compact pill like the filter pills, with room before the first card. */
+#allEventsHead { margin-bottom: 20px; }
+#allEventsHead .miu-events-sort { gap: 2px; height: 32px; padding: 0 4px 0 12px; font-size: .72rem; white-space: nowrap; box-shadow: none; }
+#allEventsHead .miu-events-sort span { font-size: .72rem; }
+html body #allEventsHead .miu-events-sort select { height: 30px; min-height: 0; padding: 0 4px; font-size: .78rem !important; font-weight: 750; }
 .ev-timeline-dots { display: flex; flex: 1; justify-content: center; gap: 6px; }
 .ev-timeline-dots button { width: 8px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: #e2c3c7; cursor: pointer; transition: width .2s ease; }
 .ev-timeline-dots button[aria-current="true"] { width: 22px; background: linear-gradient(135deg, #a8202f, #7d1426); }
@@ -1017,7 +829,6 @@
 /* Keep the cover controls compact and the logo clear of the details panel. */
 .ev-card-save { top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 10px; }
 .ev-card-save svg { width: 18px; height: 18px; }
-.ev-card-club img { border-radius: 10px; }
 
 /* Filter pills on phones: wrap onto rows again (no sideways scroll). */
 @media (max-width: 640px) {
@@ -1031,59 +842,89 @@
 }
 @media (max-width: 360px) { .miu-events-ref .miu-ref-pill svg { display: none; } }
 
-/* Cover matched to the reference: navy fading into deep burgundy, thin glossy
-   crimson ribbons sweeping across the bottom. */
-.ev-card-cover { background: linear-gradient(180deg, #151b3a 0%, #1a1836 45%, #3a1226 78%, #4a1124 100%); }
-.ev-card-cover::after {
-  inset: auto 0 0;
-  height: 130px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23e0384c'/%3E%3Cstop offset='.55' stop-color='%23a8202f'/%3E%3Cstop offset='1' stop-color='%23e0384c'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%237d1426' stop-opacity='.2'/%3E%3Cstop offset='.5' stop-color='%23c0283a'/%3E%3Cstop offset='1' stop-color='%23ff5a6a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 62C70 96 150 104 230 84s120-50 170-58v14c-50 8-100 36-170 58S70 112 0 78z' fill='url(%23a)'/%3E%3Cpath d='M0 92c90 18 180 14 260-8 50-14 100-34 140-38v10c-40 4-90 24-140 38-80 22-170 26-260 8z' fill='url(%23b)' opacity='.85'/%3E%3Cpath d='M0 64C70 98 150 106 230 86s120-50 170-58' fill='none' stroke='%23ffb3bb' stroke-opacity='.45' stroke-width='1.2'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
-}
-.ev-card-cover-bg { opacity: .14; }
 
 /* Every All Events card has the same inner layout and height. */
 .miu-events-ref #eventsList.miu-all-grid { align-items: stretch; }
-.ev-card-body h3 { min-height: 2.4em; }
 .ev-card-desc { min-height: 2.9em; }
 .ev-card-chips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: calc(2 * 38px + 8px + 26px); align-content: start; }
 .ev-card-chip { width: fit-content; max-width: 100%; box-sizing: border-box; }
 .ev-card-chips .ev-pill { margin-top: 2px; }
-.ev-card-footer { margin-top: auto; }
 
 /* Panel runs the full card width (no side gaps), chips share a row,
    footer keeps the club name readable. */
-.ev-card-body { margin: -46px 0 0; border-radius: 22px 22px 0 0; box-shadow: none; }
 .ev-card-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 84px; }
 .ev-card-chips .ev-pill { flex-basis: 100%; width: fit-content; flex-grow: 0; }
 .ev-card-chips .ev-pill { max-width: max-content; }
-.ev-card-club { flex: 1; min-width: 0; }
-.ev-card-club small { white-space: nowrap; }
 @media (max-width: 640px) {
   .ev-card-body { gap: 10px; padding: 18px 16px 16px; }
-  .ev-card-body h3 { font-size: 1.15rem; }
   .ev-card-desc { font-size: .86rem; }
   .ev-card-chip { padding: 7px 11px; font-size: .8rem; gap: 6px; }
   .ev-card-chip svg { width: 16px; height: 16px; }
-  .ev-card-club { gap: 10px; }
-  .ev-card-club img { flex-basis: 44px; width: 44px; height: 44px; }
-  .ev-card-club strong { font-size: .92rem; }
-  .ev-card-club small { font-size: .76rem; }
-  .ev-card-btn { min-height: 40px; padding: 8px 14px; font-size: .8rem; gap: 5px; }
 }
 @media (max-width: 640px) { .ev-card-chips { min-height: 116px; } }
-/* Logos always sit on a white tile, so transparent ones (MIU) stay readable. */
-.ev-card-cover-logo { box-sizing: border-box; width: 132px; max-width: none; height: 132px; padding: 8px; background: #fff; border-radius: 14px; transform: translate(-50%, -60%); }
-@media (max-width: 640px) { .ev-card-cover-logo { width: 116px; height: 116px; } }
 .ev-event-image-trigger { border: 0; cursor: zoom-in; }
 .ev-event-image-trigger:focus-visible { outline: 3px solid #ffb5bc; outline-offset: 3px; }
 .ev-event-picture { display: block; width: 100%; height: 100%; object-fit: contain; }
 .ev-feat-logo.ev-event-image-trigger { padding: 6px; }
-.ev-card-cover-logo.is-event-photo {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border-radius: 0;
-  transform: none;
+
+/* Event cards share the MIU Hub / Feed card size: 20px corners and a 16:9 picture area.
+   On phones the page frame has the same 12px side spacing as MIU Hub, so cards are as wide. */
+#eventsList .ev-card { border-radius: 20px; }
+@media (max-width: 740px) {
+  html body main.app-container.catalog-page:has(.miu-events-listing) {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    padding-inline: 12px !important;
+  }
 }
-.ev-card-cover-logo.is-event-photo .ev-event-picture { object-fit: cover; object-position: center 44%; }
+
+/* All Events card header, built like the Featured Clubs cards: burgundy gradient, event type and
+   title in white on the left, white logo tile on the right, bookmark in the top corner.
+   An event's own photo sits in the same tile. */
+#eventsList .ev-card-cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+  height: auto;
+  min-height: 150px;
+  padding: 16px 16px 18px 18px;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(110deg, #341824, #722237);
+}
+#eventsList .ev-card-head { display: grid; align-content: end; gap: 10px; min-width: 0; padding-top: 34px; }
+#eventsList .ev-card-head .ev-card-type { justify-self: start; background: rgb(255 255 255 / .92); color: #781724; }
+#eventsList .ev-card-head h3 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 1.12rem;
+  font-weight: 820;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+#eventsList .ev-card-cover-logo {
+  position: static;
+  box-sizing: border-box;
+  width: 92px;
+  height: 92px;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .29);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 15px rgb(28 11 18 / .21);
+  transform: none;
+  filter: none;
+}
+#eventsList .ev-card-cover-logo .ev-event-picture { width: 100%; height: 100%; object-fit: contain; }
+#eventsList .ev-card-cover-logo.is-event-photo { padding: 0; }
+#eventsList .ev-card-cover-logo.is-event-photo .ev-event-picture { object-fit: cover; }
+#eventsList .ev-card-save { position: absolute; top: 12px; right: 12px; }

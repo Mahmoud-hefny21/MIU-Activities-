@@ -129,14 +129,8 @@
 }
 :root[data-theme="dark"] body :is(.topbar-nav, .brand-wrap) { background-color: rgba(17, 27, 43, .94) !important; backdrop-filter: blur(14px); }
 
-/* These source paths also cover official branding inserted by dashboard scripts. */
-:root[data-theme="dark"] img:is(
-  [src*="/miu-activities/static/brand/miu-logo.webp"],
-  [src*="/miu-activities/static/pics/logo-svg.png"],
-  [src="/assets/img/brand/miu-logo.webp"],
-  [src="/assets/img/pics/logo.svg.png"]
-) {
-  content: url("/assets/img/brand/miu-logo-dark.png?v=20261201newmiulogo");
+/* theme.js picks the logo: the white MIU logo on dark areas, the red one on white boxes. */
+:root[data-theme="dark"] img[src*="/assets/img/brand/miu-logo-dark.png"] {
   object-fit: contain !important;
   background: transparent !important;
   border-color: transparent !important;

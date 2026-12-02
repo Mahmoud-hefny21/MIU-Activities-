@@ -156,57 +156,9 @@
 .miu-home-event-empty a:hover { text-decoration: underline; }
 :root[data-theme="dark"] .miu-home-event-empty a { color: #ffc2c7; }
 
-#homeView .miu-campus-banner {
-  --campus-wash: #f8d8d6;
-  --campus-edge: #fbe6e3;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  gap: clamp(14px, 3vw, 45px);
-  min-height: 105px;
-  margin-block: 17px 20px;
-  border: 1px solid rgb(163 37 54 / .12);
-  background: linear-gradient(100deg, var(--campus-wash), var(--campus-edge));
-}
-#homeView .miu-campus-banner::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 auto;
-  width: 52%;
-  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") right 53% / cover no-repeat;
-  mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .85) 82%);
-  content: "";
-}
-#homeView .miu-campus-banner .miu-banner-heading { color: #821c2d; }
-#homeView .miu-banner-heading span { transform: none; }
-#homeView .miu-banner-links { display: flex; align-items: center; gap: 7px; }
-#homeView .miu-banner-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 40px;
-  padding: 5px 11px;
-  border: 1px solid #e4b5b9;
-  border-radius: 999px;
-  background: #fff4f1;
-  color: #821c2d;
-  font-size: .75rem;
-  font-weight: 750;
-  white-space: nowrap;
-}
-#homeView .miu-banner-links a:hover { background: #fff; }
-#homeView .miu-banner-links svg { width: 16px; height: 16px; flex: none; }
-:root[data-theme="dark"] #homeView .miu-campus-banner { --campus-wash: #332029; --campus-edge: #4f2936; }
-:root[data-theme="dark"] #homeView .miu-campus-banner .miu-banner-heading { color: #ffdedf; }
-:root[data-theme="dark"] #homeView .miu-banner-heading b { background: #612b3b; }
-
 @media (min-width: 741px) {
   #homeView .miu-home-stat { min-height: 58px; }
   #homeView .miu-home-stats { margin-block: 13px 19px; }
-  #homeView .miu-campus-banner .miu-banner-heading { flex: 0 0 auto; }
 }
 
 @media (min-width: 741px) and (max-width: 960px) {
@@ -225,16 +177,6 @@
   #homeView #eventsSlideshowTrack:has(.event-slide) { height: auto; min-height: 0; max-height: none; }
   #homeView #eventsSlideshowTrack .event-slide { min-height: 128px; height: auto; max-height: none; padding-block: 10px; }
   #homeView #eventsSlideshowTrack .event-slide-copy .event-attendance-status { align-self: flex-start; font-size: .65rem; }
-  #homeView .miu-campus-banner {
-    display: grid;
-    gap: 10px;
-    min-height: 0;
-    padding: 13px;
-  }
-  #homeView .miu-campus-banner::before { width: 70%; background-position: right 50%; }
-  #homeView .miu-banner-heading span { font-size: 1.4rem; }
-  #homeView .miu-banner-links { flex-wrap: wrap; }
-  #homeView .miu-banner-links a { min-height: 34px; padding-inline: 7px; font-size: .69rem; }
 }
 
 @media (max-width: 380px) {
@@ -680,37 +622,6 @@
 }
 
 /* ---------------------------------------------------------------------------
-   "Be a part of something bigger!" banner: one background (wash + photo) so the
-   photo never shows a hard edge; same radius and shadow as the other cards.
-   --------------------------------------------------------------------------- */
-#homeView .miu-campus-banner {
-  --campus-wash: 251 233 232;
-  border: 1px solid #efcdd0;
-  border-radius: 20px;
-  background:
-    linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash)) 34%, rgb(var(--campus-wash) / .86) 50%, rgb(var(--campus-wash) / .25) 74%, rgb(var(--campus-wash) / 0) 100%),
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") right 48% / cover no-repeat,
-    rgb(var(--campus-wash)) !important;
-  box-shadow: var(--miu-card-shadow);
-}
-#homeView .miu-campus-banner::before { content: none !important; }
-#homeView .miu-campus-banner .miu-banner-heading { margin: 0; color: #781724; }
-#homeView .miu-banner-links a { border-color: #efcdd0; background: #fff; color: #781724; box-shadow: 0 2px 8px rgb(110 18 34 / .08); }
-#homeView .miu-banner-links a:hover { border-color: #c98a93; background: #fff8f7; }
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner {
-    background:
-      linear-gradient(180deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 45%, rgb(var(--campus-wash) / .6) 100%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") right 50% / cover no-repeat,
-      rgb(var(--campus-wash)) !important;
-  }
-}
-:root[data-theme="dark"] #homeView .miu-campus-banner { --campus-wash: 17 27 43; border-color: var(--border-color); }
-:root[data-theme="dark"] #homeView .miu-campus-banner .miu-banner-heading { color: #ffdedf; }
-:root[data-theme="dark"] #homeView .miu-banner-links a { border-color: #344760; background: #172438; color: #ffdedf; box-shadow: none; }
-:root[data-theme="dark"] #homeView .miu-banner-links a:hover { background: #1d2c44; }
-
-/* ---------------------------------------------------------------------------
    What is happening at MIU on phones: logo stays on the right (never stacked
    under the date), and the dots stay on one compact row.
    --------------------------------------------------------------------------- */
@@ -752,81 +663,7 @@
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip img { background: #fff; }
 :root[data-theme="dark"] #homeView .today-events { background: linear-gradient(110deg, #341824 0%, #722237 100%) !important; }
 
-/* Banner as tall as the event cards so more of the campus building shows. */
-@media (min-width: 741px) {
-  #homeView .miu-campus-banner {
-    min-height: clamp(170px, 12.5vw, 220px);
-    background-position: 0 0, right 42%, 0 0 !important;
-  }
-}
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner { min-height: 200px; align-content: space-between; }
-}
-
-/* Banner: the light wash only covers the text side, the campus photo stays clear. */
-#homeView .miu-campus-banner {
-  background:
-    linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .94) 26%, rgb(var(--campus-wash) / .55) 40%, rgb(var(--campus-wash) / 0) 56%),
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") right 42% / cover no-repeat,
-    rgb(var(--campus-wash)) !important;
-}
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner {
-    background:
-      linear-gradient(180deg, rgb(var(--campus-wash) / .95) 0%, rgb(var(--campus-wash) / .7) 42%, rgb(var(--campus-wash) / .05) 78%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center 45% / cover no-repeat,
-      rgb(var(--campus-wash)) !important;
-  }
-}
-@media (min-width: 741px) {
-  #homeView .miu-campus-banner {
-    background:
-      linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .94) 26%, rgb(var(--campus-wash) / .55) 40%, rgb(var(--campus-wash) / 0) 56%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 34% / cover no-repeat,
-      rgb(var(--campus-wash)) !important;
-  }
-}
-
 /* Keep the title above the campus photo on phones. */
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner {
-    display: grid;
-    grid-template-rows: auto;
-    align-content: start;
-    min-height: 210px;
-    padding: 14px !important;
-    background:
-      linear-gradient(180deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 34%, rgb(var(--campus-wash) / 0) 60%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center 52% / cover no-repeat,
-      rgb(var(--campus-wash)) !important;
-  }
-  #homeView .miu-campus-banner .miu-banner-heading b { display: none; }
-  #homeView .miu-banner-heading { align-self: start; }
-  #homeView .miu-banner-heading span { font: italic 1.45rem/1.1 Georgia, serif; text-shadow: 0 1px 10px rgb(var(--campus-wash)); }
-  #homeView .miu-campus-banner { background-position: 0 0, center 70%, 0 0 !important; }
-  #homeView .miu-banner-links {
-    grid-row: 3;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-  #homeView .miu-banner-links a {
-    display: grid;
-    justify-items: center;
-    gap: 3px;
-    min-width: 0;
-    min-height: 56px;
-    padding: 7px 4px;
-    border-radius: 14px;
-    background: rgb(255 255 255 / .94);
-    font-size: .7rem;
-    line-height: 1.15;
-    text-align: center;
-    white-space: normal;
-  }
-  #homeView .miu-banner-links svg { width: 18px; height: 18px; }
-}
-:root[data-theme="dark"] #homeView .miu-banner-links a { background: rgb(23 36 56 / .94); }
 
 /* Featured Clubs: fixed card size so rotating clubs never change the layout. */
 #homeView #featuredClubsTrack .miu-featured-card {
@@ -882,76 +719,65 @@
 }
 :root[data-theme="dark"] .student-attendance-signin { border-color: var(--border-color); background: var(--bg-soft); }
 
-/* The campus banner keeps its existing artwork and shape without the text wash. */
-#homeView .miu-campus-banner:empty {
-  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") center 34% / cover no-repeat !important;
+/* ---------------------------------------------------------------------------
+   "Be a part of something bigger!" banner (links to /clubs). The only rules for
+   it on the site. Light and dark share the same photo framing and the same soft
+   round fade from the left; only the fade colour (--campus-wash) changes.
+   --------------------------------------------------------------------------- */
+#homeView .miu-campus-banner {
+  --campus-wash: 251 233 232;
+  --campus-dim: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(14px, 3vw, 45px);
+  min-height: clamp(170px, 12.5vw, 220px);
+  margin: 17px 0 20px;
+  padding: 12px clamp(16px, 4vw, 44px);
+  border: 1px solid #efcdd0;
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash)) 14%, rgb(var(--campus-wash) / 0) 34%),
+    radial-gradient(130% 120% at 0% 50%, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 30%, rgb(var(--campus-wash) / .55) 55%, rgb(var(--campus-wash) / .15) 80%, rgb(var(--campus-wash) / 0) 100%),
+    linear-gradient(rgb(11 18 32 / var(--campus-dim)), rgb(11 18 32 / var(--campus-dim))),
+    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 42% / cover no-repeat,
+    rgb(var(--campus-wash));
+  background-origin: border-box;
+  box-shadow: var(--miu-card-shadow);
+  color: #781724;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
 }
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner:empty {
-    background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center 52% / cover no-repeat !important;
-  }
-}
-
-/* Banner on phones: like the home hero - photo fills the card, a wash from the
-   left, and the title stacked line by line on the left side. */
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner {
-    display: flex;
-    align-items: center;
-    min-height: 200px;
-    padding: 18px !important;
-    background:
-      linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .94) 38%, rgb(var(--campus-wash) / .45) 60%, rgb(var(--campus-wash) / 0) 80%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") 62% 50% / cover no-repeat,
-      rgb(var(--campus-wash)) !important;
-  }
-  #homeView .miu-banner-heading { align-self: center; max-width: 58%; }
-  #homeView .miu-banner-heading span { display: block; font: italic 1.6rem/1.12 Georgia, serif; text-shadow: none; }
-}
-
-/* Banner title in the same type as the home hero: heavy sans, navy with burgundy highlights. */
-#homeView .miu-banner-heading span,
-#homeView .miu-campus-banner .miu-banner-heading span {
-  font: 850 clamp(1.7rem, 3vw, 2.6rem)/1 Inter, system-ui, sans-serif !important;
+#homeView .miu-campus-banner:hover { transform: translateY(-2px); }
+#homeView .miu-campus-banner:focus-visible { outline: 3px solid #a8202f; outline-offset: 3px; }
+#homeView .miu-banner-heading { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; margin: 0; color: #781724; }
+#homeView .miu-banner-heading span {
+  font: 850 clamp(1.7rem, 3vw, 2.6rem)/1 Inter, system-ui, sans-serif;
   letter-spacing: -.05em;
   color: #1d2340;
-  text-shadow: none;
+  text-shadow: 0 1px 12px rgb(var(--campus-wash) / .8);
 }
 #homeView .miu-banner-heading em { color: #991c28; font-style: normal; }
+
+@media (max-width: 740px) {
+  #homeView .miu-campus-banner {
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 200px;
+    padding: 18px 20px;
+    background-position: 0 0, 0 0, 0 0, 30% 28%, 0 0;
+    background-size: auto, auto, auto, auto 118%, auto;
+  }
+  #homeView .miu-banner-heading { flex: 1 1 0%; align-self: center; max-width: 62%; }
+  #homeView .miu-banner-heading span { font-size: 1.55rem; line-height: 1.04; letter-spacing: -.04em; }
+}
+
+/* Dark: same banner, navy fade and a lightly dimmed photo. */
+:root[data-theme="dark"] #homeView .miu-campus-banner { --campus-wash: 11 18 32; --campus-dim: .2; border-color: rgb(255 255 255 / .1); }
+:root[data-theme="dark"] #homeView .miu-banner-heading { color: #ffdedf; }
 :root[data-theme="dark"] #homeView .miu-banner-heading span { color: #fff6f4; }
 :root[data-theme="dark"] #homeView .miu-banner-heading em { color: var(--miu-dark-accent); }
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner { background-position: 0 0, 58% 38%, 0 0 !important; }
-}
-
-/* Banner on phones uses the same photo and framing as the home hero (MIU logo and flags in view). */
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner {
-    background:
-      linear-gradient(88deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash)) 26%, rgb(var(--campus-wash) / .9) 38%, rgb(var(--campus-wash) / .25) 62%, rgb(var(--campus-wash) / 0) 78%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 34% 28% / auto 118% no-repeat,
-      rgb(var(--campus-wash)) !important;
-  }
-}
-
-/* Banner on phones, polish: lighter wash so the grass and trees run under the title, tidier type. */
-@media (max-width: 740px) {
-  #homeView .miu-campus-banner {
-    background:
-      linear-gradient(180deg, rgb(var(--campus-wash) / 0) 62%, rgb(var(--campus-wash) / 0) 100%),
-      linear-gradient(88deg, rgb(var(--campus-wash) / .97) 0%, rgb(var(--campus-wash) / .9) 22%, rgb(var(--campus-wash) / .55) 40%, rgb(var(--campus-wash) / 0) 62%),
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 20% 36% / auto 125% no-repeat,
-      rgb(var(--campus-wash)) !important;
-    padding: 18px 20px !important;
-  }
-  #homeView .miu-campus-banner .miu-banner-heading { max-width: 62%; }
-  #homeView .miu-campus-banner .miu-banner-heading span {
-    font-size: 1.55rem !important;
-    line-height: 1.04 !important;
-    letter-spacing: -.04em;
-    text-shadow: 0 1px 12px rgb(var(--campus-wash) / .9);
-  }
-}
-#homeView a.miu-campus-banner { display: flex; text-decoration: none; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
-#homeView a.miu-campus-banner:hover { transform: translateY(-2px); }
-#homeView a.miu-campus-banner:focus-visible { outline: 3px solid #a8202f; outline-offset: 3px; }

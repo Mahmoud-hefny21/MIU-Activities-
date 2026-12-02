@@ -6,18 +6,18 @@ const PRECACHE_URLS = [
   '/components/site-header.html?v=20261130brand2',
   '/components/site-footer.html?v=20261130foot2',
   OFFLINE_URL,
-  '/assets/css/offline.css?v=20261201miulogo1',
+  '/assets/css/offline.css?v=20261202undo1',
   '/manifest.webmanifest',
   '/assets/css/base.css',
   '/assets/css/responsive.css',
-  '/assets/css/dark.css?v=20261201rose1',
+  '/assets/css/dark.css?v=20261202undo1',
   '/assets/css/features.css',
   '/assets/js/site-loading.js',
-  '/assets/js/theme.js?v=20261201darklogo2',
+  '/assets/js/theme.js?v=20261202logo4',
   '/assets/js/layout.js?v=20261201nobell1',
-  '/assets/js/offline-theme.js?v=20261122csp1',
+  '/assets/js/offline-theme.js?v=20261202logo4',
   '/assets/js/inline-actions.js?v=20261122csp1',
-  '/assets/img/brand/miu-logo-dark.png?v=20261201newmiulogo',
+  '/assets/img/brand/miu-logo-dark.png?v=20261202small1',
   '/assets/img/brand/miu-campus-wide.webp'
 ];
 

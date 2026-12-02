@@ -57,39 +57,6 @@
 .miu-hub-meta { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--text-muted); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
 .miu-hub-meta svg { width: 15px; height: 15px; flex: 0 0 15px; color: var(--miu-burgundy, #8e1b2c); opacity: .82; }
 :root[data-theme="dark"] .miu-hub-meta svg { color: var(--miu-dark-accent); }
-.miu-hub-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-color);
-}
-.miu-hub-circle-btn {
-  display: grid;
-  place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--miu-grad, linear-gradient(135deg, #a8202f, #7d1426));
-  color: #fff;
-  font-size: 1.05rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--shadow-primary);
-  transition: transform .18s var(--miu-ease, ease), filter .18s var(--miu-ease, ease);
-}
-.miu-hub-circle-btn:hover:not(:disabled) { transform: translateX(2px); filter: brightness(1.08); }
-.miu-hub-circle-btn:focus-visible { outline: 3px solid rgba(155, 28, 44, .35); outline-offset: 2px; }
-.miu-hub-publisher { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.miu-hub-publisher img { width: 30px; height: 30px; flex: 0 0 30px; padding: 2px; border: 1px solid var(--border-color); border-radius: 50%; background: #fff; object-fit: contain; }
-.miu-hub-publisher div { display: grid; min-width: 0; gap: 1px; overflow-wrap: anywhere; }
-.miu-hub-publisher strong { color: var(--text-main); font-size: .76rem; line-height: 1.2; }
-.miu-hub-publisher span { color: var(--text-muted); font-size: .68rem; line-height: 1.2; }
 .miu-hub-description {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -191,6 +158,16 @@
 }
 .miu-hub-card .miu-hub-description { min-height: 3em; }
 .miu-hub-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.miu-hub-publisher strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.miu-hub-card-footer { min-height: 48px; }
 .miu-hub-meta-list { min-height: calc(2 * 1.35em * .8 / .8 + 6px); align-content: start; }
+
+
+/* Save button on MIU Hub cards: same bookmark button as the Events cards, on the photo. */
+.miu-hub-save { position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1.5px solid rgb(255 255 255 / .7); border-radius: 12px; background: rgb(27 35 64 / .28); color: #fff; cursor: pointer; backdrop-filter: blur(6px); }
+.miu-hub-save svg { width: 19px; height: 19px; }
+.miu-hub-save:hover { background: rgb(27 35 64 / .42); }
+.miu-hub-save[aria-pressed="true"] { border-color: #fff; background: #fff; color: #a8202f; }
+.miu-hub-save[aria-pressed="true"] svg { fill: currentColor; }
+.miu-hub-save:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.miu-hub-cover:has(.miu-hub-save) .miu-hub-upcoming { right: 62px; }
+.miu-hub-cover img.miu-hub-media:not(.university-brand-image) { cursor: zoom-in; }
+

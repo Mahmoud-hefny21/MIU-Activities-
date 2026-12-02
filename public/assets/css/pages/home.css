@@ -9,9 +9,9 @@
       #adminLoginForm { text-align: left; }
       #adminLoginForm .primary-btn, #unifiedLoginForm .primary-btn, #clubLoginForm .primary-btn { width: 100%; min-height: 44px; padding: 10px 12px; font-size: .95rem; border-radius: var(--radius-md); }
       .admin-google-signin { margin-top: 11px; }
-      .admin-google-divider { display: flex; align-items: center; gap: 12px; margin: 11px 0; color: var(--text-muted); font-size: .82rem; font-weight: 700; }
-      .admin-google-divider::before, .admin-google-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-color, #dbe3ef); }
-      .admin-google-button { display: flex; justify-content: center; min-height: 44px; }
+      
+      
+      
       .admin-google-signin .admin-feedback { margin: 8px 0 0; font-size: .86rem; }
       #adminLoginForgotWrap { text-align: center; margin: 9px 0 0; }
       .admin-login-panel .admin-feedback, .club-login-panel .admin-feedback { margin: 8px 0 0; }
@@ -24,7 +24,7 @@
       .content-type-badge.feed { background: #ede9fe; color: #6d28d9; }
       .content-type-badge.sponsor { background: #fef3c7; color: #92400e; }
       .content-type-badge.booth { background: #d1fae5; color: #065f46; }
-      .club-image-placeholder { width: 120px; height: 120px; margin: 18px auto 0; background: #f3f4f6; color: #6b7280; font-size: .66rem; font-weight: 800; display: flex; align-items: center; justify-content: center; text-transform: uppercase; letter-spacing: .04em; border-radius: 12px; }
+      
 
       @media (max-height: 800px) {
         .admin-login-panel, .club-login-panel { margin: 10px auto; padding: 18px 24px; }
@@ -49,13 +49,19 @@
   #headDashboardView .committee-label { font-size: .62rem; line-height: 1.4; letter-spacing: .05em; }
   #headDashboardView .club-dashboard-identity h2 { margin-top: 2px; font-size: 1.2rem; line-height: 1.25; }
   /* Back and Approval requests side by side; Content Studio, the main action, spans the row. */
-  #headDashboardView .committee-top .top-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  
   #headDashboardView .committee-top .top-actions > #openContentStudioBtn { grid-column: 1 / -1; }
   #headDashboardView .committee-top .top-actions > :is(#backHomeBtn, #workflowDashboardShortcut) { grid-column: auto; width: 100%; justify-content: center; }
   /* The bottom bar hides Back on phones, so Approval requests takes the whole row instead of leaving a gap. */
   body.has-bottom-bar #headDashboardView .committee-top .top-actions > #workflowDashboardShortcut { grid-column: 1 / -1; }
   /* Beats the site-wide compact-pill rule (features.css, flex !important) so this grid actually applies here. */
-  #headDashboardView .committee-top .top-actions { display: grid !important; width: 100% !important; margin-left: 0; }
+  #headDashboardView .committee-top .top-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    display: grid !important;
+    width: 100% !important;
+    margin-left: 0;
+  }
   #headDashboardView .committee-top .top-actions > :is(a, button) { width: 100% !important; flex: none !important; justify-content: center; border-radius: 12px; }
   #headDashboardView .committee-top .top-actions > :is(#openContentStudioBtn, #backHomeBtn) {
     width: 100%;
@@ -68,44 +74,20 @@
 }
 
 /* Keep the club snapshot compact and visually grouped on wide screens. */
-#homeView .stats-summary {
-  width: 100%;
-  margin: 14px auto 20px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 72px;
-  justify-content: center;
-  gap: 14px;
-}
 
-#homeView .stats-summary .summary-card {
-  box-sizing: border-box;
-  width: 100%;
-  height: 72px;
-  min-width: 0;
-  padding: 12px 16px;
-  border-top: 2px solid rgba(154, 31, 36, .72);
-  border-radius: 14px;
-}
 
-#homeView .stats-summary .summary-card span {
-  font-size: .76rem;
-  letter-spacing: .045em;
-}
 
-#homeView .stats-summary .summary-card strong {
-  font-size: 1.45rem;
-  font-variant-numeric: tabular-nums;
-}
+
+
+
+
 
 @media (max-width: 760px) {
-  #homeView .stats-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
+  
 }
 
 @media (max-width: 360px) {
-  #homeView .stats-summary { grid-template-columns: 1fr; }
+  
 }
 
 #applicationView .app-form-card { position: relative; }
@@ -247,13 +229,7 @@
   text-overflow: ellipsis;
 }
 
-#homeView .event-slide-copy .event-slide-cta {
-  justify-self: end;
-  align-self: end;
-  padding: 0;
-  background: transparent;
-  font-size: .72rem;
-}
+
 
 #homeView .events-slideshow-dots { margin-top: 4px; }
 
@@ -264,11 +240,13 @@
   }
   #homeView > .hero-panel h1 { margin: 0; line-height: 1.15; }
   #homeView > .hero-panel p { margin-top: 4px; font-size: .82rem; line-height: 1.4; }
-  #homeView > .events-slideshow { margin-top: 10px; margin-bottom: 12px; }
-  #homeView .stats-summary { margin-top: 10px; margin-bottom: 12px; }
-  #homeView .events-slideshow-track { touch-action: pan-y; }
+  
+  
+  
   #homeView .events-slideshow .slide-arrow { display: none !important; }
   #homeView > .events-slideshow {
+    margin-top: 10px;
+    margin-bottom: 12px;
     box-sizing: border-box;
     height: auto;
     min-height: 0;
@@ -276,7 +254,11 @@
     overflow: hidden;
     padding: 11px 14px 8px;
   }
-  #homeView .events-slideshow-track { height: auto; min-height: 166px; }
+  #homeView .events-slideshow-track {
+    touch-action: pan-y;
+    height: auto;
+    min-height: 166px;
+  }
   #homeView .events-slideshow-head h2 { font-size: 1rem; }
   #homeView .event-slide {
     box-sizing: border-box;
@@ -325,10 +307,10 @@
     white-space: nowrap;
   }
   #homeView .event-slide-copy .content-type-badge { justify-self: start; max-width: 100%; }
-  #homeView .event-slide-meta,
-  #homeView .event-slide-copy > p:not(.event-slide-meta):not(.event-attendance-status) { font-size: .76rem; }
+  
   #homeView .event-slide-meta,
   #homeView .event-slide-copy > p:not(.event-slide-meta):not(.event-attendance-status) {
+    font-size: .76rem;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -396,6 +378,11 @@
 }
 
 #homeView .event-slide-copy .event-slide-cta {
+  justify-self: end;
+  align-self: end;
+  padding: 0;
+  background: transparent;
+  font-size: .72rem;
   min-height: 18px;
   line-height: 18px;
 }
@@ -522,8 +509,8 @@
 
 /* Home stats on phones: compact 2 × 2 tiles, number on top, label below. */
 @media (max-width: 640px) {
-  .stats-summary { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
-  .stats-summary .summary-card { display: flex !important; flex-direction: column-reverse; align-items: flex-start; justify-content: center; gap: 2px; min-height: 0 !important; padding: 12px 14px !important; border-radius: 14px !important; }
-  .stats-summary .summary-card strong { font-size: 1.6rem !important; line-height: 1.1; }
-  .stats-summary .summary-card span { font-size: .7rem !important; letter-spacing: .06em; }
+  
+  
+  
+  
 }

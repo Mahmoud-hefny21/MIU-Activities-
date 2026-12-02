@@ -12,7 +12,7 @@ test('Saved uses canonical event keys and persists per account', async t => {
   app.use(express.json());
   registerSavedContent(app, {
     Club: { find: () => query([{ id: 3, name: 'Media Club', posts, events }]) },
-    UniversityContent: { find: () => query([{ id: 81, title: 'MIU welcome', publisherType: 'faculty', publisherKey: 'pharmacy' }]) },
+    UniversityContent: { find: () => query([{ id: 81, type: 'event', title: 'MIU welcome', publisherType: 'faculty', publisherKey: 'pharmacy' }]) },
     ensureReady: async () => {},
     requireLiveDatabase: () => true,
     getEmail: req => req.headers['x-owner'] ? req.headers['x-owner'] + '@example.test' : '',

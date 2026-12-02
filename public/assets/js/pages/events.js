@@ -130,7 +130,7 @@
   const saveKey = event => event.university ? `event:u${event.universityContentId || event.id}` : event.feedKey ? 'event:' + event.feedKey : legacyKey(event);
   const aliases = event => event.university ? [] : [legacyKey(event)];
 
-  // All Events: navy cover with the club logo, white details panel, View Details button.
+  // All Events card: burgundy header (type, title, logo tile) like the club cards, details and footer below.
   function allCard({ event, index }) {
     const time = timeOf(event);
     const date = parseDate(event.date);
@@ -142,22 +142,23 @@
     return `
       <article class="ev-card" data-event-card="${index}">
         <div class="ev-card-cover">
-          ${eventImage(pictures, 'ev-card-cover-bg')}
+          <div class="ev-card-head">
+            <span class="ev-card-type">${calendarIcon}${kind}</span>
+            <h3>${escapeHtml(event.title || 'Event')}</h3>
+          </div>
           ${pictures.length ? `<button type="button" class="ev-card-cover-logo ev-event-image-trigger${pictures[0].isLogo ? '' : ' is-event-photo'}" data-event-photo="${index}" aria-label="Enlarge event image" aria-haspopup="dialog">${eventImage(pictures, 'ev-event-picture')}</button>` : ''}
           <button type="button" class="ev-card-save" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${saved.has(saveKey(event), aliases(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
         </div>
         <div class="ev-card-body">
-          <span class="ev-card-type">${calendarIcon}${kind}</span>
-          <h3>${escapeHtml(event.title || 'Event')}</h3>
           <p class="ev-card-desc">${escapeHtml(event.description || '')}</p>
           <div class="ev-card-chips">
             <span class="ev-card-chip">${calendarIcon}<span>${escapeHtml([dateText, time].filter(Boolean).join(' · '))}</span></span>
             <span class="ev-card-chip">${icons.place}<span>${escapeHtml(event.location || 'MIU Campus')}</span></span>
             ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : '<span class="ev-pill is-empty" aria-hidden="true">Attendance taken</span>'}
           </div>
-          <div class="ev-card-footer">
-            <span class="ev-card-club">${logo ? eventImage([{ src: logo, isLogo: true }], 'ev-card-organizer-logo') : ''}<span><strong>${escapeHtml(event.clubName || (event.university ? 'Misr International University' : 'Club'))}</strong><small>${kind}</small></span></span>
-            <button type="button" class="ev-card-btn" data-event-open="${index}" aria-haspopup="dialog">View Details <span aria-hidden="true">→</span></button>
+          <div class="miu-hub-card-footer">
+            <header class="miu-hub-publisher">${logo ? eventImage([{ src: logo, isLogo: true }], 'ev-card-organizer-logo') : ''}<div><strong>${escapeHtml(event.clubName || (event.university ? 'Misr International University' : 'Club'))}</strong><span>${kind}</span></div></header>
+            <button type="button" class="miu-hub-circle-btn" data-event-open="${index}" aria-haspopup="dialog" aria-label="View details for ${escapeHtml(event.title || 'event')}"><span aria-hidden="true">→</span></button>
           </div>
         </div>
       </article>`;
