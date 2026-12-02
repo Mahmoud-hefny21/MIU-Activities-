@@ -212,12 +212,3 @@
 
 /* No outline frame around the cards (light or dark); the shadow separates them from the page. */
 :root[data-theme="dark"] .miu-hub-page .miu-hub-card { border: 0; box-shadow: 0 8px 22px -14px rgb(0 0 0 / .7); }
-
-/* Logo covers: the logo sits whole on a blurred copy of itself (set by shared.js) instead of a white box. */
-.miu-hub-cover:has(> img.university-brand-image) { isolation: isolate; background: #1a1f2e; }
-.miu-hub-cover:has(> img.university-brand-image)::before {
-  content: ""; position: absolute; inset: -24px; z-index: -1;
-  background: var(--cover-img, none) center / cover no-repeat;
-  filter: blur(22px) saturate(1.15) brightness(.85);
-}
-html body .miu-hub-cover > img.university-brand-image { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; padding: 12px; background: transparent !important; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .28)); }
