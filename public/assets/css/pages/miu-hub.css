@@ -213,11 +213,14 @@
 /* No outline frame around the cards (light or dark); the shadow separates them from the page. */
 :root[data-theme="dark"] .miu-hub-page .miu-hub-card { border: 0; box-shadow: 0 8px 22px -14px rgb(0 0 0 / .7); }
 
-/* Logo covers with uneven edges: blurred copy of the logo behind it (class set by shared.js). */
-.miu-hub-cover.has-blur-fill { isolation: isolate; background: #1a1f2e; }
-.miu-hub-cover.has-blur-fill::before {
-  content: ""; position: absolute; inset: -30px; z-index: 0;
-  background: var(--cover-img) center / cover no-repeat;
-  filter: blur(26px) brightness(.9);
+/* Logo covers in a colour (class and background set by shared.js): the logo sits centred on its own
+   edge colour and its edges fade into it, so the cover looks complete. */
+html body .miu-hub-cover.has-logo-fill > img.university-brand-image {
+  position: absolute; inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: auto !important; max-width: calc(100% - 24px); height: calc(100% - 24px) !important;
+  padding: 0 !important; background: transparent !important; object-fit: contain;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
 }
-.miu-hub-cover.has-blur-fill > img { z-index: 1; }

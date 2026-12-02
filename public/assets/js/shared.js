@@ -480,10 +480,9 @@ document.addEventListener('click', event => {
 })();
 
 // Logo covers (MIU Hub, Events, Booths, Sponsors cards), for every image now and in future:
-// - white or see-through edges: keep the white background (MIU logos);
-// - one solid colour all round the edge (e.g. black TEDx square): fill the cover with that colour;
-// - uneven edges (photo-like or blurred backgrounds): fill with a blurred copy of the image
-//   (.has-blur-fill in pages/miu-hub.css), so no hard square edge shows.
+// white or see-through logos keep the white background (MIU logos); any other logo gets a cover
+// filled with its own edge colour and its edges fade into it (.has-logo-fill in pages/miu-hub.css),
+// so the cover looks complete with no hard square edge.
 document.addEventListener('load', (event) => {
   const img = event.target;
   if (!(img instanceof HTMLImageElement) || !img.matches('.miu-hub-cover > img.university-brand-image')) return;
@@ -508,13 +507,8 @@ document.addEventListener('load', (event) => {
       const avg = [0, 1, 2].map(i => Math.round(solid.reduce((sum, c) => sum + c[i], 0) / solid.length));
       const spread = Math.max(...solid.map(c => Math.max(...[0, 1, 2].map(i => Math.abs(c[i] - avg[i])))));
       if (avg.every(v => v > 232) && spread < 40) return; // white edges: keep white
-      if (spread < 14) {
-        img.style.setProperty('background', `rgb(${avg.join(',')})`, 'important');
-        return;
-      }
-      cover.style.setProperty('--cover-img', 'url("' + src.replace(/"/g, '%22') + '")');
-      cover.classList.add('has-blur-fill');
-      img.style.setProperty('background', 'transparent', 'important');
+      cover.style.setProperty('background', `rgb(${avg.join(',')})`);
+      cover.classList.add('has-logo-fill');
     } catch { /* image not readable: keep white */ }
   };
   probe.src = src;
