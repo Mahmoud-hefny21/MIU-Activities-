@@ -12,6 +12,31 @@ async function verifyReadiness(candidate) {
   if (process.env.NODE_ENV === 'production' && process.env[`${sqlPrefix()}_CUTOVER_APPROVED`] !== 'true') throw new Error('Production SQL cutover has not been approved.');
 }
 function driver() { return sql ||= require('mssql'); }
+async function attemptConnect(readiness) {
+  const config = sqlConfig();
+  connection.readyState = 2;
+  const candidate = new (driver().ConnectionPool)(config);
+  candidate.on('error', error => {
+    if (pool !== candidate) return;
+    if (!poolFailureLogged) console.error('SQL connection pool error:', require('./diagnostics').sqlConnectionDiagnostic(error));
+    poolFailureLogged = true;
+    // Do not keep an errored pool as the reusable connection. Otherwise a
+    // later connect() may accept pool.connected while the app remains in a
+    // failed state and never creates a fresh connection.
+    pool = undefined;
+    readinessValidated = false;
+    connection.readyState = 0;
+    void candidate.close().catch(() => {});
+  });
+  try {
+    await candidate.connect();
+    const result = await candidate.request().query('SELECT compatibility_level AS level FROM sys.databases WHERE name = DB_NAME();');
+    if (result.recordset[0]?.level < 130) throw new Error('SQL Server database compatibility level must be at least 130.');
+    if (readiness) await verifyReadiness(candidate);
+    readinessValidated = readiness;
+    pool = candidate; connection.readyState = 1; poolFailureLogged = false; return pool;
+  } catch (error) { await candidate.close().catch(() => {}); readinessValidated = false; connection.readyState = 0; throw error; }
+}
 async function connect({ readiness = true } = {}) {
   if (connecting) await connecting;
   if (pool?.connected) {
@@ -22,29 +47,17 @@ async function connect({ readiness = true } = {}) {
     return pool;
   }
   connecting = (async () => {
-    const config = sqlConfig();
-    connection.readyState = 2;
-    const candidate = new (driver().ConnectionPool)(config);
-    candidate.on('error', error => {
-      if (pool !== candidate) return;
-      if (!poolFailureLogged) console.error('SQL connection pool error:', require('./diagnostics').sqlConnectionDiagnostic(error));
-      poolFailureLogged = true;
-      // Do not keep an errored pool as the reusable connection. Otherwise a
-      // later connect() may accept pool.connected while the app remains in a
-      // failed state and never creates a fresh connection.
-      pool = undefined;
-      readinessValidated = false;
-      connection.readyState = 0;
-      void candidate.close().catch(() => {});
-    });
-    try {
-      await candidate.connect();
-      const result = await candidate.request().query('SELECT compatibility_level AS level FROM sys.databases WHERE name = DB_NAME();');
-      if (result.recordset[0]?.level < 130) throw new Error('SQL Server database compatibility level must be at least 130.');
-      if (readiness) await verifyReadiness(candidate);
-      readinessValidated = readiness;
-      pool = candidate; connection.readyState = 1; poolFailureLogged = false; return pool;
-    } catch (error) { await candidate.close().catch(() => {}); readinessValidated = false; connection.readyState = 0; throw error; }
+    // A paused Azure SQL serverless database answers "not available" (e.g. 40613) while it resumes.
+    // Retry those quickly a couple of times, within the request's time budget, instead of failing.
+    const started = Date.now();
+    for (let attempt = 1; ; attempt++) {
+      try { return await attemptConnect(readiness); }
+      catch (error) {
+        const { isTransientSqlError } = require('./diagnostics');
+        if (attempt >= 3 || !isTransientSqlError(error) || Date.now() - started > 25000) throw error;
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+    }
   })().finally(() => { connecting = null; });
   return connecting;
 }

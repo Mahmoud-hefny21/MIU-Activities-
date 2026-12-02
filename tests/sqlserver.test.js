@@ -197,6 +197,28 @@ test('SQL pool errors discard the stale pool and allow a fresh connection', asyn
   assert.equal(pools.length, 2);
   assert.equal(runtime.connection.readyState, 1);
 });
+test('SQL connect retries while Azure SQL resumes (40613) and does not retry other failures', async t => {
+  const sql = require('mssql'), OriginalPool = sql.ConnectionPool;
+  const saved = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+  Object.assign(process.env, env);
+  let pools = 0, failures = [];
+  sql.ConnectionPool = class extends require('node:events').EventEmitter {
+    constructor() { super(); pools++; }
+    async connect() { const next = failures.shift(); if (next) throw next; this.connected = true; }
+    async close() { this.connected = false; }
+    request() { return { query: async () => ({ recordset: [{ level: 150 }] }) }; }
+  };
+  t.after(async () => { await runtime.disconnect(); sql.ConnectionPool = OriginalPool; for (const [k, value] of Object.entries(saved)) if (value === undefined) delete process.env[k]; else process.env[k] = value; });
+  const resuming = Object.assign(new Error('Database is not currently available.'), { name: 'ConnectionError', code: 'ELOGIN', originalError: { number: 40613 } });
+  failures = [resuming];
+  await runtime.connect({ readiness: false });
+  assert.equal(pools, 2);
+  assert.equal(runtime.connection.readyState, 1);
+  await runtime.disconnect();
+  pools = 0; failures = [Object.assign(new Error('Login failed.'), { code: 'ELOGIN' })];
+  await assert.rejects(runtime.connect({ readiness: false }), { code: 'ELOGIN' });
+  assert.equal(pools, 1);
+});
 test('SQL unit of work commits successful callbacks and rolls back failures under the transaction-owned lock', async t => {
   const sql = require('mssql');
   const originals = { ConnectionPool: sql.ConnectionPool, Transaction: sql.Transaction, Request: sql.Request };
