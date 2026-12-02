@@ -62,10 +62,11 @@
       const cover = (window.miuImage || String)(hasPhoto ? booth.image : (booth.clubImage || MIU_LOGO), 900);
       const title = escapeHtml(booth.title || booth.boothName || 'Booth');
       const desc = booth.boothDescription || booth.description || '';
-      // Same card as MIU Hub and Events (pages/miu-hub.js).
+      // Same card as MIU Hub and Events (pages/miu-hub.js). Booth images are usually club logos,
+      // so the cover shows them whole on white, like logo covers there.
       return `<article class="miu-hub-card miu-hub-event booth-timeline-item" data-club="${booth.clubId}" data-idx="${booth.index}">
         <div class="miu-hub-cover">
-          <img class="miu-hub-media${hasPhoto ? '' : ' university-brand-image'}" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async">
+          <img class="miu-hub-media university-brand-image" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async">
           <span class="miu-hub-type-pill is-event">Booth</span>
           ${status.key === 'scheduled' ? '' : `<span class="miu-hub-upcoming">${escapeHtml(status.label)}</span>`}
         </div>
