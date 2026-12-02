@@ -483,11 +483,16 @@ document.addEventListener('click', event => {
 // white or see-through logos keep the white background (MIU logos); any other logo gets a cover
 // filled with its own edge colour and its edges fade into it (.has-logo-fill in pages/miu-hub.css),
 // so the cover looks complete with no hard square edge.
+// Event/booth/sponsor photos that are really a logo or poster on a plain background (they would be
+// badly cropped by the wide cover) are switched to the same whole-logo look automatically.
 document.addEventListener('load', (event) => {
   const img = event.target;
-  if (!(img instanceof HTMLImageElement) || !img.matches('.miu-hub-cover > img.university-brand-image')) return;
+  if (!(img instanceof HTMLImageElement) || !img.matches('.miu-hub-cover > img.miu-hub-media')) return;
   const cover = img.parentElement;
   const src = img.currentSrc || img.src;
+  if (img.dataset.coverChecked === src) return;
+  img.dataset.coverChecked = src;
+  const isLogo = img.classList.contains('university-brand-image');
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
   probe.onload = () => {
@@ -502,10 +507,20 @@ document.addEventListener('load', (event) => {
       for (let k = 0; k < size; k += 1) {
         for (const [x, y] of [[k, 0], [k, size - 1], [0, k], [size - 1, k]]) edge.push(data.subarray((y * size + x) * 4, (y * size + x) * 4 + 4));
       }
-      if (edge.filter(c => c[3] < 200).length > edge.length / 4) return; // see-through logo: keep white
+      const seeThrough = edge.filter(c => c[3] < 200).length > edge.length / 4;
       const solid = edge.filter(c => c[3] >= 200);
-      const avg = [0, 1, 2].map(i => Math.round(solid.reduce((sum, c) => sum + c[i], 0) / solid.length));
-      const spread = Math.max(...solid.map(c => Math.max(...[0, 1, 2].map(i => Math.abs(c[i] - avg[i])))));
+      const avg = solid.length ? [0, 1, 2].map(i => Math.round(solid.reduce((sum, c) => sum + c[i], 0) / solid.length)) : [255, 255, 255];
+      const spread = solid.length ? Math.max(...solid.map(c => Math.max(...[0, 1, 2].map(i => Math.abs(c[i] - avg[i]))))) : 0;
+      if (!isLogo) {
+        // A photo stays a cropped photo unless it is a logo/poster on a plain background that the
+        // cover would cut off (its shape is far from the cover's).
+        const boxRatio = cover.clientWidth / Math.max(1, cover.clientHeight);
+        const imgRatio = probe.naturalWidth / Math.max(1, probe.naturalHeight);
+        const cropped = Math.max(boxRatio / imgRatio, imgRatio / boxRatio) > 1.35;
+        if (!cropped || !(seeThrough || spread < 20)) return;
+        img.classList.add('university-brand-image');
+      }
+      if (seeThrough) return; // see-through logo: keep white
       if (avg.every(v => v > 215)) return; // white or light edges: keep white
       let fill = avg;
       if (spread >= 30) {

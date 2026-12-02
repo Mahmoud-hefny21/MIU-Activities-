@@ -229,3 +229,9 @@ html body .miu-hub-cover.has-logo-fill.is-uneven > img.university-brand-image {
   -webkit-mask: radial-gradient(closest-side circle, #000 64%, transparent 76%);
   mask: radial-gradient(closest-side circle, #000 64%, transparent 76%);
 }
+
+/* Phone thumbnails: the type tag sits at the bottom, so logos sit above it instead of under it. */
+@media (max-width: 679px) {
+  html body .miu-hub-page .miu-hub-cover > img.university-brand-image { padding: 8px 8px 28px; }
+  html body .miu-hub-page .miu-hub-cover.has-logo-fill > img.university-brand-image { top: calc(50% - 10px); height: calc(100% - 46px) !important; max-width: calc(100% - 14px); }
+}
