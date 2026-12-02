@@ -51,7 +51,9 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
       await ensureReady();
       if (requireLiveDatabase(res)) await handler(req, res);
     } catch (error) {
-      console.error('Feed interaction failed:', error.code || error.name);
+      // Message and code location only (never request data), so a failure can be traced to its line.
+      const where = String(error?.stack || '').split('\n').find(line => /services|database/.test(line))?.trim() || '';
+      console.error('Feed interaction failed:', error?.code || error?.name, `${req.method} ${req.route?.path || ''}`, String(error?.message || '').slice(0, 200), where.replace(/\(.*[\\/]/, '(').slice(0, 160));
       res.status(503).json({ message: 'Feed interactions are temporarily unavailable. Please try again.' });
     }
   };
@@ -85,8 +87,9 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     const own = accountKey ? model.find({ entryKey: { $in: entryKeys }, accountKey, kind: 'like' }).select('entryKey').lean() : [];
     const [groups, likes] = await Promise.all([group, own]);
     const byKey = Object.fromEntries(entryKeys.map(key => [key, { likes: 0, comments: 0, liked: false }]));
-    for (const row of groups) byKey[row._id.entryKey][row._id.kind === 'like' ? 'likes' : 'comments'] = row.count;
-    for (const like of likes) byKey[like.entryKey].liked = true;
+    // Ignore any row for a post that was not asked for instead of failing the whole request.
+    for (const row of groups) { const summary = byKey[row?._id?.entryKey]; if (summary) summary[row._id.kind === 'like' ? 'likes' : 'comments'] = row.count; }
+    for (const like of likes) { const summary = byKey[like?.entryKey]; if (summary) summary.liked = true; }
     return byKey;
   }
   async function saveOnce(record) {
