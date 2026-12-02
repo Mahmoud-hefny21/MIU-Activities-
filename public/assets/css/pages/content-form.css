@@ -78,3 +78,13 @@
 .feed-form-tile .feed-form-media { display: block; width: 100%; height: 100%; max-height: none; margin: 0; object-fit: cover; }
 .feed-form-remove { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .62); color: #fff; font-size: 1.05rem; line-height: 1; cursor: pointer; }
 .feed-form-first { position: absolute; left: 5px; bottom: 5px; padding: 2px 8px; border-radius: 999px; background: rgb(0 0 0 / .62); color: #fff; font-size: .66rem; font-weight: 700; }
+
+/* Feed Studio: Post or Story choice as two cards. */
+.feed-format-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; padding: 0; border: 0; }
+.feed-format-choice legend { margin-bottom: 6px; font-weight: 700; }
+.feed-format-choice label { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-panel); cursor: pointer; }
+.feed-format-choice label:has(input:checked) { border-color: var(--miu-burgundy, #8e1b2c); box-shadow: 0 0 0 2px rgb(142 27 44 / .15); }
+.feed-format-choice input { margin-top: 3px; accent-color: var(--miu-burgundy, #8e1b2c); }
+.feed-format-choice span { display: grid; gap: 2px; }
+.feed-format-choice small { color: var(--text-muted); font-size: .76rem; }
+:root[data-theme="dark"] .feed-format-choice label:has(input:checked) { border-color: var(--miu-dark-accent); }

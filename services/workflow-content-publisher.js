@@ -1,6 +1,6 @@
 const { WorkflowError } = require('./workflow-policy');
 
-async function publishApprovedContent(record, session, { Club, contentClubField, buildPublishedItem, publishYearPlan }) {
+async function publishApprovedContent(record, session, { Club, contentClubField, clubFieldFor = item => contentClubField[item.type], buildPublishedItem, publishYearPlan }) {
   if (record.type === 'entry_permit') return;
 
   // Archived clubs stay hidden from public queries, but an in-flight request
@@ -14,7 +14,7 @@ async function publishApprovedContent(record, session, { Club, contentClubField,
     return;
   }
 
-  const field = contentClubField[record.type];
+  const field = clubFieldFor(record);
   const previous = (club[field] || []).find(item => Number(item.requestId) === Number(record.id));
   const published = buildPublishedItem({ ...record, publishedAt: new Date() }, club);
   if (record.type === 'event' && previous) {

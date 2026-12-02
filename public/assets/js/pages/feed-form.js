@@ -7,6 +7,17 @@
   const feedback = document.getElementById('formFeedback');
   let items = []; // { url, publicId } once uploaded, or { file, previewUrl } before upload
 
+  // Post or Story: a story shows at the top of the Feed for 24 hours; its caption is optional.
+  const formatInputs = [...document.querySelectorAll('input[name="feedFormat"]')];
+  const titleInput = document.getElementById('titleInput');
+  const format = () => formatInputs.find(input => input.checked)?.value === 'story' ? 'story' : 'post';
+  function syncFormat() {
+    const story = format() === 'story';
+    titleInput.required = !story;
+    document.getElementById('titleLabel').textContent = story ? 'Caption (optional)' : 'Title';
+  }
+  formatInputs.forEach(input => input.addEventListener('change', syncFormat));
+  syncFormat();
   const isVideoFile = file => ['video/mp4', 'video/webm'].includes(file.type);
   const release = item => { if (item.previewUrl) URL.revokeObjectURL(item.previewUrl); };
 
@@ -53,7 +64,8 @@
     type: 'feed', pageTitle: 'Feed Studio', formTitle: 'New feed post',
     collect: async () => {
       const payload = {
-        title: document.getElementById('titleInput').value,
+        format: format(),
+        title: titleInput.value.trim() || (format() === 'story' ? 'Story' : ''),
         date: document.getElementById('dateInput').value,
         time: document.getElementById('timeInput').value,
         description: document.getElementById('descInput').value
@@ -79,11 +91,13 @@
     },
     fill: item => {
       items.forEach(release);
+      formatInputs.forEach(input => { input.checked = input.value === (item.format === 'story' ? 'story' : 'post'); });
+      syncFormat();
       for (const [id, key] of [['titleInput', 'title'], ['dateInput', 'date'], ['timeInput', 'time'], ['descInput', 'description']]) document.getElementById(id).value = item[key] || '';
       items = [item.image, ...(Array.isArray(item.images) ? item.images : [])].filter(Boolean).map(url => ({ url, publicId: '' }));
       render();
     },
-    resetExtras: () => { items.forEach(release); items = []; input.value = ''; render(); }
+    resetExtras: () => { items.forEach(release); items = []; input.value = ''; render(); formatInputs.forEach(input => { input.checked = input.value === 'post'; }); syncFormat(); }
   });
   window.addEventListener('pagehide', () => items.forEach(release));
 })();

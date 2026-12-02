@@ -1575,7 +1575,7 @@ const dynamicWorkflowEngine = require('./services/workflow-engine').createWorkfl
     if (record.type === 'entry_permit') return;
     if (missingRequiredPublicContentImage(record.type, record)) throw new (require('./services/workflow-policy').WorkflowError)(422, 'Add the required image before final approval.');
     await require('./services/workflow-content-publisher').publishApprovedContent(record, session, {
-      Club, contentClubField, buildPublishedItem, publishYearPlan
+      Club, contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan
     });
   },
   validatePatch: async (record, patch, actor, session) => {
@@ -2326,6 +2326,7 @@ require('./services/feed-interactions').registerFeedInteractions(app, {
   Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest,
   isAdminSessionValid, getStaffAccount: getClubAccountFromRequest, StudentAccount, AccountPhoto: require('./services/account-photo').AccountPhoto
 });
+require('./services/club-stories').registerClubStories(app, { Club, ensureReady, requireLiveDatabase });
 require('./services/saved-content').registerSavedContent(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase, sameOrigin: isSameOriginRequest,
   getEmail: async (req, res) => {
@@ -5176,6 +5177,8 @@ function publishYearPlan(club, record) {
   club.yearPlanUpdatedAt = new Date();
 }
 const contentClubField = { event: 'events', feed: 'posts', sponsor: 'sponsors', booth: 'booths' };
+// Club stories are feed requests marked format 'story'; once approved they live in club.stories (shown for 24 hours).
+const clubFieldFor = record => record?.type === 'feed' && record?.format === 'story' ? 'stories' : contentClubField[record?.type];
 
 function isContentType(value) {
   return CONTENT_TYPES.includes(value);
@@ -5269,7 +5272,7 @@ function addCommitteeClubImage(record) {
 
 // Remove a published item from the club's content list for a request.
 function removePublishedItem(club, record) {
-  const field = contentClubField[record.type];
+  const field = clubFieldFor(record);
   if (!club || !field) return;
   const matchesRequest = (item) => Number(item.requestId) === Number(record.id)
     || (!item.requestId && item.title === record.title && item.date === record.date && item.description === record.description);
@@ -5336,6 +5339,7 @@ function buildPublishedItem(record, club) {
     item.text = record.description;
     // Extra photos/videos show in the post's swipeable carousel after the first one.
     if (Array.isArray(record.images) && record.images.length) item.images = [...record.images];
+    if (record.format === 'story') item.format = 'story';
   }
   return item;
 }
@@ -5577,6 +5581,7 @@ async function createContentRequest(req, res, type) {
       budget: cleanText(req.body.budget, 80),
       image: media.slice(0, 4 * 1024 * 1024),
       ...(extraMedia.length ? { images: extraMedia } : {}),
+      ...(type === 'feed' && req.body.format === 'story' ? { format: 'story' } : {}),
       ...extractContentFields(type, req.body),
       status: req.body.submit === true ? 'pending_supervisor' : 'draft',
       clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for supervisor review.` : ''
@@ -5629,6 +5634,7 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     }
     catch (error) { return res.status(error.status || 400).json({ message: error.message }); }
     if (extraMedia) record.images = extraMedia;
+    if (type === 'feed' && req.body.format !== undefined) record.format = req.body.format === 'story' ? 'story' : 'post';
     if (type === 'event' && req.body.submit === true
       && !['members', 'all_students'].includes(req.body.attendanceAudience ?? record.attendanceAudience)) {
       return res.status(400).json({ message: 'Choose an audience before submitting this event for review.' });
@@ -5736,7 +5742,7 @@ app.delete('/api/club/content/:id', requireClubAuth, async (req, res) => {
     if (record.status === 'deleted') return res.status(409).json({ message: `This ${contentSingularLabel(record.type)} was deleted by the Dean and is retained in the review history.` });
     await ContentRequest.deleteOne({ _id: record._id });
     if (record.status === 'published') {
-      const field = contentClubField[record.type];
+      const field = clubFieldFor(record);
       await Club.updateOne(
         { id: record.clubId },
         { $pull: { [field]: { $or: [
@@ -6038,7 +6044,7 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
         await club.save();
       } else if (club) {
         const item = buildPublishedItem(record, club);
-        const field = contentClubField[record.type];
+        const field = clubFieldFor(record);
         club[field] = club[field] || [];
         club[field].push(item);
         await club.save();

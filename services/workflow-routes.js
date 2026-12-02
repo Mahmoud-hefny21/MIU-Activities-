@@ -45,7 +45,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const filterValues = values => values ? Object.fromEntries(Object.entries(values).filter(([key]) => viewFields.includes(key))) : values;
     const canReadHistory = actor.admin || P.owner(actor, record) || viewerStage?.roles.some(role => P.scoped(actor, role, record) && viewerStage.permissions[role]?.includes('history') && P.permitted(actor, role, 'history'));
     const history = canReadHistory ? flow.history.map(event => ({ ...event, before: filterValues(event.before), after: filterValues(event.after), values: filterValues(event.values) })) : [];
-    return { kind, id: String(kind === 'content' ? record.id : record._id), title: record.title || record.proposedTopic || record.speakerName,
+    return { kind, id: String(kind === 'content' ? record.id : record._id), title: (record.format === 'story' ? 'Story · ' : '') + (record.title || record.proposedTopic || record.speakerName),
       type: record.type || 'speaker', clubId: record.clubId, clubName: record.clubName, updatedAt: record.updatedAt,
       values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: { ...flow, history },
       actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
@@ -105,7 +105,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
         && (!req.query.stage || row.workflow.stageId === req.query.stage)
         && (!req.query.reviewer || row.workflow.assignedEmails?.includes(req.query.reviewer))) {
         const stage = row.workflow.definition.stages.find(item => item.id === row.workflow.stageId);
-        all.push({ kind, id: String(kind === 'content' ? row.id : row._id), title: row.title || row.proposedTopic, type: row.type || 'speaker', clubName: row.clubName,
+        all.push({ kind, id: String(kind === 'content' ? row.id : row._id), title: (row.format === 'story' ? 'Story · ' : '') + (row.title || row.proposedTopic), type: row.type || 'speaker', clubName: row.clubName,
           state: row.workflow.state, stage: stage?.name || 'Completed', roles: stage?.roles || [], assignedEmails: row.workflow.assignedEmails || [], updatedAt: row.updatedAt,
           resubmitted: row.workflow.history.some(event => event.action === 'resubmitted'), revision: row.workflow.revision });
         }

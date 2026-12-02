@@ -62,6 +62,7 @@ const clubSchema = new documents.Schema({
   questionHistory: { type: [documents.Schema.Types.Mixed], default: [] },
   events: { type: [documents.Schema.Types.Mixed], default: [] },
   posts: { type: [documents.Schema.Types.Mixed], default: [] },
+  stories: { type: [documents.Schema.Types.Mixed], default: undefined },
   sponsors: { type: [documents.Schema.Types.Mixed], default: [] },
   booths: { type: [documents.Schema.Types.Mixed], default: [] },
   // Yearly activity plan uploaded by the president as an Excel sheet.
@@ -208,6 +209,8 @@ const contentRequestSchema = new documents.Schema({
   image: { type: String, default: '' },
   // Feed posts: extra photos/videos after `image` (JSON payload only, no SQL column).
   images: { type: [String], default: undefined },
+  // Feed requests: 'story' publishes into club.stories (24-hour stories) instead of club.posts. Payload only.
+  format: { type: documents.Schema.Types.Mixed, default: undefined },
   permitItems: [{
     quantity: { type: Number, min: 1 },
     number: { type: String, trim: true, maxlength: 80 },
