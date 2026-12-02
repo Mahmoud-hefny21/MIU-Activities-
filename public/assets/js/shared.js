@@ -506,8 +506,30 @@ document.addEventListener('load', (event) => {
       const solid = edge.filter(c => c[3] >= 200);
       const avg = [0, 1, 2].map(i => Math.round(solid.reduce((sum, c) => sum + c[i], 0) / solid.length));
       const spread = Math.max(...solid.map(c => Math.max(...[0, 1, 2].map(i => Math.abs(c[i] - avg[i])))));
-      if (avg.every(v => v > 232) && spread < 40) return; // white edges: keep white
-      cover.style.setProperty('background', `rgb(${avg.join(',')})`);
+      if (avg.every(v => v > 215)) return; // white or light edges: keep white
+      let fill = avg;
+      if (spread >= 30) {
+        // Uneven background (e.g. a logo photographed on a blurry backdrop): use the logo's own main
+        // colour from the middle of the image and fade the backdrop away (.is-uneven).
+        const buckets = new Map();
+        for (let y = 3; y < 21; y += 1) {
+          for (let x = 3; x < 21; x += 1) {
+            const o = (y * size + x) * 4;
+            if (data[o + 3] < 200) continue;
+            // Skip pixels that look like the backdrop, so the fill is the logo's own colour.
+            if (Math.hypot(data[o] - avg[0], data[o + 1] - avg[1], data[o + 2] - avg[2]) < 45) continue;
+            const key = [0, 1, 2].map(i => data[o + i] >> 5).join();
+            const bucket = buckets.get(key) || { n: 0, sum: [0, 0, 0] };
+            bucket.n += 1;
+            [0, 1, 2].forEach(i => { bucket.sum[i] += data[o + i]; });
+            buckets.set(key, bucket);
+          }
+        }
+        const top = [...buckets.values()].sort((p, q) => q.n - p.n)[0];
+        if (top) fill = top.sum.map(v => Math.round(v / top.n));
+        cover.classList.add('is-uneven');
+      }
+      cover.style.setProperty('background', `rgb(${fill.join(',')})`);
       cover.classList.add('has-logo-fill');
     } catch { /* image not readable: keep white */ }
   };

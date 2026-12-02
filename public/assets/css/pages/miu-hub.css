@@ -224,3 +224,8 @@ html body .miu-hub-cover.has-logo-fill > img.university-brand-image {
   mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
   mask-composite: intersect;
 }
+/* Uneven backdrop behind the logo: keep the logo itself, fade the backdrop into the logo's colour. */
+html body .miu-hub-cover.has-logo-fill.is-uneven > img.university-brand-image {
+  -webkit-mask: radial-gradient(closest-side circle, #000 64%, transparent 76%);
+  mask: radial-gradient(closest-side circle, #000 64%, transparent 76%);
+}
