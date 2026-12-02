@@ -95,12 +95,14 @@
       '</summary><button type="button" data-feed-action="copy">Copy post link</button></details>' : '';
     const savedKey = feedKey ? saveKey(entry) : '';
     const isSaved = saved.has(savedKey, isEvent ? ['event:' + club.id + '-' + entry.index] : []);
+    const shareButton = '<button class="feed-share" type="button" data-feed-action="share" aria-haspopup="dialog" aria-label="Share post">' + icon('send') + '</button>';
     const actions = feedKey ? '<div class="feed-social-actions">' +
       '<button class="feed-like" type="button" aria-label="Like post" aria-pressed="false" data-feed-action="like">' + icon('heart') + '<span>0</span></button>' +
       '<button type="button" data-feed-action="comments" aria-haspopup="dialog" aria-label="Comments">' + icon('comments') + '<span data-comment-count>0</span></button>' +
-      '<button class="feed-share" type="button" data-feed-action="share" aria-label="Share post">' + icon('send') + '</button>' +
+      shareButton +
       '<button class="feed-save" type="button" data-feed-save="' + escapeHtml(savedKey) + '" aria-pressed="' + isSaved + '" aria-label="Save post">' + icon('bookmark') + '</button>' +
-      '</div><p class="feed-interaction-status" role="status"></p>' : '';
+      '</div><p class="feed-interaction-status" role="status"></p>' :
+      entry.university ? '<div class="feed-social-actions">' + shareButton + '</div><p class="feed-interaction-status" role="status"></p>' : '';
     const interaction = entry.university && window.studentFeedbackForm ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
     const postDate = publishedAt ? '<span class="feed-author-date">' + icon('calendar') + '<time datetime="' + publishedAt.toISOString() + '">' +
       escapeHtml(publishedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</time></span>' : '';

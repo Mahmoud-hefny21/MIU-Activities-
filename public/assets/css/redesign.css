@@ -10669,22 +10669,6 @@ html body .miu-save-btn:focus:not(:focus-visible) { outline: none; }
 html body .miu-save-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 50%; }
 :root[data-theme="dark"] body .miu-save-btn { color: var(--miu-dark-accent) !important; }
 
-/* "Story" panel (Feed Studio and MIU Events dashboard): what is on the story now, upload, share list. */
-.story-share-panel:not([hidden]) { display: grid; gap: 10px; margin-top: 18px; }
-.story-share-panel h2 { margin: 0; }
-.story-share-panel h3 { margin: 8px 0 0; font-size: .95rem; }
-.story-share-panel .meta { margin: 0; color: var(--text-muted); }
-.story-share-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.story-share-item, .story-share-live { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-panel); }
-.story-share-item img, .story-share-thumb { flex: none; width: 48px; height: 48px; border-radius: 10px; background: var(--bg-soft); object-fit: cover; }
-.story-share-item > span, .story-share-live > span { display: grid; flex: 1; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
-.story-share-item small, .story-share-live small { color: var(--text-muted); font-size: .76rem; }
-.story-share-live { flex-wrap: wrap; border-color: color-mix(in srgb, var(--miu-burgundy, #8e1b2c) 35%, var(--border-color)); }
-.story-share-item button, .story-share-live button { flex: none; min-height: 36px; }
-.story-share-empty { color: var(--text-muted); font-size: .85rem; }
-.story-share-upload { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--border-color); border-radius: 14px; }
-.story-share-upload label strong { display: block; }
-
 /* Club profile: the top banner stays inside the page width (same edges as the cards below) on
    tablets and desktops; "Rate this Club" fits; "View post" buttons get their full pill size. */
 @media (min-width: 741px) {

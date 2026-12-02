@@ -3,7 +3,8 @@
 // - MIU Events posts MIU Hub stories (photos/videos it uploads, or a share of an MIU Hub post).
 // Club stories live in club.stories; MIU stories in the SiteSetting record 'miu-stories'.
 // Both are shown for 24 hours by services/club-stories.js. Payload-only fields: no SQL change.
-const { feedEntryKey } = require('./feed-entry');
+const { feedEntryKey, parseFeedEntryKey } = require('./feed-entry');
+const { storyLayout } = require('./story-layout');
 
 const KEEP_DAYS = 7; // older items are dropped on the next write so the lists stay small
 const COLLECTIONS = { posts: 'Post', events: 'Event', booths: 'Booth', sponsors: 'Sponsor' };
@@ -20,7 +21,19 @@ function shareOfClubItem(club, collection, item) {
     image, link, date: String(item.date || '').slice(0, 40), location: String(item.location || item.boothLocation || '').slice(0, 140) };
 }
 
-function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requireClubAuth, sameOrigin, validateMedia, clubDatabaseReady = () => true }) {
+function shareOfUniversityPost(post) {
+  return { kind: post.type === 'event' ? 'MIU Event' : 'Announcement', title: String(post.title || '').slice(0, 140), image: safeLink(post.image),
+    link: `/pages/miu-hub.html#post-${post.id}`, date: String(post.date || '').slice(0, 40), location: String(post.location || '').slice(0, 140) };
+}
+
+function findClubEntry(club, entry) {
+  const reference = typeof entry === 'string' && parseFeedEntryKey(entry);
+  if (!club || !reference || reference.clubId !== Number(club.id)) return null;
+  const item = (club[reference.collection] || []).find(record => feedEntryKey(club.id, reference.collection, record) === entry);
+  return item ? shareOfClubItem(club, reference.collection, item) : null;
+}
+
+function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requireClubAuth, getShareAccount = async req => req.clubAccount, sameOrigin, validateMedia, clubDatabaseReady = () => true }) {
   const send = (res, error) => {
     if (!error.status) console.error('Story sharing failed:', error?.name || 'Error');
     res.status(error.status || 503).json({ message: error.status ? error.message : 'Stories are temporarily unavailable. Please try again.' });
@@ -36,6 +49,26 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
 
   // ---- Clubs: share already-published content (no approval), list and remove shared stories.
   const clubOfficer = req => ['president', 'head'].includes(req.clubAccount?.role) && Number(req.clubAccount?.clubId) > 0;
+  const miuWriter = req => req.clubAccount?.role === 'miu_events';
+  app.get('/api/story-share-target', async (req, res) => {
+    if (!guard(req, res)) return;
+    try {
+      req.clubAccount = await getShareAccount(req, res);
+      const id = Number(req.query.universityId);
+      if (Number.isSafeInteger(id) && id > 0 && miuWriter(req)) {
+        const post = await UniversityContent.findOne({ id }).lean();
+        if (post) return res.json({ item: shareOfUniversityPost(post), author: 'MIU' });
+      } else if (clubOfficer(req)) {
+        const reference = typeof req.query.entry === 'string' && parseFeedEntryKey(req.query.entry);
+        if (reference?.clubId === Number(req.clubAccount.clubId)) {
+          const club = await Club.findOne({ id: reference.clubId, archivedAt: null }).select('id name image posts events').lean();
+          const item = findClubEntry(club, req.query.entry);
+          if (item) return res.json({ item, author: club.name });
+        }
+      }
+      res.status(404).json({ message: 'This post is unavailable for story sharing.' });
+    } catch (error) { send(res, error); }
+  });
   app.get('/api/club/stories', requireClubAuth, async (req, res) => {
     if (!guard(req, res)) return;
     if (!clubOfficer(req)) return res.status(403).json({ message: 'Only club presidents and committee heads can share stories.' });
@@ -45,21 +78,24 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
       const shareable = Object.keys(COLLECTIONS).flatMap(collection => (club[collection] || []).map((item, index) => ({ collection, index, ...shareOfClubItem(club, collection, item) })))
         .filter(item => item.title).slice(-60).reverse();
       const since = Date.now() - 24 * 3600000;
-      res.json({ shareable, stories: (club.stories || []).filter(story => Date.parse(story.publishedAt) > since).map(clubStoryView) });
+      res.json({ author: club.name, shareable, stories: (club.stories || []).filter(story => Date.parse(story.publishedAt) > since).map(clubStoryView) });
     } catch (error) { send(res, error); }
   });
   app.post('/api/club/stories/share', requireClubAuth, async (req, res) => {
     if (!guard(req, res)) return;
     if (!clubOfficer(req)) return res.status(403).json({ message: 'Only club presidents and committee heads can share stories.' });
     try {
-      const { collection } = req.body || {};
+      const { collection, entry } = req.body || {};
       const index = Number(req.body?.index);
-      if (!COLLECTIONS[collection] || !Number.isSafeInteger(index) || index < 0) throw fail(400, 'Choose something to share.');
+      if (entry === undefined && (!Object.hasOwn(COLLECTIONS, collection) || !Number.isSafeInteger(index) || index < 0)) throw fail(400, 'Choose something to share.');
       const club = await Club.findOne({ id: req.clubAccount.clubId });
-      const item = club?.[collection]?.[index];
-      if (!item) throw fail(404, 'That item is no longer published.');
+      const item = entry === undefined ? club?.[collection]?.[index] : null;
+      const share = item ? shareOfClubItem(club, collection, item) : findClubEntry(club, entry);
+      if (!share || club.archivedAt) throw fail(404, 'That item is no longer published.');
       const caption = typeof req.body.caption === 'string' ? req.body.caption.trim().slice(0, 140) : '';
-      const story = { id: newId(), title: caption, publishedAt: new Date(), share: shareOfClubItem(club, collection, item), sharedBy: req.clubAccount.email || '' };
+      const story = { id: newId(), title: caption, publishedAt: new Date(), share, sharedBy: req.clubAccount.email || '' };
+      const layout = storyLayout(req.body?.layout);
+      if (layout) story.share.layout = layout;
       club.stories = [...recent(club.stories), story];
       await club.save();
       res.status(201).json({ message: 'Shared to your story.', story: clubStoryView(story) });
@@ -81,7 +117,6 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
   });
 
   // ---- MIU Hub stories (MIU Events): photos/videos or a share of an MIU Hub post. No approval: MIU Events publishes MIU content directly.
-  const miuWriter = req => req.clubAccount?.role === 'miu_events';
   const miuRecord = async () => SiteSetting.findOne({ key: 'miu-stories' });
   const miuView = story => ({ id: story.id, title: story.title || '', publishedAt: story.publishedAt, share: story.share || null, mediaCount: (story.media || []).length });
   app.get('/api/miu-events/stories', async (req, res) => {
@@ -89,8 +124,8 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
     try {
       const [record, posts] = await Promise.all([miuRecord(), UniversityContent.find().sort({ createdAt: -1, id: -1 }).limit(60).lean()]);
       const since = Date.now() - 24 * 3600000;
-      res.json({ canPost: miuWriter(req), stories: recent(record?.stories).filter(story => Date.parse(story.publishedAt) > since).map(miuView),
-        shareable: posts.map(post => ({ id: post.id, title: post.title, kind: post.type === 'event' ? 'MIU Event' : 'Announcement', image: safeLink(post.image), date: post.date || '' })) });
+      res.json({ author: 'MIU', canPost: miuWriter(req), stories: recent(record?.stories).filter(story => Date.parse(story.publishedAt) > since).map(miuView),
+        shareable: posts.map(post => ({ id: post.id, title: post.title, kind: post.type === 'event' ? 'MIU Event' : 'Announcement', image: safeLink(post.image), date: post.date || '', location: post.location || '' })) });
     } catch (error) { send(res, error); }
   });
   app.post('/api/miu-events/stories', async (req, res) => {
@@ -102,8 +137,9 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
       if (req.body?.shareId !== undefined) {
         const post = await UniversityContent.findOne({ id: Number(req.body.shareId) }).lean();
         if (!post) throw fail(404, 'That MIU post is no longer published.');
-        story.share = { kind: post.type === 'event' ? 'MIU Event' : 'Announcement', title: String(post.title || '').slice(0, 140), image: safeLink(post.image),
-          link: `/pages/miu-hub.html#post-${post.id}`, date: String(post.date || '').slice(0, 40), location: String(post.location || '').slice(0, 140) };
+        story.share = shareOfUniversityPost(post);
+        const layout = storyLayout(req.body.layout);
+        if (layout) story.share.layout = layout;
       } else {
         const list = Array.isArray(req.body?.media) ? req.body.media : [];
         if (!list.length || list.length > 10) throw fail(400, 'Add 1 to 10 photos or videos.');

@@ -83,9 +83,17 @@
     finally { button.disabled = false; }
   }
 
-  async function share(card, copyOnly) {
-    const url = new URL(location.pathname, location.origin);
+  function postUrl(card) {
+    if (card.dataset.universityContentId) {
+      return new URL(`/pages/miu-hub.html#post-${card.dataset.universityContentId}`, location.origin);
+    }
+    const url = new URL('/pages/feed.html', location.origin);
     url.searchParams.set('entry', card.dataset.feedKey);
+    return url;
+  }
+
+  async function share(card, copyOnly) {
+    const url = postUrl(card);
     const feedback = card.querySelector('.feed-interaction-status');
     if (!copyOnly && navigator.share) {
       try {
@@ -107,6 +115,63 @@
       input.select();
     }
   }
+
+  const shareDialog = document.createElement('dialog');
+  shareDialog.className = 'feed-share-dialog';
+  shareDialog.setAttribute('aria-labelledby', 'feedShareTitle');
+  shareDialog.innerHTML = `<header>
+      <div><h2 id="feedShareTitle" tabindex="-1" autofocus>Share post</h2><p data-share-title></p></div>
+      <form method="dialog"><button type="submit" aria-label="Close share options">&times;</button></form>
+    </header>
+    <div class="feed-share-options">
+      <button type="button" data-share-story hidden><strong>Share to story</strong><small>Edit the layout before publishing</small></button>
+      <button type="button" data-share-device hidden><strong>Share via device</strong><small>Choose an app</small></button>
+      <button type="button" data-share-copy><strong>Copy link</strong></button>
+      <a data-share-email><strong>Email</strong></a>
+    </div>`;
+  document.body.append(shareDialog);
+  const shareStory = shareDialog.querySelector('[data-share-story]');
+  const shareDevice = shareDialog.querySelector('[data-share-device]');
+  const shareEmail = shareDialog.querySelector('[data-share-email]');
+  let selectedShare;
+
+  async function openShare(card) {
+    const entry = card.dataset.feedKey;
+    const universityId = card.dataset.universityContentId;
+    const title = card.querySelector('.feed-timeline-title')?.textContent || 'MIU Activities';
+    const selection = { card, entry, universityId, target: null };
+    selectedShare = selection;
+    shareDialog.querySelector('[data-share-title]').textContent = title;
+    shareStory.hidden = true;
+    shareDevice.hidden = typeof navigator.share !== 'function';
+    shareEmail.href = `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(postUrl(card).href)}`;
+    shareDialog.showModal();
+    if (!window.MiuStoryLayoutEditor) return;
+    try {
+      const query = new URLSearchParams(universityId ? { universityId } : { entry });
+      const target = await request('/api/story-share-target?' + query);
+      if (!shareDialog.open || selectedShare !== selection || !target.item) return;
+      selection.target = target;
+      shareStory.hidden = false;
+    } catch { /* Link sharing remains available when this post cannot be published to a story. */ }
+  }
+
+  shareDevice.addEventListener('click', () => { shareDialog.close(); void share(selectedShare.card, false); });
+  shareDialog.querySelector('[data-share-copy]').addEventListener('click', () => { shareDialog.close(); void share(selectedShare.card, true); });
+  shareEmail.addEventListener('click', () => shareDialog.close());
+  shareStory.addEventListener('click', () => {
+    const { target, card, entry, universityId } = selectedShare;
+    if (!target) return;
+    shareDialog.close();
+    window.MiuStoryLayoutEditor.open(target.item, target.author, async layout => {
+      const payload = universityId ? { shareId: Number(universityId), layout } : { entry, layout };
+      await request(universityId ? '/api/miu-events/stories' : '/api/club/stories/share', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      notice(card.querySelector('.feed-interaction-status'), 'Published to your story.');
+      void window.MiuFeedStories?.reload();
+    });
+  });
 
   const initials = name => String(name || 'MIU').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'M';
   function when(value) {
@@ -270,13 +335,14 @@
   document.addEventListener('click', async event => {
     const button = event.target.closest('#communityFeedList [data-feed-action], #feedPostViewBody [data-feed-action]');
     if (!button) return;
-    const card = button.closest('[data-feed-key]');
+    const card = button.closest('[data-feed-index]');
+    if (!card) return;
     // Comments: the server decides (students and moderators may read); a 401 sends the visitor to sign in.
-    if (['like', 'share'].includes(button.dataset.feedAction) && !await signedIn()) { goToLogin(); return; }
+    if (button.dataset.feedAction === 'like' && !await signedIn()) { goToLogin(); return; }
     switch (button.dataset.feedAction) {
       case 'like': void toggleLike(card, button); break;
       case 'comments': openComments(card); break;
-      case 'share': void share(card, false); break;
+      case 'share': void openShare(card); break;
       case 'copy': void share(card, true); button.closest('details').open = false; break;
     }
   });

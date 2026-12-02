@@ -7021,7 +7021,7 @@ const universityPublishingDeps = {
 require('./services/miu-event-admin').registerMiuEventAdmin(app, universityPublishingDeps);
 // Stories: clubs share already-published content; MIU Events posts MIU Hub stories (after the /api/miu-events guard above).
 require('./services/story-sharing').registerStorySharing(app, {
-  Club, SiteSetting, UniversityContent, requireClubAuth, sameOrigin: isSameOriginRequest, clubDatabaseReady: () => dbReady,
+  Club, SiteSetting, UniversityContent, requireClubAuth, getShareAccount: getClubAccountFromRequest, sameOrigin: isSameOriginRequest, clubDatabaseReady: () => dbReady,
   validateMedia: list => validateFeedMediaList('feed', list, [], { cloudinary, cloudName: cloudinaryCredentials?.cloud_name })
 });
 require('./services/report-downloads').registerReportDownloads(app, {

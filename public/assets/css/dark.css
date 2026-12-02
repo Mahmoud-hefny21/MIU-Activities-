@@ -186,7 +186,7 @@
 :root[data-theme="dark"] #homeView .events-slideshow-dots button.active { background: #ef5963; }
 
 /* Forms and native controls retain clear focus and readable placeholder text. */
-:root[data-theme="dark"] body :is(input, select, textarea, .panel input:not([type="file"]), .panel select, .panel textarea, .field-group input, .field-group select, .field-group textarea, .modal-field input, .modal-field select, .modal-field textarea, .attendance-checkin input, .attendance-checkin textarea, #regForm input) {
+:root[data-theme="dark"] body :is(input, select, textarea, .panel input:not([type="file"]), .panel select, .panel textarea, .field-group input, .field-group select, .field-group textarea, .modal-field input, .modal-field select, .modal-field textarea, .attendance-checkin input, .attendance-checkin textarea, #regForm input):where(:not(.feed-story-reply input)) {
   color-scheme: dark;
   background-color: #0d1727 !important;
   color: var(--text-main) !important;

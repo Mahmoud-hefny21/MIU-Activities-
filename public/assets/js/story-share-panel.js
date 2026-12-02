@@ -27,12 +27,18 @@
           ${mode === 'miu' || story.removable ? `<button type="button" class="secondary-btn" data-story-remove="${escapeHtml(story.id)}">Remove</button>` : ''}</li>`).join('')
       : '<li class="story-share-empty">Nothing on your story right now.</li>';
     const upload = mode === 'miu' && data.canPost ? `
-      <div class="story-share-upload">
-        <label for="storyMediaInput"><strong>New MIU story</strong> Photos or videos (up to 10)</label>
-        <input id="storyMediaInput" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm">
-        <input id="storyCaptionInput" maxlength="140" placeholder="Caption (optional)">
+      <section class="story-share-section">
+        <h3>New MIU story</h3>
+        <div class="story-share-upload">
+          <label>Photos or videos <small>Up to 10 files</small>
+            <input id="storyMediaInput" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm">
+          </label>
+          <label>Caption <small>Optional</small>
+            <input id="storyCaptionInput" maxlength="140" placeholder="Write a caption">
+          </label>
+        </div>
         <button type="button" class="primary-btn" data-story-upload>Post to story</button>
-      </div>` : '';
+      </section>` : '';
     const items = data.shareable.length ? data.shareable.map((item, index) => `
       <li class="story-share-item">
         ${item.image ? `<img src="${escapeHtml(image(item.image, 160))}" alt="" loading="lazy">` : '<i class="story-share-thumb" aria-hidden="true"></i>'}
@@ -40,12 +46,11 @@
         ${data.canPost ? `<button type="button" class="secondary-btn" data-story-share-item="${index}">Share to story</button>` : ''}
       </li>`).join('') : '<li class="story-share-empty">Nothing published yet.</li>';
     host.innerHTML = `
-      <h2>Story</h2>
-      <p class="meta">${mode === 'miu' ? 'MIU stories appear first on the Feed for 24 hours.' : 'Share something already published to your club story. It shows at the top of the Feed for 24 hours, with no new approval.'}</p>
-      <h3>On your story now</h3><ul class="story-share-list">${live}</ul>
+      <header class="story-share-heading"><h2>Stories</h2><p>Stories are visible on the Feed for 24 hours.</p></header>
+      <section class="story-share-section"><h3>On your story now</h3><ul class="story-share-list">${live}</ul></section>
       ${upload}
-      <h3>${mode === 'miu' ? 'Share an MIU Hub post' : 'Share published content'}</h3>
-      <ul class="story-share-list">${items}</ul>
+      <section class="story-share-section"><h3>${mode === 'miu' ? 'Share an MIU Hub post' : 'Share published content'}</h3>
+        <ul class="story-share-list">${items}</ul></section>
       <p data-story-status role="status"></p>`;
   }
 
@@ -60,10 +65,13 @@
     try {
       if (button.dataset.storyShareItem !== undefined) {
         const item = data.shareable[Number(button.dataset.storyShareItem)];
-        button.disabled = true;
-        await request(mode === 'miu' ? base : `${base}/share`, { method: 'POST',
-          body: JSON.stringify(mode === 'miu' ? { shareId: item.id } : { collection: item.collection, index: item.index }) });
-        await load(); status('Shared to your story.');
+        const payload = mode === 'miu' ? { shareId: item?.id } : { collection: item?.collection, index: item?.index };
+        window.MiuStoryLayoutEditor.open(item, data.author || '', async layout => {
+          await request(mode === 'miu' ? base : `${base}/share`, { method: 'POST',
+            body: JSON.stringify({ ...payload, layout }) });
+          await load();
+          status('Shared to your story.');
+        });
       } else if (button.dataset.storyRemove !== undefined) {
         if (!button.dataset.confirming) { button.dataset.confirming = '1'; button.textContent = 'Press again to remove'; return; }
         button.disabled = true;

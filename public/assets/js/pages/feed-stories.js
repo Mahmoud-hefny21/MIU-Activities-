@@ -7,6 +7,9 @@
   if (!row) return;
   const escapeHtml = window.MiuUI.escapeHtml;
   const image = (src, width) => (window.miuImage || String)(src, width);
+  const storyLogo = club => club.image
+    ? `<img src="${escapeHtml(image(club.image, 192))}" alt="">`
+    : `<b>${escapeHtml(club.name.charAt(0) || 'M')}</b>`;
   const isVideo = src => window.FeedMedia?.isVideo ? window.FeedMedia.isVideo(src) : /\/video\/upload\//.test(src);
   const SEEN_KEY = 'miu-seen-stories';
   const PHOTO_MS = 5000;
@@ -40,7 +43,7 @@
     row.hidden = !clubs.length;
     row.innerHTML = groups.map(({ club, latestNew }, index) => `
       <button type="button" class="feed-story-bubble${latestNew === -Infinity ? ' is-seen' : ''}" data-story-club="${index}" aria-label="View ${escapeHtml(club.name)} story">
-        <span class="feed-story-ring">${club.image ? `<img src="${escapeHtml(image(club.image, 160))}" alt="" loading="lazy">` : `<b>${escapeHtml(club.name.charAt(0) || 'M')}</b>`}</span>
+        <span class="feed-story-ring"><span class="feed-story-logo">${storyLogo(club)}</span></span>
         <span class="feed-story-name">${escapeHtml(club.name)}</span>
       </button>`).join('');
   }
@@ -53,7 +56,7 @@
     <div class="feed-story-stage" tabindex="-1" autofocus>
       <div class="feed-story-bars" aria-hidden="true"></div>
       <header class="feed-story-head">
-        <span class="feed-story-avatar"></span>
+        <span class="feed-story-avatar feed-story-logo"></span>
         <span class="feed-story-who"><strong></strong><time></time></span>
         <button type="button" class="feed-story-pause" aria-label="Pause story">❚❚</button>
         <button type="button" class="feed-story-close" aria-label="Close story">&times;</button>
@@ -106,6 +109,11 @@
     return palettes.get(src);
   }
   async function paintBackground(frame) {
+    if (frame.share?.layout?.background) {
+      mediaBox.querySelector('.feed-story-share')?.style.setProperty('background', frame.share.layout.background);
+      return;
+    }
+    if (frame.share?.image) return;
     const src = frame.share ? frame.share.image : isVideo(frame.src) ? '' : frame.src;
     const colours = src ? await palette(src) : null;
     if (currentFrames()[frameIndex]?.key !== frame.key) return;
@@ -233,21 +241,19 @@
     const club = frame.club;
     markSeen(frame.key);
     bars.innerHTML = list.map((_, index) => `<i class="${index < frameIndex ? 'is-done' : ''}"><b></b></i>`).join('');
-    viewer.querySelector('.feed-story-avatar').innerHTML = club.image ? `<img src="${escapeHtml(image(club.image, 120))}" alt="">` : '';
+    viewer.querySelector('.feed-story-avatar').innerHTML = storyLogo(club);
     viewer.querySelector('.feed-story-who strong').textContent = club.name;
     viewer.querySelector('.feed-story-who time').textContent = ago(frame.story.publishedAt);
     const caption = frame.story.title && frame.story.title !== 'Story' ? frame.story.title : '';
     viewer.querySelector('.feed-story-caption').textContent = caption;
     viewer.querySelector('.feed-story-caption').hidden = !caption;
     if (frame.share) {
-      // A shared post / event / booth / sponsor: its card on the MIU colours, with a link to open it.
       const share = frame.share;
-      const meta = [share.date, share.location].filter(Boolean).join(' · ');
-      mediaBox.innerHTML = `<div class="feed-story-share"><article class="feed-story-share-card">
-        ${share.image ? `<img src="${escapeHtml(image(share.image, 900))}" alt="">` : ''}
-        <div class="feed-story-share-copy"><span>${escapeHtml(share.kind || 'Post')}</span><h3>${escapeHtml(share.title)}</h3>${meta ? `<p>${escapeHtml(meta)}</p>` : ''}
-        <small>${escapeHtml(club.name)}</small></div></article>
-        ${share.link ? `<a class="feed-story-share-link" href="${escapeHtml(share.link)}">View ${escapeHtml((share.kind || 'post').toLowerCase())} <span aria-hidden="true">→</span></a>` : ''}</div>`;
+      const card = window.MiuStoryShareCard.markup(share, club.name);
+      const content = share.layout ? `<div class="story-card-canvas"><div class="story-card-position">${card}</div></div>` : card;
+      const backdrop = share.layout?.background ? '' : window.MiuStoryShareCard.backdrop(share);
+      mediaBox.innerHTML = `<div class="feed-story-share"><div class="story-ambient" aria-hidden="true">${backdrop}</div>${content}</div>`;
+      if (share.layout) window.MiuStoryShareCard.position(mediaBox.querySelector('.story-card-position'), share.layout);
     } else if (isVideo(frame.src)) {
       mediaBox.innerHTML = `<video src="${escapeHtml(frame.src)}" playsinline autoplay preload="auto"></video>`;
       const video = mediaBox.querySelector('video');

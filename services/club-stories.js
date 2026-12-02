@@ -1,6 +1,7 @@
 // Club stories: photos/videos a club publishes through the normal approval steps (a feed request
 // marked format 'story'). They live in club.stories and are shown on the Feed for 24 hours.
 const STORY_HOURS = 24;
+const { storyLayout } = require('./story-layout');
 const CACHE_MS = 30 * 1000;
 const safeMedia = value => typeof value === 'string' && /^(?:https:\/\/|\/assets\/)[^\s<>"']{1,2035}$/i.test(value);
 
@@ -16,6 +17,10 @@ function activeStories(clubs, now = Date.now()) {
         image: safeMedia(item.share.image) ? item.share.image : '', date: String(item.share.date || '').slice(0, 40),
         location: String(item.share.location || '').slice(0, 140),
         link: /^\/pages\/[\w-]+\.html(?:[?#][^\s<>"']{0,300})?$/.test(item.share.link || '') ? item.share.link : '' } : null;
+      if (share) {
+        const layout = storyLayout(item.share.layout);
+        if (layout) share.layout = layout;
+      }
       return { id: Number(item?.id || item?.requestId) || 0, title: String(item?.title || '').slice(0, 140), publishedAt, media: share ? [] : media, ...(share ? { share } : {}) };
     }).filter(story => (story.media.length || story.share) && story.publishedAt >= since && story.publishedAt <= now + 60000)
       .sort((a, b) => a.publishedAt - b.publishedAt)
