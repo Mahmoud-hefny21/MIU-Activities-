@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.miu.activities",
+      "sha256_cert_fingerprints": [
+        "B4:04:34:DD:FD:A7:A8:FA:28:7E:EF:E9:37:96:AB:EC:9F:0E:9E:D9:DF:56:FB:EA:4F:8A:F6:CE:0A:B8:3C:45"
+      ]
+    }
+  }
+]

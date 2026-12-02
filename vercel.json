@@ -8,11 +8,20 @@
   },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!\\.well-known/assetlinks\\.json$).*)",
       "destination": "/api"
     }
   ],
   "headers": [
+    {
+      "source": "/.well-known/assetlinks.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [
