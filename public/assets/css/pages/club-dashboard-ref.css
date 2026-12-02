@@ -3,7 +3,7 @@
    request timeline card, coloured overview tiles, burgundy quick actions, latest activity list.
    Everything is scoped to #headDashboardView; layout changes apply on desktop only. */
 
-#headDashboardView {
+:is(#headDashboardView, #miuListDialog) {
   --cd-burgundy: #8e1b2c;
   --cd-burgundy-dark: #6e1222;
   --cd-blush: #fbe9eb;
@@ -148,7 +148,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
     background-blend-mode: soft-light, normal, normal;
   }
   /* Approval team dashboards show the campus photo: anchor it near the top so the building's logo and flag stay in view. */
-  .staff-dashboard .committee-top::after { background-position: 0 0, center 12%, 0 0; }
+  .staff-dashboard .committee-top::after { background-position: 0 0, center top, 0 0; }
   #headDashboardView .club-dashboard-identity { max-width: 52%; }
   :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions { position: relative; z-index: 1; align-self: flex-end; }
 }
@@ -882,8 +882,8 @@ html body.staff-dashboard .committee-overview-stats::before { content: ""; posit
    the content comes from that committee's applications). The club's owners
    reuse the Recruitment Overview and Next Interviews cards on their overview.
    ========================================================================== */
-#headDashboardView { --hd-line: rgba(142, 27, 44, .1); }
-:root[data-theme="dark"] #headDashboardView { --hd-line: rgba(255, 255, 255, .08); }
+:is(#headDashboardView, #miuListDialog) { --hd-line: rgba(142, 27, 44, .1); }
+:root[data-theme="dark"] :is(#headDashboardView, #miuListDialog) { --hd-line: rgba(255, 255, 255, .08); }
 
 /* Hero: the site's page hero look (as on Home, Events and MIU Hub), the wide campus photo washed into the card
    from the left. Same values as the page hero (.miu-ref-hero) in redesign.css, phones and dark mode included. */
@@ -938,13 +938,13 @@ html body.staff-dashboard .committee-overview-stats::before { content: ""; posit
 #headDashboardView .head-completion-track span { display: block; width: var(--head-completion, 0%); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a8202f, #7d1426); transition: width .4s ease; }
 
 /* Next Interviews */
-#headDashboardView .head-next-list { display: grid; gap: 10px; }
-#headDashboardView .head-next-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 8px; border: 1px solid var(--hd-line); border-radius: 16px; background: var(--bg-panel); color: inherit; text-align: left; cursor: pointer; }
-#headDashboardView .head-next-time { min-width: 92px; padding: 12px 10px; border-radius: 12px; background: var(--cd-blush); color: #8e1b2c; font-size: 1rem; font-weight: 850; text-align: center; }
-#headDashboardView .head-next-copy { display: grid; gap: 2px; min-width: 0; }
-#headDashboardView .head-next-copy strong { overflow: hidden; color: var(--cd-navy); font-size: .98rem; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
-#headDashboardView .head-next-copy span { color: var(--text-muted); font-size: .82rem; }
-#headDashboardView .head-next-pill { padding: 5px 11px; border-radius: 999px; background: var(--cd-blush); color: #8e1b2c; font-size: .76rem; font-weight: 800; }
+:is(#headDashboardView, #miuListDialog) .head-next-list { display: grid; gap: 10px; }
+:is(#headDashboardView, #miuListDialog) .head-next-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; padding: 8px; border: 1px solid var(--hd-line); border-radius: 16px; background: var(--bg-panel); color: inherit; text-align: left; cursor: pointer; }
+:is(#headDashboardView, #miuListDialog) .head-next-time { min-width: 92px; padding: 12px 10px; border-radius: 12px; background: var(--cd-blush); color: #8e1b2c; font-size: 1rem; font-weight: 850; text-align: center; }
+:is(#headDashboardView, #miuListDialog) .head-next-copy { display: grid; gap: 2px; min-width: 0; }
+:is(#headDashboardView, #miuListDialog) .head-next-copy strong { overflow: hidden; color: var(--cd-navy); font-size: .98rem; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+:is(#headDashboardView, #miuListDialog) .head-next-copy span { color: var(--text-muted); font-size: .82rem; }
+:is(#headDashboardView, #miuListDialog) .head-next-pill { padding: 5px 11px; border-radius: 999px; background: var(--cd-blush); color: #8e1b2c; font-size: .76rem; font-weight: 800; }
 #headDashboardView .head-empty { margin: 0; color: var(--text-muted); font-size: .88rem; }
 
 /* Applicants: search beside a compact status filter; rows with avatar, status pill and an actions menu */
@@ -987,11 +987,11 @@ html body.staff-dashboard .committee-overview-stats::before { content: ""; posit
   background: linear-gradient(90deg, #1f141a 0, #1f141a 34%, rgba(31, 20, 26, .9) 48%, rgba(31, 20, 26, .45) 68%, rgba(31, 20, 26, .18) 100%) !important;
 }
 :root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-title,
-:root[data-theme="dark"] #headDashboardView :is(.head-card-heading h3, .head-recruitment-stats strong, .head-next-copy strong, .head-applicant-text strong),
+:root[data-theme="dark"] :is(#headDashboardView, #miuListDialog) :is(.head-card-heading h3, .head-recruitment-stats strong, .head-next-copy strong, .head-applicant-text strong),
 :root[data-theme="dark"] #headDashboardView.is-head-interview .applicant-list-heading h3 { color: var(--text-main); }
 :root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-title span { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] #headDashboardView.is-head-interview .head-hero-subtitle::after { background: var(--miu-dark-accent); }
-:root[data-theme="dark"] #headDashboardView :is(.head-cycle-pill, .head-next-time, .head-next-pill, .head-applicant-avatar, .head-status-pill, .head-completion-track, .head-card-heading h3 svg) { background: rgba(255, 143, 160, .12); color: var(--miu-dark-accent); }
+:root[data-theme="dark"] :is(#headDashboardView, #miuListDialog) :is(.head-cycle-pill, .head-next-time, .head-next-pill, .head-applicant-avatar, .head-status-pill, .head-completion-track, .head-card-heading h3 svg) { background: rgba(255, 143, 160, .12); color: var(--miu-dark-accent); }
 :root[data-theme="dark"] #headDashboardView .head-status-pill.is-interviewed { background: rgba(96, 165, 250, .16); color: #93c5fd; }
 :root[data-theme="dark"] #headDashboardView .head-status-pill.is-accepted { background: rgba(34, 197, 94, .16); color: #86efac; }
 :root[data-theme="dark"] #headDashboardView :is(.head-card-link, .head-completion-label strong) { color: var(--miu-dark-accent) !important; }
@@ -1012,7 +1012,7 @@ html body.staff-dashboard .committee-overview-stats::before { content: ""; posit
   #headDashboardView .head-recruitment-stats svg { width: 24px; height: 24px; }
   #headDashboardView .head-recruitment-stats strong { font-size: 1.3rem; }
   #headDashboardView .head-recruitment-stats span { font-size: .64rem; }
-  #headDashboardView .head-next-item { gap: 10px; }
-  #headDashboardView .head-next-time { min-width: 72px; padding: 10px 6px; font-size: .86rem; }
+  :is(#headDashboardView, #miuListDialog) .head-next-item { gap: 10px; }
+  :is(#headDashboardView, #miuListDialog) .head-next-time { min-width: 72px; padding: 10px 6px; font-size: .86rem; }
   #headDashboardView .head-applicant-avatar { flex-basis: 44px; width: 44px; height: 44px; }
 }

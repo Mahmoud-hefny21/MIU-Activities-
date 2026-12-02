@@ -10729,7 +10729,7 @@ html body .approval-checkpoint-history-heading {
     max-height: calc(100dvh - max(16px, calc(var(--sticky-site-header-height, 63px) + 8px)) - 80px);
   }
   html body #bottomBarMenu.bottom-bar-menu:not([hidden]) {
-    inset: auto var(--site-menu-right, 10px) var(--site-menu-bottom, 76px) auto !important;
+    inset: auto max(12px, env(safe-area-inset-right)) var(--site-menu-bottom, 76px) auto !important;
     max-height: calc(100dvh - var(--site-menu-bottom, 76px) - var(--sticky-site-header-height, 63px) - 8px);
   }
   html body #bottomBarMenu.bottom-bar-menu.opens-down:not([hidden]) {
@@ -11519,4 +11519,19 @@ html:has(.bottom-bar-menu.is-open) {
   html body #eventModal .booth-sheet-about p { margin-bottom: 0; }
   html body #eventModal .booth-sheet-body form:not([hidden]) { padding: 8px; }
   html body #eventModal .booth-sheet-cta { min-height: 40px; }
+}
+
+/* Site menu popup: scrolls without the grey native scrollbar. */
+html body #bottomBarMenu.bottom-bar-menu { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+html body #bottomBarMenu.bottom-bar-menu::-webkit-scrollbar { display: none; }
+
+/* Same menu look at every width: burgundy header with close button, pink icon tiles. */
+@media (max-width: 1024px) {
+  html body #bottomBarMenu .bottom-bar-menu-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 -9px 6px !important; padding: 14px !important; border: 0 !important; border-radius: 18px 18px 0 0; background: linear-gradient(110deg, #341824, #722237) !important; }
+  html body #bottomBarMenu .bottom-bar-menu-head strong { font-size: 1rem; font-weight: 850; color: #fff !important; }
+  html body #bottomBarMenu .bottom-bar-menu-item { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; min-height: 50px !important; padding: 8px !important; border: 0 !important; border-radius: 14px !important; background: none !important; color: var(--text-main) !important; font-weight: 700 !important; }
+  html body #bottomBarMenu .bottom-bar-menu-item svg { flex: none; padding: 6px !important; border-radius: 10px; background: #f9edeb !important; color: #8e1b2c !important; }
+  html body #bottomBarMenu .bottom-bar-menu-item:is(:hover, [aria-current=page]) { background: #fdf3f2 !important; color: #781724 !important; }
+  :root[data-theme=dark] body #bottomBarMenu .bottom-bar-menu-item:is(:hover, [aria-current=page]) { background: rgba(180, 42, 58, .18) !important; color: #ffd6dc !important; }
+  :root[data-theme=dark] body #bottomBarMenu .bottom-bar-menu-item svg { background: rgba(255, 255, 255, .92) !important; color: #8e1b2c !important; }
 }
