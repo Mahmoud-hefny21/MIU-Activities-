@@ -71,3 +71,10 @@
         .module-nav::-webkit-scrollbar-track { background: var(--bg-soft); border-radius: 999px; }
         .module-nav::-webkit-scrollbar-thumb { background: var(--primary-700); border-radius: 999px; }
       }
+
+/* Feed post media: a grid of the chosen photos/videos, each removable; the first is the cover. */
+#feedMediaPreview:not(:empty) { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0 4px; }
+.feed-form-tile { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: var(--bg-soft); }
+.feed-form-tile .feed-form-media { display: block; width: 100%; height: 100%; max-height: none; margin: 0; object-fit: cover; }
+.feed-form-remove { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .62); color: #fff; font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.feed-form-first { position: absolute; left: 5px; bottom: 5px; padding: 2px 8px; border-radius: 999px; background: rgb(0 0 0 / .62); color: #fff; font-size: .66rem; font-weight: 700; }

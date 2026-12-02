@@ -269,3 +269,33 @@
 .feed-comment-form:focus-within { border-color: var(--miu-burgundy, #8e1b2c); }
 .feed-comment-form .primary-btn { min-height: 34px; padding: 4px 12px; border: 0; background: none; box-shadow: none; color: var(--miu-burgundy, #8e1b2c); font-weight: 800; }
 :root[data-theme="dark"] .feed-comment-form .primary-btn { background: none !important; color: var(--miu-dark-accent) !important; }
+
+/* Instagram-style posts: photos edge to edge in a square frame (swipe for more), icons without
+   hover boxes, and a clean save button in light and dark mode. */
+html body #communityFeedList .feed-social-body { padding: 0; }
+html body #communityFeedList .feed-carousel-track { border-radius: 0; }
+html body #communityFeedList :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
+html body #communityFeedList .feed-carousel .feed-photo img { width: 100%; height: 100%; object-fit: cover; }
+html body #communityFeedList .feed-carousel .feed-photo :is(video, .feed-video-preview, .feed-video-preview img) { width: 100%; height: 100%; object-fit: cover; }
+html body #communityFeedList .feed-carousel-dots { margin: 8px 0 0; }
+html body #communityFeedList .feed-social-actions { gap: 16px; margin: 4px 14px 0; padding: 8px 0 10px; }
+html body #communityFeedList .feed-social-actions button { min-height: 40px; padding: 4px; background: transparent !important; box-shadow: none; }
+html body #communityFeedList .feed-social-actions button:hover svg { opacity: .7; }
+html body #communityFeedList .feed-post-text { padding: 10px 16px 16px; }
+html body :is(.feed-social-actions .feed-save, .miu-save-btn) { background: transparent !important; box-shadow: none !important; border-radius: 50%; }
+html body :is(.feed-social-actions button, .miu-save-btn):focus:not(:focus-visible) { outline: none; }
+html body :is(.feed-social-actions button, .miu-save-btn):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+:root[data-theme="dark"] body :is(#communityFeedList .feed-social-actions .feed-save, .miu-save-btn) { color: var(--miu-dark-accent) !important; }
+
+/* Comments window: taller, emoji row fits without scrolling sideways. */
+html body .feed-discussion { width: min(520px, calc(100% - 24px)); min-height: min(560px, calc(100dvh - 40px)); padding: 0; border-radius: 20px; display: none; }
+html body .feed-discussion[open] { display: flex; flex-direction: column; }
+html body .feed-discussion .feed-dialog-heading { flex: none; margin: 0; padding: 14px 16px; border-bottom: 1px solid var(--border-color); }
+html body .feed-discussion .feed-dialog-heading h2 { flex: 1; text-align: center; font-size: 1.05rem; }
+html body .feed-discussion .feed-comment-list { flex: 1; align-content: start; min-height: 0; overflow-y: auto; padding: 14px 16px; }
+html body .feed-discussion :is(#feedMoreComments, .feed-interaction-status) { margin: 0 16px 8px; }
+html body .feed-discussion .feed-interaction-status:not(:empty) { flex: 1; display: grid; place-items: center; color: var(--text-muted); }
+html body .feed-discussion .feed-reply-bar:not([hidden]) { margin: 0 16px 6px; }
+html body .feed-discussion .feed-emoji-row:not([hidden]) { flex: none; overflow: hidden; margin: 0; padding: 8px 12px 4px; }
+html body .feed-discussion .feed-emoji-row button { flex: 1 1 0; min-width: 0; padding: 0; font-size: clamp(1.05rem, 4.6vw, 1.35rem); }
+html body .feed-discussion .feed-comment-form:not([hidden]) { flex: none; margin: 4px 12px 14px; }

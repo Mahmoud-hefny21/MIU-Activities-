@@ -22,7 +22,7 @@ const cloudinary = new Proxy({}, {
   }
 });
 const { verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require('./services/cloudinary-image-validation');
-const { validateFeedMedia, MAX_FEED_VIDEO_BYTES, FEED_MEDIA_FOLDER } = require('./services/feed-video');
+const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES, FEED_MEDIA_FOLDER } = require('./services/feed-video');
 const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath } = require('./services/google-auth');
 const { createAskAiRouter } = require('./services/ask-ai');
 const { describeVisitorDevice, createVisitorDeviceCode } = require('./services/visitor-device');
@@ -5332,6 +5332,8 @@ function buildPublishedItem(record, club) {
   if (record.type === 'feed') {
     item.author = club.name;
     item.text = record.description;
+    // Extra photos/videos show in the post's swipeable carousel after the first one.
+    if (Array.isArray(record.images) && record.images.length) item.images = [...record.images];
   }
   return item;
 }
@@ -5517,7 +5519,11 @@ async function createContentRequest(req, res, type) {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     if (type === 'event' && await rejectIfEventReportsPending(res, req.clubAccount.clubId)) return;
     let media;
-    try { media = await validateFeedMedia(type, req.body, '', { cloudinary, cloudName: cloudinaryCredentials?.cloud_name }); }
+    let extraMedia = [];
+    try {
+      media = await validateFeedMedia(type, req.body, '', { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
+      if (type === 'feed') extraMedia = await validateFeedMediaList(type, req.body.images, [], { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
+    }
     catch (error) { return res.status(error.status || 400).json({ message: error.message }); }
     const title = contentTitle(type, req.body);
     if (!title) {
@@ -5568,6 +5574,7 @@ async function createContentRequest(req, res, type) {
       location: type === 'booth' ? (cleanText(req.body.boothLocation, 140) || cleanText(req.body.location, 120)) : cleanText(req.body.location, 120),
       budget: cleanText(req.body.budget, 80),
       image: media.slice(0, 4 * 1024 * 1024),
+      ...(extraMedia.length ? { images: extraMedia } : {}),
       ...extractContentFields(type, req.body),
       status: req.body.submit === true ? 'pending_supervisor' : 'draft',
       clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for supervisor review.` : ''
@@ -5609,8 +5616,17 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     if (type === 'event' && req.body.submit === true && record.status === 'draft' && !record.workflow
       && await rejectIfEventReportsPending(res, record.clubId)) return;
     let media;
-    try { media = await validateFeedMedia(type, req.body, record.image, { cloudinary, cloudName: cloudinaryCredentials?.cloud_name }); }
+    let extraMedia;
+    try {
+      // An item already saved on this post (e.g. an extra photo moved to the cover) is not re-checked.
+      const knownCover = (record.images || []).includes(req.body.image) ? req.body.image : record.image;
+      media = await validateFeedMedia(type, req.body, knownCover, { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
+      if (type === 'feed' && req.body.images !== undefined) {
+        extraMedia = await validateFeedMediaList(type, req.body.images, [...(record.images || []), record.image].filter(Boolean), { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
+      }
+    }
     catch (error) { return res.status(error.status || 400).json({ message: error.message }); }
+    if (extraMedia) record.images = extraMedia;
     if (type === 'event' && req.body.submit === true
       && !['members', 'all_students'].includes(req.body.attendanceAudience ?? record.attendanceAudience)) {
       return res.status(400).json({ message: 'Choose an audience before submitting this event for review.' });

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { validateFeedMedia, MAX_FEED_VIDEO_BYTES } = require('../services/feed-video');
+const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES } = require('../services/feed-video');
 const media = require('../public/assets/js/feed-media');
 const image = 'https://res.cloudinary.com/demo/image/upload/photo.jpg';
 const source = 'https://res.cloudinary.com/demo/video/upload/v1/miu-feed-media/miu-feed-media-test.mp4';
@@ -49,7 +49,7 @@ test('the actual create and publish workflow preserves video URLs in the existin
   const publish = code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice'));
   const deps = fixture(); let stored, notifications = 0;
   const context = {
-    dbReady: true, validateFeedMedia, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
+    dbReady: true, validateFeedMedia, validateFeedMediaList, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
     contentTitle: (type, body) => body.title, cleanText: value => String(value || '').trim(), clubs: [{ id: 1, name: 'Club' }],
     extractContentFields: () => ({}), missingRequiredPublicContentImage: (type, body) => !body.image,
     contentSingularLabel: type => type, appendWorkflowEvent: () => {}, notifyContentRequest: async () => { notifications++; }, console,
@@ -58,11 +58,26 @@ test('the actual create and publish workflow preserves video URLs in the existin
     } }
   };
   vm.createContext(context); vm.runInContext(create + publish, context);
-  const req = { body: { title: 'Video post', description: 'A club update', image: source, videoPublicId: publicId, submit: true }, clubAccount: { clubId: 1, role: 'president' } };
+  const req = { body: { title: 'Video post', description: 'A club update', image: source, videoPublicId: publicId, images: [image], submit: true }, clubAccount: { clubId: 1, role: 'president' } };
   const response = { status(value) { this.statusCode = value; return this; }, json(value) { this.body = value; } };
   await context.createContentRequest(req, response, 'feed');
   assert.equal(response.statusCode, 201); assert.equal(stored.status, 'pending_supervisor'); assert.equal(notifications, 1);
   const published = context.buildPublishedItem(stored, { name: 'Club', image });
   assert.equal(published.image, source); assert.equal(published.text, req.body.description);
+  assert.equal(JSON.stringify(published.images), JSON.stringify([image]), 'extra photos reach the published post');
   assert.equal(stored.videoPublicId, undefined, 'No new database columns or schema changes are needed');
+});
+
+test('feed posts accept up to 9 extra verified photos/videos and keep already-saved ones', async () => {
+  const { validateFeedMediaList } = require('../services/feed-video');
+  const deps = fixture();
+  assert.deepEqual(await validateFeedMediaList('feed', undefined, ['kept'], deps), ['kept']);
+  assert.deepEqual(await validateFeedMediaList('feed', [image, { url: source, publicId }], [], deps), [image, source]);
+  assert.equal(deps.calls.length, 1, 'the extra video is verified with Cloudinary');
+  const old = 'https://example.test/old.jpg';
+  assert.deepEqual(await validateFeedMediaList('feed', [old], [old], deps), [old], 'saved items are not re-checked');
+  await assert.rejects(validateFeedMediaList('feed', ['https://example.test/x.jpg'], [], deps), /photos/);
+  await assert.rejects(validateFeedMediaList('feed', ['data:image/png;base64,AAAA'], [], deps), /photos/);
+  await assert.rejects(validateFeedMediaList('feed', Array(10).fill(image), [], deps), /up to 10/);
+  await assert.rejects(validateFeedMediaList('event', [image], [], deps), /up to 10/);
 });

@@ -206,6 +206,8 @@ const contentRequestSchema = new documents.Schema({
   location: { type: String, default: '' },
   budget: { type: String, default: '' },
   image: { type: String, default: '' },
+  // Feed posts: extra photos/videos after `image` (JSON payload only, no SQL column).
+  images: { type: [String], default: undefined },
   permitItems: [{
     quantity: { type: Number, min: 1 },
     number: { type: String, trim: true, maxlength: 80 },

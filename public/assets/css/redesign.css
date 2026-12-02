@@ -11459,3 +11459,9 @@ button.is-saved { box-shadow: 0 0 0 3px rgb(8 116 67 / .22); }
 .event-participation-status.is-attended, .event-participation-status.is-submitted { background: #e7f6ee; color: #087443; }
 .event-participation-status.is-missed { background: #f3f4f6; color: #4a5170; }
 :root[data-theme="dark"] .event-participation-status { background: #292929; color: #f8fafc; }
+
+/* Save (bookmark) buttons on cards: no box or ring after a click, light or dark; a round ring for keyboard focus only. */
+html body .miu-save-btn { background: transparent !important; box-shadow: none !important; border-radius: 50%; }
+html body .miu-save-btn:focus:not(:focus-visible) { outline: none; }
+html body .miu-save-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 50%; }
+:root[data-theme="dark"] body .miu-save-btn { color: var(--miu-dark-accent) !important; }
