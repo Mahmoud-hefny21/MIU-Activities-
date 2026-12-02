@@ -3472,15 +3472,15 @@ footer.site-footer .footer-bottom {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 7px 16px;
+  min-height: 37px;
+  padding: 6px 12px;
   border: 1px solid var(--border-color);
   border-radius: 999px;
   background: var(--bg-panel);
   color: var(--text-main);
   font: inherit;
-  font-size: .82rem;
-  font-weight: 650;
+  font-size: .76rem;
+  font-weight: 720;
   text-decoration: none;
   cursor: pointer;
   box-shadow: var(--shadow-sm);
@@ -3627,129 +3627,6 @@ footer.site-footer .footer-bottom {
     width: 100%;
     margin-inline-start: 0
   }
-}
-
-.miu-featured-event-wrap {
-  margin-bottom: 24px
-}
-
-.miu-featured-event-banner {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  display: flex;
-  align-items: center;
-  min-height: clamp(200px, 18vw, 250px);
-  padding: clamp(22px, 3vw, 34px) clamp(20px, 3.6vw, 40px);
-  border-radius: 24px;
-  background: linear-gradient(135deg, #8e1b2c 0, #520d1a 100%);
-  color: #fff;
-  box-shadow: 0 18px 36px -16px rgba(110, 18, 34, .52)
-}
-
-.miu-featured-event-bg {
-  position: absolute;
-  inset: 0 0 0 auto;
-  z-index: -2;
-  width: 68%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block
-}
-
-.miu-featured-event-banner::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(92deg, #6e1222 0, #7d1527 36%, rgba(110, 18, 34, .82) 56%, rgba(72, 10, 22, .25) 100%)
-}
-
-.miu-featured-event-badge {
-  position: absolute;
-  top: 16px;
-  right: 18px;
-  padding: 5px 13px;
-  border-radius: 999px;
-  background: rgba(168, 32, 47, .85);
-  border: 1px solid rgba(255, 255, 255, .22);
-  color: #fff;
-  font-size: .74rem;
-  font-weight: 750;
-  backdrop-filter: blur(8px)
-}
-
-.miu-featured-event-copy {
-  display: grid;
-  gap: 8px;
-  max-width: min(100%, 580px)
-}
-
-.miu-featured-event-copy h2 {
-  margin: 0;
-  color: #fff !important;
-  font-size: clamp(1.4rem, 2.6vw, 2.15rem);
-  font-weight: 850;
-  line-height: 1.1;
-  letter-spacing: -.03em
-}
-
-.miu-featured-event-org {
-  margin: 0;
-  color: rgba(255, 238, 238, .9);
-  font-size: .92rem;
-  font-weight: 500
-}
-
-.miu-featured-event-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 2px;
-  color: rgba(255, 240, 240, .92);
-  font-size: .84rem;
-  font-weight: 600
-}
-
-.miu-featured-event-cta, .miu-featured-event-meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px
-}
-
-.miu-featured-event-meta svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-  opacity: .88
-}
-
-.miu-featured-event-cta {
-  gap: 8px;
-  justify-self: start;
-  margin-top: 8px;
-  padding: 10px 20px;
-  border: 0;
-  border-radius: 999px;
-  background: #c82536;
-  color: #fff;
-  font: inherit;
-  font-size: .86rem;
-  font-weight: 750;
-  cursor: pointer;
-  box-shadow: 0 10px 20px -8px rgba(0, 0, 0, .45);
-  transition: transform .18s var(--miu-ease), background-color .18s var(--miu-ease)
-}
-
-.miu-featured-event-cta:hover {
-  background: #dc2e40;
-  transform: translateY(-1px)
-}
-
-.miu-featured-event-cta:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px
 }
 
 #eventsList.miu-ref-events-grid {
@@ -3910,22 +3787,6 @@ footer.site-footer .footer-bottom {
 :root[data-theme=dark] .miu-ref-event-note {
   background: rgba(180, 42, 58, .22);
   color: var(--miu-dark-accent)
-}
-
-@media (max-width:640px) {
-  .miu-featured-event-banner {
-    min-height: 185px;
-    padding: 20px 18px;
-    border-radius: 20px
-  }
-
-  .miu-featured-event-bg {
-    width: 100%
-  }
-
-  .miu-featured-event-banner::before {
-    background: linear-gradient(180deg, rgba(110, 18, 34, .75)0, rgba(92, 14, 28, .92) 70%, #5c0e1c 100%)
-  }
 }
 
 #sponsorsList.miu-ref-sponsors-grid {
@@ -5894,89 +5755,6 @@ body.home-page:has(#clubView.active) .app-container {
 
   #eventsList .miu-ref-event-media {
     width: 70%
-  }
-}
-
-#featuredEventBanner.miu-featured-event-wrap {
-  max-width: 760px;
-  margin: 0 auto 16px
-}
-
-#featuredEventBanner .miu-featured-event-banner {
-  min-height: 0;
-  padding: 16px 20px;
-  border-radius: 20px
-}
-
-#featuredEventBanner .miu-featured-event-bg {
-  width: 60%
-}
-
-#featuredEventBanner .miu-featured-event-copy {
-  gap: 4px;
-  max-width: 64%
-}
-
-#featuredEventBanner .miu-featured-event-copy h2 {
-  font-size: clamp(1.1rem, 1.8vw, 1.4rem)
-}
-
-#featuredEventBanner .miu-featured-event-org {
-  font-size: .8rem
-}
-
-#featuredEventBanner .miu-featured-event-meta {
-  gap: 4px 14px;
-  margin-top: 0;
-  font-size: .76rem
-}
-
-#featuredEventBanner .miu-featured-event-meta svg {
-  width: 13px;
-  height: 13px
-}
-
-#featuredEventBanner .miu-featured-event-cta {
-  min-height: 0;
-  margin-top: 6px;
-  padding: 6px 14px;
-  font-size: .76rem
-}
-
-#featuredEventBanner .miu-featured-event-badge {
-  top: 10px;
-  right: 12px;
-  padding: 3px 10px;
-  font-size: .66rem
-}
-
-@media (max-width:640px) {
-  #featuredEventBanner .miu-featured-event-banner {
-    min-height: 0;
-    padding: 14px
-  }
-
-  #featuredEventBanner .miu-featured-event-copy {
-    max-width: 100%
-  }
-}
-
-#featuredEventBanner .miu-featured-event-bg {
-  object-fit: contain;
-  object-position: right center
-}
-
-#featuredEventBanner .miu-featured-event-banner::before {
-  background: linear-gradient(90deg, #6e1222 0, #7d1527 36%, rgba(125, 21, 39, 0) 58%)
-}
-
-@media (max-width:640px) {
-  #featuredEventBanner .miu-featured-event-bg {
-    width: 60%
-  }
-
-  #featuredEventBanner .miu-featured-event-banner::before {
-    background: linear-gradient(90deg, #6e1222 0, rgba(110, 18, 34, .9) 40%, rgba(110, 18, 34, .2) 75%)
   }
 }
 
@@ -11489,7 +11267,6 @@ html body :is(#headDashboardView .president-quick-title, #headDashboardView .pre
 :root .miu-ref-pill:not(:is(.is-active, [aria-pressed=true], [aria-current=page])) { color: var(--text-main); }
 :root .miu-ref-pill:is(.is-active, [aria-pressed=true], [aria-current=page]) { color: #fff; }
 :root[data-theme=dark] .miu-ref-pill:hover:not(:is(.is-active, [aria-pressed=true], [aria-current=page])) { color: #ffc2c9; }
-:root .miu-ref-pill { font-weight: 720; }
 :root:not([data-theme=dark]) .miu-ref-pill:hover:not(:is(.is-active, [aria-pressed=true], [aria-current=page])) { color: var(--miu-burgundy); }
 
 /* Card footer used by MIU Hub and Events cards: organizer on the left, round burgundy arrow button on the right. */
@@ -11528,3 +11305,129 @@ html body :is(#headDashboardView .president-quick-title, #headDashboardView .pre
 .miu-hub-publisher span { color: var(--text-muted); font-size: .68rem; line-height: 1.2; }
 .miu-hub-publisher strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .miu-hub-card-footer { min-height: 48px; }
+
+/* Save bookmark (Events and MIU Hub cards): the Feed's bookmark, at the far right of the card's first info row. */
+.miu-save-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.miu-save-row > :first-child { min-width: 0; }
+.miu-save-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: -6px -8px -6px auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a8202f;
+  cursor: pointer;
+}
+.miu-save-btn svg { width: 26px; height: 26px; }
+.miu-save-btn[aria-pressed="true"] svg { fill: currentColor; }
+.miu-save-btn:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 10px; }
+:root[data-theme="dark"] .miu-save-btn { color: var(--miu-dark-accent); }
+
+/* Phones: filter pills are text only and a little narrower, so a row of four fits without scrolling. */
+@media (max-width: 640px) {
+  html body .miu-ref-pills { gap: 6px; }
+  html body .miu-ref-pill { padding-inline: 8px; font-size: .72rem; }
+  html body .miu-ref-pill svg { display: none; }
+}
+
+/* Action buttons on every dashboard (requests, request popups, attendance reviews, records, applicants): one template.
+   Most actions use the site's light button; Accept is the primary burgundy button; Reject / Delete
+   are a quiet red outline. */
+html body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(button, a) {
+  justify-content: center;
+  text-align: center;
+  border: 1px solid rgb(142 27 44 / .18) !important;
+  border-radius: 999px !important;
+  background: #fff4f2 !important;
+  color: #781724 !important;
+  font-weight: 750 !important;
+  box-shadow: none !important;
+}
+html body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.approve, .is-approved, .attendance-review-approve) {
+  border-color: transparent !important;
+  background: var(--miu-grad) !important;
+  color: #fff !important;
+}
+html body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.reject, .delete, .delete-request, .attendance-review-reject, .delete-btn, .danger) {
+  border-color: #f1b8bd !important;
+  background: #fff !important;
+  color: #b42318 !important;
+}
+:root[data-theme="dark"] body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(button, a) {
+  border-color: var(--border-color) !important;
+  background: var(--bg-soft) !important;
+  color: var(--text-main) !important;
+}
+:root[data-theme="dark"] body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.approve, .is-approved, .attendance-review-approve) {
+  border-color: transparent !important;
+  background: var(--miu-grad) !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.reject, .delete, .delete-request, .attendance-review-reject, .delete-btn, .danger) {
+  border-color: rgb(255 143 160 / .35) !important;
+  background: rgb(180 42 58 / .14) !important;
+  color: #ffb4bc !important;
+}
+:root[data-theme="dark"] body .req-actions > input { border-color: var(--border-color) !important; background: var(--bg-soft) !important; color: var(--text-main) !important; }
+
+/* Request popup actions on phones: two per row (Accept | Reject, Request Edit | Restart Review, send-backs
+   in pairs), shorter buttons, Delete across the bottom. */
+@media (max-width: 640px) {
+  html body .dialog-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch !important; gap: 8px !important; }
+  html body .dialog-actions > :is(button, a) { width: 100% !important; height: 100%; min-width: 0 !important; min-height: 42px !important; border-radius: 12px !important; padding: 8px 10px !important; font-size: .8rem !important; line-height: 1.2; white-space: normal; }
+  html body .dialog-actions > :is(.delete-request, .delete):last-child,
+  html body .dialog-actions > :is(button, a):only-child { grid-column: 1 / -1; }
+}
+
+/* Request cards in every dashboard list (All requests, Entry permits, Restart review): MIU Hub card look.
+   Logo tile + title, details and status on top; actions below; the comment box is a normal text field. */
+html body .status-overview-list { display: grid; gap: 12px; }
+html body .status-overview-list .req-card {
+  display: grid !important;
+  grid-template-columns: 56px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 4px 12px !important;
+  margin: 0 !important;
+  padding: 14px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 20px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: var(--miu-card-shadow, 0 10px 24px -18px rgb(60 10 20 / .35)) !important;
+}
+html body .status-overview-list .req-card > img,
+html body .status-overview-list .req-card.no-image::before {
+  grid-row: span 1;
+  width: 56px !important;
+  height: 56px !important;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 14px !important;
+  background: #fff;
+  object-fit: contain;
+}
+html body .status-overview-list .req-card > div:not(.req-actions) { display: grid; gap: 4px; min-width: 0; }
+html body .status-overview-list .req-card > div:not(.req-actions) > strong { font-size: 1rem; font-weight: 820; line-height: 1.25; overflow-wrap: anywhere; }
+html body .status-overview-list .req-card .status-overview-meta { color: var(--text-muted); font-size: .8rem; line-height: 1.35; }
+html body .status-overview-list .req-card .status-overview-pill { justify-self: start; }
+html body .status-overview-list .req-card > .req-actions { grid-column: 1 / -1; margin-top: 10px !important; padding-top: 12px; border-top: 1px solid var(--border-color); }
+html body .status-overview-list .req-actions > input {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 40px;
+  padding: 8px 12px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  background: var(--bg-soft, #fbf6f6) !important;
+  color: var(--text-main) !important;
+  font: inherit;
+  font-size: .85rem !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+}
+html body .status-overview-sort { display: flex; width: max-content; height: 32px; margin: 0 0 12px auto; padding: 0 4px 0 12px; font-size: .72rem; white-space: nowrap; box-shadow: none; }
+html body .status-overview-sort select { height: 30px; min-height: 0; padding: 0 4px; font-size: .78rem !important; font-weight: 750; }

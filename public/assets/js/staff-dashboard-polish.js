@@ -110,7 +110,7 @@
     reportCardStarted = true;
     let data;
     try {
-      const response = await fetch('/api/post-event-reports/overview', { cache: 'no-store' });
+      const response = await fetch('/api/post-event-reports/overview', { cache: 'no-store', siteStartupNonBlocking: true });
       if (!response.ok) return;
       data = await response.json();
     } catch { return; }
@@ -132,7 +132,18 @@
     card.classList.toggle('is-waiting', count > 0);
     card.classList.toggle('is-zero', hasNumber && count === 0);
   });
-  new MutationObserver(markCards).observe(document.body, { subtree: true, childList: true, characterData: true });
+  const statsSelector = '.committee-overview-stats';
+  let overviewFrame;
+  new MutationObserver(records => {
+    if (overviewFrame || !records.some(({ target, addedNodes }) =>
+      (target.parentElement?.closest(statsSelector) || target.closest?.(statsSelector)) ||
+      [...addedNodes].some(node => node.matches?.(statsSelector) || node.querySelector?.(statsSelector))
+    )) return;
+    overviewFrame = requestAnimationFrame(() => {
+      overviewFrame = null;
+      markCards();
+    });
+  }).observe(document.querySelector('main') || document.body, { subtree: true, childList: true, characterData: true });
   markCards();
 
   const role = sidebar.dataset.unreadScope;

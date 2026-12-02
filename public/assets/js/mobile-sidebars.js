@@ -11,9 +11,9 @@
     const previous = active; active = null;
     previous.sidebar.classList.remove('drawer-open');
     previous.sidebar.inert = mobile.matches;
-    previous.button.setAttribute('aria-expanded', 'false');
+    previous.trigger.setAttribute('aria-expanded', 'false');
     overlay.hidden = true; document.body.classList.remove('dashboard-drawer-open');
-    if (previous.sidebar.contains(document.activeElement)) previous.button.focus();
+    if (previous.sidebar.contains(document.activeElement)) previous.trigger.focus({ preventScroll: true });
   }
   overlay.addEventListener('click', close);
   // Only one menu open at a time (see layout.js): another menu opening closes the drawer.
@@ -33,25 +33,14 @@
       initialized.add(sidebar);
       sidebar.classList.add('mobile-dashboard-drawer');
       sidebar.id ||= `dashboardDrawer${drawers.length + 1}`;
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'dashboard-drawer-toggle secondary-btn';
-      button.textContent = '☰ Dashboard menu'; button.setAttribute('aria-controls', sidebar.id); button.setAttribute('aria-expanded', 'false');
-      sidebar.before(button);
-      // The toggle names the open section, so phone users always know where they are.
-      const syncLabel = () => {
-        const current = sidebar.querySelector(':is(.is-active, [aria-current="page"]) .sidebar-label') || sidebar.querySelector('.is-active, [aria-current="page"]');
-        const name = current ? current.textContent.replace(/\s+/g, ' ').trim() : '';
-        button.textContent = name ? `☰ Menu · ${name}` : '☰ Dashboard menu';
-      };
-      syncLabel();
-      new MutationObserver(syncLabel).observe(sidebar, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-current'] });
       const heading = document.createElement('div'); heading.className = 'dashboard-drawer-heading';
       const title = document.createElement('strong'); title.textContent = 'Dashboard'; heading.append(title);
       const closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.className = 'dashboard-drawer-close';
       closeButton.textContent = '×'; closeButton.setAttribute('aria-label', 'Close dashboard menu'); closeButton.title = 'Close menu';
-      closeButton.addEventListener('click', () => { close(); button.focus(); });
+      closeButton.addEventListener('click', close);
       heading.append(closeButton);
       sidebar.prepend(heading);
-      const entry = { sidebar, button }; drawers.push(entry); sidebar.inert = mobile.matches;
+      const entry = { sidebar, trigger: null }; drawers.push(entry); sidebar.inert = mobile.matches;
       let touchStartY = null;
       let suppressTapUntil = 0;
       sidebar.addEventListener('touchstart', event => {
@@ -64,11 +53,11 @@
           suppressTapUntil = performance.now() + 450;
         }
       }, { passive: true });
-      button.addEventListener('click', () => {
+      sidebar.addEventListener('miu:toggle-drawer', ({ detail: trigger }) => {
         if (active === entry) { close(); return; }
-        close(); active = entry; sidebar.inert = false;
+        close(); entry.trigger = trigger; active = entry; sidebar.inert = false;
         sidebar.classList.add('drawer-open'); overlay.hidden = false;
-        document.body.classList.add('dashboard-drawer-open'); button.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('dashboard-drawer-open'); trigger.setAttribute('aria-expanded', 'true');
         window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'drawer' }));
         // Tap outside, Escape or choosing an item closes the drawer.
         sidebar.querySelector('a[href], button:not(:disabled)')?.focus();

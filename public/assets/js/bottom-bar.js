@@ -99,8 +99,6 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       /^entry permits/i, /^miu events & posts/i, /^registrations/i, /^take miu event attendance/i, /^post-event reports/i];
     const rank = (el) => { const index = PRIORITY.findIndex((pattern) => pattern.test(labelOf(el))); return index < 0 ? 99 : index; };
     const picks = [...rest].sort((a, b) => rank(a) - rank(b)).slice(0, 2);
-    // Each sidebar has its own menu toggle; the club dashboard page holds several dashboards.
-    const toggle = () => document.querySelector(`.dashboard-drawer-toggle[aria-controls="${sidebar.id}"]`) || sidebar.previousElementSibling;
     // Sections with work waiting move to the top of the menu under "Needs your attention".
     const prioritise = () => {
       let urgent = 0;
@@ -166,7 +164,8 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       sidebar.classList.toggle('opens-down', atTop);
       sidebar.style.setProperty('--menu-top', atTop ? `${Math.round(button.bottom + 8)}px` : '');
       sidebar.style.setProperty('--menu-right', atTop ? `${Math.max(12, Math.round(window.innerWidth - button.right))}px` : '');
-      toggle()?.click();
+      event.currentTarget.setAttribute('aria-controls', sidebar.id);
+      sidebar.dispatchEvent(new CustomEvent('miu:toggle-drawer', { detail: event.currentTarget }));
     } })];
     // Keep the highlighted item in step with the open dashboard section.
     const sources = [null, overview, ...picks, null];
@@ -199,7 +198,10 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     siteMenuTrigger?.setAttribute('aria-expanded', 'false');
     siteMenuTrigger?.classList.remove('is-active');
     if (restoreFocus) siteMenuTrigger?.focus({ preventScroll: true });
-    hideMenuTimer = setTimeout(() => { siteMenu.hidden = true; }, 240);
+    hideMenuTimer = setTimeout(() => {
+      siteMenu.hidden = true;
+      if (rebuildAfterMenu) { rebuildAfterMenu = false; build(); place(); }
+    }, 240);
   };
   function positionSiteMenu() {
     const trigger = siteMenuTrigger.getBoundingClientRect();
@@ -319,11 +321,15 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
   document.body.append(bar);
   // The home page switches between views (home, club dashboard); rebuild when that happens.
   let rebuildQueued = false;
+  let rebuildAfterMenu = false;
   new MutationObserver(() => {
     if (rebuildQueued) return;
     rebuildQueued = true;
     setTimeout(() => {
       rebuildQueued = false;
+      // Dashboards refresh their content every few seconds; rebuilding now would close an open menu.
+      // Wait until the menu is closed, then rebuild once.
+      if (siteMenu.classList.contains('is-open')) { rebuildAfterMenu = true; return; }
       const kind = bar.dataset.kind;
       build();
       if (kind !== bar.dataset.kind) show();

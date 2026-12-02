@@ -7,22 +7,8 @@
 
 #miuHubUpdates, .miu-hub-card { scroll-margin-top: calc(var(--sticky-site-header-height, 70px) + 14px); }
 .miu-hub-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.miu-hub-toolbar h2 { margin: 0; padding-left: 10px; border-left: 4px solid var(--miu-burgundy); font-size: clamp(1.03rem, 2.5vw, 1.34rem); line-height: 1.15; letter-spacing: -.035em; }
+.miu-hub-toolbar h2 { margin: 0; font-size: clamp(1.03rem, 2.5vw, 1.34rem); line-height: 1.15; letter-spacing: -.035em; }
 .miu-hub-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.miu-hub-filters button {
-  min-height: 37px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-main);
-  font: inherit;
-  font-size: .76rem;
-  font-weight: 720;
-  cursor: pointer;
-}
-.miu-hub-filters button:hover { border-color: var(--primary-700); }
-.miu-hub-filters [aria-pressed="true"] { border-color: transparent; background: var(--miu-grad); color: #fff; }
 
 .miu-hub-list { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 13px; }
 .miu-hub-status {
@@ -134,7 +120,6 @@
 
 @media (max-width: 600px) {
   .miu-hub-toolbar { flex-direction: column; align-items: stretch; }
-  .miu-hub-filters button { padding-inline: 10px; }
 }
 
 /* Event cards open their details popup when clicked anywhere. */
@@ -161,13 +146,5 @@
 .miu-hub-meta-list { min-height: calc(2 * 1.35em * .8 / .8 + 6px); align-content: start; }
 
 
-/* Save button on MIU Hub cards: same bookmark button as the Events cards, on the photo. */
-.miu-hub-save { position: absolute; top: 12px; right: 12px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1.5px solid rgb(255 255 255 / .7); border-radius: 12px; background: rgb(27 35 64 / .28); color: #fff; cursor: pointer; backdrop-filter: blur(6px); }
-.miu-hub-save svg { width: 19px; height: 19px; }
-.miu-hub-save:hover { background: rgb(27 35 64 / .42); }
-.miu-hub-save[aria-pressed="true"] { border-color: #fff; background: #fff; color: #a8202f; }
-.miu-hub-save[aria-pressed="true"] svg { fill: currentColor; }
-.miu-hub-save:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.miu-hub-cover:has(.miu-hub-save) .miu-hub-upcoming { right: 62px; }
 .miu-hub-cover img.miu-hub-media:not(.university-brand-image) { cursor: zoom-in; }
 

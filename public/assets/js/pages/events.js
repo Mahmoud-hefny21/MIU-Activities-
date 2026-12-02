@@ -1,19 +1,15 @@
 // Events page logic (public/pages/events.html)
-// Top: "Upcoming Events" (the next three events, home-page card style, the first one featured).
+// Top: "Upcoming Events" (near-term events, home-page card style, the first one featured).
 // Below: "All Events" (MIU Hub card style with a sort menu); the page buttons stay under this list.
 (function () {
   const listEl = document.getElementById('eventsList');
   const upcomingEl = document.getElementById('upcomingEventsGrid');
-  const featuredEl = document.getElementById('featuredEventBanner');
   const saveFeedback = document.getElementById('eventSavedFeedback');
   const saved = window.MiuSaved;
   const upcomingSection = document.getElementById('upcomingEventsSection');
   const allHeadEl = document.getElementById('allEventsHead');
   const sortEl = document.getElementById('eventsSort');
   const search = document.getElementById('miuEventSearch');
-
-  // The old full-width "Featured" banner is replaced by the Featured tag on the first upcoming card.
-  if (featuredEl) { featuredEl.innerHTML = ''; featuredEl.hidden = true; }
 
   const parseDate = (value) => {
     if (!value) return null;
@@ -147,12 +143,14 @@
             <h3>${escapeHtml(event.title || 'Event')}</h3>
           </div>
           ${pictures.length ? `<button type="button" class="ev-card-cover-logo ev-event-image-trigger${pictures[0].isLogo ? '' : ' is-event-photo'}" data-event-photo="${index}" aria-label="Enlarge event image" aria-haspopup="dialog">${eventImage(pictures, 'ev-event-picture')}</button>` : ''}
-          <button type="button" class="ev-card-save" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${saved.has(saveKey(event), aliases(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
         </div>
         <div class="ev-card-body">
           <p class="ev-card-desc">${escapeHtml(event.description || '')}</p>
           <div class="ev-card-chips">
-            <span class="ev-card-chip">${calendarIcon}<span>${escapeHtml([dateText, time].filter(Boolean).join(' · '))}</span></span>
+            <div class="ev-card-when miu-save-row">
+              <span class="ev-card-chip">${calendarIcon}<span>${escapeHtml([dateText, time].filter(Boolean).join(' · '))}</span></span>
+              <button type="button" class="miu-save-btn" data-event-save="${escapeHtml(saveKey(event))}" aria-pressed="${saved.has(saveKey(event), aliases(event))}" aria-label="Save ${escapeHtml(event.title || 'event')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg></button>
+            </div>
             <span class="ev-card-chip">${icons.place}<span>${escapeHtml(event.location || 'MIU Campus')}</span></span>
             ${event.attendanceEnabled === true ? '<span class="ev-pill">Attendance taken</span>' : '<span class="ev-pill is-empty" aria-hidden="true">Attendance taken</span>'}
           </div>

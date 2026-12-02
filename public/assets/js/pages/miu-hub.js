@@ -26,7 +26,7 @@
   function saveButton(item) {
     if (!saved) return '';
     const key = saveKey(item);
-    return `<button type="button" class="miu-hub-save" data-hub-save="${escapeHtml(key)}" aria-pressed="${saved.has(key)}" aria-label="Save ${escapeHtml(item.title || 'post')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>`;
+    return `<button type="button" class="miu-save-btn" data-hub-save="${escapeHtml(key)}" aria-pressed="${saved.has(key)}" aria-label="Save ${escapeHtml(item.title || 'post')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg></button>`;
   }
 
   function publisherOf(item) {
@@ -73,13 +73,12 @@
       <div class="miu-hub-cover">
         ${media}
         <span class="miu-hub-type-pill is-event">${escapeHtml(kind)}</span>
-        ${saveButton(item)}
         ${item.upcoming ? '<span class="miu-hub-upcoming">Upcoming</span>' : ''}
       </div>
       <div class="miu-hub-card-body">
         <h3 class="miu-hub-title">${escapeHtml(item.title || 'University event')}</h3>
         <div class="miu-hub-meta-list">
-          <p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>${escapeHtml(whenText)}</span></p>
+          <div class="miu-save-row"><p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>${escapeHtml(whenText)}</span></p>${saveButton(item)}</div>
           <p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(whereText)}</span></p>
         </div>
         ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
@@ -103,12 +102,11 @@
       <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
         ${media}
         <span class="miu-hub-type-pill is-announcement">${escapeHtml(label)}</span>
-        ${saveButton(item)}
       </div>
       <div class="miu-hub-card-body">
         <h3 class="miu-hub-title">${escapeHtml(item.title || label)}</h3>
         <div class="miu-hub-meta-list">
-          <p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v9M19 10v9M3 21h18"/></svg><span>${escapeHtml([publisher.name, stamp].filter(Boolean).join(' · '))}</span></p>
+          <div class="miu-save-row"><p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v9M19 10v9M3 21h18"/></svg><span>${escapeHtml([publisher.name, stamp].filter(Boolean).join(' · '))}</span></p>${saveButton(item)}</div>
         </div>
         ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
         ${interaction}

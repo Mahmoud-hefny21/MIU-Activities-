@@ -250,7 +250,7 @@ function openDetails(item, context = 'pending') {
   document.getElementById('requestChangesBtn').textContent = 'Request Edit';
   document.getElementById('requestChangesBtn').dataset.dialogAction = 'request_edit';
   document.getElementById('reopenRequestBtn').hidden = !canRestart;
-  document.getElementById('reopenRequestBtn').textContent = `Restart ${{ pr: 'PR', english: 'English', security: 'Security' }[currentRole] || 'Review'} Review`;
+  document.getElementById('reopenRequestBtn').textContent = `Restart ${{ pr: 'PR ', english: 'English ', security: 'Security ' }[currentRole] || ''}Review`;
   const deleteRequestButton = document.getElementById('deleteRequestBtn');
   if (deleteRequestButton) {
     deleteRequestButton.hidden = currentRole !== 'dean' || item.type === 'entry_permit' || item.status === 'deleted';
@@ -639,13 +639,24 @@ async function loadRequests(sharedResponse = null, invalidateStatus = true) {
   }
 }
 
-async function refreshUnreadRequestBadges(sharedPendingResponse = null) {
+let unreadRefresh;
+let unreadRefreshedAt = 0;
+function refreshUnreadRequestBadges(sharedPendingResponse = null) {
+  if (!unreadRefresh) {
+    unreadRefresh = syncUnreadRequestBadges(sharedPendingResponse).finally(() => {
+      unreadRefresh = null;
+    });
+  }
+  return unreadRefresh;
+}
+
+async function syncUnreadRequestBadges(sharedPendingResponse) {
   window.dashboardSync?.report('requests', 'loading');
   window.dashboardSync?.report('allRequests', 'loading');
   try {
     const [pendingResponse, statusResponse] = await Promise.all([
-      sharedPendingResponse || fetch('/api/committee/requests', { cache: 'no-store' }),
-      fetch('/api/committee/status', { cache: 'no-store' })
+      sharedPendingResponse || fetch('/api/committee/requests', { cache: 'no-store', siteStartupNonBlocking: true }),
+      fetch('/api/committee/status', { cache: 'no-store', siteStartupNonBlocking: true })
     ]);
     const [pending, statuses] = await Promise.all([pendingResponse.clone().json(), statusResponse.json()]);
     if (!pendingResponse.ok) throw new Error(pending.message || 'Could not sync pending requests.');
@@ -676,6 +687,7 @@ async function refreshUnreadRequestBadges(sharedPendingResponse = null) {
         ? statuses.filter((item) => !['draft', 'changes_requested', 'pending_english'].includes(item.status))
         : statuses;
     window.dashboardUnread?.update('allRequests', relevantStatuses.map((item) => `${item.id}:${item.updatedAt || item.status || ''}`));
+    unreadRefreshedAt = Date.now();
   } catch (error) {
     window.dashboardSync?.report('requests', 'error', error.message);
     window.dashboardSync?.report('allRequests', 'error', error.message);
@@ -749,10 +761,34 @@ async function refreshStatusOverviewInBackground() {
   } catch { /* Keep showing the last saved status list when refresh is unavailable. */ }
 }
 
+// "Sort by" pill above the request lists, the same control as the All Events list.
+let statusOverviewSort = 'newest';
+let lastStatusOverviewItems = null;
+function ensureStatusOverviewSort() {
+  if (!statusOverviewList || document.getElementById('statusOverviewSort')) return;
+  const label = document.createElement('label');
+  label.className = 'miu-events-sort status-overview-sort';
+  label.innerHTML = '<span>Sort by:</span><select id="statusOverviewSort" aria-label="Sort requests"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="status">Status</option></select>';
+  statusOverviewList.before(label);
+  const select = label.querySelector('select');
+  select.value = statusOverviewSort;
+  select.addEventListener('change', () => { statusOverviewSort = select.value; void loadStatusOverview(lastStatusOverviewItems); });
+}
+function sortStatusOverviewItems(items) {
+  const time = (item) => Date.parse(item.updatedAt || item.createdAt || item.date || '') || 0;
+  const waiting = (item) => (String(item.status || '').startsWith('pending_') ? 0 : 1);
+  return [...items].sort((a, b) => statusOverviewSort === 'oldest' ? time(a) - time(b)
+    : statusOverviewSort === 'status' ? waiting(a) - waiting(b) || time(b) - time(a)
+    : time(b) - time(a));
+}
+
 async function loadStatusOverview(itemsSnapshot = null) {
   if (!statusOverviewList) return;
   try {
-    let items = [...(itemsSnapshot || await fetchStatusOverviewItems())];
+    ensureStatusOverviewSort();
+    const loaded = [...(itemsSnapshot || await fetchStatusOverviewItems())];
+    lastStatusOverviewItems = loaded;
+    let items = sortStatusOverviewItems(loaded);
     if (statusOverviewMode === 'restartable') {
       items = items.filter((item) => !['draft', 'changes_requested', 'pending_english', 'pending_security'].includes(item.status)
         && (currentRole !== 'security' || item.type === 'entry_permit'));
@@ -857,7 +893,7 @@ async function loadStatusOverview(itemsSnapshot = null) {
           const restartButton = document.createElement('button');
           restartButton.type = 'button';
           restartButton.className = 'reopen-review';
-          restartButton.textContent = `Restart ${{ pr: 'PR', english: 'English', security: 'Security' }[currentRole] || 'Review'} Review`;
+          restartButton.textContent = `Restart ${{ pr: 'PR ', english: 'English ', security: 'Security ' }[currentRole] || ''}Review`;
           restartButton.addEventListener('click', () => restartReview(item, comment.value, false, restartButton));
           actions.append(restartButton);
         }
@@ -1270,14 +1306,13 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
 if (await ensureSession()) {
   const pendingResponse = fetch('/api/committee/requests', { cache: 'no-store' });
   await Promise.all([loadRequests(pendingResponse, false), refreshUnreadRequestBadges(pendingResponse)]);
-  window.siteStartup?.afterStartup?.(() => fetchStatusOverviewItems());
   window.setInterval(() => {
     if (document.visibilityState === 'visible') refreshUnreadRequestBadges();
   }, 30000);
 }
 })();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && currentRole) refreshUnreadRequestBadges();
+  if (document.visibilityState === 'visible' && currentRole && Date.now() - unreadRefreshedAt >= statusOverviewFreshMs) refreshUnreadRequestBadges();
 });
 window.addEventListener('dashboard:refresh', () => {
   if (currentRole) refreshUnreadRequestBadges();

@@ -63,9 +63,6 @@
 .supervisor-request-card > .req-actions { display: flex; flex: 1 0 100%; align-items: center; gap: 8px; width: 100%; margin: 0; }
 .supervisor-request-card .req-actions > input { flex: 1 1 220px; min-width: min(100%, 220px); width: auto; padding: 6px 12px; border-radius: 999px; font-size: .8rem; }
 .supervisor-request-card .req-actions > button { box-sizing: border-box; flex: 0 0 auto; min-height: 40px; padding: 6px 12px; border: 1px solid #ddd; border-radius: 999px; background: #fff; color: var(--text-main); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.supervisor-request-card .req-actions > .approve { border-color: #86efac; background: #dcfce7; color: #166534; }
-.supervisor-request-card .req-actions > .changes { border-color: #fcd34d; background: #fff1d5; color: #92400e; }
-.supervisor-request-card .req-actions > .reject { border-color: #fca5a5; background: #fee2e2; color: #991b1b; }
 .supervisor-request-card .req-actions > .view-details { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .supervisor-request-card .req-actions > .view-details svg { display: block; flex: 0 0 16px; width: 16px; height: 16px; }
 .supervisor-request-card .req-actions > button:hover { filter: brightness(.97); }
@@ -101,9 +98,6 @@
 .supervisor-request-dialog form.supervisor-dialog-review .detail-item { background: var(--bg-soft); }
 .supervisor-request-dialog form.supervisor-dialog-review .dialog-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 9px; margin-top: 0; }
 .supervisor-request-dialog form.supervisor-dialog-review .dialog-actions button { min-width: 0; min-height: 42px; padding: 9px 14px; border: 1px solid #ddd; border-radius: 12px; background: #fff; color: var(--text-main); font: inherit; font-weight: 750; cursor: pointer; white-space: normal; }
-.supervisor-request-dialog form.supervisor-dialog-review .dialog-actions .approve { border-color: #86efac; background: #dcfce7; color: #166534; }
-.supervisor-request-dialog form.supervisor-dialog-review .dialog-actions .changes { border-color: #fcd34d; background: #fff1d5; color: #92400e; }
-.supervisor-request-dialog form.supervisor-dialog-review .dialog-actions .reject { border-color: #fca5a5; background: #fee2e2; color: #991b1b; }
 .supervisor-request-dialog form.supervisor-dialog-review > [role="status"] { color: var(--primary-700); }
 
 @media (max-width: 760px) {

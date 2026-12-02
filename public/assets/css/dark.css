@@ -266,21 +266,6 @@
 :root[data-theme="dark"] body .status-overview-pill.rejected,
 :root[data-theme="dark"] body .status-overview-pill.draft,
 :root[data-theme="dark"] body .status-overview-pill.pending { background: var(--bg-soft) !important; color: var(--text-muted) !important; border-color: var(--border-color) !important; }
-:root[data-theme="dark"] body .req-actions button,
-:root[data-theme="dark"] body .req-actions input,
-:root[data-theme="dark"] body .dialog-actions button {
-  background: var(--bg-soft) !important;
-  color: var(--text-main) !important;
-  border-color: var(--border-color) !important;
-}
-:root[data-theme="dark"] body .req-actions :is(.approve, .is-approved),
-:root[data-theme="dark"] body .dialog-actions .approve { background: var(--success-bg) !important; color: #9aefbe !important; border-color: var(--success-border) !important; }
-:root[data-theme="dark"] body .req-actions :is(.reject, .delete, .delete-request),
-:root[data-theme="dark"] body .dialog-actions :is(.reject, .delete-request) { background: var(--danger-bg) !important; color: #ffabb1 !important; border-color: var(--danger-border) !important; }
-:root[data-theme="dark"] body .req-actions :is(.changes, .return-review),
-:root[data-theme="dark"] body .dialog-actions :is(.changes, .return-review) { background: var(--warning-bg) !important; color: #ffd279 !important; border-color: var(--warning-border) !important; }
-:root[data-theme="dark"] body .req-actions :is(.reopen-review, .view-details),
-:root[data-theme="dark"] body .dialog-actions .reopen-review { background: var(--bg-soft) !important; color: var(--miu-dark-accent) !important; border-color: rgba(255, 173, 181, .3) !important; }
 :root[data-theme="dark"] body .request-dialog-close { background: var(--bg-soft) !important; color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.detail-item, .review-history-entry, .history-return-panel) { background: var(--bg-soft) !important; color: var(--text-main) !important; border-color: var(--border-color) !important; }
 :root[data-theme="dark"] body :is(.detail-item h3, .status-overview-meta) { color: var(--text-muted) !important; }
@@ -418,7 +403,7 @@
 
 /* Readable accent text on dark surfaces (WCAG AA 4.5:1). */
 :root[data-theme="dark"] body .home-action, :root[data-theme="dark"] body .home-action:hover { background: #b42a33; color: #fff; }
-:root[data-theme="dark"] body :is(.committee-overview-panel > .committee-label, .committee-top .committee-label, .committee-label) { color: var(--miu-dark-accent); }
+:root[data-theme="dark"] body .committee-label:not(.admin-eyebrow) { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body :is(.admin-eyebrow, .help-kicker, .help-eyebrow) { color: #ff8a92; }
 
 /* Menus in dark mode: links and buttons share one neutral colour (links were turning pink);
@@ -433,3 +418,7 @@
 :root[data-theme="dark"] body .nav-profile-dropdown [aria-current="page"] { background: rgb(201 53 64 / .2); color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body #navLinks .nav-link { color: #c6d2e2; }
 :root[data-theme="dark"] body #navLinks .nav-link.active { color: #fff; }
+
+/* Loading screen in dark mode: navy backdrop and the white MIU logo. */
+html[data-theme="dark"].site-startup-pending::before { background: #0b1220; }
+html[data-theme="dark"].site-startup-pending::after { background-image: url("/assets/img/brand/miu-logo-dark.png?v=20261202small1"); }

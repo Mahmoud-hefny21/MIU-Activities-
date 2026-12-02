@@ -337,6 +337,6 @@
   if (!window.siteStartup?.afterStartup) refreshAttendanceBadge();
   window.addEventListener('dashboard:refresh', () => refreshAttendanceBadge(true));
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refreshAttendanceBadge(true);
+    if (document.visibilityState === 'visible') refreshAttendanceBadge();
   });
 })();

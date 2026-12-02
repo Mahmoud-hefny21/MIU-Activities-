@@ -17,18 +17,6 @@
   }
 }
 
-.miu-events-dashboard-page .miu-events-dashboard-content > .committee-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-.miu-events-dashboard-page .miu-events-dashboard-content > .committee-top h1 {
-  margin: 0 0 10px;
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-}
 
 .miu-events-dashboard-page .miu-events-dashboard-content > .committee-top p,
 .miu-events-dashboard-page .committee-overview-panel > p {

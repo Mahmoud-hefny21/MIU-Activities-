@@ -1,7 +1,5 @@
-.dashboard-drawer-toggle, .dashboard-drawer-close, .dashboard-drawer-heading, .dashboard-drawer-overlay { display: none; }
+.dashboard-drawer-close, .dashboard-drawer-heading, .dashboard-drawer-overlay { display: none; }
 @media (max-width: 1024px) {
-  .dashboard-drawer-toggle { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; margin: 0 0 12px; }
-  .dashboard-drawer-toggle:has(+ .hidden), .dashboard-drawer-toggle:has(+ [hidden]) { display: none; }
   body.dashboard-drawer-open { overflow: hidden; }
   .dashboard-drawer-overlay:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 9998; background: rgba(8, 15, 28, .55); }
   .mobile-dashboard-drawer, #adminTabs.mobile-dashboard-drawer {
@@ -304,7 +302,7 @@
   .bottom-bar-badge { position: absolute; top: -6px; right: -10px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #f59e0b; color: #1f1300; font-size: .62rem; font-weight: 800; line-height: 17px; text-align: center; }
   .bottom-bar-badge[hidden] { display: none; }
   /* The bar replaces the floating Back, the added Back and the dashboard menu bar. */
-  body.has-bottom-bar :is(.floating-back-control, .page-back-inline, .dashboard-drawer-toggle) { display: none !important; }
+  body.has-bottom-bar :is(.floating-back-control, .page-back-inline) { display: none !important; }
   /* Keep the chat button above the bar; it follows the bar when it slides away. */
 }
 @media (prefers-reduced-motion: reduce) { .bottom-bar { transition: none; } }

@@ -91,7 +91,6 @@
 .request-dialog .dialog-actions button:not(:disabled):hover { filter: brightness(.97); transform: translateY(-1px); }
 .request-dialog .dialog-actions button:focus-visible { outline: 3px solid rgba(185, 27, 31, .35); outline-offset: 2px; }
 .request-dialog .dialog-actions button:disabled { cursor: not-allowed; opacity: .58; }
-.request-dialog .dialog-actions .delete-request { background: #fff1f1; border-color: #fecaca; color: #991b1b; }
 .request-dialog .detail-item.detail-wide { grid-column: 1 / -1; }
 .request-dialog .entry-permit-table { min-width: 0; table-layout: fixed; }
 .request-dialog .entry-permit-table th:nth-child(1), .request-dialog .entry-permit-table td:nth-child(1) { width: 16%; }
@@ -467,8 +466,8 @@
 .committee-requests-section { min-height: 180px; }
 .committee-dashboard-layout > #committee-overview { align-self: stretch; min-height: 0; margin-bottom: 0; box-sizing: border-box; padding: 20px 24px; border-radius: 16px; }
 .committee-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 13px; padding-bottom: 13px; border-bottom: 1px solid var(--border-color, #e2e7ed); }
-.committee-top .committee-label { color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
-.committee-top h2 { margin: 3px 0 0; color: var(--text-main, #172033); font-size: 1.4rem; }
+.committee-top .committee-label:not(.admin-eyebrow) { color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
+.committee-top h2:not(.miu-ref-hero-title) { margin: 3px 0 0; color: var(--text-main, #172033); font-size: 1.4rem; }
 .committee-top .top-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .committee-top .top-actions > a, .committee-top .top-actions > button { padding: 8px 14px; font-size: .84rem; }
 .president-club-status-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); align-items: center; gap: 18px; margin: 14px 0; padding: 15px 17px; border: 1px solid var(--border-color); border-radius: 15px; background: var(--bg-soft); }
@@ -920,9 +919,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .content-card-permit-items .entry-permit-table tbody td:nth-child(2)::before { content: "Number / ID"; }
   .content-card-permit-items .entry-permit-table tbody td:nth-child(3) { grid-column: 1 / -1; }
   .entry-permit-table tbody tr td:last-child { border-bottom: 0; }
-}
-@media (max-width: 380px) {
-  .request-dialog .dialog-actions { grid-template-columns: 1fr; }
 }
 
 /* Student dashboard */
@@ -1476,7 +1472,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .president-dashboard-section .stat-box { padding: 12px; }
   .president-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .president-quick-card { padding: 12px; }
-  .dashboard-drawer-toggle { width: 100%; justify-content: flex-start; }
   .mobile-dashboard-drawer .president-sidebar-group-title { margin-top: 10px; }
 }
 @media (max-width: 380px) { .president-quick-grid { grid-template-columns: 1fr; } }
@@ -1628,10 +1623,9 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 @media (max-width: 1024px) {
   .committee-dashboard-layout { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
   /* Menu bar stays in reach while scrolling and shows where you are. */
-  .committee-dashboard-layout > .dashboard-drawer-toggle { position: static; width: 100%; min-height: 48px; justify-content: flex-start; padding: 10px 14px; border-radius: 12px; background: var(--bg-panel); box-shadow: var(--shadow-sm, 0 2px 8px rgba(15,23,42,.08)); font-weight: 700; }
   .committee-dashboard-layout > #committee-overview, .committee-dashboard-layout > section { padding: 16px; border-radius: 14px; }
   .committee-top { gap: 10px; }
-  .committee-top h1, .committee-top h2 { font-size: clamp(1.1rem, 4.4vw, 1.45rem); line-height: 1.25; }
+  .committee-top :is(h1, h2):not(.miu-ref-hero-title) { font-size: clamp(1.1rem, 4.4vw, 1.45rem); line-height: 1.25; }
   .committee-top .top-actions { display: flex; gap: 8px; }
   .committee-top .top-actions > * { min-height: 40px; padding: 8px 14px; }
   /* Overview cards: small tiles, several per row; the ones waiting for you come first. */
@@ -1656,7 +1650,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 }
 @media (max-width: 1024px) {
   .committee-dashboard-layout { align-items: start; grid-auto-rows: auto !important; grid-template-rows: none !important; }
-  .committee-dashboard-layout > .dashboard-drawer-toggle { align-self: start; height: auto; }
   .committee-dashboard-layout > #committee-overview, .committee-dashboard-layout > section { min-height: 0 !important; }
   body .committee-dashboard-layout aside.committee-sidebar.mobile-dashboard-drawer > h2 { display: none !important; }
   .committee-sidebar.mobile-dashboard-drawer > .staff-sidebar-group { border-top: 1px solid var(--border-color) !important; margin-top: 8px !important; }

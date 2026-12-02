@@ -8,7 +8,7 @@
   const sidebar = '.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar';
   const attributes = ['data-report-mode', 'data-dashboard-panel', 'data-dashboard-section', 'data-panel', 'data-tab', 'data-student-section'];
   const descriptor = element => {
-    if (!element || element.matches('.dashboard-drawer-close, .dashboard-drawer-toggle')) return null;
+    if (!element || element.matches('.dashboard-drawer-close')) return null;
     for (const attribute of attributes) if (element.hasAttribute(attribute)) return { attribute, value: element.getAttribute(attribute) };
     if (element.matches('a[href*="/pages/report-downloads.html"]')) return { attribute: 'href', value: element.getAttribute('href') };
     if (element.tagName === 'BUTTON' && element.id) return { attribute: 'id', value: element.id };
