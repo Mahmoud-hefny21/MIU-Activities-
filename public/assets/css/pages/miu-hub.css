@@ -148,3 +148,58 @@
 
 .miu-hub-cover img.miu-hub-media:not(.university-brand-image) { cursor: zoom-in; }
 
+
+/* Compact cards (Dec 2026): shorter cover, clamped text, same height in every row,
+   and a horizontal thumbnail layout on phones. Functionality and actions are unchanged. */
+.miu-hub-page .miu-hub-list { gap: 14px; }
+.miu-hub-page .miu-hub-card { border-radius: 16px; border-color: var(--miu-line, #f0dfe1); box-shadow: 0 1px 2px rgb(110 18 34 / .04), 0 6px 18px -12px rgb(110 18 34 / .18); }
+.miu-hub-page .miu-hub-cover { aspect-ratio: 3 / 1; }
+.miu-hub-page .miu-hub-card:not(:has(.miu-hub-cover, .miu-hub-announcement-media))::before { height: 110px; }
+.miu-hub-page .miu-hub-card-body { gap: 7px; padding: 12px 14px 12px; }
+.miu-hub-page .miu-hub-card h3 { font-size: 1rem; line-height: 1.25; min-height: 0; -webkit-line-clamp: 2; }
+.miu-hub-page .miu-hub-meta-list { gap: 3px; min-height: 0; }
+.miu-hub-page .miu-hub-meta { font-size: .76rem; }
+.miu-hub-page .miu-hub-description { min-height: 0; font-size: .8rem; line-height: 1.45; -webkit-line-clamp: 2; }
+.miu-hub-page .miu-hub-card-footer { min-height: 0; padding-top: 8px; }
+.miu-hub-page .miu-hub-circle-btn { width: 34px; height: 34px; flex-basis: 34px; }
+.miu-hub-page .miu-hub-type-pill, .miu-hub-page .miu-hub-upcoming { top: 10px; padding: 4px 10px; font-size: .68rem; }
+.miu-hub-page .miu-hub-type-pill { left: 10px; }
+.miu-hub-page .miu-hub-upcoming { right: 10px; }
+.miu-hub-page .miu-save-row .miu-save-btn { flex: none; min-width: 32px; min-height: 32px; }
+
+/* Poll / evaluation response opens on demand instead of stretching the card. */
+.miu-hub-respond { border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
+.miu-hub-respond > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; color: var(--miu-burgundy, #8e1b2c); font-size: .8rem; font-weight: 700; cursor: pointer; list-style: none; }
+.miu-hub-respond > summary::-webkit-details-marker { display: none; }
+.miu-hub-respond > summary::after { content: "+"; font-size: 1.1rem; line-height: 1; }
+.miu-hub-respond[open] > summary::after { content: "−"; }
+.miu-hub-respond .student-feedback { margin: 0; padding: 12px; border: 0; border-top: 1px solid var(--border-color); border-radius: 0 0 12px 12px; }
+.miu-hub-respond .student-feedback h3 { min-height: 0; font-size: .9rem; }
+:root[data-theme="dark"] .miu-hub-respond > summary { color: #ffc2c9; }
+
+/* Search: explicit clear button (the browser's own clear icon is hidden to avoid two). */
+.miu-hub-page .miu-ref-search-group { position: relative; }
+.miu-hub-page #miuHubSearch { padding-right: 40px; }
+.miu-hub-page #miuHubSearch::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.miu-search-clear { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--miu-blush, #fbeff0); color: var(--miu-burgundy, #8e1b2c); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.miu-search-clear:hover { background: var(--miu-blush-2, #f7e1e3); }
+.miu-search-clear[hidden] { display: none; }
+:root[data-theme="dark"] .miu-search-clear { background: #383838; color: #ffc2c9; }
+.miu-hub-list[aria-busy="true"] { opacity: .6; transition: opacity .15s ease; }
+
+@media (max-width: 679px) {
+  .miu-hub-page .miu-ref-search-group { max-width: none; flex-basis: 100%; }
+  .miu-hub-page .miu-hub-list { gap: 10px; }
+  /* Phone: thumbnail on the left, text on the right. */
+  .miu-hub-page .miu-hub-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); flex-direction: row; }
+  .miu-hub-page .miu-hub-card:not(:has(.miu-hub-cover, .miu-hub-announcement-media))::before { display: none; }
+  .miu-hub-page .miu-hub-cover { grid-row: 1 / span 2; aspect-ratio: auto; height: 100%; min-height: 112px; }
+  .miu-hub-page .miu-hub-type-pill { top: auto; bottom: 6px; left: 6px; max-width: calc(100% - 12px); padding: 3px 7px; font-size: .6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .miu-hub-page .miu-hub-upcoming { top: 6px; right: auto; left: 6px; padding: 3px 7px; font-size: .6rem; }
+  .miu-hub-page .miu-hub-card-body { gap: 5px; padding: 10px 12px; }
+  .miu-hub-page .miu-hub-card h3 { font-size: .93rem; }
+  .miu-hub-page .miu-hub-description { -webkit-line-clamp: 2; font-size: .78rem; }
+  .miu-hub-page .miu-hub-card-footer { padding-top: 6px; }
+  .miu-hub-page .miu-hub-publisher span { display: none; }
+  .miu-hub-page .miu-hub-respond { grid-column: 1 / -1; }
+}

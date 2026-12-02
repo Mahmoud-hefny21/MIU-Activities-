@@ -108,16 +108,42 @@
     }
   }
 
+  const initials = name => String(name || 'MIU').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'M';
+  function when(value) {
+    const time = new Date(value);
+    if (Number.isNaN(time.getTime())) return '';
+    const seconds = Math.round((Date.now() - time) / 1000);
+    if (seconds < 60) return 'Just now';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
+    if (seconds < 7 * 86400) return `${Math.floor(seconds / 86400)} d ago`;
+    return time.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: time.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+  function renderComment(comment) {
+    const name = comment.displayName || 'MIU student';
+    const avatar = comment.photo && /^https:\/\//.test(comment.photo)
+      ? `<img class="feed-comment-avatar" src="${escapeHtml(comment.photo)}" alt="" loading="lazy">`
+      : `<span class="feed-comment-avatar" aria-hidden="true">${escapeHtml(initials(name))}</span>`;
+    const stamp = comment.createdAt ? `<time datetime="${escapeHtml(new Date(comment.createdAt).toISOString())}" title="${escapeHtml(new Date(comment.createdAt).toLocaleString())}">${escapeHtml(when(comment.createdAt))}</time>` : '';
+    const actions = [comment.canEdit ? `<button type="button" data-edit-comment="${escapeHtml(comment.id)}">Edit</button>` : '',
+      comment.canDelete ? `<button type="button" class="is-danger" data-delete-comment="${escapeHtml(comment.id)}">${comment.own ? 'Delete' : 'Remove'}</button>` : ''].join('');
+    return `
+        <article class="feed-comment" data-comment-id="${escapeHtml(comment.id)}">
+          ${avatar}
+          <div class="feed-comment-main">
+            <header><strong>${escapeHtml(name)}</strong>${comment.own ? '<span class="feed-comment-you">You</span>' : ''}${stamp}${comment.editedAt ? '<span class="feed-comment-edited">· edited</span>' : ''}</header>
+            <p class="feed-comment-body">${escapeHtml(comment.body)}</p>
+            ${actions ? `<div class="feed-comment-actions">${actions}</div>` : ''}
+          </div>
+        </article>`;
+  }
+
   async function loadComments(state, page = 1) {
     more.disabled = true;
     try {
       const data = await request(`${endpoint}/${state.key}/comments?page=${page}`);
       if (thread !== state) return;
-      const html = data.comments.map(comment => `
-        <article class="feed-comment">
-          <div><strong>${escapeHtml(comment.displayName || 'MIU student')}</strong><p>${escapeHtml(comment.body)}</p></div>
-          ${comment.canDelete ? `<button type="button" data-delete-comment="${escapeHtml(comment.id)}">Delete</button>` : ''}
-        </article>`).join('');
+      const html = data.comments.map(renderComment).join('');
       if (page === 1) comments.innerHTML = html;
       else comments.insertAdjacentHTML('beforeend', html);
       state.page = page;
@@ -160,7 +186,8 @@
     const button = event.target.closest('[data-feed-action]');
     if (!button) return;
     const card = button.closest('[data-feed-key]');
-    if (['like', 'comments', 'share'].includes(button.dataset.feedAction) && !await signedIn()) { goToLogin(); return; }
+    // Comments: the server decides (students and moderators may read); a 401 sends the visitor to sign in.
+    if (['like', 'share'].includes(button.dataset.feedAction) && !await signedIn()) { goToLogin(); return; }
     switch (button.dataset.feedAction) {
       case 'like': void toggleLike(card, button); break;
       case 'comments': openComments(card); break;
@@ -194,17 +221,84 @@
     } catch (error) { if (thread === state) notice(commentStatus, error.message, error.status === 401); }
     finally { submit.disabled = false; }
   });
+  // Edit (inline) and delete (with confirmation) on a comment. The server enforces who may do either.
   comments.addEventListener('click', async event => {
-    const button = event.target.closest('[data-delete-comment]');
     const state = thread;
-    if (!button || !state) return;
-    button.disabled = true;
-    try {
-      const summary = await request(`${endpoint}/${state.key}/comments/${button.dataset.deleteComment}`, { method: 'DELETE' });
-      updateSummary(state.key, summary);
-      if (thread === state) await loadComments(state);
-    } catch (error) { if (thread === state) notice(commentStatus, error.message, error.status === 401); }
-    finally { button.disabled = false; }
+    if (!state) return;
+    const article = event.target.closest('.feed-comment');
+    const id = article?.dataset.commentId;
+    const target = event.target.closest('button');
+    if (!article || !id || !target) return;
+    const main = article.querySelector('.feed-comment-main');
+    const body = article.querySelector('.feed-comment-body');
+
+    if (target.dataset.editComment !== undefined) {
+      if (article.querySelector('.feed-comment-editor')) return;
+      const editor = document.createElement('form');
+      editor.className = 'feed-comment-editor';
+      editor.dataset.noUnsaved = '';
+      editor.innerHTML = '<label class="visually-hidden" for="feedEdit-' + escapeHtml(id) + '">Edit comment</label>'
+        + '<textarea id="feedEdit-' + escapeHtml(id) + '" rows="2" maxlength="1000" required></textarea>'
+        + '<div class="feed-comment-actions"><button type="submit" class="is-primary">Save</button><button type="button" data-cancel-edit>Cancel</button></div>';
+      editor.querySelector('textarea').value = body.textContent;
+      body.hidden = true;
+      article.querySelector('.feed-comment-actions').hidden = true;
+      main.append(editor);
+      editor.querySelector('textarea').focus();
+      editor.addEventListener('submit', async submitEvent => {
+        submitEvent.preventDefault();
+        const text = editor.querySelector('textarea').value.trim();
+        if (!text) { notice(commentStatus, 'A comment cannot be empty.'); return; }
+        const save = editor.querySelector('[type="submit"]');
+        save.disabled = true;
+        try {
+          const result = await request(`${endpoint}/${state.key}/comments/${id}`, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text })
+          });
+          if (thread !== state) return;
+          body.textContent = result.comment?.body || text;
+          if (!article.querySelector('.feed-comment-edited')) article.querySelector('header').insertAdjacentHTML('beforeend', '<span class="feed-comment-edited">· edited</span>');
+          editor.remove();
+          body.hidden = false;
+          article.querySelector('.feed-comment-actions').hidden = false;
+          notice(commentStatus, '');
+        } catch (error) { if (thread === state) notice(commentStatus, error.message, error.status === 401); }
+        finally { save.disabled = false; }
+      });
+      return;
+    }
+    if (target.dataset.cancelEdit !== undefined) {
+      article.querySelector('.feed-comment-editor')?.remove();
+      body.hidden = false;
+      article.querySelector('.feed-comment-actions').hidden = false;
+      return;
+    }
+    if (target.dataset.deleteComment !== undefined) {
+      if (article.querySelector('.feed-comment-confirm')) return;
+      const confirmBox = document.createElement('div');
+      confirmBox.className = 'feed-comment-confirm';
+      confirmBox.setAttribute('role', 'alertdialog');
+      confirmBox.setAttribute('aria-label', 'Confirm deletion');
+      confirmBox.innerHTML = '<span>Delete this comment? This cannot be undone.</span>'
+        + '<button type="button" class="is-danger" data-confirm-delete>Delete</button><button type="button" data-cancel-delete>Cancel</button>';
+      main.append(confirmBox);
+      confirmBox.querySelector('[data-cancel-delete]').focus();
+      return;
+    }
+    if (target.dataset.cancelDelete !== undefined) { article.querySelector('.feed-comment-confirm')?.remove(); return; }
+    if (target.dataset.confirmDelete !== undefined) {
+      target.disabled = true;
+      try {
+        const summary = await request(`${endpoint}/${state.key}/comments/${id}`, { method: 'DELETE' });
+        updateSummary(state.key, summary);
+        if (thread !== state) return;
+        article.remove();
+        notice(commentStatus, comments.children.length ? '' : 'Be the first to comment.');
+      } catch (error) {
+        if (thread === state) notice(commentStatus, error.message, error.status === 401);
+        target.disabled = false;
+      }
+    }
   });
   window.addEventListener('miu:account-session-changed', () => { summaries.clear(); void refresh(); });
   window.FeedEngagement = { refresh, request, notice };

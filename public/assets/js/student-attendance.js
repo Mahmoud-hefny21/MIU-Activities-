@@ -61,7 +61,7 @@
     function filtered() {
       const q = form.elements.q.value.trim().toLowerCase(), year = form.elements.year.value, sort = form.elements.sort.value;
       const rows = report.students.filter(s => (!year || s.enrollmentYear === year)
-        && (!q || [s.name, s.email, s.account, s.universityId, s.major, ...s.clubs].join(' ').toLowerCase().includes(q)));
+        && window.MiuSearch.matchesSearch(q, s.name, s.email, s.account, s.universityId, s.major, s.clubs));
       if (sort === 'least') rows.sort((a, b) => a.attended - b.attended || a.name.localeCompare(b.name));
       else if (sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name));
       else if (sort === 'recent') rows.sort((a, b) => b.lastDate.localeCompare(a.lastDate));

@@ -1,5 +1,6 @@
 const runtime = require('./runtime');
 const { metadata, serialize } = require('../services/public-content-pagination');
+const { searchTerms } = require('../public/assets/js/search-text');
 
 // Flatten published JSON arrays inside SQL Server. Only the selected page crosses
 // the connection; original array indexes remain intact for registration/media URLs.
@@ -28,7 +29,10 @@ function pageQuery(o) {
     if (o.filter === 'activities') where.push("collection='posts' AND announcement=0");
   }
   if (o.section === 'updates') where.push('published IS NOT NULL');
-  where.push("(@q=N'' OR CHARINDEX(LOWER(@q), LOWER(CONCAT(title,N' ',bodyText,N' ',description,N' ',clubName)))>0)");
+  // Every normalized query word (see search-text.js) must appear; Arabic letter variants are folded on both sides.
+  const haystack = [['أ', 'ا'], ['إ', 'ا'], ['آ', 'ا'], ['ٱ', 'ا'], ['ة', 'ه'], ['ى', 'ي'], ['ؤ', 'و'], ['ئ', 'ي'], ['ـ', '']]
+    .reduce((text, [from, to]) => `REPLACE(${text},N'${from}',N'${to}')`, "LOWER(CONCAT(title,N' ',bodyText,N' ',description,N' ',clubName))");
+  where.push(`NOT EXISTS (SELECT 1 FROM OPENJSON(@qTerms) term WHERE CHARINDEX(term.[value], ${haystack})=0)`);
   const ordering = upcomingEvents ? 'eventDate, published DESC'
     : o.section === 'booths' ? 'CASE WHEN opening IS NULL THEN 1 ELSE 0 END, opening, created DESC, requestId DESC'
       : o.section === 'sponsors' ? 'created DESC, requestId DESC' : 'published DESC';
@@ -68,6 +72,7 @@ function pageQuery(o) {
 async function readPublicContentPage(o, attempt = 0) {
   const sql = runtime.driver();
   const result = await runtime.request().input('clubId', sql.BigInt, o.clubId).input('q', sql.NVarChar(200), o.q)
+    .input('qTerms', sql.NVarChar(sql.MAX), JSON.stringify(searchTerms(o.q)))
     .input('today', sql.NVarChar(10), o.today).input('page', sql.Int, o.page).input('pageSize', sql.Int, o.pageSize)
     .input('post', sql.BigInt, o.post).input('memberClubIds', sql.NVarChar(sql.MAX), JSON.stringify(o.memberClubIds || [])).query(pageQuery(o));
   const summary = result.recordsets[0][0];

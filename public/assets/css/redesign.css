@@ -11431,3 +11431,30 @@ html body .status-overview-list .req-actions > input {
 }
 html body .status-overview-sort { display: flex; width: max-content; height: 32px; margin: 0 0 12px auto; padding: 0 4px 0 12px; font-size: .72rem; white-space: nowrap; box-shadow: none; }
 html body .status-overview-sort select { height: 30px; min-height: 0; padding: 0 4px; font-size: .78rem !important; font-weight: 750; }
+
+/* Site-wide save & submit feedback (shared.js): toast, button loading/saved states, unsaved flag. */
+.miu-action-toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 10001; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(440px, calc(100vw - 32px)); padding: 11px 16px 11px 12px; border: 1px solid var(--miu-line, #f0dfe1); border-radius: 14px; background: #fff; color: var(--miu-navy, #1b2340); font: 600 .9rem/1.35 Inter, system-ui, sans-serif; box-shadow: 0 14px 34px -12px rgb(27 35 64 / .28); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.miu-action-toast.is-visible { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.miu-action-toast-icon { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e7f6ee; color: #087443; }
+.miu-action-toast-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.miu-action-toast[data-tone="error"] { border-color: #f6c9cf; }
+.miu-action-toast[data-tone="error"] .miu-action-toast-icon { background: #fdecee; color: var(--miu-red, #b3222f); }
+.miu-action-toast-text { overflow-wrap: anywhere; }
+@media (min-width: 1025px) { .miu-action-toast { bottom: 28px; } }
+:root[data-theme="dark"] .miu-action-toast { background: #202020; border-color: #414141; color: #f8fafc; }
+:root[data-theme="dark"] .miu-action-toast-icon { background: rgb(5 150 105 / .2); color: #6ee7b7; }
+:root[data-theme="dark"] .miu-action-toast[data-tone="error"] .miu-action-toast-icon { background: rgb(225 29 72 / .2); color: #fda4af; }
+button.is-saving { position: relative; cursor: progress; opacity: .85; }
+button.is-saving::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: miu-save-spin .7s linear infinite; }
+button.is-saved { box-shadow: 0 0 0 3px rgb(8 116 67 / .22); }
+@keyframes miu-save-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { button.is-saving::before { animation-duration: 2s; } .miu-action-toast { transition: none; } }
+.miu-unsaved-flag { display: inline-flex; align-items: center; gap: 6px; margin: 0 10px 0 0; padding: 3px 10px; border-radius: 999px; background: #fff7e6; color: #8a5300; font: 600 .78rem/1.4 Inter, system-ui, sans-serif; vertical-align: middle; }
+.miu-unsaved-flag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d97706; }
+:root[data-theme="dark"] .miu-unsaved-flag { background: rgb(217 119 6 / .18); color: #fcd34d; }
+
+/* Event page: the student's participation status for a completed event. */
+.event-participation-status { justify-self: start; display: inline-flex; gap: 6px; margin: 0; padding: 6px 14px; border-radius: 999px; font-size: .88rem; background: var(--miu-blush, #fbeff0); color: var(--miu-burgundy, #8e1b2c); }
+.event-participation-status.is-attended, .event-participation-status.is-submitted { background: #e7f6ee; color: #087443; }
+.event-participation-status.is-missed { background: #f3f4f6; color: #4a5170; }
+:root[data-theme="dark"] .event-participation-status { background: #292929; color: #f8fafc; }

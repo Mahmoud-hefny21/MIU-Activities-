@@ -1366,9 +1366,7 @@ function renderClubGrid() {
     const matchesCat = state.activeCategory === 'All'
       || (state.activeCategory === '__recruiting__' ? club.status === 'open' : club.category === state.activeCategory);
     const q = state.searchQuery;
-    const matchesSearch = !q || [
-      club.name, club.tagline, club.category, club.committee, club.description
-    ].some((field) => String(field || '').toLowerCase().includes(q));
+    const matchesSearch = window.MiuSearch.matchesSearch(q, club.name, club.tagline, club.category, club.committee, club.description);
     return matchesCat && matchesSearch;
   });
 

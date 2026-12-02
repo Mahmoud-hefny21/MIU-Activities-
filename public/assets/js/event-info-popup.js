@@ -64,7 +64,7 @@
     const more = document.createElement('a');
     more.className = 'secondary-btn event-report-link';
     more.href = `/pages/event.html?club=${encodeURIComponent(clubId)}&event=${encodeURIComponent(eventIndex)}`;
-    more.textContent = data.evaluation?.open ? 'Open event page to rate it' : 'Open event page';
+    more.textContent = data.evaluation?.open && data.evaluation?.eligible ? 'Open event page to rate it' : 'Open event page';
     section.append(more);
     copy.append(section);
   }

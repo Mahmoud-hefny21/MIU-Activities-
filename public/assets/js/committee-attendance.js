@@ -80,9 +80,7 @@
   function downloadCsv() {
     const query = String(searchInput?.value || '').trim().toLowerCase();
     const rows = attendanceRecords.filter((record) => {
-      if (!query) return true;
-      return [record.clubName, record.eventTitle, record.itemType, record.name, record.email]
-        .some((value) => String(value || '').toLowerCase().includes(query));
+      return window.MiuSearch.matchesSearch(query, record.clubName, record.eventTitle, record.itemType, record.name, record.email);
     });
     if (!rows.length) return;
     const columns = [
@@ -95,10 +93,8 @@
 
   function renderRecords() {
     const query = String(searchInput?.value || '').trim().toLowerCase();
-    const groups = makeGroups(attendanceRecords).filter((group) => !query || [
-      group.clubName, group.eventTitle, group.itemType,
-      ...group.records.flatMap((record) => [record.name, record.email])
-    ].some((value) => String(value || '').toLowerCase().includes(query)));
+    const groups = makeGroups(attendanceRecords).filter((group) => window.MiuSearch.matchesSearch(query,
+      group.clubName, group.eventTitle, group.itemType, ...group.records.flatMap((record) => [record.name, record.email])));
     const scrollTop = recordsList.scrollTop;
     recordsList.replaceChildren();
     if (!groups.length) {

@@ -135,7 +135,7 @@
     document.body.classList.toggle('v2-tools-compact', !activeTool && !grouped);
     const candidates = grouped
       ? toolGroups.map(group => ({ ...group, matchingTools: group.toolIds.map(id => tools.find(tool => tool.id === id)).filter(matchesCategory) })).filter(group => group.matchingTools.length)
-      : tools.filter(tool => matchesCategory(tool) && (query ? `${tool.title} ${tool.description} ${categories[tool.category]}`.toLowerCase().includes(query) : selectedGroup.toolIds.includes(tool.id)));
+      : tools.filter(tool => matchesCategory(tool) && (query ? window.MiuSearch.matchesSearch(query, tool.title, tool.description, categories[tool.category]) :selectedGroup.toolIds.includes(tool.id)));
     const visible = window.adminDashboardLayout?.sortTools(candidates) || candidates;
     $('widgetGrid').innerHTML = visible.map(tool => {
       const href = grouped ? `/admin?group=${tool.key}${category !== 'all' ? '&category=' + category : ''}#managementTools` : route(tool.id);
@@ -442,7 +442,7 @@
         const withMembers = data.filter(club => count(club) > 0).sort((a, b) => count(b) - count(a));
         const empty = data.filter(club => count(club) === 0);
         const total = withMembers.reduce((sum, club) => sum + count(club), 0);
-        const people = club => (club.members || []).filter(member => !q || [member.name, member.studentName, member.email, member.committee].join(' ').toLowerCase().includes(q));
+        const people = club => (club.members || []).filter(member => window.MiuSearch.matchesSearch(q, member.name, member.studentName, member.email, member.committee));
         $('toolContent').innerHTML = `<form method="get" class="v2-filter-form"><label>Search members<input name="q" type="search" value="${escape(q)}" placeholder="Name, email or committee"></label><button type="submit" class="v2-action secondary">Search</button></form>`
           + `<a class="v2-action" href="/api/admin/club-members.xlsx" download title="One sheet per club, plus a summary and an all-members sheet">Download all clubs' members (Excel)</a>`
           + `<p class="v2-panel-note">${total.toLocaleString()} members in ${withMembers.length} club${withMembers.length === 1 ? '' : 's'}${empty.length ? ` · ${empty.length} clubs have no members yet` : ''}.</p>`

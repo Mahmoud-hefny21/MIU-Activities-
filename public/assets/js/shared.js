@@ -321,3 +321,149 @@ document.addEventListener('click', event => {
   if (!image?.getAttribute('src') || !window.openMiuEventPhoto) return;
   window.openMiuEventPhoto({ src: image.currentSrc || image.src, isLogo: true }, image.alt || 'Image');
 });
+
+// Save & submit feedback, site-wide. A success toast appears only after the server confirms a
+// write (2xx); a failed write shows its error and leaves the form as the person typed it.
+// While a save is in flight the button that started it shows a loading state and repeat
+// submissions are blocked; forms flag unsaved edits until a save of that form succeeds.
+(() => {
+  if (window.MiuSaveFeedback || typeof window.fetch !== 'function') return;
+  const nativeFetch = window.fetch.bind(window);
+  // Writes that are not "saving" something the person entered: sign-in, tracking, uploads, likes.
+  const SILENT = [
+    /\/api\/uploads\//, /visitor-ping/, /\/view$/, /\/logout$/, /\/login$/, /\/api\/admin\/setup$/, /\/student-auth\/google/,
+    /switch-dashboard$/, /qr-challenge$/, /\/api\/ask-ai/, /\/notifications\/[^/]+\/(read|retry)$/, /^\/api\/saved/,
+    /\/like$/, /cv-upload$/, /\/upload$/, /\/my-forms\/access$/, /\/password-reset\//
+  ];
+  const ICONS = {
+    success: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    error: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>'
+  };
+  let box, timer;
+  function toast(message, tone = 'success') {
+    if (!document.body) return;
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'miu-action-toast';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
+      document.body.append(box);
+    }
+    box.dataset.tone = tone;
+    box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+    box.innerHTML = `<span class="miu-action-toast-icon">${ICONS[tone] || ICONS.success}</span><span class="miu-action-toast-text"></span>`;
+    box.querySelector('.miu-action-toast-text').textContent = message;
+    box.classList.remove('is-visible');
+    void box.offsetWidth;
+    box.classList.add('is-visible');
+    clearTimeout(timer);
+    timer = setTimeout(() => box.classList.remove('is-visible'), tone === 'error' ? 6000 : 3200);
+  }
+
+  // The control that started the current action: a form submit or a button click.
+  let trigger = null;
+  const SAVE_WORDS = /\b(save|submit|update|publish|send|post|apply|confirm|approve|reject|create|add|delete|remove|register|request|resubmit|upload|import|archive|restore|end)\b/i;
+  const busyForms = new WeakSet();
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (busyForms.has(form)) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+    trigger = { form, button: event.submitter || form.querySelector('button[type="submit"], button:not([type])'), at: Date.now() };
+  }, true);
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('button, [role="button"]');
+    if (!button || button.type === 'submit') return;
+    if (button.classList.contains('is-saving')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+    if (SAVE_WORDS.test(button.textContent || button.getAttribute('aria-label') || '')) trigger = { form: button.closest('form'), button, at: Date.now() };
+  }, true);
+
+  const active = new Map(); // button -> in-flight count
+  function begin(current) {
+    const { button, form } = current;
+    if (form) busyForms.add(form);
+    if (!button) return;
+    const count = active.get(button) || 0;
+    active.set(button, count + 1);
+    if (count) return;
+    button.dataset.miuWasDisabled = button.disabled ? '1' : '';
+    button.disabled = true;
+    button.classList.remove('is-saved');
+    button.classList.add('is-saving');
+    button.setAttribute('aria-busy', 'true');
+  }
+  function end(current, ok) {
+    const { button, form } = current;
+    if (form) {
+      busyForms.delete(form);
+      if (ok) markClean(form);
+    }
+    if (!button) return;
+    const count = (active.get(button) || 1) - 1;
+    if (count > 0) { active.set(button, count); return; }
+    active.delete(button);
+    button.classList.remove('is-saving');
+    button.removeAttribute('aria-busy');
+    if (button.dataset.miuWasDisabled !== '1') button.disabled = false;
+    delete button.dataset.miuWasDisabled;
+    if (ok && button.isConnected) {
+      button.classList.add('is-saved');
+      setTimeout(() => button.classList.remove('is-saved'), 1600);
+    }
+  }
+
+  // Unsaved changes: only forms that save data (not search, sign-in or password forms).
+  const tracksChanges = form => form instanceof HTMLFormElement && String(form.getAttribute('method') || '').toLowerCase() !== 'get' && !form.matches('[role="search"], [data-no-unsaved]')
+    && !form.querySelector('input[type="password"], input[type="search"]') && SAVE_WORDS.test(form.querySelector('button[type="submit"], button:not([type])')?.textContent || '');
+  function markDirty(form) {
+    if (form.dataset.miuUnsaved === '1') return;
+    form.dataset.miuUnsaved = '1';
+    const button = form.querySelector('button[type="submit"], button:not([type])');
+    if (!button || form.querySelector('.miu-unsaved-flag')) return;
+    const flag = document.createElement('span');
+    flag.className = 'miu-unsaved-flag';
+    flag.textContent = 'Unsaved changes';
+    button.before(flag);
+  }
+  function markClean(form) {
+    delete form.dataset.miuUnsaved;
+    form.querySelectorAll('.miu-unsaved-flag').forEach(flag => flag.remove());
+  }
+  const onEdit = event => {
+    const form = event.target.closest?.('form');
+    if (event.isTrusted && tracksChanges(form) && !event.target.matches('[type="search"], [data-no-unsaved]')) markDirty(form);
+  };
+  document.addEventListener('input', onEdit, true);
+  document.addEventListener('change', onEdit, true);
+  document.addEventListener('reset', event => { if (event.target instanceof HTMLFormElement) markClean(event.target); }, true);
+
+  window.fetch = async function saveAwareFetch(input, init) {
+    let url, method;
+    try {
+      url = new URL(input instanceof Request ? input.url : input, location.href);
+      method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    } catch { return nativeFetch(input, init); }
+    const watched = url.origin === location.origin && url.pathname.startsWith('/api/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)
+      && !SILENT.some(pattern => pattern.test(url.pathname)) && !init?.headers?.['X-Miu-Silent'];
+    if (!watched) return nativeFetch(input, init);
+    const current = trigger && Date.now() - trigger.at < 2500 ? trigger : { form: null, button: null };
+    begin(current);
+    let response;
+    try { response = await nativeFetch(input, init); }
+    catch (error) {
+      end(current, false);
+      toast('Could not reach the server. Check your connection; your entries are still here.', 'error');
+      throw error;
+    }
+    end(current, response.ok);
+    let message = '';
+    try { message = (await response.clone().json())?.message || ''; } catch { /* not JSON */ }
+    if (response.ok) {
+      const fallback = method === 'DELETE' ? 'Deleted successfully.' : 'Changes saved successfully!';
+      toast(typeof message === 'string' && message.length && message.length <= 160 ? message : fallback, 'success');
+    } else if (response.status !== 401) {
+      toast(typeof message === 'string' && message ? message : 'Your changes were not saved. Please try again.', 'error');
+    }
+    return response;
+  };
+  window.MiuSaveFeedback = Object.freeze({ toast, markClean });
+})();

@@ -17,7 +17,7 @@
     const details = pairs => `<dl class="v2-details">${pairs.map(([key, value]) => `<div><dt>${escape(words(key))}</dt><dd>${escape(valueText(value))}</dd></div>`).join('')}</dl>`;
     const input = (name, label, value = '', type = 'text', extra = '') => `<label>${label}<input name="${name}" type="${type}" value="${escape(value)}" ${extra}></label>`;
     const filters = (extra = '') => `<form method="get" class="v2-filter-form">${input('q', 'Search', params().get('q') || '', 'search')}${extra}<button type="submit" class="v2-action secondary">Apply filters</button></form>`;
-    const matches = (...values) => values.join(' ').toLowerCase().includes((params().get('q') || '').toLowerCase());
+    const matches = (...values) => window.MiuSearch.matchesSearch(params().get('q') || '', values);
     const chooseClub = async (tool = id) => {
       const clubs = await read('/api/clubs?media=links');
       const selected = clubs.find(club => String(club.id) === params().get('club'));

@@ -84,11 +84,25 @@
           body: JSON.stringify({ rating: Number(data.get('rating')), answers, comment: String(data.get('comment') || '') }) });
         const result = await response.json().catch(() => ({}));
         feedback.textContent = response.ok ? result.message : (result.message || 'Your evaluation could not be saved.');
-        if (response.ok) button.textContent = 'Update my evaluation';
+        if (response.ok) {
+          button.textContent = 'Update my evaluation';
+          const badge = section.querySelector('.event-participation-status');
+          const next = participationBadge('evaluation_submitted');
+          if (badge) badge.replaceWith(next); else section.querySelector('h2')?.after(next);
+        }
       } catch { feedback.textContent = 'Check your connection and try again.'; }
       finally { button.disabled = false; }
     });
     return form;
+  }
+
+  const STATUS = {
+    registered: ['Registered', 'is-registered'], attended: ['Attended', 'is-attended'],
+    did_not_attend: ['Did Not Attend', 'is-missed'], evaluation_submitted: ['Evaluation Submitted', 'is-submitted']
+  };
+  function participationBadge(status) {
+    const [label, tone] = STATUS[status] || [];
+    return label ? el('p', { className: `event-participation-status ${tone}` }, [el('span', { text: 'Your status: ' }), el('strong', { text: label })]) : null;
   }
 
   async function load() {
@@ -105,15 +119,22 @@
           el('img', { src: photo.url, alt: `Event photo ${index + 1}`, loading: 'lazy' })))))
       : el('p', { className: 'event-completion-empty', text: 'Photos from this event will appear here once the club’s report is approved.' });
     const evaluation = data.evaluation;
+    const status = data.participation?.status || (evaluation.signedIn ? 'not_registered' : 'signed_out');
     let rate;
-    if (!evaluation.open) rate = el('p', { className: 'event-completion-empty', text: 'The evaluation for this event has closed. Thank you to everyone who took part.' });
-    else if (!evaluation.signedIn) {
+    if (!evaluation.signedIn) {
       const back = `${location.pathname}${location.search}`;
       rate = el('p', {}, ['Sign in with your MIU account to rate this event. ',
         el('a', { href: `/pages/applicant-login.html?redirect=${encodeURIComponent(back)}`, text: 'Sign in' })]);
-    } else rate = evaluationForm(evaluation);
+    } else if (!evaluation.eligible) {
+      // The server only accepts evaluations from students with a verified check-in.
+      rate = el('p', { className: 'event-completion-empty', text: status === 'did_not_attend'
+        ? 'You registered for this event, but no verified attendance was recorded, so the evaluation is not available to you.'
+        : 'Only students whose attendance was verified at this event (QR check-in) can evaluate it.' });
+    } else if (!evaluation.open) rate = el('p', { className: 'event-completion-empty', text: 'The evaluation for this event has closed. Thank you to everyone who took part.' });
+    else rate = evaluationForm(evaluation);
     section.replaceChildren(
       el('h2', { id: 'eventCompletionTitle', text: 'This event has ended' }),
+      participationBadge(status),
       el('div', {}, [el('h3', { text: 'Event photos' }), photos]),
       el('div', {}, [el('h3', { text: 'Rate this event' }), rate]));
     section.hidden = false;

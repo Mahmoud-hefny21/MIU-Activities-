@@ -173,6 +173,23 @@ function createPostEventReports(deps) {
     sameOrigin, databaseReady, verifyPhoto, now = () => new Date() } = deps;
   const Report = deps.Report || EventReport;
   const Evaluation = deps.Evaluation || EventEvaluation;
+  const { AttendanceRecord, EventRegistration } = deps;
+
+  // Verified attendance is the only proof of presence: a QR / verified check-in recorded for this
+  // event's attendance identity that a reviewer has not rejected. Registration alone never counts.
+  async function hasAttended(clubId, event, address) {
+    if (!AttendanceRecord || !(event.attendanceId > 0) || !address) return false;
+    const record = await AttendanceRecord.findOne({ clubId, itemType: 'event', eventRequestId: event.attendanceId, email: address,
+      approvalStatus: { $ne: 'rejected' } }).select('_id').lean();
+    return Boolean(record);
+  }
+  async function isRegistered(clubId, event, address) {
+    if (!EventRegistration || !address) return false;
+    const filter = event.attendanceId > 0
+      ? { clubId, $or: [{ eventRequestId: event.attendanceId }, { eventIndex: event.index, eventTitle: event.title, eventRequestId: { $exists: false } }] }
+      : { clubId, eventIndex: event.index, eventTitle: event.title, eventRequestId: { $exists: false } };
+    return Boolean(await EventRegistration.findOne({ ...filter, email: address }).select('_id').lean());
+  }
 
   async function clubEvents(club) {
     const events = eventsFor(club);
@@ -414,8 +431,15 @@ function createPostEventReports(deps) {
         const { clubId, event } = found;
         const closesOn = evaluationClosesOn(event);
         const open = event.completed && cairoMinuteKey(now()).slice(0, 10) <= closesOn;
-        const student = event.completed ? await getStudentAccount(req, res).catch(() => null) : null;
-        const mine = student ? await Evaluation.findOne({ clubId, eventKey: event.key, email: student.email.toLowerCase() }).select('rating answers comment updatedAt').lean() : null;
+        const student = await getStudentAccount(req, res).catch(() => null);
+        const address = student?.email ? String(student.email).toLowerCase() : '';
+        const [mine, attended, registered] = address ? await Promise.all([
+          event.completed ? Evaluation.findOne({ clubId, eventKey: event.key, email: address }).select('rating answers comment updatedAt').lean() : null,
+          hasAttended(clubId, event, address), isRegistered(clubId, event, address)
+        ]) : [null, false, false];
+        // Registered -> Attended / Did Not Attend (after the event) -> Evaluation Submitted.
+        const participation = !address ? 'signed_out' : mine ? 'evaluation_submitted' : attended ? 'attended'
+          : event.completed && registered ? 'did_not_attend' : registered ? 'registered' : 'not_registered';
         const approved = event.completed && event.report?.status === 'approved';
         // Public report summary: only after the Dean's approval, and only totals (no student identities).
         const summary = approved ? summarizeEvaluations(await Evaluation.find({ clubId, eventKey: event.key }).select('rating answers comment').lean()) : null;
@@ -429,7 +453,8 @@ function createPostEventReports(deps) {
             rating: { average: summary.average, count: summary.count }
           } : null,
           photos: approved ? (event.report.photos || []).map((photo) => ({ url: photo.url })) : [],
-          evaluation: { open, closesOn, survey: SURVEY, signedIn: Boolean(student),
+          participation: { status: participation, registered, attended },
+          evaluation: { open, closesOn, survey: SURVEY, signedIn: Boolean(student), eligible: Boolean(address) && attended && event.completed,
             mine: mine ? { rating: mine.rating, answers: mine.answers || {}, comment: mine.comment || '', updatedAt: mine.updatedAt } : null }
         });
       } catch (error) {
@@ -450,7 +475,11 @@ function createPostEventReports(deps) {
         const { clubId, event } = found;
         if (!event.completed) return res.status(409).json({ message: 'You can evaluate this event after it ends.' });
         if (cairoMinuteKey(now()).slice(0, 10) > evaluationClosesOn(event)) return res.status(409).json({ message: 'The evaluation for this event has closed.' });
-        const key = { clubId, eventKey: event.key, email: req.studentAccount.email.toLowerCase() };
+        const address = String(req.studentAccount.email || '').toLowerCase();
+        if (!await hasAttended(clubId, event, address)) {
+          return res.status(403).json({ code: 'ATTENDANCE_REQUIRED', message: 'Only students with verified attendance at this event can evaluate it.' });
+        }
+        const key = { clubId, eventKey: event.key, email: address };
         const values = { rating: parsed.rating, answers: parsed.answers, comment: parsed.comment };
         try {
           await Evaluation.updateOne(key, { $set: values }, { upsert: true, runValidators: true });

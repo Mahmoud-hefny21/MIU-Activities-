@@ -54,8 +54,7 @@ function renderHeadDashboard() {
   }
   const selectedCommittee = committeeFilter?.value || 'all';
   const visibleApplications = clubApplications.filter((app) => {
-    const searchable = [app.studentName, app.email, app.universityId, app.major, app.phone].join(' ').toLowerCase();
-    const matchesSearch = !search || searchable.includes(search);
+    const matchesSearch = window.MiuSearch.matchesSearch(search, app.studentName, app.email, app.universityId, app.major, app.phone, app.committee);
     const matchesCommittee = selectedCommittee === 'all' || app.committee === selectedCommittee;
     const matchesStatus = statusFilter === 'all'
       || (statusFilter === 'pending' && app.status === 'pending' && !app.interviewed)

@@ -86,7 +86,7 @@
     const query = search.value.trim().toLowerCase();
     const status = statusFilter.value;
     return recordsCache.filter((item) => (status === 'all' || item.status === status)
-      && (!query || [item.speakerName, item.speakerEmail, item.jobTitleCompany, item.linkedinProfile, item.proposedTopic, item.speakerSelectionReason, item.expectedStudentBenefit, item.shortBio, item.sessionFormat, item.availability, item.specialRequirements, item.clubName].some((value) => String(value || '').toLowerCase().includes(query))));
+      && window.MiuSearch.matchesSearch(query, item.speakerName, item.speakerEmail, item.jobTitleCompany, item.linkedinProfile, item.proposedTopic, item.speakerSelectionReason, item.expectedStudentBenefit, item.shortBio, item.sessionFormat, item.availability, item.specialRequirements, item.clubName));
   }
   function filterCards() {
     const visible = new Set(visibleRecords().map((item) => item.id));

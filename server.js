@@ -2321,7 +2321,8 @@ require('./services/public-content-pagination').registerPublicContentPagination(
   readPage: require('./database/public-content-pagination').readPublicContentPage
 });
 require('./services/feed-interactions').registerFeedInteractions(app, {
-  Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest
+  Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest,
+  isAdminSessionValid, getStaffAccount: getClubAccountFromRequest, StudentAccount, AccountPhoto: require('./services/account-photo').AccountPhoto
 });
 require('./services/saved-content').registerSavedContent(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase, sameOrigin: isSameOriginRequest,
@@ -2436,11 +2437,14 @@ app.get('/api/miu-hub', async (req, res) => {
     if (!dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
     const { queryFields: fields, toPublicUniversityContent } = require('./services/university-content');
     const type = ['event', 'announcement'].includes(req.query.type) ? req.query.type : '';
-    const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 200).toLowerCase() : '';
+    // Every word must appear in any searchable field (partial, case- and Arabic-variant-insensitive).
+    const { searchTerms, matchesSearch } = require('./public/assets/js/search-text');
+    const terms = searchTerms(typeof req.query.q === 'string' ? req.query.q.slice(0, 200) : '');
+    const kindLabel = item => item.type === 'event' ? 'event' : ({ poll: 'poll', evaluation: 'evaluation' }[item.interaction] || 'announcement');
     const records = (await UniversityContent.find(type ? { type } : {}).select(fields).lean())
       .map(toPublicUniversityContent)
-      .filter(item => !search || [item.title, item.description, item.location, item.organization?.name]
-        .some(value => String(value || '').toLowerCase().includes(search)));
+      .filter(item => !terms.length || matchesSearch(terms, item.title, item.description, item.location, item.organization?.name,
+        item.question, item.date, kindLabel(item)));
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
     // Same rule as the homepage: a real date from today up to one year ahead. Undated items and
     // far-future placeholder dates (e.g. 2099) are listed but never promoted as upcoming.
@@ -7010,7 +7014,7 @@ function verifyEventReportPhoto(photo) {
   return bytes && bytes.length && bytes.length <= MAX_INLINE_REPORT_PHOTO_BYTES ? { url: photo.url, publicId: '' } : null;
 }
 const postEventReports = require('./services/post-event-reports').registerPostEventReports(app, {
-  Club, AttendanceActivityClosure, getAccount: getClubAccountFromRequest, isAdminSessionValid,
+  Club, AttendanceActivityClosure, AttendanceRecord, EventRegistration, getAccount: getClubAccountFromRequest, isAdminSessionValid,
   getStudentAccount: getStudentAccountFromRequest, requireStudentAuth, sameOrigin: isSameOriginRequest,
   databaseReady: () => dbReady, verifyPhoto: verifyEventReportPhoto
 });

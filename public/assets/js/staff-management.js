@@ -211,7 +211,7 @@
 
   function render() {
     accounts.replaceChildren(); const term = search.value.trim().toLowerCase();
-    const matchingAccounts = data.accounts.filter(account => [account.email, ...currentAssignments(account).map(assignmentSummary)].join(' ').toLowerCase().includes(term)
+    const matchingAccounts = data.accounts.filter(account => window.MiuSearch.matchesSearch(term, account.email, currentAssignments(account).map(assignmentSummary))
       && (!roleFilter.value || currentAssignments(account).some(assignment => assignment.role === roleFilter.value)));
     matchingAccounts.sort((left, right) => (Date.parse(right.updatedAt || '') || 0) - (Date.parse(left.updatedAt || '') || 0)
       || left.email.localeCompare(right.email));

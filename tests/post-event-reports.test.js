@@ -11,13 +11,21 @@ const goodEvaluation = { rating: 4, answers: { satisfaction: 5, organization: 4,
 
 function matches(row, filter) {
   return Object.entries(filter).every(([key, value]) => {
+    if (key === '$or') return value.some((option) => matches(row, option));
     if (value && typeof value === 'object' && Array.isArray(value.$in)) return value.$in.includes(row[key]);
+    if (value && typeof value === 'object' && '$ne' in value) return row[key] !== value.$ne;
+    if (value && typeof value === 'object' && '$exists' in value) return (row[key] !== undefined) === value.$exists;
     return row[key] === value;
   });
 }
 
-async function harness(t, { events, closures = [] } = {}) {
+async function harness(t, { events, closures = [], attendance, registrations = [] } = {}) {
   const reports = [], evaluations = [];
+  // Verified check-ins for the finished event (request 10); tests can replace them.
+  const checkIns = attendance || [
+    { clubId: 1, itemType: 'event', eventRequestId: 10, email: 'a@miu.edu', approvalStatus: 'pending_supervisor' },
+    { clubId: 1, itemType: 'event', eventRequestId: 10, email: 'b@miu.edu', approvalStatus: 'approved' }
+  ];
   const club = { id: 1, name: 'Debate Club', image: '', events: events || [
     { requestId: 10, title: 'Finished event', date: '2026-12-01', location: 'Hall A' },
     { requestId: 11, title: 'Future event', date: '2026-12-20', location: 'Hall B' },
@@ -58,6 +66,8 @@ async function harness(t, { events, closures = [] } = {}) {
   registerPostEventReports(app, {
     Club: { findOne: () => query(club), find: () => query([club]) },
     AttendanceActivityClosure: { find: () => query(closures) },
+    AttendanceRecord: { findOne: (filter) => query(checkIns.find((row) => matches(row, filter)) || null) },
+    EventRegistration: { findOne: (filter) => query(registrations.find((row) => matches(row, filter)) || null) },
     Report, Evaluation, now: () => NOW,
     getAccount: async (req) => accounts[req.headers['x-as']] || null,
     isAdminSessionValid: async (req) => req.headers['x-as'] === 'admin',
@@ -209,6 +219,38 @@ test('students evaluate completed events once, can edit, and see photos only aft
   assert.equal(results.count, 2);
   assert.equal(results.average, 3);
   assert.equal(JSON.stringify(results).includes('miu.edu'), false, 'results never reveal student identities');
+});
+
+test('only students with verified attendance can evaluate; registration alone is not enough', async (t) => {
+  const registrations = [{ clubId: 1, eventRequestId: 10, email: 'c@miu.edu' }, { clubId: 1, eventRequestId: 10, email: 'a@miu.edu' }];
+  const attendance = [
+    { clubId: 1, itemType: 'event', eventRequestId: 10, email: 'a@miu.edu', approvalStatus: 'approved' },
+    { clubId: 1, itemType: 'event', eventRequestId: 10, email: 'r@miu.edu', approvalStatus: 'rejected' },
+    { clubId: 1, itemType: 'event', eventRequestId: 99, email: 'o@miu.edu', approvalStatus: 'approved' }
+  ];
+  const { call, evaluations } = await harness(t, { registrations, attendance });
+  const feedback = '/api/event-feedback/1/0';
+  // Registered but did not attend: no active evaluation, and a direct API call is rejected.
+  let view = await call('GET', feedback, { student: 'c@miu.edu' });
+  assert.equal(view.body.participation.status, 'did_not_attend');
+  assert.equal(view.body.evaluation.eligible, false);
+  const rejected = await call('PUT', feedback, { student: 'c@miu.edu', body: goodEvaluation });
+  assert.equal(rejected.status, 403);
+  assert.equal(rejected.body.code, 'ATTENDANCE_REQUIRED');
+  // A check-in a reviewer rejected, or one for another event, does not count either.
+  assert.equal((await call('PUT', feedback, { student: 'r@miu.edu', body: goodEvaluation })).status, 403);
+  assert.equal((await call('PUT', feedback, { student: 'o@miu.edu', body: goodEvaluation })).status, 403);
+  assert.equal(evaluations.length, 0, 'nothing was stored for ineligible students');
+  // Verified attendee: eligible, can submit once, then sees "Evaluation Submitted".
+  view = await call('GET', feedback, { student: 'a@miu.edu' });
+  assert.deepEqual([view.body.participation.status, view.body.evaluation.eligible], ['attended', true]);
+  assert.equal((await call('PUT', feedback, { student: 'a@miu.edu', body: goodEvaluation })).status, 200);
+  assert.equal((await call('PUT', feedback, { student: 'a@miu.edu', body: { ...goodEvaluation, rating: 5 } })).status, 200);
+  assert.equal(evaluations.length, 1, 'one evaluation per student per event');
+  assert.equal((await call('GET', feedback, { student: 'a@miu.edu' })).body.participation.status, 'evaluation_submitted');
+  // Before the event ends a registered student is shown as Registered and cannot evaluate.
+  const future = await call('GET', '/api/event-feedback/1/1', { student: 'c@miu.edu' });
+  assert.equal(future.body.evaluation.eligible, false);
 });
 
 test('evaluation results follow role scope', async (t) => {

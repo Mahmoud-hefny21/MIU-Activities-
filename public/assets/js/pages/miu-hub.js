@@ -8,6 +8,7 @@
   const status = document.getElementById('miuHubStatus');
   const more = document.getElementById('miuHubMore');
   const search = document.getElementById('miuHubSearch');
+  const clearSearch = document.getElementById('miuHubSearchClear');
   const filters = [...document.querySelectorAll('[data-hub-filter]')];
   const escapeHtml = window.MiuUI.escapeHtml;
   const defaultPublisher = { name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
@@ -98,6 +99,8 @@
     const canRespond = ['poll', 'evaluation'].includes(item.interaction);
     const interaction = canRespond && window.studentFeedbackForm
       ? window.studentFeedbackForm('university', item.id, item.interaction, item.question, item.options) : '';
+    // The response form opens on demand so every card keeps the same compact height.
+    const respond = interaction ? `<details class="miu-hub-respond"><summary>${item.interaction === 'poll' ? 'Vote in this poll' : 'Give your evaluation'}</summary>${interaction}</details>` : '';
     return `<article class="miu-hub-card miu-hub-announcement" id="post-${escapeHtml(item.id)}">
       <div class="miu-hub-cover${media ? '' : ' miu-hub-cover-campus'}">
         ${media}
@@ -109,7 +112,7 @@
           <div class="miu-save-row"><p class="miu-hub-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v9M19 10v9M3 21h18"/></svg><span>${escapeHtml([publisher.name, stamp].filter(Boolean).join(' · '))}</span></p>${saveButton(item)}</div>
         </div>
         ${item.description ? `<p class="miu-hub-description">${escapeHtml(item.description)}</p>` : ''}
-        ${interaction}
+        ${respond}
         <div class="miu-hub-card-footer">${publisherLine(publisher, label)}</div>
       </div>
     </article>`;
@@ -144,7 +147,7 @@
       nextPage = 1;
       list.replaceChildren();
       status.hidden = false;
-      status.textContent = 'Loading official updates…';
+      status.textContent = searchTerm ? 'Searching…' : 'Loading official updates…';
       more.hidden = true;
     }
 
@@ -170,7 +173,7 @@
       more.textContent = 'Show more';
       more.hidden = actualPage >= (data.pagination?.totalPages || 1);
       status.hidden = items.length > 0;
-      status.textContent = searchTerm ? 'No official updates match your search.' : ({
+      status.textContent = searchTerm ? `No ${type ? (type === 'event' ? 'events' : 'announcements') : 'official updates'} match “${searchTerm}”. Try fewer or different words, or clear the search.` : ({
         event: 'No official events have been published yet.',
         announcement: 'No official announcements have been published yet.'
       }[type] || 'No official university updates have been published yet.');
@@ -244,15 +247,25 @@
     filters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
     void load({ reset: true });
   }));
+  // Search: one request per pause in typing (debounced); spaces are collapsed so "a  b" and "a b" are the same query.
+  const applySearch = () => {
+    clearTimeout(searchTimer);
+    if (clearSearch) clearSearch.hidden = !search.value;
+    const nextTerm = search.value.replace(/\s+/g, ' ').trim();
+    if (nextTerm === searchTerm) return;
+    searchTerm = nextTerm;
+    void load({ reset: true });
+  };
   search?.addEventListener('input', () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => {
-      const nextTerm = search.value.trim();
-      if (nextTerm === searchTerm) return;
-      searchTerm = nextTerm;
-      void load({ reset: true });
-    }, 250);
+    if (clearSearch) clearSearch.hidden = !search.value;
+    searchTimer = setTimeout(applySearch, 300);
   });
+  search?.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); applySearch(); }
+    if (event.key === 'Escape' && search.value) { search.value = ''; applySearch(); }
+  });
+  clearSearch?.addEventListener('click', () => { search.value = ''; applySearch(); search.focus(); });
   more.addEventListener('click', () => { void load(); });
   window.addEventListener('hashchange', focusLinkedPost);
   window.addEventListener('miu:saved-changed', () => {
