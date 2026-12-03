@@ -708,8 +708,6 @@ function openClubDetail(clubId) {
       <h3>About the Club</h3>
       <p class="detail-description">${escapeHtml(club.description)}</p>
       <button class="detail-read-more" type="button" data-action="read-more" hidden>Read more →</button>
-      ${club.mission || club.vision ? `<div class="club-mission-vision">${[['Mission', club.mission], ['Vision', club.vision]].filter(([, text]) => text)
-        .map(([label, text]) => `<div class="club-mission-vision-item"><h4>${label}</h4><p>${escapeHtml(text)}</p></div>`).join('')}</div>` : ''}
     </section>
 
     <div class="detail-info detail-stats" role="list" aria-label="${escapeHtml(club.name)} in numbers">

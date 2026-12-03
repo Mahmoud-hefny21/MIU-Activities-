@@ -9,12 +9,9 @@ function sanitizePublicClub(record) {
   // Clubs have no application seat limit; older records still hold seed seat numbers, which
   // contradicted "Unlimited" on the club page and the club's status. null = unlimited.
   result.seats = null;
-  // From the internal profile (clubs Excel import) only public club information leaves: social links,
-  // mission and vision. Advisor and officer details stay internal.
+  // Only the club's public social links leave the internal profile (from the clubs Excel import).
   result.socialLinks = (Array.isArray(profile?.socialLinks) ? profile.socialLinks : [])
     .filter(link => typeof link === 'string' && /^https:\/\/[^\s<>"']{3,300}$/i.test(link)).slice(0, 6);
-  result.mission = typeof profile?.mission === 'string' ? profile.mission.trim().slice(0, 1500) : '';
-  result.vision = typeof profile?.vision === 'string' ? profile.vision.trim().slice(0, 1500) : '';
   for (const collection of collections) if (Array.isArray(result[collection])) result[collection] = result[collection].map(item => {
     if (!item || typeof item !== 'object') return item;
     const publicItem = Object.fromEntries(publicContentFields.filter(key => Object.hasOwn(item, key)).map(key => [key, item[key]]));

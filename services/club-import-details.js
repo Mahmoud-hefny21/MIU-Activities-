@@ -1,7 +1,7 @@
 // Club Excel import: the extra club information beyond name/description/logo.
 // Stored for admin and roles; officer contact details are never public.
-// profile  = mission, vision, faculty advisor, club number, social links, officer names. Social links, mission
-//            and vision are shown on the public club page.
+// profile  = mission, vision, faculty advisor, club number, social links, officer names. Only the social links
+//            are shown on the public club page.
 // officers = President / Vice President / second Vice President MIU ID, email, phone, faculty & year; supervisor.
 // Blank cells never erase saved values, so re-uploading a partial sheet only updates what it contains.
 const { displayMiuId } = require('../public/assets/js/student-fields');
