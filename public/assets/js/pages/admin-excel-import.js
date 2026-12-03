@@ -2,7 +2,7 @@
   'use strict';
   window.mountAdminExcelImport = ({ read, request, escape, invalidate, refresh }) => {
     const $ = id => document.getElementById(id);
-    $('toolContent').innerHTML = `<section class="v2-excel-review"><p class="v2-panel-note">Upload the clubs sheet (use the template below). Clubs are matched by name: existing clubs are updated, new ones are created, and President, Vice President, Second Vice President and Supervisor emails get their dashboard roles. Nothing changes until you confirm, and the last import can be undone.</p><div id="excelTemplateSlot"></div><div id="excelReviewUndo" class="v2-panel-note" role="status"></div><label>Club workbook (.xlsx)<input id="excelReviewFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p id="excelReviewStatus" class="v2-panel-note" role="status">Choose the workbook to start a local review.</p><div id="excelReviewPreview"></div></section>`;
+    $('toolContent').innerHTML = `<section class="v2-excel-review"><p class="v2-panel-note">Upload the clubs sheet (use the template below). Clubs are matched by name: existing clubs are updated, new ones are created, and President, Vice President, Second Vice President and Faculty Advisor emails get their dashboard roles. Nothing changes until you confirm, and the last import can be undone.</p><div id="excelTemplateSlot"></div><div id="excelReviewUndo" class="v2-panel-note" role="status"></div><label>Club workbook (.xlsx)<input id="excelReviewFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p id="excelReviewStatus" class="v2-panel-note" role="status">Choose the workbook to start a local review.</p><div id="excelReviewPreview"></div></section>`;
     if (window.MiuImportTemplates) $('excelTemplateSlot').append(window.MiuImportTemplates.button('clubs'));
     const input = $('excelReviewFile'), status = $('excelReviewStatus'), preview = $('excelReviewPreview'), undoHost = $('excelReviewUndo');
     let activeLogRows = [], activeImportId, renderActiveLog = () => {}, importing = false, undoing = false, latestRevision = 0;
@@ -92,11 +92,11 @@
       for (const [field, label] of [['name', 'Name'], ['category', 'Category'], ['description', 'Description']]) {
         if (compare(item[field], club[field])) changes.push(label);
       }
-      for (const [field, label] of [['mission', 'Mission'], ['vision', 'Vision'], ['facultyAdvisor', 'Faculty advisor'], ['clubNumber', 'Club number'], ['socialLinks', 'Social links']]) {
+      for (const [field, label] of [['mission', 'Mission'], ['vision', 'Vision'], ['facultyAdvisor', 'Faculty Advisor'], ['clubNumber', 'Club number'], ['socialLinks', 'Social links']]) {
         const saved = field === 'socialLinks' ? (club.profile?.socialLinks || []).join(' ') : club.profile?.[field];
         if (compare(item[field], saved)) changes.push(label);
       }
-      for (const [role, label] of [['president', 'President'], ['vicePresident', 'Vice President'], ['secondVicePresident', 'Second Vice President'], ['supervisor', 'Supervisor']]) {
+      for (const [role, label] of [['president', 'President'], ['vicePresident', 'Vice President'], ['secondVicePresident', 'Second Vice President'], ['supervisor', 'Faculty Advisor']]) {
         if (['Name', 'Email', 'UniversityId', 'Phone', 'FacultyYear'].some(field => compare(item[role + field], club.officers?.[role]?.[field[0].toLowerCase() + field.slice(1)]))) changes.push(label);
       }
       if (item.imageFile || item.logoLink) changes.push('Logo if available');
@@ -139,7 +139,7 @@
         const above = groupRow ? normalize(cellText(groupRow.getCell(col).value)) : '';
         if (above) group = above;
         if (!field) continue;
-        const person = /president|vice|supervisor/.test(group) && !field.includes(group);
+        const person = /president|vice|supervisor|faculty advisor/.test(group) && !field.includes(group);
         labels.set(col, isClubHeader(field) ? 'club name' : person ? `${group} ${field}` : field);
       }
       return labels;
@@ -194,7 +194,7 @@
       const second = label => /second|2nd/.test(label) && /vice/.test(label);
       const vp = label => /vice/.test(label) && !second(label);
       const pres = label => /president/.test(label) && !vp(label);
-      const sup = label => /supervisor/.test(label);
+      const sup = label => /supervisor|faculty advisor/.test(label);
       const col = {};
       // Most specific columns first, so "President MIU Email" is never taken by a general match.
       col.secondViceEmail = find(l => second(l) && /e-?mail/.test(l)); col.secondViceId = find(l => second(l) && /\bid\b/.test(l)); col.secondVicePhone = find(l => second(l) && /phone|whats/.test(l));
@@ -204,7 +204,7 @@
       col.presidentEmail = find(l => pres(l) && /e-?mail/.test(l)); col.presidentId = find(l => pres(l) && /\bid\b/.test(l)); col.presidentPhone = find(l => pres(l) && /phone|whats/.test(l));
       col.presidentFacultyYear = find(l => pres(l) && /faculty|year/.test(l)); col.presidentName = find(l => pres(l) && /name/.test(l));
       col.supervisorEmail = find(l => sup(l) && /mail/.test(l)); col.supervisorName = find(l => sup(l) && /name/.test(l));
-      col.facultyAdvisor = find(l => /advis/.test(l));
+      col.facultyAdvisor = find(l => /advis/.test(l) && !/mail|name/.test(l));
       col.name = find(l => /club name|^name$/.test(l)); col.description = find(l => /description/.test(l));
       col.mission = find(l => /mission/.test(l)); col.vision = find(l => /vision/.test(l));
       col.clubNumber = find(l => /club (number|no)|^number$/.test(l)); col.category = find(l => /categor/.test(l));
@@ -264,7 +264,7 @@
         else if (item.imageCount === 1 && !item.imageFile) fail('the logo must be a JPG, PNG or WebP image up to 10 MB');
         else if (item.logoLink && !item.imageFile && !/^https:\/\/(drive|docs)\.google\.com\//i.test(item.logoLink)) fail('Club Logo must be a Google Drive link (https://drive.google.com/...)');
         item.missingNewLogo = !item.existing && !item.imageFile && !item.logoLink;
-        if (item.supervisorEmail && (!validEmail(item.supervisorEmail) || [item.presidentEmail, item.vicePresidentEmail].includes(item.supervisorEmail))) fail('Supervisor MIU email is invalid or the same as the President / Vice President');
+        if (item.supervisorEmail && (!validEmail(item.supervisorEmail) || [item.presidentEmail, item.vicePresidentEmail].includes(item.supervisorEmail))) fail('Faculty Advisor MIU email is invalid or the same as the President / Vice President');
         if (item.existing?.archivedAt) fail('club is archived; restore it before importing');
         for (const [role,email] of [['President',item.presidentEmail],['Vice President',item.vicePresidentEmail],['Vice President',item.secondVicePresidentEmail]]) {
           if (!validEmail(email)) continue;
@@ -281,7 +281,7 @@
       const newRows = rows.filter(item => !item.existing);
       const previewRows = rows.slice(0,20).map(item => `<tr><td>${escape(item.rowNumber)}</td><td>${escape(item.name)}</td><td>${item.existing ? `Update ${escape(item.existing.name)}${item.workbookName?` · matched “${escape(item.workbookName)}”, name kept`:''}${normalize(item.existing.name)!==normalize(item.name)?` · use workbook name “${escape(item.name)}”`:''}` : 'Create new'}</td><td>${escape(describeChanges(item))}</td><td>${escape(item.presidentEmail || 'Not assigned')}</td><td>${escape(item.vicePresidentEmail || 'Not assigned')}</td><td>${escape(item.secondVicePresidentEmail || 'Not assigned')}</td><td>${escape(item.supervisorEmail || 'Not assigned')}</td><td>${item.imageFile ? 'New logo' : item.logoLink ? 'Drive link' : item.existing ? 'Keep current' : 'Missing'}</td></tr>`).join('');
       const roleAssignments = countAssignments(rows);
-      preview.innerHTML = `<div class="v2-excel-review-summary"><strong>${rows.length.toLocaleString()} rows checked</strong><span>${rows.length-newRows.length} existing · ${newRows.length} new clubs</span><span>${rows.filter(item=>item.imageFile||item.logoLink).length} logos</span><span>${roleAssignments} optional role assignments</span><span class="${errors.length?'is-error':''}">${errors.length} errors</span></div><p class="v2-panel-note">Filled cells replace saved values. Blank cells keep saved data. If a Drive logo is unavailable, the existing logo is kept and new clubs without a usable logo are skipped.</p><div class="v2-excel-table-wrap"><table class="v2-excel-table"><thead><tr><th>Row</th><th>Club</th><th>Action</th><th>Changes</th><th>President</th><th>Vice President</th><th>Second Vice President</th><th>Supervisor</th><th>Logo</th></tr></thead><tbody>${previewRows}</tbody></table></div>${rows.length>20?`<p class="v2-panel-note">Showing 20 of ${rows.length.toLocaleString()}; all rows were validated.</p>`:''}${errors.length?`<details class="v2-excel-errors"><summary>Validation details</summary><ul>${errors.slice(0,100).map(error=>`<li>${escape(error)}</li>`).join('')}</ul>${errors.length>100?`<p>And ${errors.length-100} more errors.</p>`:''}</details>`:''}<div id="excelNewClubFields"></div><p id="excelImportProgress" class="v2-panel-note" role="status"></p><button id="excelImportConfirm" class="v2-action" type="button" ${errors.length?'disabled':''}>${errors.length?'Fix errors before importing':'Review and import clubs'}</button>`;
+      preview.innerHTML = `<div class="v2-excel-review-summary"><strong>${rows.length.toLocaleString()} rows checked</strong><span>${rows.length-newRows.length} existing · ${newRows.length} new clubs</span><span>${rows.filter(item=>item.imageFile||item.logoLink).length} logos</span><span>${roleAssignments} optional role assignments</span><span class="${errors.length?'is-error':''}">${errors.length} errors</span></div><p class="v2-panel-note">Filled cells replace saved values. Blank cells keep saved data. If a Drive logo is unavailable, the existing logo is kept and new clubs without a usable logo are skipped.</p><div class="v2-excel-table-wrap"><table class="v2-excel-table"><thead><tr><th>Row</th><th>Club</th><th>Action</th><th>Changes</th><th>President</th><th>Vice President</th><th>Second Vice President</th><th>Faculty Advisor</th><th>Logo</th></tr></thead><tbody>${previewRows}</tbody></table></div>${rows.length>20?`<p class="v2-panel-note">Showing 20 of ${rows.length.toLocaleString()}; all rows were validated.</p>`:''}${errors.length?`<details class="v2-excel-errors"><summary>Validation details</summary><ul>${errors.slice(0,100).map(error=>`<li>${escape(error)}</li>`).join('')}</ul>${errors.length>100?`<p>And ${errors.length-100} more errors.</p>`:''}</details>`:''}<div id="excelNewClubFields"></div><p id="excelImportProgress" class="v2-panel-note" role="status"></p><button id="excelImportConfirm" class="v2-action" type="button" ${errors.length?'disabled':''}>${errors.length?'Fix errors before importing':'Review and import clubs'}</button>`;
       const fieldHost = preview.querySelector('#excelNewClubFields');
        fieldHost.innerHTML = '';
       const confirm = preview.querySelector('#excelImportConfirm');

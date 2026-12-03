@@ -77,7 +77,7 @@
       (review.notes || []).forEach((entry) => {
         const note = document.createElement('p');
         const actionLabel = entry.action === 'rejected' ? 'rejected with note' : entry.action === 'approved' ? 'approval note' : 'note';
-        note.textContent = `${String(entry.role || 'Reviewer').toUpperCase()} ${actionLabel}: ${entry.text}`;
+        note.textContent = `${(window.MiuUI?.plainWords(entry.role || 'Reviewer') || 'Reviewer').toUpperCase()} ${actionLabel}: ${entry.text}`;
         notes.append(note);
       });
       const sheet = window.MiuUI.button(

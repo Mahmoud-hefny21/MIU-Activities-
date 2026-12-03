@@ -22,14 +22,14 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
     if (!sameOrigin(req)) return res.status(403).json({ message: 'Reload and try again.' });
     if (!databaseReady()) return res.status(503).json({ message: 'Database is temporarily unavailable.' });
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return res.status(400).json({ message: 'Choose a valid supervisor account.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return res.status(400).json({ message: 'Choose a valid Faculty Advisor account.' });
     if (isAdminEmail(email)) return res.status(403).json({ message: 'The administrator account cannot be deleted here.' });
     let writeAcknowledged = false;
     try {
       const account = await ClubAccount.findOne({ email }).lean();
-      if (!account) return res.status(404).json({ message: 'Supervisor account not found. Reload the list.' });
+      if (!account) return res.status(404).json({ message: 'Faculty Advisor account not found. Reload the list.' });
       const assignments = staffRoleAssignments(account);
-      if (!assignments.some(item => item.role === 'supervisor')) return res.status(404).json({ message: 'Supervisor account not found. Reload the list.' });
+      if (!assignments.some(item => item.role === 'supervisor')) return res.status(404).json({ message: 'Faculty Advisor account not found. Reload the list.' });
       const remaining = assignments.filter(item => item.role !== 'supervisor');
       if (remaining.length) {
         const primary = remaining[0];
@@ -52,7 +52,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
       res.json({ deleted: true, accountDeleted: true, savedToDatabase: true, email });
     } catch { res.status(503).json({ message: writeAcknowledged
       ? 'The database acknowledged the change, but its final state could not be verified. Reload before retrying.'
-      : 'The supervisor account change was not confirmed. Reload before retrying.' }); }
+      : 'The Faculty Advisor account change was not confirmed. Reload before retrying.' }); }
   });
   app.get('/api/admin/supervisors', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -65,7 +65,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
       ]);
       res.json({ accounts: accounts.map(account => ({ email: account.email,
         assignedClubIds: staffRoleAssignments(account).find(item => item.role === 'supervisor')?.assignedClubIds || [] })), clubs });
-    } catch { res.status(503).json({ message: 'Could not load supervisor assignments.' }); }
+    } catch { res.status(503).json({ message: 'Could not load Faculty Advisor assignments.' }); }
   });
   app.put('/api/admin/supervisors', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -75,7 +75,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
     const ids = req.body.assignedClubIds;
     const passwordError = passwordInputError(req.body);
     if (passwordError) return res.status(400).json({ message: passwordError });
-    if (Array.isArray(ids) && ids.length === 0) return res.status(400).json({ message: 'Select at least one club for this supervisor.' });
+    if (Array.isArray(ids) && ids.length === 0) return res.status(400).json({ message: 'Select at least one club for this Faculty Advisor.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
       || !Array.isArray(ids) || ids.length > 200 || ids.some(id => !Number.isSafeInteger(id) || id <= 0)
       || new Set(ids).size !== ids.length) return res.status(400).json({ message: 'Enter a valid email and unique club assignments.' });
@@ -131,7 +131,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
         ? 'The database acknowledged the assignment write, but the final saved state could not be verified. Reload before retrying.'
-        : 'Supervisor assignments were not confirmed as saved. Reload and try again.' });
+        : 'Faculty Advisor assignments were not confirmed as saved. Reload and try again.' });
     }
   });
 }

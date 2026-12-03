@@ -7,7 +7,7 @@ const STAFF_ROUTES = {
   security: '/dashboards/security-dashboard.html', sso: '/dashboards/sso-dashboard.html', dean: '/dashboards/dean-dashboard.html'
 };
 
-const STAFF_ROLE_LABELS = { president: 'Club president', vice_president: 'Club vice president', head: 'Committee head', supervisor: 'Club supervisor',
+const STAFF_ROLE_LABELS = { president: 'Club President', vice_president: 'Club Vice President', head: 'Committee Head', supervisor: 'Faculty Advisor',
   pr: 'PR', english: 'English Department', security: 'Security Office', sso: 'SSO', dean: 'Dean',
   software_development: 'Software Development team', miu_events: 'MIU Events' };
 const staffRoute = role => Object.hasOwn(STAFF_ROUTES, role) ? STAFF_ROUTES[role] : isCustomRole(role) ? customDashboardUrl(role) : null;
@@ -24,6 +24,15 @@ function staffRoleAssignments(account) {
   return account && staffRoute(account.role) ? [{ role: account.role, clubId: Number(account.clubId) || 0,
     assignedClubIds: Array.isArray(account.assignedClubIds) ? account.assignedClubIds.map(Number).filter(Number.isSafeInteger) : [],
     committee: String(account.committee || '') }] : [];
+}
+
+function resolveStaffDashboardAssignment(account, role, clubId) {
+  const assignments = staffRoleAssignments(account);
+  if (role === 'supervisor' && clubId > 0) {
+    const advisor = assignments.find(item => item.role === role && item.assignedClubIds.includes(clubId));
+    return advisor ? { ...advisor, clubId } : null;
+  }
+  return assignments.find(item => item.role === role && item.clubId === clubId) || null;
 }
 
 async function resolveStaffGoogleAccount(ClubAccount, identity, customDecorator = null) {
@@ -71,4 +80,4 @@ async function resolveAdminGoogleAccount({ AdminAuthState, identity, configuredE
   return saved;
 }
 
-module.exports = { STAFF_ROUTES, STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute, resolveStaffGoogleAccount, resolveAdminGoogleAccount };
+module.exports = { STAFF_ROUTES, STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute, resolveStaffDashboardAssignment, resolveStaffGoogleAccount, resolveAdminGoogleAccount };

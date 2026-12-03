@@ -1,8 +1,8 @@
 (() => {
   const rows = [
     ['staff', 'Staff accounts', 'Manage staff access, dashboard roles and club assignments.', 'staff', 'shield', 'blue'],
-    ['heads', 'Committee heads', 'Manage head accounts and their club committees.', 'staff', 'crown', 'violet'],
-    ['supervisors', 'Supervisors', 'Manage supervisors and the clubs they review.', 'staff', 'userCheck', 'green'],
+    ['heads', 'Committee Heads', 'Manage head accounts and their club committees.', 'staff', 'crown', 'violet'],
+    ['supervisors', 'Faculty Advisors', 'Manage Faculty Advisors and the clubs they review.', 'staff', 'userCheck', 'green'],
     ['account-passwords', 'Account passwords', 'Set and confirm a new club or dashboard account password.', 'staff', 'lock', 'amber'],
     ['recovery', 'Account recovery', 'Send a reset link to a registered club or dashboard account.', 'staff', 'key', 'amber'],
     ['admin-settings', 'Administrator login', 'View the current administrator and permitted login settings.', 'staff', 'settings', 'violet'],
@@ -40,7 +40,7 @@
   ];
   const tools = rows.map(([id, title, description, category, symbol, color]) => ({ id, title, description, category, symbol, color }));
   const groupRows = [
-    ['staff-roles', 'Staff & roles', 'Staff accounts, committee heads, supervisors and dashboard roles.', 'staff', 'shield', 'blue', ['staff', 'heads', 'supervisors', 'custom-roles']],
+    ['staff-roles', 'Staff & roles', 'Staff accounts, committee heads, Faculty Advisors and dashboard roles.', 'staff', 'shield', 'blue', ['staff', 'heads', 'supervisors', 'custom-roles']],
     ['account-security', 'Accounts & security', 'Passwords, account recovery, administrator login and your profile photo.', 'staff', 'lock', 'amber', ['account-passwords', 'recovery', 'admin-settings', 'profile']],
     ['club-setup', 'Clubs & registration', 'Club details, Excel imports, committee registration and archived clubs.', 'website', 'clubs', 'violet', ['clubs', 'excel-review', 'committees', 'archives']],
     ['approvals', 'Workflows & approvals', 'Approval stages, reviewer permissions and requests waiting for reviewers.', 'website', 'clipboard', 'amber', ['workflows', 'blocked-requests']],

@@ -42,9 +42,17 @@ test('security: redirect never leaves the site (open redirect)', () => {
   }
 });
 
-test('every sign-in path uses the safe return target', () => {
-  assert.doesNotMatch(loginScript, /result\.redirect/, 'server-supplied redirect is not followed');
-  assert.equal((loginScript.match(/window\.location\.replace\(studentReturnTarget\(\)\)/g) || []).length, 4);
+test('Google routes verified staff to their dashboard and students to their safe return target', () => {
+  const start = loginScript.indexOf('const googleReturnTarget = result => {');
+  const end = loginScript.indexOf('\n      };', start) + '\n      };'.length;
+  const context = { URL, studentReturnTarget: () => '/?apply=14',
+    window: { location: { origin: 'https://miu-activities.vercel.app' } } };
+  const target = vm.runInNewContext(loginScript.slice(start, end) + '; googleReturnTarget;', context);
+  assert.equal(target({ authenticated: true, role: 'vice_president', redirect: '/club-dashboard' }), '/club-dashboard');
+  assert.equal(target({ authenticated: true, role: 'student', redirect: '/club-dashboard' }), '/?apply=14');
+  assert.equal(target({ authenticated: true, role: 'vice_president', redirect: '//evil.example' }), '/?apply=14');
+  assert.equal(target({ authenticated: false, role: 'vice_president', redirect: '/club-dashboard' }), '/?apply=14');
+  assert.match(loginScript, /window\.location\.replace\(googleReturnTarget\(result\)\)/);
 });
 
 test('header says Sign In the first time and Login after a previous sign-in', () => {

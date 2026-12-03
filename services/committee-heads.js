@@ -14,9 +14,11 @@ function headsOf(accounts, clubId = null) {
     .map(item => ({ clubId: item.clubId, email: account.email, committee: item.committee })));
 }
 
-async function listHeads(ClubAccount, clubId = null) {
+async function listHeads(ClubAccount, clubId = null, session = null) {
   const filter = clubId === null ? { $or: [{ role: 'head' }, { 'roleAssignments.role': 'head' }] } : headFilter(clubId);
-  return headsOf(await ClubAccount.find(filter).select('email role clubId committee assignedClubIds roleAssignments').lean(), clubId);
+  const query = ClubAccount.find(filter).select('email role clubId committee assignedClubIds roleAssignments');
+  if (session) query.session(session);
+  return headsOf(await query.lean(), clubId);
 }
 
 async function saveAssignments(ClubAccount, session, existing, email, assignments, signOut) {
@@ -48,9 +50,9 @@ async function ensureCommitteeFree(ClubAccount, session, clubId, committee, exce
   }
 }
 
-async function addHead({ ClubAccount, session, email, clubId, committee, blockedEmail }) {
+async function addHead({ ClubAccount, session, email, clubId, committee, blockedEmail, shareCommittee = false }) {
   if (blockedEmail(email)) throw fail(400, 'Use a staff MIU Google account rather than the administrator account.');
-  await ensureCommitteeFree(ClubAccount, session, clubId, committee);
+  if (!shareCommittee) await ensureCommitteeFree(ClubAccount, session, clubId, committee);
   const existing = await ClubAccount.findOne({ email }).session(session).lean();
   const assignments = staffRoleAssignments(existing);
   if (existing && !assignments.length) throw fail(409, 'That email already has an account that cannot take a committee role.');
@@ -74,14 +76,15 @@ async function updateHead({ ClubAccount, session, oldEmail, email, clubId, commi
   const assignments = staffRoleAssignments(existing);
   const current = assignments.find(item => item.role === 'head' && item.clubId === clubId);
   if (!current) throw fail(404, 'Committee head not found.');
-  await ensureCommitteeFree(ClubAccount, session, clubId, committee, oldEmail);
+  const sameCommittee = norm(current.committee) === norm(committee);
+  if (!sameCommittee) await ensureCommitteeFree(ClubAccount, session, clubId, committee, oldEmail);
   if (email === oldEmail) {
     return saveAssignments(ClubAccount, session, existing, email,
       assignments.map(item => item === current ? { ...item, committee } : item), false);
   }
   // A different email is a different person: move this club's head role to them.
   await removeHead({ ClubAccount, session, email: oldEmail, clubId });
-  return addHead({ ClubAccount, session, email, clubId, committee, blockedEmail });
+  return addHead({ ClubAccount, session, email, clubId, committee, blockedEmail, shareCommittee: sameCommittee });
 }
 
 module.exports = { headsOf, listHeads, addHead, updateHead, removeHead };

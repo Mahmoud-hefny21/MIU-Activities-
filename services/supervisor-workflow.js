@@ -35,9 +35,9 @@ function registerSupervisorDecisions(router, deps) {
         const saved = await workflowEngine.decide(targetType, targetId, {
           email: req.supervisor.email, role: 'supervisor', assignments: [{ role: 'supervisor', assignedClubIds: req.assignedIds }]
         }, { action: action === 'request_edit' ? 'request_changes' : action, comment, revision: req.body.revision, fields: req.body.fields });
-        return res.json({ status: saved.status, message: 'Supervisor decision saved.' });
+        return res.json({ status: saved.status, message: 'Faculty Advisor decision saved.' });
       }
-      if (record.status !== 'pending_supervisor') return res.status(409).json({ message: 'This request is no longer waiting for supervisor approval.' });
+      if (record.status !== 'pending_supervisor') return res.status(409).json({ message: 'This request is no longer waiting for Faculty Advisor approval.' });
       const submittedBy = targetType === 'speaker' ? record.requesterEmail
         : [...(record.workflowHistory || [])].reverse().find(event => event.role === 'club')?.actorEmail;
       if (String(submittedBy || '').toLowerCase() === String(req.supervisor.email).toLowerCase()) {
@@ -49,7 +49,7 @@ function registerSupervisorDecisions(router, deps) {
       const set = { status: nextStatus, supervisorReviewerEmail: req.supervisor.email, supervisorReviewedAt: now };
       let update;
       if (targetType === 'content') {
-        set.clubNotice = `Club supervisor ${action === 'approve' ? 'approved the request' : action === 'reject' ? 'rejected the request' : 'requested changes'}.${comment ? ` Feedback: ${comment}` : ''}`;
+        set.clubNotice = `Faculty Advisor ${action === 'approve' ? 'approved the request' : action === 'reject' ? 'rejected the request' : 'requested changes'}.${comment ? ` Feedback: ${comment}` : ''}`;
         set.editRequestedBy = action === 'request_edit' ? 'supervisor' : '';
         set.resubmitTo = action === 'request_edit' ? 'pending_supervisor' : 'pending_pr';
         update = { $set: set, $push: { workflowHistory: {
@@ -75,7 +75,7 @@ function registerSupervisorDecisions(router, deps) {
       if (!saved) return res.status(409).json({ message: 'Another reviewer already updated this request. Refresh and try again.' });
       // Notifications cannot turn a successfully saved decision into an error response.
       try { await (targetType === 'content' ? notifyContent?.(saved) : notifySpeaker?.(saved)); } catch {}
-      res.json({ status: saved.status, message: 'Supervisor decision saved.' });
+      res.json({ status: saved.status, message: 'Faculty Advisor decision saved.' });
     } catch (error) {
       if (error.status) return res.status(error.status).json({ message: error.message });
       res.status(503).json({ message: 'The decision could not be saved. Reload the request before retrying.' });
@@ -96,7 +96,7 @@ function registerSupervisorDecisions(router, deps) {
       const filter = { clubId: req.supervisorClubId, itemType, eventRequestId: Number(eventRequestId), approvalStatus: 'pending_supervisor',
         ...(audience === 'all_students' ? { attendanceAudience: 'all_students' } : { attendanceAudience: { $in: ['members', null] } }) };
       const records = await AttendanceRecord.find(filter).lean();
-      if (!records.length) return res.status(409).json({ message: 'This attendance list is not awaiting supervisor approval.' });
+      if (!records.length) return res.status(409).json({ message: 'This attendance list is not awaiting Faculty Advisor approval.' });
       const closures = await attendanceClosureMapFor(records);
       if (records.some(record => !isAttendanceActivityEnded(record.eventDate) && !closures.has(attendanceActivityKey(record)))) {
         return res.status(409).json({ message: 'The club must end attendance before this list can be reviewed.' });

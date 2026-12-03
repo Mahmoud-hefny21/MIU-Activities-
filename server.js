@@ -5,6 +5,7 @@ const cors = require('cors');
 const httpSecurity = require('./services/http-security');
 const { validSponsorAttachment } = require('./services/attachment-validation');
 const studentFields = require('./public/assets/js/student-fields');
+const { personNameCase } = require('./services/excel-autofix');
 const persistence = require('./database');
 const { readAdminSessionData } = require('./services/admin-session-read');
 const crypto = require('crypto');
@@ -1058,8 +1059,8 @@ async function getClubAccountFromRequest(req, res = null) {
     if (accountIndex >= 0) clubAccounts[accountIndex] = storedAccount;
     else clubAccounts.push(storedAccount);
     if (selectedRole) {
-      const assignment = require('./services/staff-google-auth').staffRoleAssignments(storedAccount)
-        .find(item => item.role === selectedRole && item.clubId === Number(clubIdText));
+      const assignment = require('./services/staff-google-auth')
+        .resolveStaffDashboardAssignment(storedAccount, selectedRole, Number(clubIdText));
       if (!assignment) return null;
       return complete(storedAccount, assignment);
     }
@@ -1067,8 +1068,8 @@ async function getClubAccountFromRequest(req, res = null) {
   }
   if (Number(account.sessionVersion || 0) !== version) return null;
   if (selectedRole) {
-    const assignment = require('./services/staff-google-auth').staffRoleAssignments(account)
-      .find(item => item.role === selectedRole && item.clubId === Number(clubIdText));
+    const assignment = require('./services/staff-google-auth')
+      .resolveStaffDashboardAssignment(account, selectedRole, Number(clubIdText));
     if (!assignment) return null;
     return complete(account, assignment);
   }
@@ -1082,23 +1083,23 @@ function setClubSessionCookie(req, res, account, assignment = null) {
 }
 
 function getStaffDashboardOptions(account) {
-  const { STAFF_ROUTES, STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute } = require('./services/staff-google-auth');
-  return staffRoleAssignments(account).map(assignment => ({
-    role: assignment.role,
-    clubId: assignment.clubId,
-    committee: assignment.committee,
-    label: account.customRoles?.find(role => role.key === assignment.role)?.name || STAFF_ROLE_LABELS[assignment.role] || assignment.role,
-    href: staffRoute(assignment.role),
-    clubName: staffClubNameLabel((assignment.role === 'supervisor' ? assignment.assignedClubIds
-      : ['president', 'vice_president', 'head'].includes(assignment.role) ? [assignment.clubId] : [])
-      .map(id => clubs.find(club => Number(club.id) === Number(id))?.name).filter(Boolean))
-  }));
-}
-
-// A long list of club names squeezes the role menu, so many clubs show as a count.
-function staffClubNameLabel(names) {
-  if (names.length <= 3) return names.join(', ');
-  return names.length >= clubs.length ? 'All clubs' : `${names.length} clubs`;
+  const { STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute } = require('./services/staff-google-auth');
+  const clubName = clubId => clubs.find(club => Number(club.id) === clubId)?.name || '';
+  return staffRoleAssignments(account).flatMap(({ role, clubId, committee, assignedClubIds }) => {
+    const href = staffRoute(role);
+    const advisorClubs = role === 'supervisor'
+      ? [...new Set(assignedClubIds.filter(id => Number.isSafeInteger(id) && id > 0))] : [];
+    if (advisorClubs.length) {
+      return advisorClubs.map(id => ({
+        role, clubId: id, committee, label: 'Advisor', href: `${href}?club=${id}`, clubName: clubName(id)
+      }));
+    }
+    return [{
+      role, clubId, committee,
+      label: account.customRoles?.find(item => item.key === role)?.name || STAFF_ROLE_LABELS[role] || role,
+      href, clubName: ['president', 'vice_president', 'head'].includes(role) ? clubName(clubId) : ''
+    }];
+  });
 }
 
 // Custom dashboards show the name the admin gave them (not the internal custom_… key) on every request.
@@ -1194,7 +1195,7 @@ async function identifySiteVisitor(req, res = null) {
     const clubAccount = await getClubAccountFromRequest(req, res);
     if (clubAccount) {
       const club = clubs.find((item) => Number(item.id) === Number(clubAccount.clubId));
-    const roleLabels = { president: 'Club president', vice_president: 'Club vice president', head: 'Committee head', pr: 'PR', english: 'English', security: 'Security Office', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
+    const roleLabels = { president: 'Club president', vice_president: 'Club vice president', head: 'Committee head', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', security: 'Security Office', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
       const role = roleLabels[clubAccount.role] || 'Club account';
       return {
         accountType: 'club', accountEmail: clubAccount.email,
@@ -2724,10 +2725,10 @@ async function notifyAttendanceWorkflow(key, status, action, revision = new Date
 
 async function dispatchSpeakerRequestStatusPush(request) {
   const statusMessages = {
-    pending_supervisor: 'Your speaker request is waiting for the hosting club supervisor.',
+    pending_supervisor: 'Your speaker request is waiting for the hosting Faculty Advisor.',
     pending_dean: request => request.hostingType === 'miu'
       ? 'Your MIU official university speaker request is waiting for Dean review.'
-      : 'The club supervisor approved your speaker request and sent it to the Dean for review.',
+      : 'The Faculty Advisor approved your speaker request and sent it to the Dean for review.',
     approved: 'Your speaker request was approved. Sign in to view the review details.',
     rejected: 'Your speaker request was declined. Sign in to view the review details.',
     changes_requested: 'Changes were requested to your speaker request. Sign in to review the feedback.'
@@ -2961,6 +2962,7 @@ app.post('/api/club-auth/switch-dashboard', async (req, res) => {
       && (req.body?.committee === undefined || item.committee === String(req.body.committee || '')));
     if (!assignment) return res.status(403).json({ message: 'This dashboard is not assigned to your account.' });
     setClubSessionCookie(req, res, account, assignment);
+    res.append('Set-Cookie', `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
     return res.json({ redirect: assignment.href, role: assignment.role });
   } catch (error) {
     console.error('Dashboard switch failed:', error.name);
@@ -3231,7 +3233,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
   const clubId = Number(req.body.clubId);
   const eventRequestId = Number(req.body.eventRequestId);
   const itemType = ['event', 'booth'].includes(req.body.itemType) ? req.body.itemType : '';
-  if (req.path === '/api/attendance/admin-self-checkin' && itemType === 'event') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Event attendance requires an authorized supervisor scan.' });
+  if (req.path === '/api/attendance/admin-self-checkin' && itemType === 'event') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Event attendance requires an authorized Faculty Advisor scan.' });
   const name = cleanText(req.body.name, 160);
   const email = cleanText(account.email, 254).toLowerCase();
   if (typeof req.body.universityId !== 'string' || !req.body.universityId.trim() || req.body.universityId.length > 40
@@ -3380,7 +3382,7 @@ app.post('/api/club/attendance-sessions', requireAttendanceSessionManager, async
       if (!miuAssignments.length || miuAssignments.length > 20
         || miuAssignments.some((assignment) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(assignment.supervisorEmail)
           || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(assignment.attendanceTakerEmail))) {
-        return res.status(400).json({ message: 'Add between 1 and 20 valid supervisor and usher account pairs.' });
+        return res.status(400).json({ message: 'Add between 1 and 20 valid Faculty Advisor and usher account pairs.' });
       }
       const usherEmails = miuAssignments.map((assignment) => assignment.attendanceTakerEmail);
       if (new Set(usherEmails).size !== usherEmails.length) return res.status(400).json({ message: 'Each attendance usher account can be assigned only once to this event.' });
@@ -3395,7 +3397,7 @@ app.post('/api/club/attendance-sessions', requireAttendanceSessionManager, async
         AttendanceSession.find({ sourceType: 'miu', active: true, assignedMemberEmail: { $in: usherEmails }, eventDate }).select('assignedMemberEmail').lean()
       ]);
       const validSupervisors = new Set(supervisors.map((account) => account.email));
-      if (supervisorEmails.some((email) => !validSupervisors.has(email))) return res.status(400).json({ message: 'Every assigned reviewer must be an active Supervisor account.' });
+      if (supervisorEmails.some((email) => !validSupervisors.has(email))) return res.status(400).json({ message: 'Every assigned reviewer must be an active Faculty Advisor account.' });
       const validUshers = new Set([...students, ...staff].map((account) => account.email));
       if (usherEmails.some((email) => !validUshers.has(email))) return res.status(400).json({ message: 'Every usher must have an existing student or staff account.' });
       if (existingTasks.length) return res.status(409).json({ message: `An assigned usher already has an active MIU attendance task today: ${existingTasks[0].assignedMemberEmail}` });
@@ -4042,7 +4044,7 @@ app.get('/api/attendance/:token', async (req, res) => {
     if (!requireLiveDatabase(res)) return;
     const session = await AttendanceSession.findOne({ tokenHash: attendanceTokenHash(token), active: true }).lean();
     if (!session) return res.status(404).json({ message: 'This attendance QR code is invalid or expired.' });
-    if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized supervisor to scan.', qrUrl: '/pages/attendance-qr.html' });
+    if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized Faculty Advisor to scan.', qrUrl: '/pages/attendance-qr.html' });
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'This attendance QR code expired when the event day ended.' });
     if (await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
       return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
@@ -4083,7 +4085,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     if (!requireLiveDatabase(res)) return;
     session = await AttendanceSession.findOne({ tokenHash: attendanceTokenHash(token), active: true }).lean();
     if (!session) return res.status(404).json({ message: 'This attendance QR code is invalid or expired.' });
-    if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized supervisor to scan.', qrUrl: '/pages/attendance-qr.html' });
+    if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized Faculty Advisor to scan.', qrUrl: '/pages/attendance-qr.html' });
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'Attendance is closed because the event day is over.' });
     if (await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
       clearAttendanceScanProofCookie(req, res);
@@ -4710,7 +4712,7 @@ app.put('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req
       location: '',
       yearPlanEntries: parsed.entries,
       status: 'pending_supervisor',
-      clubNotice: `Club submitted a year plan (${first} to ${finish.date}) for supervisor review.`
+      clubNotice: `Club submitted a year plan (${first} to ${finish.date}) for Faculty Advisor review.`
     };
     // Same review chain as other club content: supervisor, PR, English, then the Dean publishes.
     const managed = typeof dynamicWorkflowEngine !== 'undefined';
@@ -4994,10 +4996,14 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName }) {
       if (mode === 'add') await committeeHeads.addHead({ ...args, email });
       else if (mode === 'remove') await committeeHeads.removeHead({ ...args, email: oldEmail });
       else {
-        oldCommittee = (await committeeHeads.listHeads(ClubAccount, clubId)).find((head) => head.email === oldEmail)?.committee || '';
+        oldCommittee = (await committeeHeads.listHeads(ClubAccount, clubId, session)).find((head) => head.email === oldEmail)?.committee || '';
         await committeeHeads.updateHead({ ...args, oldEmail, email });
         if (oldCommittee && oldCommittee !== committee) {
-          await Application.updateMany({ clubId, committee: oldCommittee }, { $set: { committee } }, { session });
+          const remaining = await committeeHeads.listHeads(ClubAccount, clubId, session);
+          if (!remaining.some(head => head.committee.trim().toLowerCase() === oldCommittee.trim().toLowerCase()
+            && head.email !== email)) {
+            await Application.updateMany({ clubId, committee: oldCommittee }, { $set: { committee } }, { session });
+          }
         }
       }
       await session.commitTransaction();
@@ -5591,7 +5597,7 @@ async function createContentRequest(req, res, type) {
       ...(type === 'feed' && req.body.format === 'story' ? { format: 'story' } : {}),
       ...extractContentFields(type, req.body),
       status: req.body.submit === true ? 'pending_supervisor' : 'draft',
-      clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for supervisor review.` : ''
+      clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for Faculty Advisor review.` : ''
     };
     const managed = req.body.submit === true && typeof dynamicWorkflowEngine !== 'undefined';
     const record = managed
@@ -5721,7 +5727,7 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
       record.status = 'pending_supervisor';
       record.resubmitTo = 'pending_pr';
       const nextReviewer = { pending_pr: 'PR Department', pending_english: 'English Department', pending_security: 'Security Office' }[targetStage] || 'Dean';
-      record.clubNotice = `${isFirstSubmission ? 'Club submitted a new' : 'Club resubmitted the updated'} ${contentSingularLabel(type)}. Waiting for club supervisor approval, then ${nextReviewer} review.`;
+      record.clubNotice = `${isFirstSubmission ? 'Club submitted a new' : 'Club resubmitted the updated'} ${contentSingularLabel(type)}. Waiting for Faculty Advisor approval, then ${nextReviewer} review.`;
       appendWorkflowEvent(record, 'club', isFirstSubmission ? 'submitted' : 'resubmitted', fromStatus, 'pending_supervisor', '', req.clubAccount);
       record.editRequestedBy = '';
     } else {
@@ -6234,7 +6240,7 @@ app.post('/api/student-auth/google/redirect', async (req, res) => {
   let returnTo = '/';
   try { returnTo = safeReturnPath(decodeURIComponent(requestCookie(req, 'miu_google_return'))); } catch {}
   clearGoogleRedirectCookies(res);
-  const loginPage = (params) => `/pages/applicant-login.html?${new URLSearchParams({ ...params, ...(returnTo !== '/' ? { redirect: returnTo } : {}) })}`;
+  const loginPage = (params, destination = returnTo) => `/pages/applicant-login.html?${new URLSearchParams({ ...params, ...(destination !== '/' ? { redirect: destination } : {}) })}`;
   // The message goes in a short-lived cookie, not the URL, so a link cannot put its own text on the login page.
   const fail = (message) => {
     const text = encodeURIComponent(String(message || 'Google sign-in failed. Try again or use your email and password.').slice(0, 300));
@@ -6253,7 +6259,11 @@ app.post('/api/student-auth/google/redirect', async (req, res) => {
   const pageRes = new Proxy(res, {
     get(target, prop) {
       if (prop === 'status') return () => pageRes;
-      if (prop === 'json') return (body) => body?.authenticated === true ? target.redirect(303, loginPage({ google: 'signed-in' })) : fail(body?.message);
+      if (prop === 'json') return (body) => {
+        if (body?.authenticated !== true) return fail(body?.message);
+        const destination = body.role !== 'student' && body.redirect ? safeReturnPath(body.redirect) : returnTo;
+        return target.redirect(303, loginPage({ google: 'signed-in' }, destination));
+      };
       const value = Reflect.get(target, prop);
       return typeof value === 'function' ? value.bind(target) : value;
     }
@@ -6309,7 +6319,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     let account = decision.account;
     if (decision.action === 'create') {
       try {
-        account = await StudentAccount.create({ email: identity.email, name: cleanText(identity.name, 160) || identity.email.split('@')[0], googleSub: identity.googleSub });
+        account = await StudentAccount.create({ email: identity.email, name: personNameCase(cleanText(identity.name, 160)) || identity.email.split('@')[0], googleSub: identity.googleSub });
         account = account.toObject();
       } catch (error) {
         if (error.code !== 11000) throw error;
@@ -6433,7 +6443,7 @@ app.get('/api/student-auth/profile', skipWhenSignedOut, requireStudentAuth, (req
 app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
   const submittedProfile = req.body || {};
   const profile = {
-    name: cleanText(submittedProfile.name, 160) || req.studentAccount.name,
+    name: personNameCase(cleanText(submittedProfile.name, 160)) || req.studentAccount.name,
     universityId: studentFields.normalizeMiuId(submittedProfile.universityId),
     major: cleanText(submittedProfile.major, 120),
     phone: cleanText(submittedProfile.phone, 40),
@@ -7556,7 +7566,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       if (!key || rawName.length > 80 || names.has(key)) throw Object.assign(new Error(`Club name is empty, longer than 80 characters, or duplicated at data row ${rowNumber}.`), { status: 400 });
       names.add(key);
       // Same smart clean-up as the members import: email typos (e.g. @miuegpyt.edu) and name capital letters.
-      const { fixEmail, nameCase } = require('./services/excel-autofix');
+      const { fixEmail } = require('./services/excel-autofix');
       const presidentEmail = fixEmail(row.presidentEmail);
       const vicePresidentEmail = fixEmail(row.vicePresidentEmail);
       // A second vice president gets the same club dashboard role as the vice president.
@@ -7564,8 +7574,8 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       if (secondVicePresidentEmail && (!validEmail(secondVicePresidentEmail) || [presidentEmail, vicePresidentEmail].includes(secondVicePresidentEmail))) {
         throw Object.assign(new Error(`Check the second Vice President MIU email on data row ${rowNumber} (it must be valid and differ from the President and Vice President).`), { status: 400 });
       }
-      const presidentName = nameCase(cleanText(row.presidentName, 120));
-      const vicePresidentName = nameCase(cleanText(row.vicePresidentName, 120));
+      const presidentName = personNameCase(cleanText(row.presidentName, 120));
+      const vicePresidentName = personNameCase(cleanText(row.vicePresidentName, 120));
       if (!name || presidentEmail && (!validEmail(presidentEmail) || String(row.presidentName || '').trim().length > 120)
         || vicePresidentEmail && (!validEmail(vicePresidentEmail) || String(row.vicePresidentName || '').trim().length > 120)
         || presidentEmail && vicePresidentEmail && presidentEmail === vicePresidentEmail) {
@@ -7586,7 +7596,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       if (hasImage && !image) throw Object.assign(new Error(`The club image could not be verified on data row ${rowNumber}. Upload it again and retry.`), { status: 400 });
       const supervisorEmail = String(row.supervisorEmail || '').trim().toLowerCase();
       if (supervisorEmail && (!validEmail(supervisorEmail) || [presidentEmail, vicePresidentEmail].includes(supervisorEmail) || emailMatches(supervisorEmail))) {
-        throw Object.assign(new Error(`Check the supervisor MIU email on data row ${rowNumber} (it must differ from the President and Vice President).`), { status: 400 });
+        throw Object.assign(new Error(`Check the Faculty Advisor MIU email on data row ${rowNumber} (it must differ from the President and Vice President).`), { status: 400 });
       }
       const details = require('./services/club-import-details').importDetails(row);
       const newDetails = row.newClub && typeof row.newClub === 'object' ? row.newClub : row;
@@ -8194,7 +8204,7 @@ app.post('/api/applications', async (req, res) => {
 
   const newApplication = {
     id: Date.now(),
-    studentName: payload.studentName,
+    studentName: personNameCase(payload.studentName),
     email: applicantEmail,
     universityId: payload.universityId,
     major: payload.major,
@@ -8225,7 +8235,7 @@ app.post('/api/applications', async (req, res) => {
     }
     if (signedInStudent && cleanText(payload.email, 254).toLowerCase() === signedInStudent.email) {
       const profile = {
-        name: cleanText(payload.studentName, 160),
+        name: personNameCase(cleanText(payload.studentName, 160)),
         universityId: cleanText(payload.universityId, 40),
         major: cleanText(payload.major, 120),
         phone: cleanText(payload.phone, 40),
@@ -8393,6 +8403,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   for (const [field, maxLength] of textFields) {
     if (req.body[field] !== undefined) updates[field] = cleanText(req.body[field], maxLength);
   }
+  if (updates.studentName !== undefined) updates.studentName = personNameCase(updates.studentName);
   if (updates.universityId !== undefined) {
     updates.universityId = studentFields.normalizeMiuId(updates.universityId);
     if (!updates.universityId) return res.status(400).json({ message: studentFields.MIU_ID_HINT });

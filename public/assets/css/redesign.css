@@ -9840,11 +9840,13 @@ html body :is(#clubGrid .clubs-banner-media, .miu-featured-image, #clubDetail .d
   padding: 0 !important
 }
 
-/* Club logos show whole: the new club logos fill their picture edge to edge, so no zoom and a small inner margin. */
+/* Keep club artwork centered inside the existing tile. */
 html body #clubDetail .detail-logo-frame .detail-logo, html body #clubGrid .clubs-banner-media .club-image, html body .booth-sheet-logo img, html body .club-ref-event-thumb img, html body .club-ref-mini-logo img, html body .miu-featured-image img, html body img.miu-featured-image {
   box-sizing: border-box;
   object-fit: contain !important;
-  padding: 7%;
+  object-position: center !important;
+  padding: 2px !important;
+  background-color: var(--logo-tile-color, transparent) !important;
   transform: none
 }
 
@@ -10686,3 +10688,63 @@ html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra
 [data-collapse-after] > [hidden] { display: none !important; }
 /* Header "Saved" bookmark icon colour (was an inline style; the site allows no inline styles). */
 .site-saved-icon { color: var(--miu-dark-accent, var(--miu-burgundy, #a8202f)); }
+html.clubs-page body #clubGrid .clubs-banner-media:has(> img),
+html body :is(.miu-featured-image, #clubDetail .detail-logo-frame, .booth-sheet-logo, .club-ref-mini-logo, .club-ref-event-thumb):has(> img) {
+  background-color: transparent !important;
+}
+
+/* Match the MUNAL card's centered inset while keeping wide and tall marks whole. */
+html.clubs-page body #clubGrid .clubs-banner-media .club-image {
+  padding: 5px !important;
+  background-color: var(--logo-tile-color, #fff) !important;
+}
+
+html body img.university-brand-image,
+html body .event-photo-dialog img.is-logo,
+html body .feed-story-logo img,
+html body .social-feed-page #communityFeedList img.feed-author-image,
+html body .miu-hub-publisher img,
+html body .portal-club-publisher img,
+html body :is(#applicationClubLogo, #clubDashboardLogo, #presidentSidebarLogo) {
+  box-sizing: border-box;
+  object-fit: contain !important;
+  object-position: center !important;
+  background: var(--logo-tile-color, #fff) !important;
+}
+
+html body :is(.feed-story-logo img, .miu-hub-publisher img, .portal-club-publisher img),
+html body .social-feed-page #communityFeedList img.feed-author-image {
+  padding: 2px !important;
+}
+
+html body .feed-story-ring .feed-story-logo:has(> img) {
+  padding: 0;
+}
+
+html body .social-feed-page #communityFeedList .feed-photo img.university-brand-image {
+  padding: clamp(8px, 3vw, 22px);
+}
+
+/* Keep uploads inside their media area, including portrait and landscape photos. */
+html body :is(.miu-hub-cover, .miu-hub-announcement-media) img,
+html body :is(#communityFeedList, .feed-post-view-body) .feed-carousel .feed-photo img,
+html body .feed-story-share-card img {
+  object-fit: contain !important;
+  object-position: center;
+}
+
+html body .miu-hub-cover > img.university-brand-image {
+  padding: 14px clamp(24px, 12%, 80px);
+}
+
+html body .miu-hub-page {
+  max-inline-size: min(100%, 1320px);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+@media (max-width: 679px) {
+  html body .miu-hub-cover > img.university-brand-image {
+    padding: 8px 6px 26px;
+  }
+}

@@ -31,6 +31,12 @@ function nameCase(value) {
   return value.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
 }
 
+function personNameCase(value) {
+  if (typeof value !== 'string' || value.includes('@')) return value;
+  return value.trim().split(/\s+/).map(word => /^(?:II|III|IV|VI|VII|VIII|IX)$/i.test(word)
+    ? word.toUpperCase() : nameCase(word)).join(' ');
+}
+
 function fixEmail(raw) {
   let v = text(raw).replace(/^mailto:/i, '').replace(/\s+/g, '').replace(/[,;]+$/, '').toLowerCase();
   v = v.replace(/@+/g, '@').replace(/\.{2,}/g, '.');
@@ -119,7 +125,7 @@ function autofixMembers(grid, { clubNames = [], aliases = new Map() } = {}) {
       const before = item[field] ?? '';
       let after = text(before);
       const spaced = after !== String(before) && String(before).trim() !== '';
-      if (field === 'name') after = nameCase(after);
+      if (field === 'name') after = personNameCase(after);
       if (field === 'email') after = fixEmail(after);
       if (field === 'phone' && after) after = fixPhone(after);
       if (field === 'universityId' && after) after = normalizeMiuId(after) || after;
@@ -150,4 +156,4 @@ function autofixMembers(grid, { clubNames = [], aliases = new Map() } = {}) {
     missing: ['name', 'email', 'clubName'].filter(f => !found.includes(f)).map(f => FIELDS[f].label), rows, changes };
 }
 
-module.exports = { autofixMembers, fixEmail, fixPhone, nameCase, matchClub, FIELDS, ORDER };
+module.exports = { autofixMembers, fixEmail, fixPhone, nameCase, personNameCase, matchClub, FIELDS, ORDER };

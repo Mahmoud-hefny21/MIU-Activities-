@@ -81,7 +81,7 @@
       const results = $('miuAttendanceAssignedList'); results.replaceChildren();
       result.sessions.forEach((session, index) => {
         const item = document.createElement('li');
-        item.textContent = `Team ${index + 1} · Usher ${session.assignedMemberEmail} · Supervisor ${session.assignedSupervisorEmail} · The usher accepts the task, takes their own attendance, then opens the scanner.`;
+        item.textContent = `Team ${index + 1} · Usher ${session.assignedMemberEmail} · Faculty Advisor ${session.assignedSupervisorEmail} · The usher accepts the task, takes their own attendance, then opens the scanner.`;
         results.append(item);
       });
       $('miuAttendanceAssignmentsResult').textContent = `${result.assignmentsCreated} attendance team${result.assignmentsCreated === 1 ? '' : 's'} assigned. Each usher scans student QR codes in their assigned lane; duplicate attendance is prevented.`;
@@ -94,7 +94,7 @@
     $('miuAttendanceEnd').disabled = true;
     try {
       await api(`/api/miu/attendance-events/${encodeURIComponent(eventId)}/end`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      panel.classList.add('hidden'); feedback.textContent = 'Attendance ended and sent to the assigned Supervisors for review.'; eventId = 0; await load();
+      panel.classList.add('hidden'); feedback.textContent = 'Attendance ended and sent to the assigned Faculty Advisors for review.'; eventId = 0; await load();
     } catch (error) { feedback.textContent = error.message; }
     finally { $('miuAttendanceEnd').disabled = false; }
   });

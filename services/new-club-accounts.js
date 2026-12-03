@@ -6,8 +6,8 @@ function validateNewClubEmails(body, isAdminEmail) {
   const supervisorEmail = typeof body.supervisorEmail === 'string' ? body.supervisorEmail.trim().toLowerCase() : '';
   const valid = email => email.length <= 254 && /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i.test(email);
   if (!valid(presidentEmail)) return { error: 'Enter the president\'s MIU Google email.' };
-  if (supervisorEmail && !valid(supervisorEmail)) return { error: 'Enter the supervisor\'s MIU Google email, or leave it empty.' };
-  if (supervisorEmail === presidentEmail) return { error: 'Choose a different supervisor email so the president cannot review their own requests.' };
+  if (supervisorEmail && !valid(supervisorEmail)) return { error: 'Enter the Faculty Advisor\'s MIU Google email, or leave it empty.' };
+  if (supervisorEmail === presidentEmail) return { error: 'Choose a different Faculty Advisor email so the president cannot review their own requests.' };
   if ([presidentEmail, supervisorEmail].filter(Boolean).some(isAdminEmail)) return { error: 'Use a staff MIU Google account rather than the configured administrator account.' };
   return { presidentEmail, supervisorEmail };
 }

@@ -198,7 +198,7 @@ test('blocked inbox provides the same review data and actions to administrators 
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
   const call = (path, role = 'admin', body, origin = 'http://example.test') => fetch('http://127.0.0.1:' + server.address().port + path, { method: body ? 'POST' : 'GET', headers: { 'x-test-role': role, 'Content-Type': 'application/json', Origin: origin }, body: body ? JSON.stringify(body) : undefined });
   assert.equal((await call('/api/admin/workflows/blocked', 'president')).status, 403);
-  const blocked = await (await call('/api/admin/workflows/blocked')).json(); assert.equal(blocked.total, 1); assert.equal(blocked.items[0].stage, 'Supervisor');
+  const blocked = await (await call('/api/admin/workflows/blocked')).json(); assert.equal(blocked.total, 1); assert.equal(blocked.items[0].stage, 'Faculty Advisor');
   const summary = await (await call('/api/admin/workflows/blocked?summary=1')).json();
   assert.deepEqual(summary, { total: 1, keys: blocked.keys }); assert.equal(summary.items, undefined);
   assert.equal((await f.engine.reconcile()).changed, 0, 'Availability rechecks preserve each block identity');
@@ -290,7 +290,7 @@ test('configuration edits are admin-only, versioned and cannot alter active requ
   const config = P.clone(saved.config); config.stages[0].name = 'Updated supervisor';
   await assert.rejects(f.engine.saveDefinition('event', actor('pr'), { version: 1, config }), /Administrator/);
   await f.engine.saveDefinition('event', admin, { version: 1, config });
-  assert.equal(f.ContentRequest.rows[0].workflow.definition.stages[0].name, 'Supervisor');
+  assert.equal(f.ContentRequest.rows[0].workflow.definition.stages[0].name, 'Faculty Advisor');
   assert.equal((await f.create()).workflow.definition.stages[0].name, 'Updated supervisor');
   await assert.rejects(f.engine.saveDefinition('event', admin, { version: 1, config }), /changed/);
 });
@@ -379,7 +379,7 @@ test('HTTP workflow endpoints enforce authentication, role scope, locked fields,
   assert.equal((await call('/api/admin/workflows', 'pr')).status, 403);
   const listing = await (await call('/api/workflow/requests', 'president')).json();
   assert.deepEqual(listing.filters.clubs, [{ id: '1', name: 'Club One' }], 'Filter choices never disclose other clubs');
-  assert.ok(listing.filters.stages.some(stage => stage.id === 'supervisor' && stage.name === 'Supervisor'));
+  assert.ok(listing.filters.stages.some(stage => stage.id === 'supervisor' && stage.name === 'Faculty Advisor'));
   const noMatches = await (await call('/api/workflow/requests?clubId=999', 'president')).json();
   assert.equal(noMatches.total, 0); assert.deepEqual(noMatches.filters, listing.filters, 'Named choices remain available when a filter has no matches');
   assert.equal((await call(url + '/decision', 'english', 'POST', { revision: 1, action: 'approve' })).status, 403);

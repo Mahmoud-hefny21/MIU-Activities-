@@ -25,12 +25,12 @@ function createContentRequestNotifier({ ClubAccount, NotificationDispatch, env =
       const actions = {
         submitted: 'was submitted', resubmitted: 'was edited and resubmitted', edited: 'was edited',
         request_edit: 'needs changes', reject: 'was rejected', approve: 'was approved',
-        comment: 'has new feedback', note: 'has new feedback', supervisor_approved: 'was approved by the club supervisor', comment_deleted: 'has updated feedback',
+        comment: 'has new feedback', note: 'has new feedback', supervisor_approved: 'was approved by the Faculty Advisor', comment_deleted: 'has updated feedback',
         restarted_review: 'has restarted review', deleted: 'was deleted', delete: 'was deleted',
         assigned: 'has an updated task assignment'
       };
       const action = actions[event.action] || 'has a workflow update';
-      const reviewerLabels = { pr: 'PR', english: 'the English Department', security: 'Security', dean: 'the Dean', supervisor: 'the club supervisor', sso: 'SSO' };
+      const reviewerLabels = { pr: 'PR', english: 'the English Department', security: 'Security', dean: 'the Dean', supervisor: 'the Faculty Advisor', sso: 'SSO' };
       // Separate groups have different destinations; never put private review comments in push content.
       await Promise.all([...new Set(accounts.map(account => account.role))].map(async role => {
         const key = `content-workflow:${record._id}:${event._id || record.workflowHistory.length}:${role}`;

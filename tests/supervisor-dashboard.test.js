@@ -48,6 +48,18 @@ test('assigned supervisor reads scoped data without attendee personal informatio
   assert.equal(result.body.club.events[0].attendeeEmail, undefined);
   assert.ok(filters.every(filter => filter.clubId === 1 || filter.id === 1));
 });
+test('the Faculty Advisor sees their private contact profile and only public fields for assigned club cards', async t => {
+  const { request } = await harness(t, {
+    Club: { find: () => query([
+      { id: 1, name: 'Assigned', officers: { supervisor: { name: 'Another advisor', email: 'other@example.edu', phone: '+201111111111' } } },
+      { id: 2, name: 'Assigned too', officers: { supervisor: { name: 'Dr. Advisor', email: 'Doctor@example.edu', phone: '+201122222222' } } }
+    ]) }
+  });
+  const result = await request('/clubs');
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.profile, { name: 'Dr. Advisor', email: 'doctor@example.edu', phone: '+201122222222' });
+  assert.deepEqual(result.body.clubs, [{ id: 1, name: 'Assigned' }, { id: 2, name: 'Assigned too' }]);
+});
 test('assigned supervisor can view registrations grouped only under current assigned-club events', async t => {
   const { request, filters } = await harness(t);
   const result = await request('/clubs/1/registrations');
@@ -183,6 +195,20 @@ test('real session validation accepts signed supervisor accounts on another inst
   assert.equal(await context.getClubAccountFromRequest({ headers: { cookie: `miu_club=${cookie.slice(0, -1)}x` } }), null);
 });
 
+test('Faculty Advisor profile endpoint can open one assigned club and denies any other club', async t => {
+  const { request, filters } = await harness(t, {
+    getAccount: async () => ({ role: 'supervisor', clubId: 1, assignedClubIds: [1, 2] }),
+    Club: { find: filter => query(filter.id.$in.map(id => ({ id, name: 'Club ' + id }))) }
+  });
+  const first = await request('/clubs?club=1');
+  const second = await request('/clubs?club=2');
+  assert.deepEqual(first.body.clubs, [{ id: 1, name: 'Club 1' }]);
+  assert.deepEqual(second.body.clubs, [{ id: 2, name: 'Club 2' }]);
+  assert.equal((await request('/clubs?club=3')).status, 403);
+  assert.equal((await request('/clubs?club=1&club=2')).status, 403);
+  assert.deepEqual(filters, []);
+});
+
 test('signed dashboard choice grants only the saved role and its exact scope', async () => {
   const fs = require('node:fs'); const vm = require('node:vm'); const crypto = require('node:crypto');
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
@@ -201,6 +227,9 @@ test('signed dashboard choice grants only the saved role and its exact scope', a
   const signedCookie = (clubId, role) => context.createClubSession(account, { role, clubId });
   const supervisor = await context.getClubAccountFromRequest({ headers: { cookie: `miu_club=${signedCookie(0, 'supervisor')}` } });
   assert.equal(supervisor.role, 'supervisor'); assert.deepEqual(supervisor.assignedClubIds, [1, 2]);
+  const secondClub = await context.getClubAccountFromRequest({ headers: { cookie: `miu_club=${signedCookie(2, 'supervisor')}` } });
+  assert.equal(secondClub.clubId, 2);
+  assert.deepEqual(secondClub.assignedClubIds, [1, 2]);
   assert.equal(await context.getClubAccountFromRequest({ headers: { cookie: `miu_club=${signedCookie(0, 'security')}` } }), null);
   assert.equal(await context.getClubAccountFromRequest({ headers: { cookie: `miu_club=${signedCookie(7, 'supervisor')}` } }), null);
 });

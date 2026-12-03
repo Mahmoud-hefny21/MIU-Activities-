@@ -11,7 +11,7 @@
   const clearSearch = document.getElementById('miuHubSearchClear');
   const filters = [...document.querySelectorAll('[data-hub-filter]')];
   const escapeHtml = window.MiuUI.escapeHtml;
-  const defaultPublisher = { name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
+  const defaultPublisher = { name: 'Misr International University', image: '/assets/img/brand/miu-logo.webp' };
 
   let type = '';
   let nextPage = 1;
@@ -62,7 +62,7 @@
   function renderEvent(item, publisher) {
     const date = eventDate(item.date);
     const time = item.time && (window.formatSiteTime?.(item.time) || item.time);
-    const picture = window.miuEventPictures({ ...item, university: true })[0];
+    const picture = window.miuEventPictures({ ...item, university: true }, 1200)[0];
     const media = picture ? window.FeedMedia.render(picture.src, item.title, picture.isLogo ? 'miu-hub-media university-brand-image' : 'miu-hub-media') : '';
     const kind = publisher.type === 'faculty' ? 'Faculty Event' : 'MIU Event';
     const formattedDate = date

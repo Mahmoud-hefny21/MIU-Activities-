@@ -1,14 +1,16 @@
 const { normalizeMiuId, normalizeAge, MIU_ID_HINT, AGE_HINT } = require('../public/assets/js/student-fields');
 
+const { fixEmail, personNameCase } = require('./excel-autofix');
+
 function clean(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
 function validateDirectMember(body, committees, questions, validateAnswers) {
-  const name = clean(body.name, 120);
+  const name = personNameCase(clean(body.name, 120));
   // The member's MIU email: it is how the club appears on their own student dashboard when they sign in.
   // Common typos (spaces, capitals, "@miuegpyt") are fixed the same way as in the members Excel import.
-  const email = require('./excel-autofix').fixEmail(clean(body.email, 254));
+  const email = fixEmail(clean(body.email, 254));
   const universityId = normalizeMiuId(clean(body.universityId, 40));
   const major = clean(body.major, 120);
   const phone = clean(body.phone, 40);

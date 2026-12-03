@@ -41,7 +41,7 @@
     return Number.isNaN(date.getTime()) ? '—' : window.formatSiteTime(date);
   };
   const attendanceApprovalLabel = (status) => ({
-    pending_supervisor: 'Waiting for club supervisor',
+    pending_supervisor: 'Waiting for Faculty Advisor',
     pending_pr: 'Waiting for PR',
     pending_sso: 'Waiting for SSO',
     pending_dean: 'SSO approved · Waiting for Dean',
@@ -215,9 +215,9 @@
   }
 
   async function endActivityAttendance(activity, button) {
-    if (!window.confirm(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the club supervisor.`)) return;
+    if (!window.confirm(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor.`)) return;
     button.disabled = true;
-    feedback.textContent = 'Ending attendance and sending the list to the club supervisor…';
+    feedback.textContent = 'Ending attendance and sending the list to the Faculty Advisor…';
     feedback.classList.remove('is-error');
     try {
       await apiJson(`/api/club/attendance-events/${encodeURIComponent(activity.clubId)}/${encodeURIComponent(activity.itemType)}/${encodeURIComponent(activity.eventRequestId)}/end`, { method: 'POST' });
@@ -227,7 +227,7 @@
         qrCanvas.replaceChildren();
         qrResult.classList.add('hidden');
       }
-      feedback.textContent = `${activity.title}: attendance ended. The list is waiting for the club supervisor.`;
+      feedback.textContent = `${activity.title}: attendance ended. The list is waiting for the Faculty Advisor.`;
       await Promise.all([loadEvents(), loadRecords()]);
     } catch (error) {
       button.disabled = false;

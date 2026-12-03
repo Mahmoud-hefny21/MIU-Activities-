@@ -14,7 +14,7 @@ function parseMiuAccount(email) {
   return { account: local, enrollmentYear: String(2000 + Number(match[1])), universityId: match[2] };
 }
 
-const STATUS = { approved: 'Approved', pending_supervisor: 'Waiting for supervisor', pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean' };
+const STATUS = { approved: 'Approved', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean' };
 
 // records: AttendanceRecord rows; clubNames: Map(clubId -> name); profiles: Map(email -> StudentAccount)
 function buildStudentAttendance(records, clubNames = new Map(), profiles = new Map()) {

@@ -217,7 +217,7 @@ test('dashboard switching can open the linked student dashboard and selects the 
   ];
   const staff = { email: identity.email, role: 'president', clubId: 3 };
   let handler; let studentCookie = false; let clubAssignment = null;
-  const context = { reverseAttendanceService: { bindDevice: async () => {} },
+  const context = { secureCookieSuffix: () => 'Secure', reverseAttendanceService: { bindDevice: async () => {} },
     app: { post: (_path, callback) => { handler = callback; } }, console,
     isSameOriginRequest: () => true, dbReady: true,
     getClubAccountFromRequest: async () => staff, isAdminSessionValid: async () => false,
@@ -228,13 +228,38 @@ test('dashboard switching can open the linked student dashboard and selects the 
   };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
   const invoke = async body => {
-    const response = { code: 200, setHeader() {}, status(code) { this.code = code; return this; }, json(value) { this.body = value; } };
+    const response = { code: 200, cookies: [], setHeader() {},
+      append(_header, value) { this.cookies.push(value); },
+      status(code) { this.code = code; return this; }, json(value) { this.body = value; } };
     await handler({ body }, response); return response;
   };
   const student = await invoke({ role: 'student' });
   assert.equal(student.body.redirect, '/?myForms=1'); assert.equal(studentCookie, true);
+  assert.deepEqual(student.cookies, []);
   const chosen = await invoke({ role: 'president', clubId: 8, committee: '' });
   assert.equal(chosen.body.redirect, '/club-dashboard'); assert.equal(clubAssignment.clubId, 8);
+  assert.match(chosen.cookies[0], /^miu_student=; Max-Age=0;/);
+  const head = await invoke({ role: 'head', clubId: 8, committee: 'IT' });
+  assert.equal(head.body.redirect, '/club-dashboard'); assert.equal(clubAssignment.committee, 'IT');
   const rejected = await invoke({ role: 'president', clubId: 99, committee: '' });
   assert.equal(rejected.code, 403);
+});
+
+test('the dashboard menu provides a separate Advisor destination for each assigned club', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const start = source.indexOf('function getStaffDashboardOptions(account)');
+  const end = source.indexOf('// Custom dashboards show', start);
+  const context = {
+    clubs: [{ id: 2, name: 'MIU-MUNAL' }, { id: 11, name: 'IHEPC' }],
+    require: () => require('../services/staff-google-auth'),
+    account: { role: 'supervisor', clubId: 2, assignedClubIds: [2, 11] }
+  };
+  const choices = JSON.parse(vm.runInNewContext(source.slice(start, end) +
+    '; JSON.stringify(getStaffDashboardOptions(account));', context));
+  assert.deepEqual(choices.map(({ label, clubName, href }) => [label, clubName, href]), [
+    ['Advisor', 'MIU-MUNAL', '/dashboards/supervisor-dashboard.html?club=2'],
+    ['Advisor', 'IHEPC', '/dashboards/supervisor-dashboard.html?club=11']
+  ]);
 });

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
       <link rel="manifest" href="/manifest.webmanifest">
-    <script src="/assets/js/student-fields.js?v=20261120ids1"></script><script src="/assets/js/shared.js?v=20261203collapse1"></script><script src="/assets/js/search-text.js?v=20261202search1"></script>
+    <script src="/assets/js/student-fields.js?v=20261203faculty1"></script><script src="/assets/js/shared.js?v=20261203advisor1"></script><script src="/assets/js/search-text.js?v=20261202search1"></script>
   <script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -18,7 +18,7 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" data-async-style />
     <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
-    <link rel="stylesheet" href="/assets/css/base.css?v=20261202undo1" />
+    <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
     <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
     <link rel="stylesheet" href="/assets/css/dark.css?v=20261202stories" />
     <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1">
   <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203logofit1" />
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
   <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261202undo1">
   <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261202stories">
   <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202load1">
@@ -332,14 +332,9 @@
               </div>
 
               <div class="field-group">
-                <label for="applicationMajor">Major</label>
+                <label for="applicationMajor">Faculty</label>
                 <select id="applicationMajor" name="major" autocomplete="organization-title" required>
-                  <option value="">Choose an option</option>
-                  <option>Computer Science</option>
-                  <option>Business Administration</option>
-                  <option>Electronics and Communication Engineering</option>
-                  <option>Law</option>
-                  <option>Media and Communication</option>
+                  <option value="">Choose your faculty</option>
                 </select>
               </div>
 
@@ -456,7 +451,7 @@
                 <a href="#presidentOverviewPanel" data-dashboard-section="presidentOverviewPanel"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/></svg><span class="sidebar-label">Overview</span></a>
                 <span class="president-sidebar-group-title">Club</span>
                 <a href="#presidentClubStatusPanel" data-dashboard-section="presidentClubStatusPanel" data-president-only><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span class="sidebar-label">Club status</span></a>
-                <a href="#presidentHeadManager" data-dashboard-section="presidentHeadManager" data-unread-section="committeeHeads" data-president-only><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/></svg><span class="sidebar-label">Committee heads</span><span class="sidebar-unread-badge" data-unread-badge="committeeHeads" hidden></span></a>
+                <a href="#presidentHeadManager" data-dashboard-section="presidentHeadManager" data-unread-section="committeeHeads" data-president-only><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/></svg><span class="sidebar-label">Committee Heads</span><span class="sidebar-unread-badge" data-unread-badge="committeeHeads" hidden></span></a>
                 <button id="openMemberManagerBtn" class="president-sidebar-action hidden" data-unread-section="clubMembers" type="button"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg><span class="sidebar-label">Club members</span><span class="sidebar-unread-badge" data-unread-badge="clubMembers" hidden></span></button>
                 <span class="president-sidebar-group-title">Recruitment</span>
                 <a href="#presidentFormManager" data-dashboard-section="presidentFormManager"><svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="sidebar-label">Application form</span></a>
@@ -501,7 +496,7 @@
               <div class="admin-section-heading">
                 <div>
                   <span class="admin-eyebrow">TEAM</span>
-                  <h3>Committee heads</h3>
+                  <h3>Committee Heads</h3>
                 </div>
                 <span id="committeeHeadCount" class="admin-club-count">0 heads</span>
               </div>
@@ -1036,22 +1031,22 @@
     <script src="/assets/js/event-modal.js?v=20261202registration" defer></script>
     <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
     <script src="/assets/js/member-dashboard.js?v=20261123task2" defer></script>
-    <script src="/assets/js/app-home.js?v=20261202save1" defer></script>
+    <script src="/assets/js/app-home.js?v=20261203advisor1" defer></script>
     <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
     <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
-    <script src="/assets/js/event-info-popup.js?v=20261202save1" defer></script>
+    <script src="/assets/js/event-info-popup.js?v=20261203logotile5" defer></script>
     <script src="/assets/js/president-interview-slots.js?v=20261120slots1" defer></script>
     <script src="/assets/js/club-qr.js?v=20261120clubqr1" defer></script>
-    <script src="/assets/js/app-forms.js?v=20261203nomission1" defer></script>
+    <script src="/assets/js/app-forms.js?v=20261203faculty1" defer></script>
     <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
     <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
     <script src="/assets/js/student-checkin-auto.js?v=20261119checkin1" defer></script>
     <script src="/assets/js/president-overview.js?v=20261119todo1" defer></script>
     <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
-    <script src="/assets/js/attendance-dashboard.js?v=20261019radialqr1" defer></script>
+    <script src="/assets/js/attendance-dashboard.js?v=20261203advisor1" defer></script>
     <script src="/assets/js/entry-permit-dashboard.js?v=20261014permitmobilecards1" defer></script>
     <script src="/assets/js/member-directory.js?v=20261013stagedload3" defer></script>
-    <script src="/assets/js/layout.js?v=20261202setup" defer></script>
+    <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
     <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     <script src="/assets/js/pages/report-downloads.js?v=20261122empty1" defer></script>
   <script src="/assets/js/report-dashboard-panels.js?v=20261119icons1" defer></script>

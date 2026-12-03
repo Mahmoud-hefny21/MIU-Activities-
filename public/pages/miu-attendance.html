@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>MIU event attendance · MIU Activities</title>
-  <link rel="stylesheet" href="/assets/css/base.css?v=20261202undo1"><link rel="stylesheet" href="/assets/css/responsive.css">
+  <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1"><link rel="stylesheet" href="/assets/css/responsive.css">
   <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1"><link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5">
   <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1">
-  <script src="/assets/js/shared.js?v=20261203collapse1"></script><script src="/assets/js/search-text.js?v=20261202search1"></script>
+  <script src="/assets/js/shared.js?v=20261203advisor1"></script><script src="/assets/js/search-text.js?v=20261202search1"></script>
   <script src="/assets/js/theme.js?v=20261202logo4" defer></script><script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
-  <script src="/assets/js/pages/miu-attendance.js?v=20261120team1" defer></script>
+  <script src="/assets/js/pages/miu-attendance.js?v=20261203advisor1" defer></script>
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203logofit1" />
-  <script src="/assets/js/layout.js?v=20261202setup" defer></script>
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+  <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
 </head>
 <body class="miu-attendance-page"><div id="site-header"></div>
   <main class="app-container event-reports"><section class="committee-card miu-attendance-card">
@@ -21,7 +21,7 @@
     <p class="miu-attendance-lead">Choose who takes attendance for an MIU event.</p>
     <ol class="miu-attendance-steps" aria-label="How MIU event attendance works">
       <li><b>Choose the event</b><span>Only today's published MIU events with attendance are listed.</span></li>
-      <li><b>Add one team per entrance</b><span><em>Supervisor</em> (staff) reviews and approves the list. <em>Usher</em> (student or staff) scans students at the door.</span></li>
+      <li><b>Add one team per entrance</b><span><em>Faculty Advisor</em> (staff) reviews and approves the list. <em>Usher</em> (student or staff) scans students at the door.</span></li>
       <li><b>Ushers start their task</b><span>Each usher accepts the task, taps <em>Take my attendance</em> for themselves, then opens the scanner.</span></li>
     </ol>
     <form id="miuAttendanceForm" class="miu-attendance-form">
@@ -30,7 +30,7 @@
       <div id="miuAttendanceAssignments" class="miu-assignment-list">
         <fieldset class="miu-assignment-row">
           <legend>Team 1</legend>
-          <label><span class="miu-role-badge is-supervisor">Supervisor</span> Reviews and approves · MIU staff email<input data-supervisor-email type="email" required maxlength="254" autocomplete="email" placeholder="supervisor@miuegypt.edu.eg"></label>
+          <label><span class="miu-role-badge is-supervisor">Faculty Advisor</span> Reviews and approves · MIU staff email<input data-supervisor-email type="email" required maxlength="254" autocomplete="email" placeholder="advisor@miuegypt.edu.eg"></label>
           <label><span class="miu-role-badge is-usher">Usher</span> Scans students at the door · student or staff MIU email<input data-usher-email type="email" required maxlength="254" autocomplete="email" placeholder="student@miuegypt.edu.eg"></label>
           <button class="miu-remove-assignment secondary-btn" type="button" aria-label="Remove team 1" hidden>Remove</button>
         </fieldset>

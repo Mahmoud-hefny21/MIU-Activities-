@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { autofixMembers, fixEmail, fixPhone, nameCase } = require('../services/excel-autofix');
+const { autofixMembers, fixEmail, fixPhone, nameCase, personNameCase } = require('../services/excel-autofix');
 
 test('fixes formats without changing real data', () => {
   assert.equal(fixEmail(' Mailto:Ahmed2406700@MIUEGYPT.EDU '), 'ahmed2406700@miuegypt.edu.eg');
@@ -10,6 +10,8 @@ test('fixes formats without changing real data', () => {
   assert.equal(fixPhone('1012345678'), '01012345678');
   assert.equal(nameCase('ahmed MOHAMED'), 'Ahmed Mohamed');
   assert.equal(nameCase('Ahmed McDonald'), 'Ahmed McDonald');
+  assert.equal(personNameCase('  sara McDonald  ali '), 'Sara McDonald Ali');
+  assert.equal(personNameCase('  Ali@example.edu '), '  Ali@example.edu ');
 });
 
 test('finds the header under title rows, recognises columns, fixes and merges duplicates', () => {

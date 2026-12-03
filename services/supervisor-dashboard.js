@@ -1,5 +1,6 @@
 const express = require('express');
 const WorkflowPolicy = require('./workflow-policy');
+const { facultyAdvisorName } = require('./club-import-details');
 
 function assignedToReviewer(flow, email) {
   return !flow?.assignedEmails?.length || flow.assignedEmails.some(assigned =>
@@ -18,19 +19,35 @@ function registerSupervisorDashboard(app, deps) {
   router.use(async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     try {
-      if (!databaseReady()) return res.status(503).json({ message: 'Supervisor data is temporarily unavailable.' });
+      if (!databaseReady()) return res.status(503).json({ message: 'Faculty Advisor data is temporarily unavailable.' });
       const account = await getAccount(req, res);
-      if (!account) return res.status(401).json({ message: 'Sign in to your supervisor account.' });
-      if (account.role !== 'supervisor') return res.status(403).json({ message: 'Supervisor access required.' });
+      if (!account) return res.status(401).json({ message: 'Sign in to your Faculty Advisor account.' });
+      if (account.role !== 'supervisor') return res.status(403).json({ message: 'Faculty Advisor access required.' });
       req.supervisor = account;
       req.assignedIds = assignedIds(account);
       next();
-    } catch { res.status(503).json({ message: 'Could not verify supervisor access.' }); }
+    } catch { res.status(503).json({ message: 'Could not verify Faculty Advisor access.' }); }
   });
   router.get('/clubs', async (req, res) => {
     try {
-      const clubs = await Club.find({ id: { $in: req.assignedIds } }).select('id name category status tagline').lean();
-      res.json({ clubs });
+      const requestedClub = req.query.club;
+      if (requestedClub !== undefined && (typeof requestedClub !== 'string' || !/^\d+$/.test(requestedClub)
+        || !req.assignedIds.includes(Number(requestedClub)))) {
+        return res.status(403).json({ message: 'This club dashboard is not assigned to your account.' });
+      }
+      const clubIds = requestedClub === undefined ? req.assignedIds : [Number(requestedClub)];
+      const records = await Club.find({ id: { $in: clubIds } }).select('id name category status tagline officers').lean();
+      if (requestedClub === undefined) {
+        const preferred = req.supervisor.clubId;
+        records.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred));
+      }
+      const email = String(req.supervisor.email || '').trim().toLowerCase();
+      const contacts = records.map(club => club.officers?.supervisor)
+        .filter(contact => email && String(contact?.email || '').trim().toLowerCase() === email);
+      const profile = { name: facultyAdvisorName(contacts.find(contact => contact.name)?.name), email,
+        phone: contacts.find(contact => contact.phone)?.phone || '' };
+      const clubs = records.map(({ officers, ...club }) => club);
+      res.json(contacts.length ? { clubs, profile } : { clubs });
     } catch { res.status(503).json({ message: 'Could not load assigned clubs.' }); }
   });
   router.get('/miu-attendance', async (req, res) => {
@@ -49,7 +66,7 @@ function registerSupervisorDashboard(app, deps) {
           memberClubNames: record.memberClubNames || [], eventParticipation: record.eventParticipation, attendedAt: record.attendedAt });
       }
       res.json({ reviews: [...groups.values()] });
-    } catch { res.status(503).json({ message: 'Could not load MIU attendance assigned to your supervisor account.' }); }
+    } catch { res.status(503).json({ message: 'Could not load MIU attendance assigned to your Faculty Advisor account.' }); }
   });
   router.post('/miu-attendance/:eventRequestId/decision', async (req, res) => {
     if (!sameOrigin(req)) return res.status(403).json({ message: 'Reload and try again.' });

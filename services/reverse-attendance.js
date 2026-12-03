@@ -111,7 +111,7 @@ function createReverseAttendance(deps) {
     try { binding = await bindDevice(student, req, res); } catch (error) { if (error.code !== 11000) throw error; binding = await bindDevice(student, req, res); }
     const now = clock(), exp = Math.min(now + PERIOD, window.endsAt);
     const token = cipher.seal({ purpose: 'attendance', account: String(student._id), version: student.sessionVersion || 0, event: ctx.key, device: binding.deviceHash, generation: binding.state.generation, iat: now, exp });
-    return { ...window, available: true, token, expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance supervisor will verify your university card.' : 'Show this QR to the attendance supervisor.' };
+    return { ...window, available: true, token, expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : 'Show this QR to the attendance Faculty Advisor.' };
   }
   async function scan(ref, actor, body, req, res) {
     const saved = await transaction(async session => {
@@ -119,11 +119,11 @@ function createReverseAttendance(deps) {
       const window = await openWindow(ctx, session);
       if (window.state !== 'open') fail(window.state === 'waiting' ? 409 : 410, window.state === 'waiting' ? 'ATTENDANCE_NOT_OPEN' : 'ATTENDANCE_CLOSED', window.state === 'waiting' ? 'Attendance opens 30 minutes before the event.' : 'The attendance window has closed.');
       const verifying = Boolean(body.verificationToken), payload = cipher.open(verifying ? body.verificationToken : body.token, verifying ? 'verify' : 'attendance', ctx.key);
-      if (verifying && (payload.reviewer !== actor.email || !access.canVerify || body.verifiedIdentity !== true || typeof body.verificationNote !== 'string' || body.verificationNote.trim().length < 5 || body.verificationNote.length > 500)) fail(403, 'VERIFICATION_REQUIRED', 'An authorized supervisor must check the university card and provide a verification note.');
+      if (verifying && (payload.reviewer !== actor.email || !access.canVerify || body.verifiedIdentity !== true || typeof body.verificationNote !== 'string' || body.verificationNote.trim().length < 5 || body.verificationNote.length > 500)) fail(403, 'VERIFICATION_REQUIRED', 'An authorized Faculty Advisor must check the university card and provide a verification note.');
       const student = await StudentAccount.findById(payload.account).session(session).lean();
       if (!student || Number(student.sessionVersion || 0) !== Number(payload.version)) fail(403, 'REVOKED_QR', 'The student session changed. Ask for a refreshed QR.');
       if (!student.name || !student.universityId) fail(422, 'PROFILE_REQUIRED', 'The student must complete their name and official university ID before attendance can be recorded.');
-      if (String(actor.email || '').toLowerCase() === student.email.toLowerCase()) fail(403, 'SELF_SCAN_FORBIDDEN', 'Another authorized supervisor must scan your personal attendance QR.');
+      if (String(actor.email || '').toLowerCase() === student.email.toLowerCase()) fail(403, 'SELF_SCAN_FORBIDDEN', 'Another authorized Faculty Advisor must scan your personal attendance QR.');
       if (!await context.admitted(ctx, student, session)) fail(403, 'NOT_REGISTERED', 'The student is not registered, or the registration was cancelled.');
       if (!await context.eligible(ctx, student, session)) fail(403, 'NOT_ELIGIBLE', 'The student is no longer eligible for this event.');
       const identity = { name: student.name, universityId: require('../public/assets/js/student-fields').displayMiuId(student.universityId, student.email), registrationStatus: context.requiresRegistration(ctx) ? 'registered' : 'open entry', eventTitle: ctx.event.title, eventType: ctx.source === 'miu' ? 'University event' : 'Club event' };
@@ -142,7 +142,7 @@ function createReverseAttendance(deps) {
       }
       const sessionFilter = { ...filter, sourceType: ctx.source, active: true };
       let attendanceSession = await AttendanceSession.findOne({ ...sessionFilter, ...(access.scanSessionId ? { _id: access.scanSessionId } : ctx.source === 'miu' ? { assignedSupervisorEmail: { $ne: '' } } : {}) }).session(session).lean();
-      if (ctx.source === 'miu' && !attendanceSession?.assignedSupervisorEmail) fail(409, 'REVIEW_TEAM_REQUIRED', 'Set up this university event’s attendance team before scanning, so records reach its assigned supervisor.');
+      if (ctx.source === 'miu' && !attendanceSession?.assignedSupervisorEmail) fail(409, 'REVIEW_TEAM_REQUIRED', 'Set up this university event’s attendance team before scanning, so records reach its assigned Faculty Advisor.');
       if (!attendanceSession) { const [created] = await AttendanceSession.create([{ ...sessionFilter, eventTitle: ctx.event.title, eventDate: ctx.event.date, eventTime: ctx.event.time, attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', tokenHash: crypto.randomBytes(32).toString('hex'), createdBy: actor.email }], { session }); attendanceSession = created; }
       const attendedAt = new Date(clock());
       const { membershipSnapshot } = require('./attendance-participation');

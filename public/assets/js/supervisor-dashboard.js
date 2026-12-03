@@ -1,5 +1,6 @@
 ﻿(() => {
-  const select = document.getElementById('supervisorClub');
+  const dashboardUrl = new URL(window.location.href);
+  let dashboardClubId = null;
   const content = document.getElementById('supervisorContent');
   const feedback = document.getElementById('supervisorFeedback');
   const refresh = document.getElementById('supervisorRefresh');
@@ -21,7 +22,7 @@
   const text = value => escape((window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(value));
   const api = window.MiuUI.createJsonClient({
     defaults: {"credentials":"same-origin","cache":"no-store"},
-    fallbackMessage: "Could not load supervisor data.", tolerateInvalidJson: false, includeStatus: false
+    fallbackMessage: "Could not load Faculty Advisor data.", tolerateInvalidJson: false, includeStatus: false
   });
   const empty = message => `<p class="supervisor-muted">${escape(message)}</p>`;
   function renderMiuAttendance() {
@@ -45,7 +46,7 @@
   }
   function reviewForm(type, id) {
     const previous = data.reviews.find(item => item.targetType === type && item.targetId === String(id));
-    return `<form data-review-type="${type}" data-review-id="${escape(id)}"><label>My supervision note
+    return `<form data-review-type="${type}" data-review-id="${escape(id)}"><label>My review note
       <textarea required maxlength="2000" name="note">${escape(previous?.note || '')}</textarea></label>
       <button class="primary-btn" type="submit">Save supervision note</button><span role="status" aria-live="polite"></span></form>`;
   }
@@ -76,7 +77,7 @@
     }
     events.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     if (!events.length) return '<p class="supervisor-history-empty">No review history is recorded for this request yet.</p>';
-    const roles = { club: 'Club', supervisor: 'Club supervisor', pr: 'PR Committee', english: 'English Committee', security: 'Security Office', dean: 'Dean', system: 'Workflow' };
+    const roles = { club: 'Club', supervisor: 'Faculty Advisor', pr: 'PR Committee', english: 'English Committee', security: 'Security Office', dean: 'Dean', system: 'Workflow' };
     const actionLabels = { submitted: 'Submitted', resubmitted: 'Resubmitted', approve: 'Approved', reject: 'Rejected', request_edit: 'Requested changes', comment: 'Comment', deleted: 'Deleted', returned_to_pr: 'Returned to PR', returned_to_english: 'Returned to English', returned_to_security: 'Returned to Security' };
     return `<div class="supervisor-history-timeline">${events.map(entry => {
       const role = roles[entry.role] || entry.role || 'Workflow';
@@ -93,7 +94,7 @@
     const type = ({ event: 'Event', booth: 'Booth', feed: 'Feed post', entry_permit: 'Entry permit', year_plan: 'Year plan' })[item.type] || text(item.type);
     const meta = [item.clubName, type, item.date].filter(Boolean).map(escape).join(' · ');
     const image = item.clubImage || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
-    return `<article class="supervisor-record req-card supervisor-request-card"><img src="${escape(image)}" alt="${escape(item.clubName || 'Club')} logo" loading="lazy"><div class="req-summary supervisor-request-heading"><strong>${escape(item.title || 'Untitled request')}</strong><div class="req-meta">${meta}</div><span class="badge-status">${text(item.status)}</span></div>${item.clubNotice ? `<details class="supervisor-request-notice"><summary title="Open the full review update">Review update</summary><p>${escape(item.clubNotice)}</p></details>` : ''}${decisionForm('content', item.id, item.status, item.workflowRevision ? { revision: item.workflowRevision, actions: item.workflowActions, editableFields: item.workflowEditableFields } : null)}</article>`;
+    return `<article class="supervisor-record req-card supervisor-request-card"><img src="${escape(image)}" alt="${escape(item.clubName || 'Club')} logo" loading="lazy"><div class="req-summary supervisor-request-heading"><strong>${escape(item.title || 'Untitled request')}</strong><div class="req-meta">${meta}</div><span class="badge-status">${text(item.status)}</span></div>${item.clubNotice ? `<details class="supervisor-request-notice"><summary title="Open the full review update">Review update</summary><p>${escape(window.MiuUI.facultyAdvisorText(item.clubNotice))}</p></details>` : ''}${decisionForm('content', item.id, item.status, item.workflowRevision ? { revision: item.workflowRevision, actions: item.workflowActions, editableFields: item.workflowEditableFields } : null)}</article>`;
   }
   function appendRequestDetail(label, value, wide = false) {
     const section = document.createElement('section');
@@ -158,14 +159,14 @@
       }
       if (item.type === 'feed') appendRequestDetail('Post title', item.title);
     }
-    if (item.clubNotice) appendRequestDetail('Latest club update', item.clubNotice, true);
+    if (item.clubNotice) appendRequestDetail('Latest club update', window.MiuUI.facultyAdvisorText(item.clubNotice), true);
     if (item.type === 'feed' && item.image) {
       const section = document.createElement('section'); section.className = 'detail-item detail-wide supervisor-request-detail-item';
       const heading = document.createElement('h3'); heading.textContent = 'Attachment'; section.append(heading);
       section.insertAdjacentHTML('beforeend', window.FeedMedia.render(item.image, item.title, 'feed-review-media'));
       requestDetails.append(section);
     }
-    requestDialogActions.innerHTML = `<section class="supervisor-details-review"><button class="secondary-btn" type="button" data-toggle-review-history aria-expanded="false">Review All Edits</button><div class="detail-grid supervisor-history-panel" data-review-history-panel hidden><section class="detail-item detail-wide"><h3>Review history</h3>${requestHistory(item)}</section><section class="detail-item detail-wide"><h3>My supervision note</h3>${reviewForm('content', item.id)}</section></div></section>${item.status === 'pending_supervisor'
+    requestDialogActions.innerHTML = `<section class="supervisor-details-review"><button class="secondary-btn" type="button" data-toggle-review-history aria-expanded="false">Review All Edits</button><div class="detail-grid supervisor-history-panel" data-review-history-panel hidden><section class="detail-item detail-wide"><h3>Review history</h3>${requestHistory(item)}</section><section class="detail-item detail-wide"><h3>My review note</h3>${reviewForm('content', item.id)}</section></div></section>${item.status === 'pending_supervisor'
       ? `<form class="supervisor-dialog-review" data-modal-decision-id="${escape(item.id)}"${item.workflowRevision ? ` data-workflow-revision="${escape(item.workflowRevision)}"` : ''}><section class="detail-item detail-wide"><h3>Review comment</h3><textarea name="comment" maxlength="2000" placeholder="Optional for approval; required for requesting changes or rejection"></textarea></section>${workflowFieldOptions(item.workflowRevision ? { revision: item.workflowRevision, actions: item.workflowActions, editableFields: item.workflowEditableFields } : null)}<div class="dialog-actions">${decisionButtons(item.workflowRevision ? { revision: item.workflowRevision, actions: item.workflowActions } : null)}</div><span role="status" aria-live="polite"></span></form>`
       : ''}`;
     requestDialog.showModal();
@@ -198,7 +199,7 @@
     if (!data) return;
     const { club, requests, speakers, attendance } = data;
     refreshSupervisorBadges();
-    document.getElementById('supervisorTitle').textContent = `${club.name} · Supervisor dashboard`;
+    document.getElementById('supervisorTitle').textContent = `${club.name} · Faculty Advisor Dashboard`;
     if (panel === 'overview') {
       content.innerHTML = `<h2>Club overview</h2><p>${escape(club.description)}</p><p class="supervisor-status">${text(club.status)}</p>
         <div class="supervisor-summary"><button class="overview-stat-card" type="button" data-panel="events"><span>Events</span><strong>${club.events.length}</strong><small>Open club events</small></button><button class="overview-stat-card" type="button" data-panel="requests"><span>Pending club requests</span><strong>${requests.filter(item => item.status === 'pending_supervisor').length}</strong><small>Review club submissions</small></button><button class="overview-stat-card" type="button" data-panel="speakers"><span>Speaker requests</span><strong>${speakers.filter(item => item.status === 'pending_supervisor').length}</strong><small>Review speaker proposals</small></button><button class="overview-stat-card" type="button" data-panel="reports"><span>Check-ins</span><strong>${attendance.reduce((sum, item) => sum + item.count, 0)}</strong><small>Open activity reports</small></button></div>
@@ -247,7 +248,7 @@
     }
   }
   async function loadClub(force = true) {
-    const sameClub = data && String(data.club.id) === String(select.value);
+    const sameClub = data && data.club.id === dashboardClubId;
     if (!force && sameClub && clubLoadedAt && Date.now() - clubLoadedAt < DATA_FRESH_MS) { render(); return; }
     const current = ++revision;
     const hadData = Boolean(sameClub);
@@ -255,7 +256,7 @@
     content.setAttribute('aria-busy', 'true');
     feedback.textContent = hadData ? 'Refreshing club information in the background...' : 'Loading club information...'; refresh.disabled = true;
     try {
-      const result = await api(`/api/supervisor/clubs/${encodeURIComponent(select.value)}`);
+      const result = await api(`/api/supervisor/clubs/${encodeURIComponent(dashboardClubId)}`);
       if (current !== revision) return;
       data = result; clubLoadedAt = Date.now(); render(); feedback.textContent = '';
     } catch (error) { if (current === revision) feedback.textContent = hadData ? `Showing the last loaded club information. ${error.message}` : error.message; }
@@ -264,13 +265,26 @@
   async function initialize() {
     refresh.disabled = true;
     try {
-      const result = await api('/api/supervisor/clubs');
-      select.replaceChildren(...result.clubs.map(club => new Option(club.name, String(club.id))));
+      const requestedClub = dashboardUrl.searchParams.get('club');
+      const query = requestedClub === null ? '' : '?' + new URLSearchParams({ club: requestedClub });
+      const result = await api('/api/supervisor/clubs' + query);
+      const profile = document.getElementById('facultyAdvisorProfile');
+      if (profile && result.profile) {
+        const { name, email, phone } = result.profile;
+        profile.textContent = [name, email, phone].filter(Boolean).join(' · ');
+        profile.hidden = !profile.textContent;
+      }
       if (!result.clubs.length) {
-        select.add(new Option('No assigned clubs', '')); feedback.textContent = 'No clubs are assigned to your account. Contact the platform administrator.';
+        feedback.textContent = 'No club dashboard is available for this account.';
         content.setAttribute('aria-busy', 'false'); return;
       }
-      select.disabled = false; await loadClub(); void loadMiuAttendance(false, true);
+      dashboardClubId = result.clubs[0].id;
+      dashboardUrl.searchParams.set('club', dashboardClubId);
+      if (window.location.href !== dashboardUrl.href) {
+        window.history.replaceState(window.history.state, '', dashboardUrl);
+        void window.refreshHeaderAccountState?.();
+      }
+      await loadClub(); void loadMiuAttendance(false, true);
     } catch (error) { feedback.textContent = error.message; content.setAttribute('aria-busy', 'false'); }
     finally { refresh.disabled = false; }
   }
@@ -327,11 +341,10 @@
       if (data?.club.id === clubId) await loadClub();
     } catch (error) { status.textContent = error.message; buttons.forEach(button => button.disabled = false); }
   });
-  select.addEventListener('change', loadClub);
   refresh.addEventListener('click', () => {
     if (panel === 'miuAttendance') return loadMiuAttendance(true);
     if (panel === 'registrations' && data) { registrationLoadFor = null; render(); return; }
-    return select.disabled ? initialize() : loadClub(true);
+    return dashboardClubId === null ? initialize() : loadClub(true);
   });
   content.addEventListener('submit', async event => {
     const miuDecision = event.target.closest('form[data-miu-attendance-id]');

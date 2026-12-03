@@ -73,11 +73,11 @@ function validateDefinition(input, type, customRoles = []) {
   return { type, name: clean(input.name, 120) || type, start, enabled: input.enabled !== false, stages };
 }
 function defaults(type) {
-  const order = type === 'entry_permit' ? [['supervisor', 'Supervisor'], ['pr', 'PR review'], ['security', 'Security'], ['pr_final', 'PR final approval']]
+  const order = type === 'entry_permit' ? [['supervisor', 'Faculty Advisor'], ['pr', 'PR review'], ['security', 'Security'], ['pr_final', 'PR final approval']]
     : type === 'speaker_miu' ? [['dean', 'Dean']]
-      : type === 'speaker_public' ? [['president', 'Club review'], ['supervisor', 'Supervisor'], ['dean', 'Dean']]
-    : type === 'speaker' ? [['supervisor', 'Supervisor'], ['dean', 'Dean']]
-      : [['supervisor', 'Supervisor'], ['pr', 'PR'], ['english', 'English'], ['dean', 'Dean']];
+      : type === 'speaker_public' ? [['president', 'Club review'], ['supervisor', 'Faculty Advisor'], ['dean', 'Dean']]
+    : type === 'speaker' ? [['supervisor', 'Faculty Advisor'], ['dean', 'Dean']]
+      : [['supervisor', 'Faculty Advisor'], ['pr', 'PR'], ['english', 'English'], ['dean', 'Dean']];
   return validateDefinition({ name: `${type.replace('_', ' ')} approval`, enabled: true, start: order[0][0], stages: order.map(([id, name], index) => {
     const role = id === 'pr_final' ? 'pr' : id;
     return { id, name, enabled: true, roles: [role], next: order[index + 1]?.[0] || '', resubmit: id, approvalRule: 'any',

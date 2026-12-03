@@ -1,5 +1,10 @@
 // President / head dashboard: application form and interview question builders.
 // Both use the same question cards; saved data keeps the same shape ({ key, label, type, required, options }).
+const facultySelect = document.getElementById('applicationMajor');
+if (facultySelect && window.MiuStudentFields?.faculties) {
+  facultySelect.append(...window.MiuStudentFields.faculties.map(({ name }) => new Option(name, name)));
+}
+
 const QUESTION_LIMIT = 12;
 const SECTION_LIMIT = 10;
 const OPTION_LIMIT = 20;
@@ -573,12 +578,12 @@ function renderClubContentSections(club) {
 
       if (section.type === 'event') {
         const timeOnly = item.time ? String(window.formatSiteTime(item.time) || item.time) : '';
-        const thumbSrc = window.miuEventPictures({ ...item, clubImage: club.image }, 420)[0]?.src;
+        const picture = window.miuEventPictures({ ...item, clubImage: club.image }, 420)[0];
         return `
           <article class="club-card club-content-card club-ref-event-row">
             ${clubEventDateTile(item.date) || '<span class="portal-date"><span>TBA</span><strong>—</strong></span>'}
             <div class="club-ref-event-thumb">
-              ${thumbSrc ? `<img src="${escapeHtml(thumbSrc)}" alt="" loading="lazy" decoding="async" />` : ''}
+              ${picture ? `<img${picture.isLogo ? ' class="university-brand-image"' : ''} src="${escapeHtml(picture.src)}" alt="" loading="lazy" decoding="async" />` : ''}
             </div>
             <div class="club-card-content club-ref-event-info">
               <div class="club-name" title="${escapeHtml(item.title || 'Event')}">${escapeHtml(item.title || 'Event')}</div>
@@ -859,6 +864,7 @@ async function openApplicationForm(clubId, allowClosedClub = false) {
   state.editingMyForm = null;
   state.defaultApplicantPhoto = null;
   applicationForm.reset();
+  facultySelect?.querySelector('option[data-legacy-faculty]')?.remove();
   clearApplicantPhotoPreview();
   applicantPhotoInput.required = true;
   applicationForm.querySelector('.applicant-photo-field small').textContent = 'PNG, JPG, or WebP. Maximum size: 10 MB.';
@@ -897,7 +903,7 @@ async function openApplicationForm(clubId, allowClosedClub = false) {
     const defaults = {
       firstName: nameParts.shift() || miuEmailMatch?.[1] || '', lastName: nameParts.join(' '),
       universityId: window.MiuStudentFields ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email) : profile.universityId || '',
-      major: profile.major, email: profile.email, phone: profile.phone, age: profile.age
+      major: window.MiuStudentFields?.facultyName(profile.major) || profile.major, email: profile.email, phone: profile.phone, age: profile.age
     };
     for (const [field, value] of Object.entries(defaults)) {
       const input = applicationForm.elements.namedItem(field);

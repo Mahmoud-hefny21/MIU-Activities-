@@ -72,7 +72,7 @@
   // Plain words for internal codes, so pages never show values like "pending_pr" or "changes_requested".
   const PLAIN_WORDS = {
     draft: 'Draft', submitted: 'Submitted', pending: 'Pending', processing: 'Interviewed', new: 'New', review: 'Awaiting review', resubmitted: 'Resubmitted',
-    pending_supervisor: 'Waiting for Supervisor', pending_pr: 'Waiting for PR', pending_english: 'Waiting for English', pending_security: 'Waiting for Security',
+    supervisor: 'Faculty Advisor', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_english: 'Waiting for English', pending_security: 'Waiting for Security',
     pending_dean: 'Waiting for Dean', pending_sso: 'Waiting for SSO', pending_club: 'Waiting for the club', changes_requested: 'Needs corrections',
     approved: 'Approved', published: 'Published', rejected: 'Rejected', deleted: 'Deleted', removed: 'Removed', accepted: 'Accepted', reviewed: 'Reviewed',
     missing: 'Report required', open: 'Open', closed: 'Closed', full: 'Full', 'opening-soon': 'Opening soon', unknown: 'Unknown',
@@ -81,15 +81,17 @@
     returned_to_pr: 'Returned to PR', returned_to_english: 'Returned to English', returned_to_security: 'Returned to Security', draft_saved: 'Draft saved',
     all_students: 'All students', members: 'Club members only', entry_permit: 'Entry permit', year_plan: 'Year plan', speaker_miu: 'MIU speaker', speaker_public: 'External speaker'
   };
+  const facultyAdvisorText = value => String(value ?? '')
+    .replace(/\b(?:club )?supervisor(s)?\b/gi, (_word, plural) => plural ? 'Faculty Advisors' : 'Faculty Advisor');
   const plainWords = value => {
     const code = String(value ?? '').trim();
     if (!code) return '';
     if (PLAIN_WORDS[code]) return PLAIN_WORDS[code];
     const words = code.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
-    return words.charAt(0).toUpperCase() + words.slice(1);
+    return facultyAdvisorText(words.charAt(0).toUpperCase() + words.slice(1));
   };
   window.MiuUI = Object.freeze({
-    escapeHtml, createJsonClient, button, modals, openListDialog, plainWords,
+    escapeHtml, createJsonClient, button, modals, openListDialog, plainWords, facultyAdvisorText,
     attendanceEventRoleLabel(record) {
       return ({ organizer: 'Organizer', usher: 'Usher', president: 'President', head: 'Head' })[record?.eventParticipation?.role] || 'Attendee';
     },
@@ -262,10 +264,12 @@ window.isMiuEventLogo = function isMiuEventLogo(value) {
 // Club events use their upload or their own logo. Official events may use the red MIU logo.
 window.miuEventPictures = function miuEventPictures(event, width = 480) {
   const clubLogo = event.clubImage;
-  const miuLogo = window.MIU_LEGACY_IMAGES['/assets/img/pics/logo.svg.png'];
+  const miuLogo = window.MIU_LEGACY_IMAGES['/assets/img/brand/miu-logo.webp'];
+  const cover = event.university && /\/logo[.-]svg\.png(?:[?#]|$)/i.test(event.image || '') ? miuLogo : event.image;
   const sources = [
-    { value: event.image, isLogo: event.image === clubLogo || event.image === event.organization?.image || window.isMiuEventLogo(event.image) },
-    { value: event.university ? miuLogo : clubLogo, isLogo: true }
+    { value: cover, isLogo: event.image === clubLogo || event.image === event.organization?.image || window.isMiuEventLogo(event.image) },
+    { value: event.university ? event.organization?.image || miuLogo : clubLogo, isLogo: true },
+    { value: event.university ? miuLogo : null, isLogo: true }
   ];
   const seen = new Set();
   return sources.flatMap(({ value, isLogo }) => {
@@ -275,7 +279,8 @@ window.miuEventPictures = function miuEventPictures(event, width = 480) {
       const url = new URL(raw, location.origin);
       if (!['http:', 'https:'].includes(url.protocol) && !/^data:image\//i.test(raw)) return [];
     } catch { return []; }
-    const src = window.miuImage(raw, width);
+    const source = event.university && /\/logo[.-]svg\.png(?:[?#]|$)/i.test(raw) ? miuLogo : raw;
+    const src = window.miuImage(source, width);
     if (seen.has(src)) return [];
     seen.add(src);
     return [{ src, isLogo }];
@@ -479,20 +484,15 @@ document.addEventListener('click', event => {
   window.MiuSaveFeedback = Object.freeze({ toast, markClean });
 })();
 
-// Logo covers (MIU Hub, Events, Booths, Sponsors cards), for every image now and in future:
-// white or see-through logos keep the white background (MIU logos); any other logo gets a cover
-// filled with its own edge colour and its edges fade into it (.has-logo-fill in pages/miu-hub.css),
-// so the cover looks complete with no hard square edge.
-// Event/booth/sponsor photos that are really a logo or poster on a plain background (they would be
-// badly cropped by the wide cover) are switched to the same whole-logo look automatically.
+// Keep the existing wide-cover treatment for unmarked posters with a plain backdrop.
 document.addEventListener('load', (event) => {
   const img = event.target;
   if (!(img instanceof HTMLImageElement) || !img.matches('.miu-hub-cover > img.miu-hub-media')) return;
   const cover = img.parentElement;
   const src = img.currentSrc || img.src;
   if (img.dataset.coverChecked === src) return;
+  if (img.classList.contains('university-brand-image')) return;
   img.dataset.coverChecked = src;
-  const isLogo = img.classList.contains('university-brand-image');
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
   probe.onload = () => {
@@ -511,15 +511,12 @@ document.addEventListener('load', (event) => {
       const solid = edge.filter(c => c[3] >= 200);
       const avg = solid.length ? [0, 1, 2].map(i => Math.round(solid.reduce((sum, c) => sum + c[i], 0) / solid.length)) : [255, 255, 255];
       const spread = solid.length ? Math.max(...solid.map(c => Math.max(...[0, 1, 2].map(i => Math.abs(c[i] - avg[i]))))) : 0;
-      if (!isLogo) {
-        // A photo stays a cropped photo unless it is a logo/poster on a plain background that the
-        // cover would cut off (its shape is far from the cover's).
-        const boxRatio = cover.clientWidth / Math.max(1, cover.clientHeight);
-        const imgRatio = probe.naturalWidth / Math.max(1, probe.naturalHeight);
-        const cropped = Math.max(boxRatio / imgRatio, imgRatio / boxRatio) > 1.35;
-        if (!cropped || !(seeThrough || spread < 20)) return;
-        img.classList.add('university-brand-image');
-      }
+      if ((img.currentSrc || img.src) !== src) return;
+      const boxRatio = cover.clientWidth / Math.max(1, cover.clientHeight);
+      const imgRatio = probe.naturalWidth / Math.max(1, probe.naturalHeight);
+      const cropped = Math.max(boxRatio / imgRatio, imgRatio / boxRatio) > 1.35;
+      if (!cropped || !(seeThrough || spread < 20)) return;
+      img.classList.add('university-brand-image');
       if (seeThrough) return; // see-through logo: keep white
       if (avg.every(v => v > 215)) return; // white or light edges: keep white
       let fill = avg;
@@ -629,4 +626,174 @@ document.addEventListener('load', (event) => {
   };
   if (typeof MutationObserver !== 'function' || typeof document.addEventListener !== 'function') return;
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+
+// Fit the artwork inside its existing tile and extend a uniform image background.
+(() => {
+  const tiles = [
+    '#clubGrid .club-image', '.miu-featured-image img', 'img.miu-featured-image',
+    '#clubDetail .detail-logo', '.club-ref-mini-logo img', ':is(#boothDetail, #sponsorDetail) .booth-sheet-logo img',
+    '.feed-story-logo img', 'img.feed-author-image', '.miu-hub-publisher img', '.portal-club-publisher img',
+    'img.university-brand-image', '.event-photo-dialog img.is-logo',
+    '#applicationClubLogo', '#clubDashboardLogo', '#presidentSidebarLogo'
+  ].join(', ');
+  const sources = new WeakMap();
+  const distance = (a, b) => Math.max(...[0, 1, 2, 3].map(i => Math.abs(a[i] - b[i])));
+  const white = color => color[3] > 240 && color.slice(0, 3).every(channel => channel > 230);
+
+  document.addEventListener('load', ({ target: img }) => {
+    if (!(img instanceof HTMLImageElement)) return;
+    const src = img.currentSrc || img.src;
+    const isLogo = img.matches(tiles);
+    if (isLogo && (!src || sources.get(img) === src)) return;
+    if (sources.has(img)) {
+      img.style.removeProperty('--logo-tile-color');
+      img.style.removeProperty('content');
+      sources.delete(img);
+    }
+    if (!isLogo) return;
+    sources.set(img, src);
+
+    const probe = new Image();
+    probe.crossOrigin = 'anonymous';
+    probe.onload = () => {
+      if ((img.currentSrc || img.src) !== src || !img.matches(tiles)) return;
+      try {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 256 / Math.max(probe.naturalWidth, probe.naturalHeight));
+        const w = canvas.width = Math.max(1, Math.round(probe.naturalWidth * scale));
+        const h = canvas.height = Math.max(1, Math.round(probe.naturalHeight * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(probe, 0, 0, w, h);
+        const pixels = ctx.getImageData(0, 0, w, h).data;
+        const at = (x, y) => pixels.subarray((y * w + x) * 4, (y * w + x) * 4 + 4);
+        const uniform = ([left, top, right, bottom]) => {
+          const color = at(left, top);
+          return [at(right, top), at(left, bottom), at(right, bottom)]
+            .every(sample => distance(sample, color) < 27) ? color : null;
+        };
+        const bounds = ([left, top, right, bottom], color) => {
+          let minX = right, minY = bottom, maxX = left, maxY = top, count = 0;
+          for (let y = top; y <= bottom; y++) {
+            for (let x = left; x <= right; x++) {
+              const pixel = at(x, y);
+              if (pixel[3] < 32 || distance(pixel, color) < 36) continue;
+              minX = Math.min(minX, x);
+              minY = Math.min(minY, y);
+              maxX = Math.max(maxX, x);
+              maxY = Math.max(maxY, y);
+              count++;
+            }
+          }
+          return count >= 8 ? [minX, minY, maxX, maxY] : null;
+        };
+
+        const full = [0, 0, w - 1, h - 1];
+        const outer = uniform(full);
+        if (!outer) return;
+        let crop = full;
+        let fill = outer;
+        if (white(outer) || outer[3] < 32) {
+          crop = bounds(full, outer) || full;
+          const [left, top, right, bottom] = crop;
+          const insetX = Math.floor((right - left) * .12);
+          const insetY = Math.floor((bottom - top) * .12);
+          const inner = uniform([left + insetX, top + insetY, right - insetX, bottom - insetY]);
+          if (inner && inner[3] > 240 && !white(inner)) fill = inner;
+
+          if (white(outer) && fill === outer) {
+            // A badge with rounded edges can still have white corners after trimming.
+            const midX = Math.round((left + right) / 2);
+            const midY = Math.round((top + bottom) / 2);
+            const edges = [at(midX, top + insetY), at(midX, bottom - insetY),
+              at(left + insetX, midY), at(right - insetX, midY)];
+            const gray = edges.find(color => color[3] > 240 && color[0] >= 85 &&
+              !white(color) && Math.max(...color.slice(0, 3)) - Math.min(...color.slice(0, 3)) < 20 &&
+              edges.filter(sample => distance(sample, color) < 24).length >= 3);
+            if (gray) fill = gray;
+          }
+
+          if (white(outer) && h > w * 1.4) {
+            // Some uploads include a square badge inside a tall white screenshot.
+            const edge = Math.floor(w * .08);
+            const middle = Math.floor(h / 2);
+            const color = at(edge, middle);
+            const saturated = Math.max(...color.slice(0, 3)) - Math.min(...color.slice(0, 3)) > 70;
+            const matches = y => distance(at(edge, y), color) < 36 &&
+              distance(at(w - edge - 1, y), color) < 36;
+            if (color[3] > 240 && saturated && matches(middle)) {
+              let first = middle, last = middle;
+              while (first > 0 && matches(first - 1)) first--;
+              while (last < h - 1 && matches(last + 1)) last++;
+              const height = last - first + 1;
+              if (height >= w * .75 && height <= w * 1.25) {
+                crop = [0, first, w - 1, last];
+                fill = color;
+              }
+            }
+          }
+        }
+
+        const [left, top, right, bottom] = crop;
+        if (fill[3] > 240) {
+          img.style.setProperty('--logo-tile-color', `rgb(${fill.slice(0, 3).join(',')})`);
+        } else if (outer[3] < 32) {
+          let visible = 0, light = 0;
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i + 3] < 160) continue;
+            visible++;
+            if (Math.min(pixels[i], pixels[i + 1], pixels[i + 2]) > 200) light++;
+          }
+          if (visible && light / visible > .8) img.style.setProperty('--logo-tile-color', '#151d2d');
+        }
+        if (fill[3] > 240 && !white(fill)) {
+          // Trim extra matte around small artwork, with a little room on every edge.
+          const artwork = bounds(crop, fill);
+          if (artwork && fill === outer) {
+            const [x1, y1, x2, y2] = artwork;
+            const width = x2 - x1 + 1, height = y2 - y1 + 1;
+            if (width < w * .82 && height < h * .82) {
+              const margin = Math.ceil(Math.max(width, height) * .12);
+              crop = [Math.max(left, x1 - margin), Math.max(top, y1 - margin),
+                Math.min(right, x2 + margin), Math.min(bottom, y2 + margin)];
+            }
+          }
+        }
+
+        if (fill === outer && crop.every((edge, i) => edge === full[i])) return;
+        const [x1, y1, x2, y2] = crop;
+        const fitted = document.createElement('canvas');
+        const sourceX = probe.naturalWidth / w;
+        const sourceY = probe.naturalHeight / h;
+        const cropWidth = (x2 - x1 + 1) * sourceX;
+        const cropHeight = (y2 - y1 + 1) * sourceY;
+        const outputScale = Math.min(1, 1600 / Math.max(cropWidth, cropHeight));
+        fitted.width = Math.max(1, Math.round(cropWidth * outputScale));
+        fitted.height = Math.max(1, Math.round(cropHeight * outputScale));
+        const fittedContext = fitted.getContext('2d');
+        fittedContext.imageSmoothingQuality = 'high';
+        fittedContext.drawImage(probe, x1 * sourceX, y1 * sourceY, cropWidth, cropHeight,
+          0, 0, fitted.width, fitted.height);
+        if (white(outer) && fill !== outer) {
+          const image = fittedContext.getImageData(0, 0, fitted.width, fitted.height);
+          for (let y = 0; y < fitted.height; y++) {
+            for (const direction of [1, -1]) {
+              let x = direction === 1 ? 0 : fitted.width - 1;
+              while (x >= 0 && x < fitted.width) {
+                const offset = (y * fitted.width + x) * 4;
+                if (!white(image.data.subarray(offset, offset + 4))) break;
+                image.data[offset + 3] = 0;
+                x += direction;
+              }
+            }
+          }
+          fittedContext.putImageData(image, 0, 0);
+        }
+        img.style.setProperty('content', `url("${fitted.toDataURL()}")`);
+      } catch {
+        // Images that cannot be sampled still use centered contain sizing.
+      }
+    };
+    probe.src = src;
+  }, true);
 })();

@@ -37,6 +37,16 @@
             : '/';
         } catch { return '/'; }
       };
+      const googleReturnTarget = result => {
+        if (!result?.authenticated || result.role === 'student' || typeof result.redirect !== 'string') return studentReturnTarget();
+        try {
+          const target = new URL(result.redirect, window.location.origin);
+          if (result.redirect.startsWith('/') && target.origin === window.location.origin) {
+            return target.pathname + target.search + target.hash;
+          }
+        } catch { /* Fall back to the same-site return link. */ }
+        return studentReturnTarget();
+      };
       // Browsers that cannot open Google's popup: in-app browsers (Facebook, Instagram, WhatsApp, LINE,
       // Android WebView) and the installed app. They use Google's full-page sign-in instead.
       const googleNeedsRedirect = () => /FBAN|FBAV|Instagram|WhatsApp|\bLine\/|; wv\)/.test(navigator.userAgent)
@@ -110,7 +120,7 @@
                       window.location.replace(studentReturnTarget());
                       return;
                     }
-                    window.location.replace(studentReturnTarget());
+                    window.location.replace(googleReturnTarget(result));
                   } catch (error) {
                     document.getElementById('googleLoginArea').classList.remove('is-busy');
                     document.getElementById('googleLoginArea').removeAttribute('aria-busy');

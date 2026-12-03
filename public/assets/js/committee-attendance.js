@@ -145,7 +145,7 @@
         notes.className = 'attendance-activity-notes';
         group.notes.forEach((entry) => {
           const note = document.createElement('p');
-          const role = String(entry.role || 'reviewer').toUpperCase();
+          const role = (window.MiuUI?.plainWords(entry.role || 'Reviewer') || 'Reviewer').toUpperCase();
           note.textContent = `${role} note: ${entry.text}`;
           notes.append(note);
         });

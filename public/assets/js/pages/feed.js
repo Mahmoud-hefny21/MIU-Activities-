@@ -50,13 +50,19 @@
     const galleryImages = Array.isArray(item.images) ? item.images : [];
     const cover = item.image === row.club.image || (isEvent && !row.university && window.isMiuEventLogo(item.image)) ? [] : [item.image];
     const media = [...new Set([...cover, ...galleryImages].filter(Boolean))];
+    let logoFallback = '';
     if (!media.length) {
-      const fallback = isEvent ? window.miuEventPictures({ ...item, university: row.university, clubImage: row.club.image }, 1400)[0]?.src : row.club.image;
-      if (fallback) media.push(fallback);
+      const fallback = isEvent
+        ? window.miuEventPictures({ ...item, university: row.university, clubImage: row.club.image }, 1400)[0]
+        : { src: row.club.image, isLogo: true };
+      if (fallback?.src) {
+        media.push(fallback.src);
+        if (fallback.isLogo) logoFallback = fallback.src;
+      }
     }
     const announcement = row.university || /announcement|notice/.test(String(item.type || item.category || item.kind || '').toLowerCase());
     return {
-      ...row, isEvent, media,
+      ...row, isEvent, media, logoFallback,
       eventDate: isEvent ? parseDate(item.date) : null,
       publishedAt: parseDate(item.publishedAt || item.createdAt || item.submittedAt || item.date),
       label: row.university ? 'University Announcement' : announcement ? 'Announcement' : ''
@@ -70,7 +76,8 @@
     const slides = sources.map((source, index) => window.FeedMedia.isVideo(source)
       ? window.FeedMedia.render(source, title, 'feed-photo')
       : '<button class="feed-photo" type="button" data-feed-photo="' + index +
-      '" aria-label="View photo ' + (index + 1) + ' of ' + sources.length + '"><img src="' +
+      '" aria-label="View photo ' + (index + 1) + ' of ' + sources.length + '"><img' +
+      (source === entry.logoFallback ? ' class="university-brand-image"' : '') + ' src="' +
       escapeHtml((window.miuImage || String)(source, 1000)) + '" alt="" loading="lazy" decoding="async" /></button>').join('');
     if (sources.length === 1) return '<div class="feed-carousel"><div class="feed-carousel-track">' + slides + '</div></div>';
     return '<div class="feed-carousel" data-feed-carousel><div class="feed-carousel-track">' + slides + '</div>' +
@@ -217,6 +224,11 @@
     if (more) { openPost(entry, Number(card.dataset.feedIndex)); return; }
     const photo = event.target.closest('[data-feed-photo]');
     if (photo) {
+      const source = entry.media[Number(photo.dataset.feedPhoto)];
+      if (source && source === entry.logoFallback) {
+        window.openMiuEventPhoto({ src: source, isLogo: true }, entry.item.title || entry.club.name);
+        return;
+      }
       photos = entry.media.filter(source => !window.FeedMedia.isVideo(source));
       photoIndex = photos.indexOf(entry.media[Number(photo.dataset.feedPhoto)]);
       showPhoto();

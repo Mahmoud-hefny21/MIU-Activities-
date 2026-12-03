@@ -74,3 +74,17 @@ test('editing renames the committee in place, or moves the club role to a new em
   assert.deepEqual(await heads.listHeads(ClubAccount, 1), [{ clubId: 1, email: 'new@miuegypt.edu.eg', committee: 'Tech' }]);
   assert.deepEqual(await heads.listHeads(ClubAccount, 2), [{ clubId: 2, email: head, committee: 'Media' }]);
 });
+
+test('an authorized co-head shares the same committee scope without replacing the existing head', async () => {
+  const ClubAccount = fakeModel();
+  const other = 'cohead@miuegypt.edu.eg';
+  await heads.addHead({ ...base, ClubAccount, email: head, clubId: 1, committee: 'IT' });
+  await heads.addHead({ ...base, ClubAccount, email: other, clubId: 1, committee: 'IT', shareCommittee: true });
+  assert.deepEqual(await heads.listHeads(ClubAccount, 1), [
+    { clubId: 1, email: head, committee: 'IT' }, { clubId: 1, email: other, committee: 'IT' }
+  ]);
+  await heads.updateHead({ ...base, ClubAccount, oldEmail: other, email: 'new@miuegypt.edu.eg', clubId: 1, committee: 'IT' });
+  assert.deepEqual(await heads.listHeads(ClubAccount, 1), [
+    { clubId: 1, email: head, committee: 'IT' }, { clubId: 1, email: 'new@miuegypt.edu.eg', committee: 'IT' }
+  ]);
+});

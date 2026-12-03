@@ -12,7 +12,7 @@
   const options = (items, selected) => items.map(item => `<option value="${escape(item.id ?? item)}"${(item.id ?? item) === selected ? ' selected' : ''}>${escape(item.name ?? item)}</option>`).join('');
   const checks = (items, selected, name) => `<div class="workflow-checks">${items.map(item => `<label><input type="checkbox" name="${escape(name)}" value="${escape(item.id ?? item)}"${selected.includes(item.id ?? item) ? ' checked' : ''}>${escape(item.label ?? item)}</label>`).join('')}</div>`;
   const selected = (host, name) => [...host.querySelectorAll(`input[name="${name}"]:checked`)].map(input => input.value);
-  const roleLabels = { admin: 'Admin', software_development: 'Developer', president: 'President', vice_president: 'Vice president', head: 'Committee head', supervisor: 'Supervisor', pr: 'PR', english: 'English', security: 'Security', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
+  const roleLabels = { admin: 'Admin', software_development: 'Developer', president: 'President', vice_president: 'Vice President', head: 'Committee Head', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', security: 'Security', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
   const actionLabels = { approve: 'Approve', reject: 'Reject', request_changes: 'Request corrections', comment: 'Add comments', forward: 'Escalate', assign: 'Assign reviewers', history: 'View history', view_all: 'View all in scope' };
   // Readable labels so people never see internal codes like "changes_requested" or "pr".
   const stateLabels = { new: 'New', review: 'Awaiting review', changes_requested: 'Needs corrections', resubmitted: 'Resubmitted', approved: 'Approved', rejected: 'Rejected', published: 'Published' };

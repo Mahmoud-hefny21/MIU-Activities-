@@ -161,6 +161,7 @@
         window.showMiuEventPicture(image, event, 480);
         image.addEventListener('error', () => { if (image.hidden) omitImage(); }, { signal });
       } else {
+        if (!video && (type === 'sponsor' || source === event.clubImage)) image.classList.add('university-brand-image');
         image.addEventListener('error', omitImage, { signal });
         image.src = imageUrl;
       }

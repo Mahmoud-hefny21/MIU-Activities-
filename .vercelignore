@@ -25,3 +25,4 @@ ses_*.json
 *.bak
 *.bak.enc
 /pr project LAST NEW.rar
+database-backup/

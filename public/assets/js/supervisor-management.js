@@ -8,7 +8,7 @@
   async function api(options) {
     const response = await fetch('/api/admin/supervisors', { credentials: 'same-origin', cache: 'no-store', ...options });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.message || 'Supervisor management is unavailable.');
+    if (!response.ok) throw new Error(result.message || 'Faculty Advisor management is unavailable.');
     return result;
   }
   function choose(account) {
@@ -34,9 +34,9 @@
         const card = document.createElement('article'); card.className = 'supervisor-record';
         const title = document.createElement('h3'); title.textContent = club.name;
         const status = document.createElement('p'); status.textContent = owners.length
-          ? owners.map(account => account.email).join(', ') : 'No supervisor assigned — new requests will wait for assignment.';
+          ? owners.map(account => account.email).join(', ') : 'No Faculty Advisor assigned — new requests will wait for assignment.';
         const button = document.createElement('button'); button.type = 'button'; button.className = 'secondary-btn';
-        button.textContent = owners.length ? 'Edit supervisor' : 'Add club supervisor';
+        button.textContent = owners.length ? 'Edit Faculty Advisor' : 'Add Faculty Advisor';
         button.onclick = () => {
           if (owners.length) choose(owners[0]);
           else {
@@ -56,22 +56,22 @@
         const actions = document.createElement('div'); actions.className = 'supervisor-account-actions';
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'delete-btn'; remove.textContent = 'Delete';
         remove.onclick = async () => {
-          if (!await (window.miuConfirmAction || window.confirm)(`Delete supervisor account ${account.email}? This removes its dashboard access. Previous review history will be kept.`)) return;
-          remove.disabled = true; button.disabled = true; feedback.textContent = 'Deleting supervisor account…';
+          if (!await (window.miuConfirmAction || window.confirm)(`Delete Faculty Advisor account ${account.email}? This removes its dashboard access. Previous review history will be kept.`)) return;
+          remove.disabled = true; button.disabled = true; feedback.textContent = 'Deleting Faculty Advisor account…';
           try {
             const result = await api({ method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: account.email }) });
-            if (result.savedToDatabase !== true || result.deleted !== true) throw new Error('The database did not confirm removing this supervisor role.');
+            if (result.savedToDatabase !== true || result.deleted !== true) throw new Error('The database did not confirm removing this Faculty Advisor role.');
             if (email.value.trim().toLowerCase() === account.email) form.reset();
             feedback.textContent = result.accountDeleted
-              ? 'Supervisor account deleted from the database. Previous review history has been kept.'
-              : 'Supervisor access was removed from this account. Its other dashboard roles remain active.';
+              ? 'Faculty Advisor account deleted from the database. Previous review history has been kept.'
+              : 'Faculty Advisor access was removed from this account. Its other dashboard roles remain active.';
             if (!await load()) feedback.textContent += ' The change is saved, but the list could not refresh. Reload to see it.';
           } catch (error) { feedback.textContent = error.message; }
           finally { remove.disabled = false; button.disabled = false; }
         };
         actions.append(button, remove); card.append(title, description, actions); accounts.append(card);
       });
-      if (!data.accounts.length) accounts.textContent = 'No supervisors have been created.';
+      if (!data.accounts.length) accounts.textContent = 'No Faculty Advisors have been created.';
       form.hidden = false; feedback.textContent = '';
       return true;
     } catch (error) { feedback.textContent = error.message; return false; }
@@ -80,21 +80,21 @@
     event.preventDefault();
     const selectedClubIds = [...assignments.querySelectorAll('input:checked')].map(input => Number(input.value));
     if (!selectedClubIds.length) {
-      feedback.textContent = 'Select at least one club for this supervisor.';
+      feedback.textContent = 'Select at least one club for this Faculty Advisor.';
       assignments.querySelector('input')?.focus();
       return;
     }
     const button = form.querySelector('button[type="submit"]'); button.disabled = true;
-    feedback.textContent = 'Saving supervisor…';
+    feedback.textContent = 'Saving Faculty Advisor…';
     try {
       const result = await api({ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         email: email.value,
         assignedClubIds: selectedClubIds
       }) });
       if (result.savedToDatabase !== true) throw new Error('The database did not confirm this save. Your changes were not reported as saved.');
-      form.reset(); form.dataset.miuDirty = 'false'; feedback.textContent = result.message || 'Supervisor assignments were saved and verified in the database.';
+      form.reset(); form.dataset.miuDirty = 'false'; feedback.textContent = result.message || 'Faculty Advisor assignments were saved and verified in the database.';
       if (!await load()) feedback.textContent = 'Assignments were saved and verified in the database, but the account list could not refresh. Reload to see the latest list.';
-      else feedback.textContent = result.message || 'Supervisor assignments were saved and verified in the database.';
+      else feedback.textContent = result.message || 'Faculty Advisor assignments were saved and verified in the database.';
     } catch (error) { feedback.textContent = error.message; }
     finally { button.disabled = false; }
   });

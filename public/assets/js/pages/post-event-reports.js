@@ -123,7 +123,7 @@
     } else {
       titleEl.textContent = role === 'admin' ? 'Post-event reports — oversight' : 'Post-event reports to review';
       const awaiting = overview.reports.filter((report) => report.awaitingYou);
-      const chips = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_supervisor', 'Pending Supervisor'], ['pending_pr', 'Pending PR'], ['pending_english', 'Pending English'], ['pending_dean', 'Pending Dean'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']]
+      const chips = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_supervisor', 'Pending Faculty Advisor'], ['pending_pr', 'Pending PR'], ['pending_english', 'Pending English'], ['pending_dean', 'Pending Dean'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']]
         .filter(([status]) => role === 'admin' || !['missing', 'draft'].includes(status));
       overviewEl.append(el('div', { className: 'per-stats' }, chips.map(([status, label]) => el('div', { className: 'per-stat' }, [
         el('strong', { text: String(overview.counts[status] || 0) }), el('span', { text: label })]))));
@@ -196,7 +196,7 @@
   function historySection(report) {
     if (!report?.history?.length) return null;
     const labels = { draft_saved: 'Draft saved', submitted: 'Submitted', resubmitted: 'Resubmitted', approved: 'Approved', changes_requested: 'Changes requested' };
-    const roles = { president: 'Club President', supervisor: 'Club Supervisor', pr: 'PR', english: 'English', dean: 'Dean' };
+    const roles = { president: 'Club President', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', dean: 'Dean' };
     return el('section', { className: 'per-block' }, [el('h2', { text: 'Approval history' }), el('ol', { className: 'per-history' },
       [...report.history].reverse().map((entry) => el('li', {}, [
         el('strong', { text: `${labels[entry.action] || entry.action} — ${roles[entry.role] || entry.role || ''}` }),

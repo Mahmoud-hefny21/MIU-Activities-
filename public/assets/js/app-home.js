@@ -262,8 +262,15 @@ async function startEditingMyForm(item) {
   const nameParts = String(app.studentName || '').trim().split(/\s+/);
   applicationForm.elements.namedItem('firstName').value = nameParts.shift() || '';
   applicationForm.elements.namedItem('lastName').value = nameParts.join(' ');
+  const savedFaculty = window.MiuStudentFields?.facultyName(app.major) || app.major;
+  const select = applicationForm.elements.namedItem('major');
+  if (select && savedFaculty && !Array.from(select.options).some(option => option.value === savedFaculty)) {
+    const legacy = new Option(savedFaculty, savedFaculty);
+    legacy.dataset.legacyFaculty = '';
+    select.add(legacy);
+  }
   for (const [field, value] of Object.entries({
-    universityId: window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId, major: app.major, email: app.email, phone: app.phone,
+    universityId: window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId, major: savedFaculty, email: app.email, phone: app.phone,
     committee: app.committee, age: app.age, motivation: app.motivation, notes: app.notes
   })) {
     const input = applicationForm.elements.namedItem(field);
@@ -475,8 +482,8 @@ async function loadApplications() {
 function createApprovalRequestCheckpoint(request) {
   const isEntryPermit = request.type === 'entry_permit';
   const labels = isEntryPermit
-    ? ['Submitted', 'Supervisor review', 'PR review', 'Security review', 'PR final approval', 'Dean view only']
-    : ['Submitted', 'Supervisor review', 'PR review', 'English review', 'Dean review', 'Published'];
+    ? ['Submitted', 'Faculty Advisor review', 'PR review', 'Security review', 'PR final approval', 'Dean view only']
+    : ['Submitted', 'Faculty Advisor review', 'PR review', 'English review', 'Dean review', 'Published'];
   const compactLabels = isEntryPermit
     ? ['Submit', 'Supv.', 'PR', 'Sec.', 'PR final', 'Dean']
     : ['Submit', 'Supv.', 'PR', 'Eng.', 'Dean', 'Live'];
@@ -512,7 +519,7 @@ function createApprovalRequestCheckpoint(request) {
     identity.append(type);
   }
   const state = document.createElement('span');
-  const roleLabels = { supervisor: 'Club supervisor', pr: 'PR', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+  const roleLabels = { supervisor: 'Faculty Advisor', pr: 'PR', english: 'English Department', security: 'Security Office', dean: 'Dean' };
   state.className = `approval-request-state${terminalClass ? ' is-failed' : status === 'approved' || status === 'published' ? ' is-approved' : status.startsWith('pending_') || status === 'changes_requested' ? ' is-pending' : ''}`;
   state.textContent = isEntryPermit
     ? status === 'approved' ? 'Approved by PR · Internal · Dean view only'
@@ -608,8 +615,8 @@ function groupAttendanceApprovalRecords(records) {
 }
 
 function createAttendanceApprovalCheckpoint(review) {
-  const labels = ['Club check-ins', 'Supervisor review', 'PR review', 'SSO review', 'Dean approval', 'Approved'];
-  const roles = { pending_supervisor: 'Club supervisor', pending_pr: 'PR', pending_sso: 'SSO', pending_dean: 'Dean' };
+  const labels = ['Club check-ins', 'Faculty Advisor review', 'PR review', 'SSO review', 'Dean approval', 'Approved'];
+  const roles = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO', pending_dean: 'Dean' };
   const index = { pending_supervisor: 1, pending_pr: 2, pending_sso: 3, pending_dean: 4, approved: 5 }[review.status] ?? 1;
   const isApproved = review.status === 'approved';
   const card = document.createElement('article');
@@ -640,7 +647,7 @@ function createAttendanceApprovalCheckpoint(review) {
   const dateLabel = date && !Number.isNaN(date.getTime())
     ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(date)
     : review.eventDate;
-  const stageNames = { pending_supervisor: 'Supervisor', pending_pr: 'PR', pending_sso: 'SSO', pending_dean: 'Dean', approved: 'approved' };
+  const stageNames = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO', pending_dean: 'Dean', approved: 'approved' };
   const stageSummary = ['pending_supervisor', 'pending_pr', 'pending_sso', 'pending_dean', 'approved']
     .filter((status) => review.stageCounts[status])
     .map((status) => `${review.stageCounts[status]} ${stageNames[status]}`)
@@ -812,7 +819,7 @@ async function loadClubReviewNotifications(showNotifications = true) {
     try { wasDismissed = localStorage.getItem(dismissedKey) === '1'; } catch { /* Use the seen list if storage reads are unavailable. */ }
     if (wasDismissed || seenSet.has(latestUpdate.key) || new Date(latestUpdate.event.createdAt || 0).getTime() <= seenThrough) return;
 
-    const roleLabels = { supervisor: 'Club supervisor', pr: 'PR', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+    const roleLabels = { supervisor: 'Faculty Advisor', pr: 'PR', english: 'English Department', security: 'Security Office', dean: 'Dean' };
     const actionLabels = {
       request_edit: 'requested changes',
       reject: 'rejected the request',

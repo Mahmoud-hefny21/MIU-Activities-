@@ -1,41 +1,41 @@
 <!DOCTYPE html>
 <html lang="en"><head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Manage Club Supervisors · MIU Activities</title>
-  <script src="/assets/js/shared.js?v=20261203collapse1"></script><script src="/assets/js/search-text.js?v=20261202search1"></script>
+  <title>Manage Faculty Advisors · MIU Activities</title>
+  <script src="/assets/js/shared.js?v=20261203advisor1"></script><script src="/assets/js/search-text.js?v=20261202search1"></script>
   <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-  <link rel="stylesheet" href="/assets/css/base.css?v=20261202undo1">
+  <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1">
   <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup">
   <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1">
   <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5">
   <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261202btn2">
   <link rel="stylesheet" href="/assets/css/pages/supervisor-management.css?v=20261202undo1">
   <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-    <script src="/assets/js/layout.js?v=20261202setup" defer></script>
-  <script src="/assets/js/supervisor-management.js?v=20261015supervisoremail1" defer></script>
+    <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+  <script src="/assets/js/supervisor-management.js?v=20261203advisor1" defer></script>
   <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1">
   <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
     <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
     <meta name="apple-mobile-web-app-title" content="MIU Activities">
     <meta name="application-name" content="MIU Activities">
   <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1">
-  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203logofit1" />
+  <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
   <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1">
 </head><body><div id="site-header"></div>
   <main class="app-container supervisor-main supervisor-management"><section class="committee-card supervisor-management-shell">
-    <header class="supervisor-management-heading"><div><span class="committee-label">ADMINISTRATION</span><h1>Manage club supervisors</h1><p>Create supervisor accounts and assign the clubs they review.</p><a href="/dashboards/staff-management.html">Manage all staff roles</a></div><a class="secondary-btn" href="/admin">Back to dashboard</a></header>
+    <header class="supervisor-management-heading"><div><span class="committee-label">ADMINISTRATION</span><h1>Manage Faculty Advisors</h1><p>Create Faculty Advisor accounts and assign the clubs they review.</p><a href="/dashboards/staff-management.html">Manage all staff roles</a></div><a class="secondary-btn" href="/admin">Back to dashboard</a></header>
     <p id="supervisorAdminFeedback" role="status" aria-live="polite">Loading assignments&hellip;</p>
     <form id="supervisorAdminForm" class="supervisor-admin-form" hidden>
-      <div class="supervisor-form-heading"><h2>Supervisor account</h2><p>Use an existing supervisor email to update its assignments.</p></div>
+      <div class="supervisor-form-heading"><h2>Faculty Advisor account</h2><p>Use an existing Faculty Advisor email to update its assignments.</p></div>
       <div class="supervisor-account-fields">
-      <label for="supervisorEmail">Supervisor email<input id="supervisorEmail" type="email" required maxlength="254" autocomplete="off" placeholder="doctor@university.edu"></label>
+      <label for="supervisorEmail">Faculty Advisor email<input id="supervisorEmail" type="email" required maxlength="254" autocomplete="off" placeholder="doctor@university.edu"></label>
       </div>
       <fieldset id="supervisorAssignments"><legend>Assigned clubs</legend></fieldset>
       <div class="supervisor-form-footer"><p>Assign an MIU email and clubs; they sign in with Google.</p>
-      <button class="primary-btn" type="submit">Save supervisor</button>
+      <button class="primary-btn" type="submit">Save Faculty Advisor</button>
       </div>
     </form>
-    <section class="supervisor-management-section" aria-labelledby="clubSupervisorsHeading"><div class="supervisor-section-heading"><h2 id="clubSupervisorsHeading">Club supervisors</h2><p>Check coverage and manage each club's supervisor.</p></div><div id="supervisorClubAssignments"></div></section>
-    <section class="supervisor-management-section" aria-labelledby="supervisorAccountsHeading"><div class="supervisor-section-heading"><h2 id="supervisorAccountsHeading">Supervisor accounts</h2><p>All supervisors share the same dashboard and permissions.</p></div><div id="supervisorAccounts"></div></section>
+    <section class="supervisor-management-section" aria-labelledby="clubSupervisorsHeading"><div class="supervisor-section-heading"><h2 id="clubSupervisorsHeading">Faculty Advisors</h2><p>Check coverage and manage each club's Faculty Advisor.</p></div><div id="supervisorClubAssignments"></div></section>
+    <section class="supervisor-management-section" aria-labelledby="supervisorAccountsHeading"><div class="supervisor-section-heading"><h2 id="supervisorAccountsHeading">Faculty Advisor accounts</h2><p>All Faculty Advisors share the same dashboard and permissions.</p></div><div id="supervisorAccounts"></div></section>
   </section></main><div id="site-footer"></div>
 </body></html>

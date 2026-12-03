@@ -6,9 +6,9 @@ const { assignedIds } = require('./supervisor-dashboard');
 // Post-event reports: after an approved event ends, the president reports on it, the report passes
 // Supervisor -> PR -> English -> Dean, and students evaluate the event.
 const STAGES = ['supervisor', 'pr', 'english', 'dean'];
-const STAGE_LABELS = { supervisor: 'Club Supervisor', pr: 'PR', english: 'English', dean: 'Dean' };
+const STAGE_LABELS = { supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', dean: 'Dean' };
 const STATUS_LABELS = {
-  missing: 'Report Required', draft: 'Draft', pending_supervisor: 'Pending Supervisor', pending_pr: 'Pending PR',
+  missing: 'Report Required', draft: 'Draft', pending_supervisor: 'Pending Faculty Advisor', pending_pr: 'Pending PR',
   pending_english: 'Pending English', pending_dean: 'Pending Dean', changes_requested: 'Changes Requested',
   approved: 'Fully Approved', submitted: 'Earlier report', reviewed: 'Earlier report'
 };
@@ -369,7 +369,7 @@ function createPostEventReports(deps) {
         if (!saved) return res.status(409).json({ message: 'This report changed or is under review. Reload before saving.' });
       }
       const report = typeof saved.toObject === 'function' ? saved.toObject() : saved;
-      res.json({ report: shapeReport(report), message: submit ? 'Report submitted to the Club Supervisor.' : 'Draft saved.' });
+      res.json({ report: shapeReport(report), message: submit ? 'Report submitted to the Faculty Advisor.' : 'Draft saved.' });
     } catch (error) {
       if (error.code === 11000) return res.status(409).json({ message: 'A report for this event already exists. Reload before saving.' });
       console.error('Post-event report save failed:', error.name);
@@ -391,7 +391,7 @@ function createPostEventReports(deps) {
       const report = event.report;
       if (!report || !currentStage(report)) return res.status(409).json({ message: 'This report is not waiting for a review decision.' });
       if (!canDecide(account, report)) {
-        return res.status(STAGES.includes(account.role) ? 409 : 403).json({ message: `This report is waiting for ${STAGE_LABELS[currentStage(report)]}. Reviews happen in order: Club Supervisor, PR, English, then Dean.` });
+        return res.status(STAGES.includes(account.role) ? 409 : 403).json({ message: `This report is waiting for ${STAGE_LABELS[currentStage(report)]}. Reviews happen in order: Faculty Advisor, PR, English, then Dean.` });
       }
       const at = now();
       const stage = currentStage(report);

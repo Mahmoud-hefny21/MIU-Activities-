@@ -57,7 +57,7 @@ window.MiuAttendanceLabel = (event) => {
     verificationToken = value.verificationToken;
     $('[data-ra-verify]').hidden = !(value.result === 'verification_required' && value.canVerify && verificationToken);
     $('[data-ra-verify]').reset(); $('[data-ra-next]').hidden = false;
-    if (value.result === 'verification_required' && !value.canVerify) { const note = document.createElement('p'); note.textContent = 'Ask the authorized event supervisor to verify the student and scan their refreshed QR.'; box.append(note); }
+    if (value.result === 'verification_required' && !value.canVerify) { const note = document.createElement('p'); note.textContent = 'Ask the authorized event Faculty Advisor to verify the student and scan their refreshed QR.'; box.append(note); }
   }
   // Fast queue: the camera keeps going by itself after a clear green or red verdict.
   // Yellow (account switched) waits for the supervisor, and the same code is not sent twice within 4 seconds.

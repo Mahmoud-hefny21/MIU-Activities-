@@ -66,7 +66,7 @@
       // so the cover shows them whole on white, like logo covers there.
       return `<article class="miu-hub-card miu-hub-event booth-timeline-item" data-club="${booth.clubId}" data-idx="${booth.index}">
         <div class="miu-hub-cover">
-          <img class="miu-hub-media university-brand-image" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async">
+          <img class="miu-hub-media${hasPhoto ? '' : ' university-brand-image'}" src="${escapeHtml(cover)}" alt="" loading="lazy" decoding="async">
           <span class="miu-hub-type-pill is-event">Booth</span>
           ${status.key === 'scheduled' ? '' : `<span class="miu-hub-upcoming">${escapeHtml(status.label)}</span>`}
         </div>

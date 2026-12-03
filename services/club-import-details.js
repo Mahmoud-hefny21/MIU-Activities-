@@ -5,6 +5,7 @@
 // officers = President / Vice President / second Vice President MIU ID, email, phone, faculty & year; supervisor.
 // Blank cells never erase saved values, so re-uploading a partial sheet only updates what it contains.
 const { displayMiuId } = require('../public/assets/js/student-fields');
+const { personNameCase } = require('./excel-autofix');
 const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
 const cleanBlock = (value, max) => String(value ?? '').normalize('NFKC').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').trim().slice(0, max);
 
@@ -17,27 +18,34 @@ function socialLinks(value) {
 
 function person(row, prefix) {
   return {
-    name: clean(row[`${prefix}Name`], 120), universityId: displayMiuId(clean(row[`${prefix}UniversityId`], 40), row[`${prefix}Email`]),
+    name: personNameCase(clean(row[`${prefix}Name`], 120)), universityId: displayMiuId(clean(row[`${prefix}UniversityId`], 40), row[`${prefix}Email`]),
     email: clean(row[`${prefix}Email`], 254).toLowerCase(), phone: clean(row[`${prefix}Phone`], 40),
     facultyYear: clean(row[`${prefix}FacultyYear`], 120)
   };
+}
+
+function facultyAdvisorName(value) {
+  const name = clean(value, 120);
+  const title = name.match(/^dr(?:\.\s*|\s+)(?=\p{L})/iu);
+  const rest = title ? name.slice(title[0].length) : name;
+  return ((title ? 'Dr. ' : '') + personNameCase(rest)).slice(0, 120);
 }
 
 function importDetails(row) {
   return {
     profile: {
       mission: cleanBlock(row.mission, 1500), vision: cleanBlock(row.vision, 1500),
-      facultyAdvisor: clean(row.facultyAdvisor, 120), clubNumber: clean(row.clubNumber, 40),
+      facultyAdvisor: facultyAdvisorName(row.facultyAdvisor), clubNumber: clean(row.clubNumber, 40),
       socialLinks: socialLinks(row.socialLinks),
-      presidentName: clean(row.presidentName, 120), vicePresidentName: clean(row.vicePresidentName, 120),
-      secondVicePresidentName: clean(row.secondVicePresidentName, 120),
-      supervisorName: clean(row.supervisorName, 120)
+      presidentName: personNameCase(clean(row.presidentName, 120)), vicePresidentName: personNameCase(clean(row.vicePresidentName, 120)),
+      secondVicePresidentName: personNameCase(clean(row.secondVicePresidentName, 120)),
+      supervisorName: facultyAdvisorName(row.supervisorName)
     },
     officers: {
       president: person(row, 'president'), vicePresident: person(row, 'vicePresident'),
       // A second vice president also receives the standard vice president dashboard role.
       secondVicePresident: person(row, 'secondVicePresident'),
-      supervisor: { name: clean(row.supervisorName, 120), email: clean(row.supervisorEmail, 254).toLowerCase() }
+      supervisor: { name: facultyAdvisorName(row.supervisorName), email: clean(row.supervisorEmail, 254).toLowerCase() }
     }
   };
 }
@@ -57,4 +65,4 @@ function mergeDetails(club, details) {
   return { profile: keep(club?.profile, details.profile), officers: keep(club?.officers, details.officers) };
 }
 
-module.exports = { importDetails, mergeDetails, socialLinks };
+module.exports = { facultyAdvisorName, importDetails, mergeDetails, socialLinks };

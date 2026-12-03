@@ -418,9 +418,25 @@ body { overflow-x: clip; }
 .notification-welcome-actions button:focus:not(:focus-visible) { outline: none; }
 /* Touch screens: a long press does not select page text or open the copy/save menu, so the site
    behaves like an app. Form fields stay selectable for typing, copying and pasting. */
-@media (hover: none) and (pointer: coarse) {
-  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  :is(input, textarea, select, [contenteditable="true"]) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+@media (any-pointer: coarse) {
+  html, body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  :is(a, button, summary, [role="button"]) {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Dialog headings can receive initial focus for screen readers. */
+dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
+  outline: none;
 }
 /* ==========================================================================
    HEADER & NAVIGATION BAR (site-header)

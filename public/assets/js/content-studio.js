@@ -68,7 +68,7 @@ const ContentStudio = (() => {
         <div class="meta"><span class="type-badge type-${escapeHtml(item.type)}">${escapeHtml(label)}</span>${escapeHtml(contentMeta(item)) || 'no details'}</div>
         ${renderPermitItems(item)}
         <div><span class="status-badge status-${escapeHtml(item.status)}" title="Request status">${escapeHtml((window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status))}</span></div>
-        ${item.clubNotice ? `<details class="content-review-update"><summary title="Open the full review update">Review update</summary><p>${escapeHtml(item.clubNotice)}</p></details>` : ''}
+        ${item.clubNotice ? `<details class="content-review-update"><summary title="Open the full review update">Review update</summary><p>${escapeHtml(window.MiuUI.facultyAdvisorText(item.clubNotice))}</p></details>` : ''}
         ${activeComment ? `<section class="review-comments u-gap-above"><strong>Active comment</strong><p class="meta" class="u-comment-text"><strong>${reviewerNames[activeComment.role]}:</strong> ${escapeHtml(activeComment.text)}</p></section>` : ''}
         <div class="content-task-actions">
           ${item.workflow ? '' : accountRole === 'head'
@@ -359,7 +359,7 @@ const ContentStudio = (() => {
         const savedMessage = !submit
           ? 'Saved as draft.'
           : result.status === 'pending_supervisor'
-            ? 'Submitted to your club supervisor for approval.'
+            ? 'Submitted to your Faculty Advisor for approval.'
           : result.status === 'pending_english'
             ? 'Resubmitted to English Department.'
             : result.status === 'pending_security'

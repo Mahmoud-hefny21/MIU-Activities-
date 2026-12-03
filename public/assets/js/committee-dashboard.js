@@ -615,7 +615,7 @@ async function loadRequests(sharedResponse = null, invalidateStatus = true) {
       if (item.clubNotice) {
         reviewNotice = document.createElement('details'); reviewNotice.className = 'content-review-update';
         const noticeSummary = document.createElement('summary'); noticeSummary.textContent = 'Review update'; noticeSummary.title = 'Open the full review update';
-        const noticeText = document.createElement('p'); noticeText.textContent = item.clubNotice;
+        const noticeText = document.createElement('p'); noticeText.textContent = window.MiuUI.facultyAdvisorText(item.clubNotice);
         reviewNotice.append(noticeSummary, noticeText);
       }
       const returnAction = Array.isArray(item.workflowHistory)
@@ -816,7 +816,7 @@ async function loadStatusOverview(itemsSnapshot = null) {
     }
     const labels = {
       draft: 'Draft',
-      pending_supervisor: 'Waiting for club supervisor',
+      pending_supervisor: 'Waiting for Faculty Advisor',
       pending_pr: 'Waiting for PR',
       pending_english: 'Waiting for English',
       pending_security: 'Waiting for Security Office',
@@ -987,7 +987,7 @@ async function deleteDeanContent() {
 function displayTimelineStatus(status) {
   return ({
     draft: 'Draft',
-    pending_supervisor: 'Under supervisor review',
+    pending_supervisor: 'Under Faculty Advisor review',
     pending_pr: 'Under PR Review',
     pending_english: 'Under English Review',
     pending_security: 'Under Security Office Review',
@@ -1038,7 +1038,7 @@ function renderReviewHistory(item) {
   if (!events.length) {
     const empty = document.createElement('p'); empty.textContent = 'No review history is recorded for this request yet.'; reviewHistoryList.append(empty); return;
   }
-  const roles = { supervisor: 'Club supervisor', club: 'Club', pr: 'PR Committee', english: 'English Committee', security: 'Security Office', dean: 'Religion Committee (Dean)', system: 'Workflow' };
+  const roles = { supervisor: 'Faculty Advisor', club: 'Club', pr: 'PR Committee', english: 'English Committee', security: 'Security Office', dean: 'Religion Committee (Dean)', system: 'Workflow' };
   for (const event of events) {
     const actionKey = ['request_edit', 'returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action) ? 'request_edit'
       : event.action === 'reject' ? 'reject'

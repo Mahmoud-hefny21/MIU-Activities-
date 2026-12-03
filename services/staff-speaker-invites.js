@@ -12,7 +12,7 @@ function registerStaffSpeakerInvites(app, deps) {
   const requireSupervisorAuth = async (req, res, next) => {
     try {
       const account = await getClubAccountFromRequest(req, res);
-      if (!account) return res.status(401).json({ message: 'Sign in to your supervisor account.' });
+      if (!account) return res.status(401).json({ message: 'Sign in to your Faculty Advisor account.' });
       req.clubAccount = account;
       next();
     } catch { res.status(503).json({ message: 'Sign-in could not be checked. Please try again.' }); }

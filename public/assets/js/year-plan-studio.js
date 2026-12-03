@@ -7,7 +7,7 @@
   const clearButton = document.getElementById('yearPlanClear');
   const status = document.getElementById('yearPlanStatus');
   const skippedList = document.getElementById('yearPlanSkipped');
-  const STAGES = { pending_supervisor: 'the supervisor', pending_pr: 'the PR Department', pending_english: 'the English Department', pending_dean: 'the Dean' };
+  const STAGES = { pending_supervisor: 'the Faculty Advisor', pending_pr: 'the PR Department', pending_english: 'the English Department', pending_dean: 'the Dean' };
 
   const formatDate = (value) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const setStatus = (message, isError = false) => {

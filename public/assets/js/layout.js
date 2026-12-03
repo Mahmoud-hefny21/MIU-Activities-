@@ -496,6 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
       announceMenuOpen('account');
       const items = profileMenuItems();
       items[0]?.focus();
+      void window.refreshHeaderAccountState?.();
     };
     studentProfileTrigger?.addEventListener('click', toggleStudentProfileMenu);
     onOtherMenuOpen('account', closeStudentProfileMenu);
@@ -548,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
             english: { label: 'English Dashboard', href: '/dashboards/english-dashboard.html' },
             security: { label: 'Security Dashboard', href: '/dashboards/security-dashboard.html' },
             sso: { label: 'SSO Dashboard', href: '/dashboards/sso-dashboard.html' },
-            supervisor: { label: 'Supervisor Dashboard', href: '/dashboards/supervisor-dashboard.html' },
+            supervisor: { label: 'Faculty Advisor Dashboard', href: '/dashboards/supervisor-dashboard.html' },
             dean: { label: 'Dean Dashboard', href: '/dashboards/dean-dashboard.html' },
             software_development: { label: 'Admin Dashboard', href: '/admin' },
             miu_events: { label: 'MIU Events Dashboard', href: '/dashboards/miu-events-dashboard.html' },
@@ -608,6 +609,7 @@ document.addEventListener('DOMContentLoaded', () => {
             accountDashboardLink.hidden = false;
           }
           if (dashboardChoiceList) {
+            const focusedChoice = Array.from(dashboardChoiceList.children).indexOf(document.activeElement);
             dashboardChoiceList.replaceChildren();
             const choices = Array.isArray(session.dashboards)
               ? session.dashboards.filter(item => destinations[item.role]) : [];
@@ -623,14 +625,25 @@ document.addEventListener('DOMContentLoaded', () => {
               button.type = 'button';
               button.className = 'nav-profile-item nav-profile-dashboard-option';
               button.setAttribute('role', 'menuitem');
-              const shortLabels = { president: 'President', head: 'Committee head', software_development: 'Developer', miu_events: 'MIU Events', pr: 'PR', sso: 'SSO', dean: 'Dean', english: 'English', security: 'Security', supervisor: 'Supervisor' };
-              button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), choice.clubName || choice.committee].filter(Boolean).join(' · ');
-              button.title = [destinations[choice.role].label, choice.committee, choice.clubName].filter(Boolean).join(' · ');
-              if (choice.role === session.role || choice.role === 'student' && isStudent) button.setAttribute('aria-current', 'page');
+              const shortLabels = { president: 'President', vice_president: 'Vice President', head: 'Committee Head', software_development: 'Developer', miu_events: 'MIU Events', pr: 'PR', sso: 'SSO', dean: 'Dean', english: 'English', security: 'Security', supervisor: 'Advisor' };
+              const scopeLabels = [choice.clubName, choice.committee].filter(Boolean);
+              button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), ...scopeLabels].filter(Boolean).join(' · ');
+              button.title = [destinations[choice.role].label, ...scopeLabels].join(' · ');
+              const advisorClub = session.role === 'supervisor' && window.location.pathname === destinations.supervisor.href
+                ? new URLSearchParams(window.location.search).get('club') : null;
+              const activeClub = advisorClub ? Number(advisorClub) : session.clubId;
+              const currentStaffDashboard = !isStudent && choice.role === session.role
+                && (activeClub === undefined || choice.clubId === activeClub)
+                && (choice.committee || '') === (session.committee || '');
+              if (currentStaffDashboard || choice.role === 'student' && isStudent) button.setAttribute('aria-current', 'page');
               button.addEventListener('click', () => switchDashboard(choice.role, choice.label, button,
                 choice.role === 'student' ? {} : { clubId: choice.clubId, committee: choice.committee }));
               dashboardChoiceList.append(button);
             });
+            if (focusedChoice >= 0 && !studentProfileDropdown?.hidden) {
+              const nextChoice = dashboardChoiceList.children[Math.min(focusedChoice, choices.length - 1)];
+              (nextChoice || profileMenuItems()[0])?.focus();
+            }
           }
           if (studentFormsLink) studentFormsLink.hidden = !isStudent;
           // Students work their attendance tasks in the student dashboard; only staff accounts get this header link.

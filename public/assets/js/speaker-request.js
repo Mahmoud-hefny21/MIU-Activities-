@@ -147,10 +147,10 @@
           && (identity.role === 'president' || !item.assignedHeadEmail || item.assignedHeadEmail.toLowerCase() === identity.email.toLowerCase());
         if (canReview) {
           const comment = document.createElement('textarea');
-          comment.maxLength = 2000; comment.rows = 2; comment.placeholder = 'Optional note for the supervisor; required if rejecting';
+          comment.maxLength = 2000; comment.rows = 2; comment.placeholder = 'Optional note for the Faculty Advisor; required if rejecting';
           comment.setAttribute('aria-label', `Club review note for ${item.speakerName}`); card.append(comment);
           const actions = document.createElement('div'); actions.className = 'speaker-form-actions';
-          for (const [action, label, className] of [['accept', 'Accept and send to supervisor', 'primary-btn'], ['reject', 'Reject', 'secondary-btn']]) {
+          for (const [action, label, className] of [['accept', 'Accept and send to Faculty Advisor', 'primary-btn'], ['reject', 'Reject', 'secondary-btn']]) {
             const button = document.createElement('button'); button.type = 'button'; button.className = className; button.textContent = label;
             button.addEventListener('click', async () => {
               button.disabled = true;
@@ -160,7 +160,7 @@
                 });
                 requests = requests.map((request) => request.id === updated.id ? updated : request);
                 renderRequests();
-                showMessage(formMessage, action === 'accept' ? 'Accepted by the club and forwarded to the club supervisor.' : 'The club rejected this speaker request.', 'success');
+                showMessage(formMessage, action === 'accept' ? 'Accepted by the club and forwarded to the Faculty Advisor.' : 'The club rejected this speaker request.', 'success');
               } catch (error) { button.disabled = false; showMessage(formMessage, error.message, 'error'); }
             });
             actions.append(button);
@@ -194,7 +194,7 @@
     form.elements.expectedStudentBenefit.value = item.expectedStudentBenefit || '';
     fileInput.value = '';
     document.getElementById('speakerFormTitle').textContent = 'Update speaker request';
-    submitButton.textContent = item.hostingType === 'miu' ? 'Resubmit to Dean' : item.clubReviewedAt ? 'Resubmit for supervisor review' : 'Resubmit for club review';
+    submitButton.textContent = item.hostingType === 'miu' ? 'Resubmit to Dean' : item.clubReviewedAt ? 'Resubmit for Faculty Advisor review' : 'Resubmit for club review';
     if (hostingHelp) hostingHelp.textContent = 'The hosting organization stays the same when you resubmit a request.';
     cancelButton.hidden = false;
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -259,7 +259,7 @@
       showMessage(formMessage, saved.hostingType === 'miu'
         ? 'Your official MIU university request was sent directly to the Dean for review.'
         : saved.status === 'pending_supervisor'
-          ? 'Your request was sent to the club supervisor for approval.'
+          ? 'Your request was sent to the Faculty Advisor for approval.'
           : 'Your request was sent to the hosting club for review.', 'success');
     } catch (error) { showMessage(formMessage, error.message, 'error'); }
     finally { submitButton.disabled = false; }
