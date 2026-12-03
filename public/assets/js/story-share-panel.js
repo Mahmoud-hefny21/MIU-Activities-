@@ -50,7 +50,7 @@
       <section class="story-share-section"><h3>On your story now</h3><ul class="story-share-list">${live}</ul></section>
       ${upload}
       <section class="story-share-section"><h3>${mode === 'miu' ? 'Share an MIU Hub post' : 'Share published content'}</h3>
-        <ul class="story-share-list">${items}</ul></section>
+        <ul class="story-share-list" data-collapse-after="5">${items}</ul></section>
       <p data-story-status role="status"></p>`;
   }
 

@@ -10679,3 +10679,8 @@ html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra
 :root[data-theme="dark"] body #clubView #clubDetail .club-ref-feed-footer .event-info-btn { background: rgb(168 32 47 / .22) !important; color: var(--miu-dark-accent) !important; }
 .story-share-thumb { display: block; }
 .story-share-upload .primary-btn { justify-self: start; min-width: 160px; }
+/* "Show all (N)" under a shortened list (shared.js, data-collapse-after). */
+.miu-collapse-toggle { justify-self: center; margin: 10px auto 0; display: block; min-height: 38px; padding: 6px 18px; border-radius: 999px; }
+[data-collapse-after] > [hidden] { display: none !important; }
+/* Header "Saved" bookmark icon colour (was an inline style; the site allows no inline styles). */
+.site-saved-icon { color: var(--miu-dark-accent, var(--miu-burgundy, #a8202f)); }

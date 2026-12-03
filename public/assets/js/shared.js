@@ -574,6 +574,7 @@ document.addEventListener('load', (event) => {
     addEventListener('resize', schedule);
     schedule();
   };
+  if (typeof MutationObserver !== 'function' || typeof document.addEventListener !== 'function') return;
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
   document.addEventListener('click', (event) => {
@@ -595,4 +596,37 @@ document.addEventListener('load', (event) => {
     document.body.append(dialog);
     dialog.showModal();
   }, true);
+})();
+
+// Long lists: a container with data-collapse-after="N" shows its first N items and a
+// "Show all (total)" button; pressing it shows the rest ("Show less" folds it again).
+(() => {
+  const apply = list => {
+    const limit = Number(list.dataset.collapseAfter) || 5;
+    const items = [...list.children].filter(child => !child.matches('.miu-collapse-toggle'));
+    let toggle = list.nextElementSibling?.matches('.miu-collapse-toggle') ? list.nextElementSibling : null;
+    if (items.length <= limit) { items.forEach(item => { item.hidden = false; }); toggle?.remove(); return; }
+    const open = list.dataset.collapseOpen === 'true';
+    items.forEach((item, index) => { item.hidden = !open && index >= limit; });
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'secondary-btn miu-collapse-toggle';
+      toggle.addEventListener('click', () => { list.dataset.collapseOpen = String(list.dataset.collapseOpen !== 'true'); apply(list); });
+      list.after(toggle);
+    }
+    toggle.textContent = open ? 'Show less' : `Show all (${items.length})`;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  const scan = () => document.querySelectorAll('[data-collapse-after]').forEach(apply);
+  let queued = false;
+  const start = () => {
+    new MutationObserver(records => {
+      if (queued || !records.some(record => record.target.closest?.('[data-collapse-after]') || [...record.addedNodes].some(node => node.nodeType === 1 && (node.matches('[data-collapse-after]') || node.querySelector?.('[data-collapse-after]'))))) return;
+      queued = true; requestAnimationFrame(() => { queued = false; scan(); });
+    }).observe(document.body, { childList: true, subtree: true });
+    scan();
+  };
+  if (typeof MutationObserver !== 'function' || typeof document.addEventListener !== 'function') return;
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

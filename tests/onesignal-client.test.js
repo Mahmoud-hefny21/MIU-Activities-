@@ -66,6 +66,8 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
     Notification: { permission: 'default' },
     location: { hostname: 'localhost' },
     document: {
+      // The page-wide click listener (first-tap permission prompt) only needs to register here.
+      addEventListener: () => {},
       querySelector: () => null,
       getElementById: (id) => ({ headerNotificationToggle: toggle, headerNotificationStatus: status, headerEmailNotificationToggle: emailToggle, headerEmailNotificationStatus: emailStatus })[id] || null,
       createElement: () => ({ dataset: {}, async: false, onerror: null }),

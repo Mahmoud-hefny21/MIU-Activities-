@@ -146,7 +146,6 @@
   void loadFaculties();
   $('universityPostRegistration').addEventListener('change', updateFields);
   $('universityInteraction').addEventListener('change', updateFields);
-  $('refreshUniversityPostsBtn').addEventListener('click', loadPosts);
   $('refreshMiuRegistrationsBtn')?.addEventListener('click', loadRegistrations);
   document.addEventListener('dashboard:panel-change', event => { if (event.detail?.panelId === 'miuEventRegistrationsPanel') loadRegistrations(); });
   form.querySelectorAll('input[name="imageChoice"]').forEach(radio => radio.addEventListener('change', updateImageChoice));
