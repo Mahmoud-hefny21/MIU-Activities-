@@ -7669,6 +7669,8 @@ app.post('/api/admin/clubs/import', async (req, res) => {
           ] }).session(session).lean();
           for (const account of currentRoleAccounts) {
             if (keep.includes(account.email)) continue;
+            // Developer accounts (Software Development) keep every club role they hold; an import never removes them.
+            if (require('./services/staff-google-auth').staffRoleAssignments(account).some(item => item.role === 'software_development')) continue;
             await captureAccount(account.email, session);
             const result = await removeClubRoleAssignment({ ClubAccount, session, email: account.email, clubId: club.id, role });
             if (result.removed) changedAccounts.set(account.email, result.account);

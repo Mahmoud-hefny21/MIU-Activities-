@@ -148,11 +148,17 @@
     // into one review sheet. The first sheet's columns come first; a later sheet only fills columns it adds.
     const mergeClubSheets = (workbook, sheets) => {
       const merged = workbook.addWorksheet('Clubs (merged for review)');
-      const columns = new Map(), rows = new Map();
+      const columns = new Map(), rows = new Map(), images = new Map();
       for (const sheet of sheets) {
         const headerRow = findHeaderRow(sheet);
         const labels = headerLabels(sheet, headerRow);
         const nameCol = [...labels].find(([, label]) => label === 'club name')?.[0];
+        // Embedded pictures (club logos) are not cell values: remember each club's picture so it moves with the row.
+        for (const embedded of sheet.getImages()) {
+          const row = embedded.range?.tl?.nativeRow + 1;
+          const name = row > headerRow ? cellText(sheet.getRow(row).getCell(nameCol).value).trim() : '';
+          if (name && !isSummaryRow(name) && !images.has(importKey(name))) images.set(importKey(name), embedded.imageId);
+        }
         for (const label of labels.values()) if (!columns.has(label)) columns.set(label, columns.size + 1);
         for (let r = headerRow + 1; r <= sheet.rowCount; r++) {
           const name = cellText(sheet.getRow(r).getCell(nameCol).value).trim();
@@ -168,8 +174,14 @@
       }
       const header = merged.getRow(1);
       for (const [label, index] of columns) header.getCell(index).value = label;
+      const logoColumn = [...columns].find(([label]) => /logo|image|photo/.test(label))?.[1] || 1;
       let r = 2;
-      for (const values of rows.values()) { const row = merged.getRow(r++); for (const [label, value] of values) row.getCell(columns.get(label)).value = value; }
+      for (const [key, values] of rows) {
+        const row = merged.getRow(r);
+        for (const [label, value] of values) row.getCell(columns.get(label)).value = value;
+        if (images.has(key)) merged.addImage(images.get(key), { tl: { col: logoColumn - 1, row: r - 1 }, ext: { width: 48, height: 48 } });
+        r += 1;
+      }
       return merged;
     };
     async function review(workbook, sheet, source) {

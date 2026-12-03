@@ -10684,3 +10684,10 @@ html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra
 [data-collapse-after] > [hidden] { display: none !important; }
 /* Header "Saved" bookmark icon colour (was an inline style; the site allows no inline styles). */
 .site-saved-icon { color: var(--miu-dark-accent, var(--miu-burgundy, #a8202f)); }
+
+/* Club page: Mission and Vision (from the clubs Excel) under About the Club. */
+.club-mission-vision { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 14px; }
+.club-mission-vision-item { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-soft); }
+.club-mission-vision-item h4 { margin: 0 0 4px; color: var(--miu-burgundy, #8e1b2c); font-size: .82rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+.club-mission-vision-item p { margin: 0; color: var(--text-main); font-size: .9rem; line-height: 1.55; white-space: pre-line; }
+:root[data-theme="dark"] body .club-mission-vision-item h4 { color: var(--miu-dark-accent) !important; }
