@@ -347,7 +347,9 @@
                     uploaded.push(item.image.publicId);
                     setRow(item, 'uploaded', 'Logo uploaded. Waiting for this batch to save.');
                   } catch (error) {
-                    if (!item.imageFile && error.status === 400) {
+                    // A Drive logo that cannot be fetched (private file, slow Drive, dropped connection) never stops the import:
+                    // an existing club keeps its logo, a new club is skipped and listed. Only embedded-picture uploads can stop it.
+                    if (!item.imageFile) {
                       if (item.existing?.image) {
                         item.logoKept = true;
                         setRow(item, 'ready', 'Drive logo is unavailable. The existing logo will be kept.');
