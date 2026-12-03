@@ -7376,6 +7376,17 @@ app.post('/api/admin/clubs/import/cleanup', async (req, res) => {
 });
 
 const clubImportUndoAction = 'club_import_undo_state';
+app.get('/api/admin/clubs/import/baseline', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!requireLiveDatabase(res)) return;
+  try {
+    const clubs = await Club.find({}).select('id name category description image archivedAt profile officers').lean();
+    res.json(clubs);
+  } catch (error) {
+    console.error('Club import preview failed:', error.name);
+    res.status(503).json({ message: 'Could not read current club data for the import preview.' });
+  }
+});
 const clubImportUndoService = require('./services/club-import-undo');
 const clubImportUndoFields = club => ({ name: club.name, category: club.category, description: club.description,
   image: club.image, imagePublicId: club.imagePublicId || '', profile: club.profile || {}, officers: club.officers || {}, updatedAt: club.updatedAt || null });
@@ -7384,9 +7395,10 @@ const clubImportUndoDoneAction = 'club_import_undo_done';
 async function readClubImportUndo(importId) {
   const records = await AuditLog.find({ action: clubImportUndoAction, targetId: importId }).sort({ timestamp: 1 }).lean();
   if (!records.length) return null;
-  const snapshot = { version: 1, clubs: [], accounts: [], undoneAt: null };
+  const snapshot = { version: 1, clubs: [], accounts: [], source: null, undoneAt: null };
   for (const record of records) {
     const part = clubImportUndoService.open(record.details, sessionSecret);
+    snapshot.source ||= clubImportUndoService.importSource(part.source);
     if (part.undoneAt || part.supersededAt) snapshot.undoneAt = part.undoneAt || part.supersededAt; // records written before this change
     snapshot.clubs.push(...(part.clubs || []));
     for (const entry of part.accounts || []) {
@@ -7407,9 +7419,10 @@ app.get('/api/admin/clubs/import/undo/latest', async (req, res) => {
     const record = (await AuditLog.find({ action: clubImportUndoAction }).sort({ timestamp: -1 }).limit(1).lean())[0];
     if (!record) return res.json({ available: false });
     const { snapshot } = await readClubImportUndo(record.targetId);
-    if (snapshot.undoneAt) return res.json({ available: false });
-    return res.json({ available: true, importId: record.targetId, imported: snapshot.clubs.length,
-      timestamp: record.timestamp, hasRoleChanges: snapshot.accounts.length > 0 });
+    const created = snapshot.clubs.filter(entry => !entry.before).length;
+    return res.json({ available: !snapshot.undoneAt, undone: Boolean(snapshot.undoneAt),
+      importId: record.targetId, imported: snapshot.clubs.length, created, updated: snapshot.clubs.length - created,
+      source: snapshot.source, timestamp: record.timestamp, hasRoleChanges: snapshot.accounts.length > 0 });
   } catch (error) {
     console.error('Club import undo status failed:', error.name);
     return res.status(503).json({ message: 'Undo status is temporarily unavailable.' });
@@ -7528,6 +7541,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
   const names = new Set();
   const uploadedIds = records.map(item => item?.image?.publicId).filter(id => typeof id === 'string');
   const importId = typeof req.body?.importId === 'string' && /^[0-9a-f-]{36}$/i.test(req.body.importId) ? req.body.importId : clubImportUndoId();
+  const importSource = clubImportUndoService.importSource(req.body?.source);
   let committed = false;
   let commitAttempted = false;
   try {
@@ -7674,7 +7688,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       }
       // The audit log is append-only (SQL Server denies UPDATE on it), so every batch adds its own undo record;
       // readClubImportUndo() merges all records of one import when undoing.
-      const batchSnapshot = { version: 1, clubs: undoClubs, accounts: undoAccounts };
+      const batchSnapshot = { version: 1, clubs: undoClubs, accounts: undoAccounts, source: importSource };
       const [undoRecord] = await AuditLog.create([{ id: clubImportUndoAuditId(), actorEmail: adminAuthState?.email || getConfiguredAdminEmail() || 'admin',
         actorRole: 'admin', action: clubImportUndoAction, targetType: 'club_import', targetId: importId,
         targetName: `Import of ${undoClubs.length} clubs`, details: clubImportUndoService.seal(batchSnapshot, sessionSecret), timestamp: new Date() }], { session });

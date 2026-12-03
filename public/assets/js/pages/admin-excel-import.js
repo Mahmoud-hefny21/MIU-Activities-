@@ -2,25 +2,50 @@
   'use strict';
   window.mountAdminExcelImport = ({ read, request, escape, invalidate, refresh }) => {
     const $ = id => document.getElementById(id);
-    $('toolContent').innerHTML = `<section class="v2-excel-review"><p class="v2-panel-note">Upload the clubs sheet (use the template below). Clubs are matched by name: existing clubs are updated, new ones are created, and President, Vice President and Supervisor emails get their dashboard roles. Nothing changes until you confirm, and the last import can be undone.</p><div id="excelTemplateSlot"></div><div id="excelReviewUndo" class="v2-panel-note" role="status"></div><label>Club workbook (.xlsx)<input id="excelReviewFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p id="excelReviewStatus" class="v2-panel-note" role="status">Choose the workbook to start a local review.</p><div id="excelReviewPreview"></div></section>`;
+    $('toolContent').innerHTML = `<section class="v2-excel-review"><p class="v2-panel-note">Upload the clubs sheet (use the template below). Clubs are matched by name: existing clubs are updated, new ones are created, and President, Vice President, Second Vice President and Supervisor emails get their dashboard roles. Nothing changes until you confirm, and the last import can be undone.</p><div id="excelTemplateSlot"></div><div id="excelReviewUndo" class="v2-panel-note" role="status"></div><label>Club workbook (.xlsx)<input id="excelReviewFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p id="excelReviewStatus" class="v2-panel-note" role="status">Choose the workbook to start a local review.</p><div id="excelReviewPreview"></div></section>`;
     if (window.MiuImportTemplates) $('excelTemplateSlot').append(window.MiuImportTemplates.button('clubs'));
     const input = $('excelReviewFile'), status = $('excelReviewStatus'), preview = $('excelReviewPreview'), undoHost = $('excelReviewUndo');
-    let activeLogRows = [], activeImportId, renderActiveLog = () => {};
-    const displayUndo = (importId, count) => {
+    let activeLogRows = [], activeImportId, renderActiveLog = () => {}, importing = false, undoing = false, latestRevision = 0;
+    const displayUndo = entry => {
       undoHost.replaceChildren();
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'v2-action'; button.textContent = `Undo latest import (${count} clubs)`;
+      if (!entry.importId) { undoHost.textContent = 'No saved club import yet.'; return; }
+      const title = document.createElement('strong');
+      title.textContent = entry.source?.fileName || 'Latest club import';
+      const summary = document.createElement('p');
+      const date = entry.timestamp ? new Date(entry.timestamp).toLocaleString() : '';
+      const sheets = entry.source?.sheetNames?.join(', ');
+      summary.textContent = [sheets && `Sheets: ${sheets}`, date,
+        `${entry.imported} clubs saved (${entry.created} added, ${entry.updated} updated)`, entry.undone && 'Undone'].filter(Boolean).join(' · ');
+      undoHost.append(title, summary);
+      if (!entry.available) return;
+      const { importId } = entry;
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'v2-action'; button.textContent = 'Undo latest import';
+      button.disabled = importing || undoing;
       const message = document.createElement('span'); message.className = 'v2-panel-note'; message.setAttribute('role', 'status');
       button.addEventListener('click', async () => {
+        if (importing || undoing || !window.confirm('Undo this import and restore the previous club data and roles? Clubs added by this import will be removed if they have no new activity.')) return;
+        undoing = true;
         button.disabled = true; message.textContent = 'Restoring the clubs to their pre-import state…';
         try {
           const result = await request('/api/admin/clubs/import/undo', { method: 'POST', body: JSON.stringify({ importId }) });
           if (activeImportId === importId) { for (const row of activeLogRows) if (['inserted', 'updated', 'unconfirmed'].includes(row.logState)) { row.logState = 'undone'; row.logReason = 'This import was undone. The club was restored to its previous state or removed if newly created.'; } renderActiveLog(); }
-          undoHost.replaceChildren(); status.textContent = result.message || 'The latest import was undone.'; invalidate(); refresh();
+          displayUndo({ ...entry, available: false, undone: true });
+          status.textContent = result.message || 'The latest import was undone.'; invalidate(); refresh();
         } catch (error) { button.disabled = false; message.textContent = error.message || 'The import could not be safely undone.'; }
+        finally { undoing = false; }
       });
       undoHost.append(button, message);
     };
-    request('/api/admin/clubs/import/undo/latest').then(result => { if (result.available) displayUndo(result.importId, result.imported); }).catch(() => {});
+    async function refreshLatestImport() {
+      const revision = ++latestRevision;
+      try {
+        const entry = await request('/api/admin/clubs/import/undo/latest');
+        if (revision === latestRevision) displayUndo(entry);
+      } catch {
+        if (revision === latestRevision && !undoHost.hasChildNodes()) undoHost.textContent = 'Latest import details are temporarily unavailable.';
+      }
+    }
+    void refreshLatestImport();
     // Reset the native file input before opening the picker so choosing the
     // same workbook again always fires `change` (including after a retry).
     input.addEventListener('click', () => { if (!input.disabled) input.value = ''; });
@@ -54,6 +79,29 @@
     const findExisting = (clubs, name) => clubs.get(normalize(name)) || clubs.get(importKey(name)) || window.MiuClubNames?.findClub([...new Set(clubs.values())], name) || null;
     const isSummaryRow = name => window.MiuClubNames ? window.MiuClubNames.isSummaryRow(name) : /^(grand\s+)?totals?$/i.test(String(name || '').trim());
     const validEmail = value => /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i.test(String(value || '').trim());
+    const officerFields = ['presidentEmail', 'vicePresidentEmail', 'secondVicePresidentEmail', 'supervisorEmail'];
+    const countAssignments = rows => rows.reduce((count, row) => count + officerFields.filter(field => row[field]).length, 0);
+    function describeChanges(item) {
+      if (!item.existing) return 'New club';
+      const club = item.existing;
+      const compare = (incoming, saved) => {
+        const normalize = value => String(value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ');
+        return Boolean(normalize(incoming)) && normalize(incoming) !== normalize(saved);
+      };
+      const changes = [];
+      for (const [field, label] of [['name', 'Name'], ['category', 'Category'], ['description', 'Description']]) {
+        if (compare(item[field], club[field])) changes.push(label);
+      }
+      for (const [field, label] of [['mission', 'Mission'], ['vision', 'Vision'], ['facultyAdvisor', 'Faculty advisor'], ['clubNumber', 'Club number'], ['socialLinks', 'Social links']]) {
+        const saved = field === 'socialLinks' ? (club.profile?.socialLinks || []).join(' ') : club.profile?.[field];
+        if (compare(item[field], saved)) changes.push(label);
+      }
+      for (const [role, label] of [['president', 'President'], ['vicePresident', 'Vice President'], ['secondVicePresident', 'Second Vice President'], ['supervisor', 'Supervisor']]) {
+        if (['Name', 'Email', 'UniversityId', 'Phone', 'FacultyYear'].some(field => compare(item[role + field], club.officers?.[role]?.[field[0].toLowerCase() + field.slice(1)]))) changes.push(label);
+      }
+      if (item.imageFile || item.logoLink) changes.push('Logo if available');
+      return changes.join(', ') || 'No changes detected';
+    }
     const imageFile = (workbook, id, club) => {
       const image = workbook.getImage(id), ext = String(image?.extension || '').toLowerCase();
       const type = ({ jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp' })[ext];
@@ -124,7 +172,7 @@
       for (const values of rows.values()) { const row = merged.getRow(r++); for (const [label, value] of values) row.getCell(columns.get(label)).value = value; }
       return merged;
     };
-    async function review(workbook, sheet) {
+    async function review(workbook, sheet, source) {
       const headerRow = findHeaderRow(sheet) || 1;
       const headers = new Map([...headerLabels(sheet, headerRow)].map(([index, label]) => [label, index]));
       // Columns are matched loosely (case, extra words like "E.g (2ND)" or "/ WhatsApp"), so small header changes still work.
@@ -154,8 +202,8 @@
       const missing = ['name'].filter(name => !col[name]);
       if (missing.length) throw new Error(`This is not the club officers workbook. Missing columns: ${missing.join(', ')}.`);
       status.textContent = 'Matching club names with the website…';
-      const [active, archived] = await Promise.all([read('/api/clubs?media=links'), read('/api/admin/clubs/archived')]);
-      const websiteClubs = new Map([...active, ...archived].map(club => [normalize(club.name), club]));
+      const baseline = await read('/api/admin/clubs/import/baseline');
+      const websiteClubs = new Map(baseline.map(club => [normalize(club.name), club]));
       const imagesByRow = new Map(), imageCounts = new Map();
       for (const embedded of sheet.getImages()) {
         const row = embedded.range?.tl?.nativeRow + 1;
@@ -198,14 +246,15 @@
         if (item.presidentEmail && (!validEmail(item.presidentEmail) || item.presidentName.length > 120)) fail('President MIU email or name is invalid');
         if (item.vicePresidentEmail && (!validEmail(item.vicePresidentEmail) || item.vicePresidentName.length > 120)) fail('Vice President MIU email or name is invalid');
         if (item.presidentEmail && item.presidentEmail === item.vicePresidentEmail) fail('President and Vice President need different emails');
+        if (item.secondVicePresidentEmail && (!validEmail(item.secondVicePresidentEmail) || [item.presidentEmail, item.vicePresidentEmail].includes(item.secondVicePresidentEmail))) fail('Second Vice President needs a valid MIU email different from the President and Vice President');
         // Existing clubs keep their saved logo when the row has none; new clubs need one.
         if (item.imageCount > 1) fail('add only one embedded logo image in this row');
         else if (item.imageCount === 1 && !item.imageFile) fail('the logo must be a JPG, PNG or WebP image up to 10 MB');
         else if (item.logoLink && !item.imageFile && !/^https:\/\/(drive|docs)\.google\.com\//i.test(item.logoLink)) fail('Club Logo must be a Google Drive link (https://drive.google.com/...)');
-        else if (!item.existing && !item.imageFile && !item.logoLink) fail('new clubs need a Club Logo (Google Drive link or embedded JPG, PNG or WebP image)');
+        item.missingNewLogo = !item.existing && !item.imageFile && !item.logoLink;
         if (item.supervisorEmail && (!validEmail(item.supervisorEmail) || [item.presidentEmail, item.vicePresidentEmail].includes(item.supervisorEmail))) fail('Supervisor MIU email is invalid or the same as the President / Vice President');
         if (item.existing?.archivedAt) fail('club is archived; restore it before importing');
-        for (const [role,email] of [['President',item.presidentEmail],['Vice President',item.vicePresidentEmail]]) {
+        for (const [role,email] of [['President',item.presidentEmail],['Vice President',item.vicePresidentEmail],['Vice President',item.secondVicePresidentEmail]]) {
           if (!validEmail(email)) continue;
           const roleKey = `${role}:${email}`;
           if (assigned.has(roleKey) && assigned.get(roleKey) !== item.identityKey) fail(`${role} email appears for more than one club`);
@@ -218,9 +267,9 @@
       if (!rows.length) throw new Error('No club rows were found below the header.');
       if (rows.length > 2000) throw new Error('The maximum is 2,000 club rows per workbook.');
       const newRows = rows.filter(item => !item.existing);
-      const previewRows = rows.slice(0,20).map(item => `<tr><td>${escape(item.rowNumber)}</td><td>${escape(item.name)}</td><td>${item.existing ? `Update ${escape(item.existing.name)}${item.workbookName?` · matched “${escape(item.workbookName)}”, name kept`:''}${normalize(item.existing.name)!==normalize(item.name)?` · use workbook name “${escape(item.name)}”`:''}` : 'Create new'}</td><td>${escape(item.presidentEmail || 'Not assigned')}</td><td>${escape(item.vicePresidentEmail || 'Not assigned')}</td><td>${escape(item.supervisorEmail || 'Not assigned')}</td><td>${item.imageFile ? 'New logo' : item.logoLink ? 'Drive link' : item.existing ? 'Keep current' : 'Missing'}</td></tr>`).join('');
-      const roleAssignments = rows.reduce((count, item) => count + Boolean(item.presidentEmail) + Boolean(item.vicePresidentEmail) + Boolean(item.supervisorEmail), 0);
-      preview.innerHTML = `<div class="v2-excel-review-summary"><strong>${rows.length.toLocaleString()} rows checked</strong><span>${rows.length-newRows.length} existing · ${newRows.length} new clubs</span><span>${rows.filter(item=>item.imageFile||item.logoLink).length} logos</span><span>${roleAssignments} optional role assignments</span><span class="${errors.length?'is-error':''}">${errors.length} errors</span></div><p class="v2-panel-note">Empty optional cells use defaults; empty officer emails keep current roles.</p><div class="v2-excel-table-wrap"><table class="v2-excel-table"><thead><tr><th>Row</th><th>Club</th><th>Action</th><th>President</th><th>Vice President</th><th>Supervisor</th><th>Logo</th></tr></thead><tbody>${previewRows}</tbody></table></div>${rows.length>20?`<p class="v2-panel-note">Showing 20 of ${rows.length.toLocaleString()}; all rows were validated.</p>`:''}${errors.length?`<details class="v2-excel-errors"><summary>Validation details</summary><ul>${errors.slice(0,100).map(error=>`<li>${escape(error)}</li>`).join('')}</ul>${errors.length>100?`<p>And ${errors.length-100} more errors.</p>`:''}</details>`:''}<div id="excelNewClubFields"></div><p id="excelImportProgress" class="v2-panel-note" role="status"></p><button id="excelImportConfirm" class="v2-action" type="button" ${errors.length?'disabled':''}>${errors.length?'Fix errors before importing':'Review and import clubs'}</button>`;
+      const previewRows = rows.slice(0,20).map(item => `<tr><td>${escape(item.rowNumber)}</td><td>${escape(item.name)}</td><td>${item.existing ? `Update ${escape(item.existing.name)}${item.workbookName?` · matched “${escape(item.workbookName)}”, name kept`:''}${normalize(item.existing.name)!==normalize(item.name)?` · use workbook name “${escape(item.name)}”`:''}` : 'Create new'}</td><td>${escape(describeChanges(item))}</td><td>${escape(item.presidentEmail || 'Not assigned')}</td><td>${escape(item.vicePresidentEmail || 'Not assigned')}</td><td>${escape(item.secondVicePresidentEmail || 'Not assigned')}</td><td>${escape(item.supervisorEmail || 'Not assigned')}</td><td>${item.imageFile ? 'New logo' : item.logoLink ? 'Drive link' : item.existing ? 'Keep current' : 'Missing'}</td></tr>`).join('');
+      const roleAssignments = countAssignments(rows);
+      preview.innerHTML = `<div class="v2-excel-review-summary"><strong>${rows.length.toLocaleString()} rows checked</strong><span>${rows.length-newRows.length} existing · ${newRows.length} new clubs</span><span>${rows.filter(item=>item.imageFile||item.logoLink).length} logos</span><span>${roleAssignments} optional role assignments</span><span class="${errors.length?'is-error':''}">${errors.length} errors</span></div><p class="v2-panel-note">Filled cells replace saved values. Blank cells keep saved data. If a Drive logo is unavailable, the existing logo is kept and new clubs without a usable logo are skipped.</p><div class="v2-excel-table-wrap"><table class="v2-excel-table"><thead><tr><th>Row</th><th>Club</th><th>Action</th><th>Changes</th><th>President</th><th>Vice President</th><th>Second Vice President</th><th>Supervisor</th><th>Logo</th></tr></thead><tbody>${previewRows}</tbody></table></div>${rows.length>20?`<p class="v2-panel-note">Showing 20 of ${rows.length.toLocaleString()}; all rows were validated.</p>`:''}${errors.length?`<details class="v2-excel-errors"><summary>Validation details</summary><ul>${errors.slice(0,100).map(error=>`<li>${escape(error)}</li>`).join('')}</ul>${errors.length>100?`<p>And ${errors.length-100} more errors.</p>`:''}</details>`:''}<div id="excelNewClubFields"></div><p id="excelImportProgress" class="v2-panel-note" role="status"></p><button id="excelImportConfirm" class="v2-action" type="button" ${errors.length?'disabled':''}>${errors.length?'Fix errors before importing':'Review and import clubs'}</button>`;
       const fieldHost = preview.querySelector('#excelNewClubFields');
        fieldHost.innerHTML = '';
       const confirm = preview.querySelector('#excelImportConfirm');
@@ -250,7 +299,10 @@
       logHost.querySelector('[data-excel-log-next]').onclick = () => { logPage++; renderLog(); };
       renderLog();
       confirm.addEventListener('click', async () => {
-        if (errors.length) return;
+        if (errors.length || importing || undoing) return;
+        importing = true;
+        const undoButton = undoHost.querySelector('button');
+        if (undoButton) undoButton.disabled = true;
         confirm.disabled=true; input.disabled=true;
         let done=0, undoMayExist=false;
         const importId = window.crypto?.randomUUID?.() || 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => { const random=Math.random()*16|0; return (character==='x'?random:(random&0x3|0x8)).toString(16); });
@@ -258,21 +310,57 @@
         for (const row of rows) { row.logState = 'ready'; row.logReason = 'Waiting for this batch to start.'; } renderLog();
         const progress=preview.querySelector('#excelImportProgress');
         try {
-          let created=0,updated=0,rolesAssigned=0;
+          let created=0,updated=0,rolesAssigned=0,skipped=0;
           const chunkSize=25;
           for(let offset=0;offset<rows.length;offset+=chunkSize){
-            const batch=rows.slice(offset,offset+chunkSize), uploaded=[];let cursor=0,submitted=false;
+            const workbookBatch = rows.slice(offset, offset + chunkSize), uploaded = [];
+            let batch = workbookBatch, cursor = 0, submitted = false;
             try{
               progress.textContent=`Uploading images for clubs ${offset+1}-${offset+batch.length} of ${rows.length}…`;
-              const uploads=await Promise.allSettled(Array.from({length:Math.min(3,batch.length)},async()=>{while(cursor<batch.length){const item=batch[cursor++];if(!item.imageFile&&item.logoLink){setRow(item,'uploading','Downloading the logo from Google Drive.');try{item.image=await request('/api/admin/clubs/import/drive-logo',{method:'POST',body:JSON.stringify({url:item.logoLink})});uploaded.push(item.image.publicId);setRow(item,'uploaded','Drive logo uploaded. Waiting for this batch to save.');}catch(error){setRow(item,'failed','Drive logo failed: '+(error.message||'The Drive file could not be read.'));throw error;}continue;}if(!item.imageFile){item.image=null;continue;}setRow(item,'uploading','Uploading the embedded club image.');try { item.image=await window.uploadImageToCloudinary(item.imageFile,'club');uploaded.push(item.image.publicId);setRow(item,'uploaded','Image uploaded. Waiting for this batch to save.'); } catch(error) { setRow(item,'failed','Image upload failed: '+(error.message || 'The image could not be uploaded.')); throw error; }}}));
+              const uploads = await Promise.allSettled(Array.from({ length: Math.min(3, batch.length) }, async () => {
+                while (cursor < batch.length) {
+                  const item = batch[cursor++];
+                  item.image = null;
+                  item.logoKept = false;
+                  item.skipForLogo = item.missingNewLogo;
+                  if (item.skipForLogo) {
+                    setRow(item, 'failed', 'New club needs a logo. Add an embedded image or a public Google Drive image link.');
+                    continue;
+                  }
+                  if (!item.imageFile && !item.logoLink) continue;
+                  setRow(item, 'uploading', item.imageFile ? 'Uploading the embedded club image.' : 'Downloading the logo from Google Drive.');
+                  try {
+                    item.image = item.imageFile ? await window.uploadImageToCloudinary(item.imageFile,'club')
+                      : await request('/api/admin/clubs/import/drive-logo', { method: 'POST', body: JSON.stringify({ url: item.logoLink }) });
+                    uploaded.push(item.image.publicId);
+                    setRow(item, 'uploaded', 'Logo uploaded. Waiting for this batch to save.');
+                  } catch (error) {
+                    if (!item.imageFile && error.status === 400) {
+                      if (item.existing?.image) {
+                        item.logoKept = true;
+                        setRow(item, 'ready', 'Drive logo is unavailable. The existing logo will be kept.');
+                      } else {
+                        item.skipForLogo = true;
+                        setRow(item, 'failed', 'Logo unavailable. Add an embedded image or a public Google Drive image link.');
+                      }
+                      continue;
+                    }
+                    setRow(item, 'failed', 'Logo upload failed: ' + (error.message || 'The image could not be uploaded.'));
+                    throw error;
+                  }
+                }
+              }));
               const uploadFailure=uploads.find(result=>result.status==='rejected');if(uploadFailure)throw uploadFailure.reason;
+              batch = workbookBatch.filter(item => !item.skipForLogo);
+              skipped += workbookBatch.length - batch.length;
+              if (!batch.length) continue;
               submitted=true;
               for (const item of batch) { item.logState='saving'; item.logReason='Saving club details and supplied role assignments.'; } renderLog();
-               const result=await request('/api/admin/clubs/import',{method:'POST',body:JSON.stringify({importId,records:batch.map(({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks,secondVicePresidentName,secondVicePresidentEmail,secondVicePresidentUniversityId,secondVicePresidentPhone,secondVicePresidentFacultyYear})=>({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks,secondVicePresidentName,secondVicePresidentEmail,secondVicePresidentUniversityId,secondVicePresidentPhone,secondVicePresidentFacultyYear}))})});
-               const expectedRoles=batch.reduce((count,item)=>count+Boolean(item.presidentEmail)+Boolean(item.vicePresidentEmail)+Boolean(item.supervisorEmail),0);
+               const result=await request('/api/admin/clubs/import',{method:'POST',body:JSON.stringify({importId,source,records:batch.map(({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks,secondVicePresidentName,secondVicePresidentEmail,secondVicePresidentUniversityId,secondVicePresidentPhone,secondVicePresidentFacultyYear})=>({rowNumber,name,category,committee,tagline,requirements,description,presidentName,presidentEmail,vicePresidentName,vicePresidentEmail,image,presidentUniversityId,presidentPhone,presidentFacultyYear,vicePresidentUniversityId,vicePresidentPhone,vicePresidentFacultyYear,supervisorName,supervisorEmail,mission,vision,facultyAdvisor,clubNumber,socialLinks,secondVicePresidentName,secondVicePresidentEmail,secondVicePresidentUniversityId,secondVicePresidentPhone,secondVicePresidentFacultyYear}))})});
+               const expectedRoles = countAssignments(batch);
                if(result.imported!==batch.length||!Number.isSafeInteger(result.created)||!Number.isSafeInteger(result.updated)||result.created+result.updated!==batch.length||result.rolesAssigned!==expectedRoles||result.importId!==importId||result.undoAvailable!==true){const error=new Error('The server response did not confirm every club, supplied role assignment and undo point.');error.commitUncertain=true;throw error;}
               if (!Array.isArray(result.rowResults) || result.rowResults.length !== batch.length || batch.some(item => result.rowResults.filter(row => row.rowNumber === item.rowNumber && row.name === item.name && ['inserted','updated'].includes(row.status)).length !== 1)) { const error = new Error('The server did not confirm an individual result for every Excel row.'); error.commitUncertain = true; throw error; }
-              for (const item of batch) { const resultRow=result.rowResults.find(row=>row.rowNumber===item.rowNumber); item.logState=resultRow.status; item.logReason=resultRow.reason; } renderLog();
+              for (const item of batch) { const resultRow=result.rowResults.find(row=>row.rowNumber===item.rowNumber); item.logState=resultRow.status; item.logReason=resultRow.reason + (item.logoKept ? ' Existing logo kept because the Drive image was unavailable.' : ''); } renderLog();
               undoMayExist=true;
               created+=result.created;updated+=result.updated;rolesAssigned+=result.rolesAssigned;done+=batch.length;
               progress.textContent=`Saved ${done}/${rows.length} clubs…`;
@@ -280,17 +368,27 @@
               if(uploaded.length&&!submitted)request('/api/admin/clubs/import/cleanup',{method:'POST',body:JSON.stringify({publicIds:uploaded})}).catch(()=>{});
               const uncertain=submitted&&(!Number.isInteger(error.status)||error.commitUncertain);
               for (const item of batch) if (item.logState !== 'failed' || submitted) { item.logState=uncertain?'unconfirmed':'not_imported'; item.logReason=uncertain ? `The batch save could not be confirmed. Check the website or undo the latest import before retrying. ${error.message}` : submitted ? `This batch was rejected; no rows in it were imported. ${error.message}` : `This batch was not submitted because an image upload failed. ${error.message}`; }
-              for (const item of rows.slice(offset+batch.length)) { item.logState='not_imported'; item.logReason='Not attempted: import stopped at an earlier batch. '+error.message; } renderLog();
+              for (const item of rows.slice(offset+workbookBatch.length)) { item.logState='not_imported'; item.logReason='Not attempted: import stopped at an earlier batch. '+error.message; } renderLog();
               undoMayExist ||= uncertain;
               throw new Error(`Import stopped. ${done} clubs were confirmed saved before this batch. ${uncertain?'The last batch may have committed, but its response was not confirmed. ':''}${error.message}Check the website, then retrying the workbook is safe; clubs are matched by name.`);
             }
           }
-          status.textContent=`Import complete · ${created} created · ${updated} updated · ${rolesAssigned} role assignments.`;
-          progress.textContent=`Saved all ${done} clubs in batches of ${chunkSize}.`;confirm.textContent='Import complete';input.disabled=false;preview.querySelector('.v2-excel-review-summary')?.classList.add('is-complete');displayUndo(importId,done);invalidate();refresh();
+          status.textContent = `Import finished · ${created} created · ${updated} updated · ${rolesAssigned} role assignments · ${skipped} skipped.`;
+          progress.textContent = skipped ? 'See the row log for clubs that still need a usable logo.' : `Saved all ${done} clubs.`;
+          confirm.textContent = 'Import finished';
+          input.disabled = false;
+          if (done) {
+            preview.querySelector('.v2-excel-review-summary')?.classList.add('is-complete');
+            invalidate();
+            refresh();
+          }
         } catch(error) {
           status.textContent=error.message||'The import could not be completed.';confirm.disabled=false;input.disabled=false;
           progress.textContent=`Import stopped · ${done} clubs confirmed saved. See the row log for each result and reason.`;
-          if (undoMayExist) displayUndo(importId, Math.max(done, 1));
+        } finally {
+          importing = false;
+          if (!undoMayExist && undoButton) undoButton.disabled = false;
+          await refreshLatestImport();
         }
       });
       status.textContent=`${sheet.name}: all ${rows.length.toLocaleString()} rows checked locally. Nothing is saved until you confirm.`;
@@ -301,7 +399,7 @@
       if(!/\.xlsx$/i.test(file.name)){status.textContent='Choose an .xlsx workbook.';return;}
       if(file.size>50*1024*1024){status.textContent='Choose a workbook up to 50 MB.';return;}
       input.disabled=true;status.textContent='Reading and validating every row locally…';
-      try{const ExcelJS=await loadExcel();const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await file.arrayBuffer());const sheets=workbook.worksheets.filter(sheet=>sheet.rowCount>0&&findHeaderRow(sheet));if(!sheets.length)throw new Error('No club sheet was found. One sheet needs a "Club Name" (or "Club") column in its top 10 rows.');await review(workbook,sheets.length===1?sheets[0]:mergeClubSheets(workbook,sheets));}
+      try{const ExcelJS=await loadExcel();const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await file.arrayBuffer());const sheets=workbook.worksheets.filter(sheet=>sheet.rowCount>0&&findHeaderRow(sheet));if(!sheets.length)throw new Error('No club sheet was found. One sheet needs a "Club Name" (or "Club") column in its top 10 rows.');await review(workbook, sheets.length === 1 ? sheets[0] : mergeClubSheets(workbook, sheets), { fileName: file.name, sheetNames: sheets.map(sheet => sheet.name) });}
       catch(error){status.textContent=error.message||'Could not read this .xlsx workbook.';}
       finally{input.disabled=false;}
     });

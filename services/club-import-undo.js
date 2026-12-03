@@ -31,4 +31,13 @@ function fingerprint(value) {
   return crypto.createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 }
 
-module.exports = { seal, open, fingerprint };
+function importSource(value) {
+  const clean = text => typeof text === 'string' ? text.replace(/[\u0000-\u001f\u007f]/g, '').trim() : '';
+  const fileName = clean(clean(value?.fileName).split(/[/\\]/).pop()).slice(0, 180);
+  const sheetNames = Array.isArray(value?.sheetNames)
+    ? [...new Set(value.sheetNames.slice(0, 30).map(name => clean(name).slice(0, 31)).filter(Boolean))]
+    : [];
+  return fileName || sheetNames.length ? { fileName, sheetNames } : null;
+}
+
+module.exports = { seal, open, fingerprint, importSource };

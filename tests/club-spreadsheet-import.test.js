@@ -142,10 +142,10 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
   const start = source.indexOf("app.post('/api/admin/clubs/import/cleanup'");
   const end = source.indexOf("app.get('/api/admin/applications'", start);
   vm.runInContext(source.slice(start, end), context);
-  async function importBatch(records, importId) {
+  async function importBatch(records, importId, source) {
     const res = { statusCode: 200, headers: {}, status(code) { this.statusCode = code; return this; },
       setHeader(key, value) { this.headers[key] = value; }, json(body) { this.body = body; return this; } };
-    await routes.get('POST /api/admin/clubs/import')({ body: { records, ...(importId ? { importId } : {}) } }, res);
+    await routes.get('POST /api/admin/clubs/import')({ body: { records, ...(importId ? { importId } : {}), source } }, res);
     return res;
   }
   async function undoImport(importId) {
@@ -201,6 +201,18 @@ test('club-only import creates a club with safe defaults and no officer accounts
   assert.equal(harness.state.clubs[0].tagline, 'A club for drawing and design.');
   assert.equal(harness.state.clubs[0].requirements, 'Contact the club for current application requirements.');
   assert.equal(harness.state.accounts.length, 0);
+});
+
+test('the first and second vice president both receive the standard vice president role for the same club', async () => {
+  const harness = createImportHarness();
+  const secondVicePresidentEmail = 'second-vice@miuegypt.edu.eg';
+  const result = await harness.importBatch([{ ...row('Two Vice Presidents Club', 12), secondVicePresidentEmail }]);
+  assert.equal(result.statusCode, 200);
+  assert.equal(result.body.rolesAssigned, 3);
+  const club = harness.state.clubs[0];
+  const vicePresidents = harness.state.accounts.filter(account => account.role === 'vice_president' && account.clubId === club.id);
+  assert.deepEqual(vicePresidents.map(account => account.email).sort(), [secondVicePresidentEmail, 'vice@miuegypt.edu.eg']);
+  assert.equal(club.officers.secondVicePresident.email, secondVicePresidentEmail);
 });
 
 test('omitting officer emails preserves existing club role assignments', async () => {
@@ -350,13 +362,23 @@ test('a two-batch import adds one undo record per batch and undo restores both w
   const second = { id: 41, name: 'Second Club', category: 'Arts', description: 'Old second', image: 'old-2', imagePublicId: 'clubs/old-2', archivedAt: null };
   const harness = createImportHarness({ clubs: [first, second] });
   const importId = '11111111-2222-4333-8444-555555555555';
-  assert.equal((await harness.importBatch([{ name: 'First Club', description: 'New first', image: image(40) }], importId)).statusCode, 200);
-  assert.equal((await harness.importBatch([{ name: 'Second Club', description: 'New second', image: image(41) }], importId)).statusCode, 200);
+  const source = { fileName: 'C:/private/Club officers.xlsx', sheetNames: ['Leaders', 'Club Profiles'] };
+  assert.equal((await harness.importBatch([{ name: 'First Club', description: 'New first', image: image(40) }], importId, source)).statusCode, 200);
+  assert.equal((await harness.importBatch([{ name: 'Second Club', description: 'New second', image: image(41) }], importId, source)).statusCode, 200);
   assert.equal(harness.state.undoRecords.filter(record => record.targetId === importId).length, 2);
+  const latest = (await harness.latestUndo()).body;
+  assert.equal(latest.available, true);
+  assert.equal(latest.updated, 2);
+  assert.equal(latest.created, 0);
+  assert.equal(latest.source.fileName, 'Club officers.xlsx');
+  assert.deepEqual(Array.from(latest.source.sheetNames), source.sheetNames);
   const undone = await harness.undoImport(importId);
   assert.equal(undone.statusCode, 200);
   assert.equal(undone.body.undone, 2);
   assert.equal(harness.state.clubs.find(club => club.id === 40).description, 'Old first');
   assert.equal(harness.state.clubs.find(club => club.id === 41).description, 'Old second');
-  assert.equal((await harness.latestUndo()).body.available, false);
+  const history = (await harness.latestUndo()).body;
+  assert.equal(history.available, false);
+  assert.equal(history.undone, true);
+  assert.equal(history.source.fileName, 'Club officers.xlsx');
 });

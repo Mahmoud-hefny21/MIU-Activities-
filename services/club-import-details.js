@@ -35,7 +35,7 @@ function importDetails(row) {
     },
     officers: {
       president: person(row, 'president'), vicePresident: person(row, 'vicePresident'),
-      // Some clubs have a second vice president: kept with the other officer details (internal, no dashboard role).
+      // A second vice president also receives the standard vice president dashboard role.
       secondVicePresident: person(row, 'secondVicePresident'),
       supervisor: { name: clean(row.supervisorName, 120), email: clean(row.supervisorEmail, 254).toLowerCase() }
     }
