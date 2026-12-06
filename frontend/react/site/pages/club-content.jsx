@@ -172,7 +172,7 @@ export function Body() {
       <script src="/assets/js/pages/club-content.js?v=20261122csp1"></script>
       <script src="/assets/js/content-studio-summary.js?v=20261119summary3" defer></script>
       <script src="/assets/js/year-plan-studio.js?v=20261203advisor1" defer></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

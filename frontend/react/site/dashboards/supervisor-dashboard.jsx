@@ -21,7 +21,7 @@ export function Head() {
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/supervisor-dashboard.js?v=20261203advisorClub1" defer></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />

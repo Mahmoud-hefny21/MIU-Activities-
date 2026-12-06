@@ -18,7 +18,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/pages/pr-dashboard.css" />
       <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261202media1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/workflow-ui.js?v=20261203textCase1" defer></script>
       <script src="/assets/js/custom-role-dashboard.js?v=20261018customRoles1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />

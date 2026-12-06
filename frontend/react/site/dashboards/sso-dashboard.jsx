@@ -131,7 +131,7 @@ export function Body() {
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1"></script>
       <script src="/assets/js/committee-attendance.js?v=20261203advisor1"></script>
       <script src="/assets/js/attendance-approval-workflow.js?v=20261203advisor1"></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/pages/report-downloads.js?v=20261122empty1" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>

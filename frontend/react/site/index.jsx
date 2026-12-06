@@ -2321,7 +2321,7 @@ export function Body() {
       <script src="/assets/js/attendance-dashboard.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/entry-permit-dashboard.js?v=20261014permitmobilecards1" defer></script>
       <script src="/assets/js/member-directory.js?v=20261013stagedload3" defer></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/pages/report-downloads.js?v=20261122empty1" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>

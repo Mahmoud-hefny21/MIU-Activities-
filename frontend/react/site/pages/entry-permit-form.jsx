@@ -149,7 +149,7 @@ export function Body() {
       <div id="site-footer"></div>
       <script src="/assets/js/content-studio.js?v=20261203advisor1"></script>
       <script src="/assets/js/pages/entry-permit-form.js?v=20261014permitmobilecards1"></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

@@ -1,0 +1,90 @@
+{
+  ".tmp-react-entries/pages/event-reports.jsx": {
+    "file": "pages/event-reports.js",
+    "name": "pages/event-reports",
+    "src": ".tmp-react-entries/pages/event-reports.jsx",
+    "isEntry": true,
+    "imports": [
+      "_event-reports-DqCcT4OP.js",
+      "_mount-Dc0uUtfi.js"
+    ]
+  },
+  ".tmp-react-entries/pages/miu-attendance.jsx": {
+    "file": "pages/miu-attendance.js",
+    "name": "pages/miu-attendance",
+    "src": ".tmp-react-entries/pages/miu-attendance.jsx",
+    "isEntry": true,
+    "imports": [
+      "_miu-attendance-qe2YivCd.js",
+      "_mount-Dc0uUtfi.js"
+    ]
+  },
+  "_client-Dr2zFLd6.js": {
+    "file": "chunks/client-Dr2zFLd6.js",
+    "name": "client"
+  },
+  "_event-reports-DqCcT4OP.js": {
+    "file": "chunks/event-reports-DqCcT4OP.js",
+    "name": "event-reports",
+    "imports": [
+      "_client-Dr2zFLd6.js"
+    ]
+  },
+  "_miu-attendance-qe2YivCd.js": {
+    "file": "chunks/miu-attendance-qe2YivCd.js",
+    "name": "miu-attendance",
+    "imports": [
+      "_client-Dr2zFLd6.js"
+    ]
+  },
+  "_mount-Dc0uUtfi.js": {
+    "file": "chunks/mount-Dc0uUtfi.js",
+    "name": "mount",
+    "imports": [
+      "_client-Dr2zFLd6.js"
+    ]
+  },
+  "frontend/react/app/main.jsx": {
+    "file": "app.js",
+    "name": "app",
+    "src": "frontend/react/app/main.jsx",
+    "isEntry": true,
+    "imports": [
+      "_client-Dr2zFLd6.js"
+    ],
+    "dynamicImports": [
+      "frontend/react/site/pages/saved.jsx",
+      "_event-reports-DqCcT4OP.js",
+      "_miu-attendance-qe2YivCd.js",
+      "frontend/react/site/pages/my-attendance-task.jsx",
+      "frontend/react/site/dashboards/supervisor-management.jsx"
+    ]
+  },
+  "frontend/react/site/dashboards/supervisor-management.jsx": {
+    "file": "chunks/supervisor-management-CGXm-1qL.js",
+    "name": "supervisor-management",
+    "src": "frontend/react/site/dashboards/supervisor-management.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_client-Dr2zFLd6.js"
+    ]
+  },
+  "frontend/react/site/pages/my-attendance-task.jsx": {
+    "file": "chunks/my-attendance-task-cq5-hde9.js",
+    "name": "my-attendance-task",
+    "src": "frontend/react/site/pages/my-attendance-task.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_client-Dr2zFLd6.js"
+    ]
+  },
+  "frontend/react/site/pages/saved.jsx": {
+    "file": "chunks/saved-D3ipBqz_.js",
+    "name": "saved",
+    "src": "frontend/react/site/pages/saved.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_client-Dr2zFLd6.js"
+    ]
+  }
+}

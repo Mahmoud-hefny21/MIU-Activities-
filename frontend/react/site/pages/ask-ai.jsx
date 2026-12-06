@@ -118,7 +118,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/pages/ask-ai.js?v=1" defer></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

@@ -73,14 +73,26 @@
     else previous = previous || (saved?.current ? safePrevious(saved.current) : '');
     sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous }));
   } catch { /* Private browsing can disable storage. */ }
+  // In the React app (pages/... that share one page load), a page change is a router navigation:
+  // the page left becomes "previous", and Back goes there without reloading.
+  let previousIsHistoryEntry = Boolean(document.referrer && safePrevious(document.referrer) === previous);
+  window.MiuLayout = window.MiuLayout || {};
+  window.MiuLayout.recordNavigation = (from, viaPush) => {
+    previous = safePrevious(from);
+    previousIsHistoryEntry = Boolean(viaPush && previous);
+    try {
+      sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current: location.pathname + location.search + location.hash, previous }));
+    } catch { /* Private browsing can disable storage. */ }
+  };
+  const go = url => (window.miuNavigate ? window.miuNavigate(url) : location.assign(url));
   // True only when Back leads to a real earlier page (or dashboard section), never to a fallback page.
   window.miuCanGoBack = () => Boolean(window.miuDashboardCanGoBack?.() || previous);
   window.miuGoBack = (fallback = '/') => {
     if (window.miuDashboardGoBack?.()) return;
     if (previous) {
-      if (document.referrer && safePrevious(document.referrer) === previous && history.length > 1) history.back();
-      else location.assign(previous);
-    } else location.assign(fallback);
+      if (previousIsHistoryEntry && history.length > 1) history.back();
+      else go(previous);
+    } else go(fallback);
   };
   if (typeof document.querySelectorAll === 'function' && !/(?:forgot-password|reset-password)/.test(location.pathname)) {
     document.querySelectorAll('[data-history-back]').forEach(control => {
@@ -119,7 +131,7 @@ window.formatSiteTime = (value) => {
 
 // Keep the page's Back control reachable: once it scrolls under the header, a floating copy appears.
 const initFloatingBack = () => {
-  if (/(?:forgot-password|reset-password)/.test(location.pathname)) return;
+  if (/(?:forgot-password|reset-password)/.test(location.pathname)) return () => {};
   const backSelector = '[data-history-back], .club-profile-back, .event-back-link, #backHomeBtn, #myFormsBackHomeBtn, a.secondary-btn, button.secondary-btn';
   const isBackLabel = (el) => el.hasAttribute('data-history-back') || /^(?:←\s*)?Back(?:\b|$)/i.test(el.textContent.trim());
   const floating = document.createElement('button');
@@ -159,7 +171,7 @@ const initFloatingBack = () => {
   window.addEventListener('resize', queue);
   document.addEventListener('click', () => setTimeout(queue, 50));
   // Pages without their own Back control get one at the top of the content (Home excepted).
-  setTimeout(() => {
+  const addInlineBack = () => {
     if (findBack() || isHome() || location.pathname === '/' || /^\/admin\/?$/.test(location.pathname)) return;
     // Sign-in, password and error pages have no Back button.
     if (/(?:forgot-password|reset-password|applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname)
@@ -173,8 +185,16 @@ const initFloatingBack = () => {
     back.textContent = '← Back';
     main.prepend(back);
     queue();
-  }, 600);
+  };
+  let inlineBackTimer = setTimeout(addInlineBack, 600);
   update();
+  // React app page change: the new page decides again whether it needs the added Back button.
+  return () => {
+    clearTimeout(inlineBackTimer);
+    document.querySelectorAll('.page-back-inline').forEach(control => control.remove());
+    inlineBackTimer = setTimeout(addInlineBack, 600);
+    queue();
+  };
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -183,7 +203,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const announceMenuOpen = (name) => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: name }));
   const onOtherMenuOpen = (name, close) => window.addEventListener('miu:menu-open', (event) => { if (event.detail !== name) close(); });
   window.MiuUI.initModalControls();
-  initFloatingBack();
+  // Pages of the React app (<html data-spa>) render the header and footer themselves and call
+  // MiuLayout.routeChanged() after each in-app page change.
+  const spa = document.documentElement.hasAttribute('data-spa');
+  const floatingBackRouteChanged = initFloatingBack();
 
   const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261119swipe1'; document.head.append(navigationScript);
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261202drawer3';
@@ -221,20 +244,37 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (res?.ok) {
         el.innerHTML = await res.text();
-        if (id === 'site-header') {
-          initHeader();
-          if (!document.querySelector('script[data-miu-push-client]')) {
-            const pushClient = document.createElement('script');
-            pushClient.src = '/assets/js/onesignal-notifications.js?v=20261202setup';
-            pushClient.async = true;
-            pushClient.dataset.miuPushClient = 'true';
-            document.head.appendChild(pushClient);
-          }
-        }
+        if (id === 'site-header') startHeader();
       }
     } catch (error) {
       // leave placeholder if component cannot be loaded
     }
+  };
+
+  const startHeader = () => {
+    initHeader();
+    if (!document.querySelector('script[data-miu-push-client]')) {
+      const pushClient = document.createElement('script');
+      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261202setup';
+      pushClient.async = true;
+      pushClient.dataset.miuPushClient = 'true';
+      document.head.appendChild(pushClient);
+    }
+  };
+
+  // 1. Highlight active navigation link
+  const markActiveNav = () => {
+    const path = window.location.pathname;
+    document.querySelectorAll('#navLinks .nav-link').forEach((link) => {
+      const href = link.getAttribute('href');
+      if (href === '/' && (path === '/' || path === '/index.html')) {
+        link.classList.add('active');
+      } else if (href !== '/' && path.startsWith(href)) {
+        link.classList.add('active');
+      } else {
+        link.classList.remove('active');
+      }
+    });
   };
 
   const initHeader = () => {
@@ -254,19 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
       refreshPageButton.title = 'Refresh page';
     });
 
-    // 1. Highlight active navigation link
-    const path = window.location.pathname;
-    const navLinks = document.querySelectorAll('#navLinks .nav-link');
-    navLinks.forEach((link) => {
-      const href = link.getAttribute('href');
-      if (href === '/' && (path === '/' || path === '/index.html')) {
-        link.classList.add('active');
-      } else if (href !== '/' && path.startsWith(href)) {
-        link.classList.add('active');
-      } else {
-        link.classList.remove('active');
-      }
-    });
+    markActiveNav();
 
     // 2. Mobile Menu Toggle
     const mobileToggle = document.getElementById('mobileMenuToggle');
@@ -750,8 +778,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  inject('site-header', '/components/site-header.html?v=20261202saved1');
-  inject('site-footer', '/components/site-footer.html?v=20261202saved1');
+  if (spa) startHeader();
+  else {
+    inject('site-header', '/components/site-header.html?v=20261202saved1');
+    inject('site-footer', '/components/site-footer.html?v=20261202saved1');
+  }
   const workflowShortcuts = document.createElement('script');
   workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261018workflowNavigation1';
   document.head.appendChild(workflowShortcuts);
@@ -764,7 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const studentQuizPages = new Set(['/', '/index.html', '/pages/miu-hub.html', '/pages/feed.html', '/pages/events.html',
     '/pages/event.html', '/pages/sponsors.html', '/pages/booths.html', '/pages/help.html', '/pages/privacy-policy.html',
     '/pages/ask-ai.html', '/pages/attendance-qr.html', '/pages/my-attendance-task.html', '/attendance', '/attendance.html']);
-  const singlePurposePage = !studentQuizPages.has(location.pathname)
+  const singlePurposePage = () => !studentQuizPages.has(location.pathname)
     || document.querySelector('.home-action, .retry-action, .error-reference');
   let quizPromise = null;
   const loadQuiz = () => quizPromise ||= new Promise((resolve, reject) => {
@@ -775,44 +806,54 @@ document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(script);
   });
   const openQuiz = () => loadQuiz().then(quiz => quiz.open()).catch(error => console.error(error.message));
-  if (!singlePurposePage && !document.querySelector('.quiz-launcher')) {
-    // Match the bottom bar's final layout now so the icon never slides when the bar arrives.
-    document.body.classList.toggle('has-bottom-bar', window.matchMedia('(max-width: 1024px)').matches);
-    const wrap = document.createElement('div'); wrap.className = 'quiz-launcher';
-    const isHome = location.pathname === '/' || location.pathname === '/index.html';
-    // The greeting shows on every home visit until it is dismissed for this session.
-    let dismissed = false;
-    try { dismissed = sessionStorage.getItem('miu:quiz:message-dismissed') === '1'; } catch (_) {}
-    if (!isHome || dismissed) wrap.classList.add('quiz-launcher-quiet');
-    else {
-      wrap.classList.add('quiz-launcher-waiting');
-      let introStarted = false;
-      const startIntro = () => {
-        if (introStarted) return;
-        introStarted = true;
-        setTimeout(() => requestAnimationFrame(() => wrap.classList.remove('quiz-launcher-waiting')), 300);
-      };
-      if (document.readyState === 'complete') startIntro(); else addEventListener('load', startIntro, { once: true });
-      setTimeout(startIntro, 4000);
+  const syncQuizLauncher = () => {
+    if (singlePurposePage()) { document.querySelector('.quiz-launcher')?.remove(); return; }
+    if (!document.querySelector('.quiz-launcher')) {
+      // Match the bottom bar's final layout now so the icon never slides when the bar arrives.
+      document.body.classList.toggle('has-bottom-bar', window.matchMedia('(max-width: 1024px)').matches);
+      const wrap = document.createElement('div'); wrap.className = 'quiz-launcher';
+      const isHome = location.pathname === '/' || location.pathname === '/index.html';
+      // The greeting shows on every home visit until it is dismissed for this session.
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem('miu:quiz:message-dismissed') === '1'; } catch (_) {}
+      if (!isHome || dismissed) wrap.classList.add('quiz-launcher-quiet');
+      else {
+        wrap.classList.add('quiz-launcher-waiting');
+        let introStarted = false;
+        const startIntro = () => {
+          if (introStarted) return;
+          introStarted = true;
+          setTimeout(() => requestAnimationFrame(() => wrap.classList.remove('quiz-launcher-waiting')), 300);
+        };
+        if (document.readyState === 'complete') startIntro(); else addEventListener('load', startIntro, { once: true });
+        setTimeout(startIntro, 4000);
+      }
+      const petals = ['#BE000B', '#AC010A', '#9C0108', '#060505', '#000000', '#7F1D1D', '#BE000B'].map((fill, i) =>
+        `<g transform="rotate(${(i * 51.43).toFixed(2)} 12 12)"><ellipse cx="12" cy="4.8" rx="2.2" ry="3.4" fill="${fill}" transform="rotate(-20 12 4.8)"/></g>`).join('');
+      wrap.innerHTML = `<button type="button" class="quiz-launcher-circle" aria-label="Find your club" title="Find your club"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${petals}</svg></button>`
+        + `<div class="quiz-launcher-bubble" role="region" aria-label="Can't Find your Club yet?"><span class="quiz-launcher-bubble-text">Can't Find your Club yet?</span><button class="quiz-launcher-dismiss" type="button" aria-label="Dismiss">&times;</button></div>`;
+      wrap.querySelector('.quiz-launcher-circle').addEventListener('click', openQuiz);
+      wrap.querySelector('.quiz-launcher-bubble').addEventListener('click', event => {
+        if (!event.target.closest('.quiz-launcher-dismiss')) return void openQuiz();
+        wrap.classList.add('quiz-launcher-quiet');
+        try { sessionStorage.setItem('miu:quiz:message-dismissed', '1'); } catch (_) {}
+        event.stopPropagation();
+      });
+      // Sits in the page right before the footer; CSS sticky keeps it above the footer without scroll handlers.
+      const footerSlot = document.querySelector('body > #site-footer');
+      if (footerSlot) footerSlot.before(wrap); else document.body.append(wrap);
+      // Warm the quiz up once the page is idle so the first tap opens instantly.
+      const warmQuiz = () => (window.requestIdleCallback ? requestIdleCallback(() => loadQuiz().catch(() => {}), { timeout: 4000 }) : setTimeout(() => loadQuiz().catch(() => {}), 1500));
+      if (document.readyState === 'complete') warmQuiz(); else addEventListener('load', warmQuiz, { once: true });
     }
-    const petals = ['#BE000B', '#AC010A', '#9C0108', '#060505', '#000000', '#7F1D1D', '#BE000B'].map((fill, i) =>
-      `<g transform="rotate(${(i * 51.43).toFixed(2)} 12 12)"><ellipse cx="12" cy="4.8" rx="2.2" ry="3.4" fill="${fill}" transform="rotate(-20 12 4.8)"/></g>`).join('');
-    wrap.innerHTML = `<button type="button" class="quiz-launcher-circle" aria-label="Find your club" title="Find your club"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${petals}</svg></button>`
-      + `<div class="quiz-launcher-bubble" role="region" aria-label="Can't Find your Club yet?"><span class="quiz-launcher-bubble-text">Can't Find your Club yet?</span><button class="quiz-launcher-dismiss" type="button" aria-label="Dismiss">&times;</button></div>`;
-    wrap.querySelector('.quiz-launcher-circle').addEventListener('click', openQuiz);
-    wrap.querySelector('.quiz-launcher-bubble').addEventListener('click', event => {
-      if (!event.target.closest('.quiz-launcher-dismiss')) return void openQuiz();
-      wrap.classList.add('quiz-launcher-quiet');
-      try { sessionStorage.setItem('miu:quiz:message-dismissed', '1'); } catch (_) {}
-      event.stopPropagation();
-    });
-    // Sits in the page right before the footer; CSS sticky keeps it above the footer without scroll handlers.
-    const footerSlot = document.querySelector('body > #site-footer');
-    if (footerSlot) footerSlot.before(wrap); else document.body.append(wrap);
-    // Warm the quiz up once the page is idle so the first tap opens instantly.
-    const warmQuiz = () => (window.requestIdleCallback ? requestIdleCallback(() => loadQuiz().catch(() => {}), { timeout: 4000 }) : setTimeout(() => loadQuiz().catch(() => {}), 1500));
-    if (document.readyState === 'complete') warmQuiz(); else addEventListener('load', warmQuiz, { once: true });
-  }
+  };
+  syncQuizLauncher();
+
+  window.MiuLayout.routeChanged = () => {
+    markActiveNav();
+    syncQuizLauncher();
+    floatingBackRouteChanged();
+  };
 });
 
 // Calendar opens as a popup over the current page instead of leaving for Home.

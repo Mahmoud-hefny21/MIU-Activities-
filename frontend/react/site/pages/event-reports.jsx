@@ -20,7 +20,7 @@ export function Head() {
       <script src="/assets/js/page-back.js?v=20261119back3" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
     </>
   );
 }

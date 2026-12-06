@@ -57,7 +57,7 @@ export function Body() {
         {' '}
         <p id="attendanceCheckinFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
       </main>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/attendance-checkin.js?v=20261120signin1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>

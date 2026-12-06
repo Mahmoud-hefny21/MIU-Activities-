@@ -115,7 +115,7 @@ export function Body() {
       <script src="/assets/js/event-popup-loader.js?v=20261202registration" defer></script>
       <script src="/assets/js/saved-content.js?v=20261202toast2" defer></script>
       <script src="/assets/js/pages/miu-hub.js?v=20261203media6" defer></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

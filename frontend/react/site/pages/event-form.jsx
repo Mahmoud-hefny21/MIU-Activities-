@@ -174,7 +174,7 @@ export function Body() {
       <script src="/assets/js/date-time-picker.js?v=20261010pickers1"></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1"></script>
       <script src="/assets/js/pages/event-form.js?v=20261123attn1"></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

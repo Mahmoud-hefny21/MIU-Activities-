@@ -156,7 +156,7 @@ export function Body() {
       <script src="/assets/js/saved-content.js?v=20261202toast2" defer></script>
       <script src="/assets/js/pages/feed-stories.js?v=20261202sharemenu" defer></script>
       <script src="/assets/js/pages/feed.js?v=20261203logotile5" defer></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

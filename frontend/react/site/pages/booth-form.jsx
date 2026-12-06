@@ -141,7 +141,7 @@ export function Body() {
       <script src="/assets/js/content-studio.js?v=20261203advisor1"></script>
       <script src="/assets/js/date-time-picker.js?v=20261010pickers1"></script>
       <script src="/assets/js/pages/booth-form.js?v=1"></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

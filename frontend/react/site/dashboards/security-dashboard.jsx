@@ -160,7 +160,7 @@ export function Body() {
       <div id="site-footer"></div>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1"></script>
       <script src="/assets/js/committee-dashboard.js?v=20261203advisor1"></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/staff-dashboard-polish.js?v=20261202perf2" defer></script>
     </>

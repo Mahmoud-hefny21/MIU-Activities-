@@ -157,7 +157,7 @@ export function Body() {
       <script src="/assets/js/content-studio.js?v=20261203advisor1"></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1"></script>
       <script src="/assets/js/pages/sponsor-form.js?v=20261122cloudinary1"></script>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

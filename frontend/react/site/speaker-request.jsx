@@ -34,7 +34,7 @@ export function Body() {
       </main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
     </>
   );
 }
