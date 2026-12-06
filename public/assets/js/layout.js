@@ -214,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let drawerStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261202nodup1';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
-  const swipeBackScript = document.createElement('script'); swipeBackScript.src = '/assets/js/swipe-back.js?v=20261119bar3';
+  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261207gesture1';
   drawerScript.addEventListener('load', () => { document.head.append(bottomBarScript); document.head.append(swipeBackScript); }, { once: true });
   const loadMobileDrawers = () => { if (drawerStarted) return; drawerStarted = true; document.head.append(drawerScript); };
   drawerStyles.addEventListener('load', loadMobileDrawers, { once: true });

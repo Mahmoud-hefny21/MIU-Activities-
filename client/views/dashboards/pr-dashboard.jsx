@@ -329,7 +329,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <Slot name="BUNDLE:dashboard-sidebar" />
-      <script src="/assets/js/layout.js?v=20261206react1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207gesture1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <Slot name="BUNDLE:report-dashboard-panels" />
       <Slot name="BUNDLE:staff-overview-card" />
