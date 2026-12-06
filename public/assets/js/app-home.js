@@ -1217,118 +1217,13 @@ function initSearchAndFilterControls() {
   }
 }
 
-// Featured Clubs rotates through the clubs that are open for recruitment, the same way
-// "What's Happening at MIU?" rotates events: arrows on wide screens, autoplay on phones.
-let featuredClubsSource;
-let featuredClubsList = [];
-let featuredIndex = 0;
-let featuredTimer = null;
-const featuredWide = window.matchMedia('(min-width: 741px)');
-const featuredReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function renderFeaturedClubs(clubs) {
-  const section = document.getElementById('featuredClubs');
-  if (!section || featuredClubsSource === clubs) return;
-  featuredClubsSource = clubs;
-  const ordered = getOrderedClubs(clubs);
-  const open = ordered.filter((club) => club.status === 'open');
-  featuredClubsList = open.length ? open : ordered.slice(0, 3);
-  if (featuredIndex >= featuredClubsList.length) featuredIndex = 0;
-  section.hidden = featuredClubsList.length === 0;
-  drawFeaturedClubs();
-}
-
-function moveFeaturedClubs(step) {
-  if (featuredClubsList.length < 2) return;
-  featuredIndex = (featuredIndex + step + featuredClubsList.length) % featuredClubsList.length;
-  drawFeaturedClubs();
-}
-
-function syncFeaturedTimer() {
-  if (featuredTimer) clearInterval(featuredTimer);
-  featuredTimer = null;
-  if (!featuredWide.matches && featuredClubsList.length > 1 && document.visibilityState === 'visible' && !featuredReducedMotion.matches) {
-    featuredTimer = setInterval(() => {
-      if (document.activeElement?.closest('#featuredClubs')) return;
-      moveFeaturedClubs(1);
-    }, 2500);
-  }
-}
-
-function drawFeaturedClubs() {
-  const track = document.getElementById('featuredClubsTrack');
-  const dots = document.getElementById('featuredClubsDots');
-  if (!track || !dots) return;
-  const total = featuredClubsList.length;
-  const shown = Math.min(featuredWide.matches ? 3 : 1, total);
-  const featured = Array.from({ length: shown }, (_, offset) => featuredClubsList[(featuredIndex + offset) % total]);
-  track.innerHTML = featured.map((club) => {
-    const hasMembers = Number.isFinite(club.members) && club.members > 0;
-    const count = hasMembers ? club.members : Number(club.applicants) || 0;
-    const label = hasMembers ? (count === 1 ? 'Member' : 'Members') : (count === 1 ? 'Applicant' : 'Applicants');
-    const id = Number(club.id);
-    return `
-    <article class="miu-featured-card">
-      ${club.image ? `<img class="miu-featured-image" src="${escapeHtml(getClubCardImageUrl(club.image))}" alt="" loading="lazy" decoding="async" />` : ''}
-      <span class="miu-featured-status status-pill status-${escapeHtml(club.status)}">${club.status === 'open' ? 'Recruiting' : escapeHtml(getClubStatusLabel(club.status))}</span>
-      <div class="miu-featured-copy">
-        <a class="miu-featured-details" href="/?club=${id}"><strong>${escapeHtml(club.name)}</strong></a>
-        <span>${escapeHtml(club.tagline || club.category || '')}</span>
-      </div>
-      <div class="miu-featured-footer">
-        <span class="miu-featured-count">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8.5" r="2.3"/><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z"/></svg>
-          <strong>${count}</strong> ${label}
-        </span>
-        ${club.status === 'open' ? `<a class="miu-featured-apply" href="/?apply=${id}" aria-label="Apply now to ${escapeHtml(club.name)}">Apply Now <span aria-hidden="true">→</span></a>` : ''}
-      </div>
-    </article>`;
-  }).join('');
-  track.querySelectorAll('.miu-featured-image').forEach((image) => {
-    image.addEventListener('error', () => image.remove(), { once: true });
-  });
-  track.scrollLeft = 0;
-  track.onscroll = null;
-  dots.hidden = total < 2;
-  dots.innerHTML = total > 1 ? featuredClubsList.map((club, index) => `
-    <button type="button" data-featured="${index}" aria-label="Show ${escapeHtml(club.name)}" aria-current="${index === featuredIndex}"></button>
-  `).join('') : '';
-  dots.querySelectorAll('button').forEach((button) => button.addEventListener('click', () => {
-    const hadFocus = document.activeElement === button;
-    featuredIndex = Number(button.dataset.featured);
-    drawFeaturedClubs();
-    if (hadFocus) dots.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
-  }));
-  const prev = document.getElementById('featuredPrev');
-  const next = document.getElementById('featuredNext');
-  if (prev) { prev.hidden = total <= shown; prev.onclick = () => moveFeaturedClubs(-1); }
-  if (next) { next.hidden = total <= shown; next.onclick = () => moveFeaturedClubs(1); }
-  if (!track.dataset.swipeReady) {
-    track.dataset.swipeReady = 'true';
-    let startX = null;
-    track.addEventListener('pointerdown', (event) => { startX = event.clientX; });
-    track.addEventListener('pointerup', (event) => {
-      if (startX === null) return;
-      const delta = event.clientX - startX;
-      startX = null;
-      if (Math.abs(delta) > 40) moveFeaturedClubs(delta < 0 ? 1 : -1);
-    });
-    track.addEventListener('pointercancel', () => { startX = null; });
-  }
-  syncFeaturedTimer();
-}
-
-document.addEventListener('visibilitychange', syncFeaturedTimer);
-featuredWide.addEventListener('change', drawFeaturedClubs);
-featuredReducedMotion.addEventListener('change', syncFeaturedTimer);
-
 function renderClubGrid() {
   if (!clubGrid) return;
   renderCategoryChips();
   initSearchAndFilterControls();
 
   window.updateHomepageClubStats?.(state.clubs);
-  renderFeaturedClubs(state.clubs);
+  window.updateFeaturedClubs?.(state.clubs);
 
   const filteredClubs = state.clubs.filter((club) => {
     const matchesCat = state.activeCategory === 'All'

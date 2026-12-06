@@ -10,7 +10,7 @@ import '../../client/entries/homepage-copy.jsx';
 const source = readFileSync('public/assets/js/app-home.js', 'utf8').replaceAll('\r', '');
 const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
 const gridStart = source.indexOf('function renderClubGrid()');
-const grid = source.slice(gridStart, source.indexOf('  renderFeaturedClubs(state.clubs);', gridStart));
+const grid = source.slice(gridStart, source.indexOf('  window.updateFeaturedClubs?.(state.clubs);', gridStart));
 
 test('the club loader updates the unfiltered homepage totals and preserves them on failure', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
