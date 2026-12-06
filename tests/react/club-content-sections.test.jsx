@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { act, fireEvent, render } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, test, vi } from 'vitest';
+import { Body } from '../../client/views/index.jsx';
+import '../../client/entries/homepage-copy.jsx';
+
+afterEach(() => vi.unstubAllGlobals());
+
+test('opening a club mounts the same content sections and preserves the original carousel and calendar hooks', async () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  const host = container.querySelector('#clubDetail');
+  const club = {
+    id: 9, name: 'Arts & Design', image: '/logo.png', status: 'open',
+    events: [{ title: 'Later', date: '2035-06-05' }, { title: 'Sooner', date: '2035-06-04', location: 'Room 1' }],
+    posts: [{ title: 'News', text: 'News copy', image: '/news.png' }],
+    sponsors: [{ title: 'Sponsor title', sponsorCompany: 'Sponsor name', sponsorLogo: '/sponsor.png' }],
+    booths: [{ title: 'Booth title' }]
+  };
+  const empty = { id: 10, name: 'New club', image: '/logo.png', status: 'closed' };
+  const yearPlan = [{ title: 'Workshop' }];
+  const fetch = vi.fn()
+    .mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ entries: yearPlan }) })
+    .mockResolvedValueOnce({ ok: true });
+  const calendar = vi.fn();
+  vi.stubGlobal('miuEventPictures', () => [{ src: '/event.png' }]);
+  vi.stubGlobal('formatSiteTime', () => '');
+  vi.stubGlobal('FeedMedia', { isVideo: () => false });
+  vi.stubGlobal('studentFeedbackForm', () => '');
+  vi.stubGlobal('openClubCalendar', calendar);
+
+  const source = readFileSync('public/assets/js/app-forms.js', 'utf8').replaceAll('\r', '');
+  const detailCode = source.slice(source.indexOf('function parseClubContentDate('), source.indexOf("// 'student', 'staff'"));
+  const sandbox = {
+    document, window, fetch,
+    requestAnimationFrame,
+    clubDetail: host,
+    state: { clubs: [club, empty] },
+    getClubStatusLabel: status => status === 'open' ? 'Open' : 'Closed',
+    getClubActionLabel: () => 'Applications Closed',
+    escapeHtml: value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;'),
+    clubSocialLinks: () => '',
+    showView: vi.fn()
+  };
+  const { openClubDetail, ...helpers } = runInNewContext(detailCode + '\n;({ openClubDetail, CLUB_CONTENT_SECTIONS, compareClubUpcoming, compareClubNewest, formatClubCardDate, clubBoothLiveStatus })', sandbox);
+  for (const [key, value] of Object.entries(helpers)) vi.stubGlobal(key, value);
+
+  act(() => openClubDetail(9));
+  expect(sandbox.showView).toHaveBeenCalledWith('club');
+  const sections = [...host.querySelectorAll('[data-club-content-type]')];
+  expect(sections.map(section => section.dataset.clubContentType)).toEqual(['event', 'feed', 'sponsor', 'booth']);
+  const eventButtons = [...sections[0].querySelectorAll('.event-info-btn')];
+  expect(eventButtons.map(button => button.dataset.eventIndex)).toEqual(['1', '0']);
+  expect(eventButtons[0].getAttribute('aria-label')).toBe('View details for Sooner');
+  expect(sections[1].querySelector('.portal-club-post-copy').textContent).toBe('News copy');
+  expect(sections[1].querySelector('img.club-image').getAttribute('src')).toBe('/news.png');
+  expect(sections[2].querySelector('.is-sponsor').textContent).toBe('Sponsor name');
+  expect(sections[3].querySelector('.is-scheduled').textContent).toBe('Booth');
+
+  const track = sections[0].querySelector('.detail-club-cards');
+  Object.defineProperties(track, { clientWidth: { value: 100 }, scrollWidth: { value: 300 } });
+  track.scrollBy = vi.fn();
+  fireEvent.scroll(track);
+  fireEvent.click(sections[0].querySelector('[data-carousel-direction="1"]'));
+  expect(track.scrollBy).toHaveBeenCalledWith({ left: 85, behavior: 'smooth' });
+  await act(async () => { fireEvent.click(host.querySelector('[data-action="show-year-plan"]')); });
+  expect(calendar).toHaveBeenCalledWith(club, yearPlan);
+
+  act(() => openClubDetail(10));
+  expect(host.querySelector('.detail-content-empty').textContent).toBe('New club has not published any events or posts yet. Check back soon or open the calendar.');
+  expect(host.querySelectorAll('[data-club-tab]').length).toBe(2);
+  expect(fetch.mock.calls).toEqual([
+    ['/api/clubs/9/view', { method: 'POST', cache: 'no-store' }],
+    ['/api/clubs/9/year-plan', { cache: 'no-store' }],
+    ['/api/clubs/10/view', { method: 'POST', cache: 'no-store' }]
+  ]);
+});

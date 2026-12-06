@@ -507,33 +507,6 @@ function formatClubCardDate(value) {
   return new Date(+match[1], +match[2] - 1, +match[3]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-// Card details split into when (date and time) and where (place or extra details).
-function clubContentMeta(item, type) {
-  if (type === 'sponsor') return { when: '', where: [item.sponsorCompany].filter(Boolean).join(' · ') };
-  if (type === 'booth') return { when: formatClubCardDate(item.boothOpenDate), where: [item.boothLocation].filter(Boolean).join(' · ') };
-  // Keep times like "2:20 PM" on one line.
-  const time = String(window.formatSiteTime(item.time) || '').replace(/ (AM|PM)$/, ' $1');
-  const when = [formatClubCardDate(item.date), time].filter(Boolean).join(' · ');
-  return { when, where: type === 'feed' ? '' : String(item.location || '') };
-}
-
-function clubContentImage(item, type, club) {
-  if (type === 'sponsor') return item.sponsorLogo || '';
-  if (type === 'booth') return '';
-  return item.image || club.image;
-}
-
-function clubEventDateTile(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return '';
-  const date = new Date(`${value}T12:00:00`);
-  if (Number.isNaN(date.getTime())) return '';
-  return `<time class="portal-date" datetime="${value}" aria-label="${formatClubCardDate(value)}">
-    <span>${date.toLocaleDateString('en-US', { month: 'short' })}</span>
-    <strong>${String(date.getDate()).padStart(2, '0')}</strong>
-    <span>${date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
-  </time>`;
-}
-
 function clubBoothLiveStatus(item) {
   const parseDay = (val) => {
     if (!val) return null;
@@ -551,119 +524,8 @@ function clubBoothLiveStatus(item) {
   return { key: 'scheduled', label: 'Booth' };
 }
 
-function renderClubContentSections(club) {
-  // Every club gets the same page: a new club with nothing published yet shows an empty Events section.
-  const hasContent = CLUB_CONTENT_SECTIONS.some((section) => Array.isArray(club[section.key]) && club[section.key].length);
-  if (!hasContent) return `
-    <section class="detail-section detail-content-section is-empty" data-club-content-type="event" aria-label="Club events">
-      <div class="detail-section-heading"><h3>Events</h3></div>
-      <p class="detail-content-empty">${escapeHtml(club.name)} has not published any events or posts yet. Check back soon or open the calendar.</p>
-    </section>`;
-  const viewAllLinks = {
-    event: '/pages/events.html',
-    feed: '/pages/feed.html',
-    sponsor: '/pages/sponsors.html',
-    booth: '/pages/booths.html'
-  };
-  return CLUB_CONTENT_SECTIONS.map((section) => {
-    const heading = section.type === 'feed' ? 'Feed' : `${section.label}s`;
-    const items = Array.isArray(club[section.key]) ? [...club[section.key]] : [];
-    if (!items.length) return '';
-    const sorted = section.order === 'upcoming'
-      ? items.sort(compareClubUpcoming)
-      : items.sort(compareClubNewest);
-    const cards = sorted.map((item, index) => {
-      const contentIdx = club[section.key].indexOf(item);
-      const image = clubContentImage(item, section.type, club);
-      const meta = clubContentMeta(item, section.type);
-      const isPost = section.type === 'feed';
-      const postCopy = item.text || item.description;
-
-      if (section.type === 'event') {
-        const timeOnly = item.time ? String(window.formatSiteTime(item.time) || item.time) : '';
-        const picture = window.miuEventPictures({ ...item, clubImage: club.image }, 420)[0];
-        return `
-          <article class="club-card club-content-card club-ref-event-row">
-            ${clubEventDateTile(item.date) || '<span class="portal-date"><span>TBA</span><strong>—</strong></span>'}
-            <div class="club-ref-event-thumb">
-              ${picture ? `<img${picture.isLogo ? ' class="university-brand-image"' : ''} src="${escapeHtml(picture.src)}" alt="" loading="lazy" decoding="async" />` : ''}
-            </div>
-            <div class="club-card-content club-ref-event-info">
-              <div class="club-name" title="${escapeHtml(item.title || 'Event')}">${escapeHtml(item.title || 'Event')}</div>
-              ${meta.where ? `<div class="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg><span>${escapeHtml(meta.where)}</span></div>` : ''}
-              ${timeOnly || !item.date ? `<div class="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${escapeHtml(timeOnly || 'Time TBA')}</span></div>` : ''}
-            </div>
-            <button class="event-info-btn club-ref-row-arrow" type="button" data-info="events-${index}" data-content-section="events" data-content-index="${contentIdx}" data-event-index="${contentIdx}" aria-label="View details for ${escapeHtml(item.title || 'Event')}"><span aria-hidden="true">›</span></button>
-          </article>`;
-      }
-
-      if (section.type === 'sponsor') {
-        const logoSrc = (window.miuImage || String)(item.sponsorLogo || club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 180);
-        const badgeText = item.sponsorCompany || 'Sponsor';
-        return `
-          <article class="club-card club-content-card club-ref-mini-card">
-            <span class="club-ref-mini-logo"><img src="${escapeHtml(logoSrc)}" alt="" loading="lazy" decoding="async" /></span>
-            <div class="club-ref-mini-copy">
-              <div class="club-name" title="${escapeHtml(item.title || item.sponsorName || 'Sponsor')}">${escapeHtml(item.title || item.sponsorName || 'Sponsor')}</div>
-              <span class="club-ref-mini-pill is-sponsor">${escapeHtml(badgeText)}</span>
-            </div>
-            <button class="event-info-btn club-ref-mini-trigger" type="button" data-info="sponsors-${index}" data-content-section="sponsors" data-content-index="${contentIdx}" aria-label="View details for ${escapeHtml(item.title || 'Sponsor')}"><span aria-hidden="true">›</span></button>
-          </article>`;
-      }
-
-      if (section.type === 'booth') {
-        const logoSrc = (window.miuImage || String)(club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 180);
-        const status = clubBoothLiveStatus(item);
-        return `
-          <article class="club-card club-content-card club-ref-mini-card">
-            <span class="club-ref-mini-logo"><img src="${escapeHtml(logoSrc)}" alt="" loading="lazy" decoding="async" /></span>
-            <div class="club-ref-mini-copy">
-              <div class="club-name" title="${escapeHtml(item.title || item.boothName || 'Booth')}">${escapeHtml(item.title || item.boothName || 'Booth')}</div>
-              <span class="club-ref-mini-pill is-${status.key}">${escapeHtml(status.label)}</span>
-            </div>
-            <button class="event-info-btn club-ref-mini-trigger" type="button" data-info="booths-${index}" data-content-section="booths" data-content-index="${contentIdx}" aria-label="View details for ${escapeHtml(item.title || 'Booth')}"><span aria-hidden="true">›</span></button>
-          </article>`;
-      }
-
-      const imageBlock = image && image !== club.image
-        ? window.FeedMedia.render(image, item.title || section.label, 'club-image')
-        : '';
-      return `
-        <article class="club-card feed-card club-content-card club-ref-feed-card${imageBlock ? ' has-photo' : ''}">
-          <div class="portal-club-publisher">
-            <img src="${escapeHtml((window.miuImage || String)(club.image, 96))}" alt="" loading="lazy">
-            <div><strong>${escapeHtml(club.name)}</strong>${meta.when ? `<span>${escapeHtml(meta.when)}</span>` : ''}</div>
-          </div>
-          <div class="club-card-content">
-            <div class="club-name" title="${escapeHtml(item.title || section.label)}">${escapeHtml(item.title || section.label)}</div>
-            ${isPost && postCopy ? `<p class="portal-club-post-copy">${escapeHtml(postCopy)}</p>` : ''}
-            ${imageBlock ? `<div class="club-image-wrap">${imageBlock}</div>` : ''}
-            <div class="club-actions club-ref-feed-footer">
-              <button class="event-info-btn" type="button" data-info="${escapeHtml(section.key)}-${index}" data-content-section="${escapeHtml(section.key)}" data-content-index="${contentIdx}">View post <span aria-hidden="true">→</span></button>
-            </div>
-          </div>
-        </article>`;
-    }).join('');
-    return `
-    <section class="detail-section detail-content-section" data-club-content-type="${section.type}" aria-label="Club ${escapeHtml(heading)}">
-      <div class="detail-section-heading">
-        <h3>${escapeHtml(heading)}</h3>
-        <div class="club-ref-section-right">
-          <div class="detail-carousel-controls" aria-label="${escapeHtml(section.label)} navigation">
-            <button type="button" class="detail-carousel-arrow" data-carousel-direction="-1" aria-label="Scroll ${escapeHtml(section.label)} cards left">&#8592;</button>
-            <button type="button" class="detail-carousel-arrow" data-carousel-direction="1" aria-label="Scroll ${escapeHtml(section.label)} cards right">&#8594;</button>
-          </div>
-          <a class="club-ref-view-all" href="${viewAllLinks[section.type] || '/pages/events.html'}">View All <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-      <div class="detail-cards-grid detail-club-cards" tabindex="0" role="region" aria-label="${escapeHtml(club.name)} ${escapeHtml(section.label)} cards">
-        ${cards}
-      </div>
-    </section>`;
-  }).join('');
-}
-
 let clubDetailCarouselResizeHandler = null;
+let unmountClubSections = null;
 
 function openClubDetail(clubId) {
   const normalizedClubId = Number(clubId);
@@ -679,6 +541,7 @@ function openClubDetail(clubId) {
   const cover = club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp';
 
   state.selectedClub = club;
+  unmountClubSections?.();
   clubDetail.innerHTML = `
     <div class="club-profile-banner">
     <img class="club-profile-cover" src="${escapeHtml((window.miuImage || String)(cover, 1080))}" alt="" decoding="async" />
@@ -729,9 +592,11 @@ function openClubDetail(clubId) {
       <button class="club-detail-close" data-action="close-rating" type="button" aria-label="Close club rating">&times;</button>
       ${window.studentFeedbackForm('club', club.id)}
     </dialog>
-    <div class="club-profile-content">${renderClubContentSections(club)}</div>
+    <div class="club-profile-content"></div>
 
   `;
+
+  unmountClubSections = window.mountClubContentSections(clubDetail.querySelector('.club-profile-content'), club);
 
   clubDetail.querySelector('[data-action="apply-club"]').addEventListener('click', () => openApplicationForm(normalizedClubId));
   // Section tabs: jump to Overview / Events / Feed / Sponsors / Booths; hide tabs for empty sections.

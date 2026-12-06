@@ -1,3 +1,5 @@
+import { ClubContentSections } from '../components/club-content-sections.jsx';
+import { mountInHost } from '../mount.jsx';
 import { initializeHomeCalendar } from '../components/home-calendar.jsx';
 import { updateEventsSlideshow } from '../components/events-slideshow.jsx';
 import { loadMyForms, rememberMyForm } from '../components/my-forms.jsx';
@@ -20,3 +22,7 @@ window.loadStudentForms = loadMyForms;
 window.rememberStudentForm = rememberMyForm;
 window.updateEventsSlideshow = updateEventsSlideshow;
 document.addEventListener('DOMContentLoaded', initializeHomeCalendar, { once: true });
+window.mountClubContentSections = (host, club) => {
+  const { root } = mountInHost(host, <ClubContentSections club={club} />);
+  return () => root.unmount();
+};
