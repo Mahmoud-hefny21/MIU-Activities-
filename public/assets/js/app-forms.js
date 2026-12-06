@@ -525,7 +525,6 @@ function clubBoothLiveStatus(item) {
 }
 
 let clubDetailCarouselResizeHandler = null;
-let unmountClubSections = null;
 
 function openClubDetail(clubId) {
   const normalizedClubId = Number(clubId);
@@ -536,67 +535,8 @@ function openClubDetail(clubId) {
     clubDetailCarouselResizeHandler = null;
   }
   fetch(`/api/clubs/${encodeURIComponent(normalizedClubId)}/view`, { method: 'POST', cache: 'no-store' }).catch(() => {});
-  const canApply = club.status === 'open';
-  // The header shows the club's own logo as a waving flag; the campus photo is the fallback.
-  const cover = club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp';
-
   state.selectedClub = club;
-  unmountClubSections?.();
-  clubDetail.innerHTML = `
-    <div class="club-profile-banner">
-    <img class="club-profile-cover" src="${escapeHtml((window.miuImage || String)(cover, 1080))}" alt="" decoding="async" />
-    <span class="club-profile-flag" aria-hidden="true"></span>
-    <a class="club-profile-back" href="/clubs" data-history-back><span aria-hidden="true">←</span> Back to clubs</a>
-    <div class="club-detail-hero">
-      <div class="detail-logo-frame">
-        <img class="detail-logo${club.imageFit === 'contain' ? ' detail-logo-contain' : ''}" src="${escapeHtml(club.image)}" alt="${escapeHtml(club.name)} logo" />
-      </div>
-      <div class="detail-hero-copy">
-        <div class="detail-title-row">
-          <h2 class="detail-title">${escapeHtml(club.name)}</h2>
-          ${clubSocialLinks(club)}
-        </div>
-        <div class="detail-chip-row">
-          <span class="detail-status-dot status-${escapeHtml(club.status)}"><span aria-hidden="true"></span>${escapeHtml(getClubStatusLabel(club.status))}</span>
-          <span class="detail-meta">${[club.category, club.committee && club.committee !== club.category ? club.committee : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span>
-        </div>
-        <span class="detail-members-line"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8.5" r="2.3"/><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z"/></svg>${Number(club.members) || 0} ${Number(club.members) === 1 ? 'Member' : 'Members'}</span>
-        ${club.tagline && club.tagline !== club.category ? `<p class="detail-tagline">${escapeHtml(club.tagline)}</p>` : ''}
-      </div>
-        <div class="club-detail-actions">
-          <button class="primary-btn club-detail-apply" data-action="apply-club" data-id="${club.id}" ${canApply ? '' : 'disabled'}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></svg> ${canApply ? 'Apply Now' : escapeHtml(getClubActionLabel(club.status))}</button>
-          <button class="secondary-btn club-rate-button club-calendar-button" data-action="show-year-plan" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Calendar</button>
-          <button class="secondary-btn club-rate-button" data-action="rate-club" type="button" aria-haspopup="dialog" aria-label="Rate this club"><span aria-hidden="true">&#9734;</span> Rate<span class="detail-label-extra" aria-hidden="true"> this Club</span></button>
-        </div>
-    </div>
-    </div>
-    <nav class="club-profile-tabs" aria-label="${escapeHtml(club.name)} sections">
-      <a href="#clubOverview" class="is-active" data-club-tab>Overview</a>
-      ${['event', 'feed', 'sponsor', 'booth'].map((type) => `<a href="#" data-club-tab="${type}">${{ event: 'Events', feed: 'Feed', sponsor: 'Sponsors', booth: 'Booths' }[type]}</a>`).join('')}
-    </nav>
-    <div class="club-profile-overview" id="clubOverview">
-    <section class="detail-section">
-      <h3>About the Club</h3>
-      <p class="detail-description">${escapeHtml(club.description)}</p>
-      <button class="detail-read-more" type="button" data-action="read-more" hidden>Read more →</button>
-    </section>
-
-    <div class="detail-info detail-stats" role="list" aria-label="${escapeHtml(club.name)} in numbers">
-      <div class="detail-box" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></svg><strong>${Number(club.members) || 0}</strong><p>Members</p></div>
-      <div class="detail-box" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M12 14v4M10 16h4"/></svg><strong>${Number.isInteger(club.seats) && club.seats > 0 ? club.seats : 'Unlimited'}</strong><p>Seats</p></div>
-      <div class="detail-box" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg><strong>${Number(club.applicants) || 0}</strong><p>Applications</p></div>
-    </div>
-    </div>
-
-    <dialog class="club-rating-dialog" aria-label="Rate ${escapeHtml(club.name)}">
-      <button class="club-detail-close" data-action="close-rating" type="button" aria-label="Close club rating">&times;</button>
-      ${window.studentFeedbackForm('club', club.id)}
-    </dialog>
-    <div class="club-profile-content"></div>
-
-  `;
-
-  unmountClubSections = window.mountClubContentSections(clubDetail.querySelector('.club-profile-content'), club);
+  window.mountClubProfile(clubDetail, club);
 
   clubDetail.querySelector('[data-action="apply-club"]').addEventListener('click', () => openApplicationForm(normalizedClubId));
   // Section tabs: jump to Overview / Events / Feed / Sponsors / Booths; hide tabs for empty sections.
@@ -1093,32 +1033,6 @@ applicationForm.addEventListener('submit', async (event) => {
 });
 
 // Small social icons beside the club name, from the links saved by the clubs Excel import.
-const CLUB_SOCIAL_ICONS = {
-  instagram: ['Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>'],
-  tiktok: ['TikTok', '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.2 4.4 5 4.7"/>'],
-  facebook: ['Facebook', '<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H6.5v3.5H9V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/>'],
-  linkedin: ['LinkedIn', '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3"/>'],
-  website: ['Website', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>']
-};
-function clubSocialKind(url) {
-  let host = '';
-  try { host = new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return null; }
-  if (host === 'instagram.com' || host.endsWith('.instagram.com') || host === 'instagr.am') return 'instagram';
-  if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return 'tiktok';
-  if (host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.com') return 'facebook';
-  if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) return 'linkedin';
-  return 'website';
-}
-function clubSocialLinks(club) {
-  const links = (Array.isArray(club.socialLinks) ? club.socialLinks : []).filter(link => /^https:\/\//i.test(link));
-  if (!links.length) return '';
-  return `<nav class="club-social-links" aria-label="${escapeHtml(club.name)} social media">${links.map((link) => {
-    const kind = clubSocialKind(link); if (!kind) return '';
-    const [label, path] = CLUB_SOCIAL_ICONS[kind];
-    return `<a class="club-social-link is-${kind}" href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(club.name)} on ${label}" title="${label}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></a>`;
-  }).join('')}</nav>`;
-}
-
 // Interview times published by the club president, with seats left. Shown only when the club has times.
 async function loadInterviewSlots(clubId, currentId = '', currentLabel = '') {
   const group = document.getElementById('applicationSlotGroup'), select = document.getElementById('applicationSlot'), hint = document.getElementById('applicationSlotHint');

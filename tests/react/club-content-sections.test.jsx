@@ -12,7 +12,7 @@ test('opening a club mounts the same content sections and preserves the original
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const host = container.querySelector('#clubDetail');
   const club = {
-    id: 9, name: 'Arts & Design', image: '/logo.png', status: 'open',
+    id: 9, name: 'Arts & Design', image: '/logo.png', status: 'open', socialLinks: ['https://instagram.com/arts'],
     events: [{ title: 'Later', date: '2035-06-05' }, { title: 'Sooner', date: '2035-06-04', location: 'Room 1' }],
     posts: [{ title: 'News', text: 'News copy', image: '/news.png' }],
     sponsors: [{ title: 'Sponsor title', sponsorCompany: 'Sponsor name', sponsorLogo: '/sponsor.png' }],
@@ -28,7 +28,8 @@ test('opening a club mounts the same content sections and preserves the original
   vi.stubGlobal('miuEventPictures', () => [{ src: '/event.png' }]);
   vi.stubGlobal('formatSiteTime', () => '');
   vi.stubGlobal('FeedMedia', { isVideo: () => false });
-  vi.stubGlobal('studentFeedbackForm', () => '');
+  vi.stubGlobal('getClubStatusLabel', status => status === 'open' ? 'Open' : 'Closed');
+  vi.stubGlobal('getClubActionLabel', () => 'Applications Closed');
   vi.stubGlobal('openClubCalendar', calendar);
 
   const source = readFileSync('public/assets/js/app-forms.js', 'utf8').replaceAll('\r', '');
@@ -38,10 +39,7 @@ test('opening a club mounts the same content sections and preserves the original
     requestAnimationFrame,
     clubDetail: host,
     state: { clubs: [club, empty] },
-    getClubStatusLabel: status => status === 'open' ? 'Open' : 'Closed',
-    getClubActionLabel: () => 'Applications Closed',
     escapeHtml: value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;'),
-    clubSocialLinks: () => '',
     showView: vi.fn()
   };
   const { openClubDetail, ...helpers } = runInNewContext(detailCode + '\n;({ openClubDetail, CLUB_CONTENT_SECTIONS, compareClubUpcoming, compareClubNewest, formatClubCardDate, clubBoothLiveStatus })', sandbox);
@@ -49,6 +47,9 @@ test('opening a club mounts the same content sections and preserves the original
 
   act(() => openClubDetail(9));
   expect(sandbox.showView).toHaveBeenCalledWith('club');
+  expect(host.querySelector('.detail-title').textContent).toBe('Arts & Design');
+  expect(host.querySelector('.club-social-link').getAttribute('href')).toBe('https://instagram.com/arts');
+  expect(host.querySelector('.club-rating-dialog form').dataset.feedbackId).toBe('9');
   const sections = [...host.querySelectorAll('[data-club-content-type]')];
   expect(sections.map(section => section.dataset.clubContentType)).toEqual(['event', 'feed', 'sponsor', 'booth']);
   const eventButtons = [...sections[0].querySelectorAll('.event-info-btn')];
