@@ -36,7 +36,7 @@ export function Head() {
       <script src="/assets/js/student-fields.js?v=20261203faculty1"></script>
       <script src="/assets/js/shared.js?v=20261203advisor1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
+      <Slot name="BUNDLE:install-welcome" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>

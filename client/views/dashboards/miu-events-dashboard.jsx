@@ -27,7 +27,6 @@ export function Head() {
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <script src="/assets/js/pwa-register.js?v=20261130update1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />

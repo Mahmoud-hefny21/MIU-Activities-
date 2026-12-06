@@ -189,7 +189,7 @@
     "src": ".tmp-react-entries/pages/event-reports.jsx",
     "isEntry": true,
     "imports": [
-      "_event-reports-BgbtL2yi.js",
+      "_event-reports-Du3TRlgs.js",
       "_mount-Bs13u76v.js"
     ]
   },
@@ -209,7 +209,7 @@
     "src": ".tmp-react-entries/pages/miu-attendance.jsx",
     "isEntry": true,
     "imports": [
-      "_miu-attendance-9G6YChKo.js",
+      "_miu-attendance-CbyqDw_9.js",
       "_mount-Bs13u76v.js"
     ]
   },
@@ -322,8 +322,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_event-reports-BgbtL2yi.js": {
-    "file": "chunks/event-reports-BgbtL2yi.js",
+  "_event-reports-Du3TRlgs.js": {
+    "file": "chunks/event-reports-Du3TRlgs.js",
     "name": "event-reports",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -348,8 +348,8 @@
     "file": "chunks/jsx-runtime-DU-12f7g.js",
     "name": "jsx-runtime"
   },
-  "_miu-attendance-9G6YChKo.js": {
-    "file": "chunks/miu-attendance-9G6YChKo.js",
+  "_miu-attendance-CbyqDw_9.js": {
+    "file": "chunks/miu-attendance-CbyqDw_9.js",
     "name": "miu-attendance",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -454,8 +454,8 @@
     ],
     "dynamicImports": [
       "client/views/pages/saved.jsx",
-      "_event-reports-BgbtL2yi.js",
-      "_miu-attendance-9G6YChKo.js",
+      "_event-reports-Du3TRlgs.js",
+      "_miu-attendance-CbyqDw_9.js",
       "client/views/pages/my-attendance-task.jsx",
       "_supervisor-management-C5gtbBNs.js",
       "_staff-management-dam93GPO.js",
@@ -497,6 +497,16 @@
       "_homepage-copy-D7kooFHa.js",
       "_public-content-S-YBN-w6.js",
       "_student-feedback--9nOBDhg.js"
+    ]
+  },
+  "client/entries/install-welcome.jsx": {
+    "file": "install-welcome.js",
+    "name": "install-welcome",
+    "src": "client/entries/install-welcome.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DU-12f7g.js",
+      "_client-BqV-FI-Z.js"
     ]
   },
   "client/entries/student-attendance.jsx": {
@@ -645,7 +655,7 @@
     ]
   },
   "client/views/pages/my-attendance-task.jsx": {
-    "file": "chunks/my-attendance-task-CECf1sRC.js",
+    "file": "chunks/my-attendance-task-DXmy3tfb.js",
     "name": "my-attendance-task",
     "src": "client/views/pages/my-attendance-task.jsx",
     "isDynamicEntry": true,
