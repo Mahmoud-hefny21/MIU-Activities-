@@ -276,7 +276,7 @@ function PostView({ children, feedKey, onClose }) {
   return (
     <dialog ref={ref} className="feed-post-view" aria-label="Post" onClose={onClose} onClick={event => { if (event.target === ref.current) ref.current.close(); }}>
       <header className="feed-dialog-heading"><h2>Post</h2><form method="dialog"><button className="feed-dialog-close" type="submit" aria-label="Close post">×</button></form></header>
-      <div id="feedPostViewBody" className="feed-post-view-body"><div className="community-feed-list" data-post-view="">{children}</div></div>
+      <div id="feedPostViewBody" className="feed-post-view-body">{/* Same id as the Feed list (as before): the card styles are scoped to #communityFeedList. */}<div id="communityFeedList" className="community-feed-list" data-post-view="">{children}</div></div>
     </dialog>
   );
 }
