@@ -40,9 +40,19 @@ function connectMobileDrawers(overlay, setHeadings) {
       sidebar.id ||= `dashboardDrawer${drawers.length + 1}`;
       const heading = document.createElement('div');
       heading.className = 'dashboard-drawer-heading';
+      const title = document.createElement('strong');
+      const closeButton = document.createElement('button');
+      closeButton.type = 'button';
+      closeButton.className = 'dashboard-drawer-close';
+      closeButton.textContent = '\u00d7';
+      closeButton.setAttribute('aria-label', 'Close dashboard menu');
+      closeButton.title = 'Close menu';
+      // Shared modal controls can move this button into a rail in the sidebar.
+      closeButton.addEventListener('click', close, { signal });
+      heading.append(title, closeButton);
       sidebar.prepend(heading);
-      additions.push({ heading, close });
-      const entry = { sidebar, heading, previous, trigger: null };
+      additions.push(title);
+      const entry = { sidebar, heading, closeButton, previous, trigger: null };
       drawers.push(entry);
       sidebar.inert = mobile.matches;
       let touchStartY = null;
@@ -89,7 +99,10 @@ function connectMobileDrawers(overlay, setHeadings) {
     controller.abort();
     observer.disconnect();
     close();
-    for (const { sidebar, heading, previous } of drawers) {
+    for (const { sidebar, heading, closeButton, previous } of drawers) {
+      const rail = closeButton.closest('.modal-close-rail');
+      closeButton.remove();
+      if (rail && !rail.childElementCount) rail.remove();
       heading.remove();
       sidebar.inert = previous.inert;
       sidebar.id = previous.id;
@@ -105,9 +118,6 @@ export function MobileDrawers() {
 
   return <>
     {createPortal(<div ref={overlay} className="dashboard-drawer-overlay" hidden />, document.body)}
-    {headings.map(({ heading, close }) => createPortal(<>
-      <strong>Dashboard</strong>
-      <button type="button" className="dashboard-drawer-close" aria-label="Close dashboard menu" title="Close menu" onClick={close}>{'\u00d7'}</button>
-    </>, heading, heading.parentElement?.id))}
+    {headings.map((title, index) => createPortal('Dashboard', title, index))}
   </>;
 }

@@ -46,6 +46,14 @@ test('mobile dashboard drawers preserve the heading, opening event and focus res
   toggle();
   window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'bottom-bar' }));
   expect(sidebar.classList.contains('drawer-open')).toBe(false);
+  const rail = document.createElement('div');
+  rail.className = 'modal-close-rail';
+  sidebar.prepend(rail);
+  rail.append(close);
+  toggle();
+  fireEvent.click(close);
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
   mobile.matches = false;
   mobile.dispatchEvent(new Event('change'));
   expect(sidebar.inert).toBe(false);
