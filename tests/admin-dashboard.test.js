@@ -99,3 +99,23 @@ test('SQL revision reads use only ID/version metadata and coalesce concurrent vi
   assert.equal(queries, 1); assert.equal(Object.keys(result[0]).length, toolIds.length);
   assert.deepEqual(result[0], result[1]); await read(); assert.equal(queries, 1);
 });
+
+test('a table whose migration has not run yet does not stop the dashboard revisions', async () => {
+  const queries = [];
+  const runtime = { request: () => ({ query: async query => {
+    queries.push(query);
+    if (query.includes('sys.tables')) return { recordset: [{ name: '[dbo].[Club]' }] };
+    if (query.includes('[dbo].[SavedContent]')) throw new Error("Invalid object name 'dbo.SavedContent'.");
+    return { recordset: [{ model: 'Club', revision: 'abc' }] };
+  } }) };
+  const models = [{ name: 'Club', table: '[dbo].[Club]' }, { name: 'SavedContent', table: '[dbo].[SavedContent]' }];
+  const warn = console.warn; console.warn = () => {};
+  try {
+    const result = await createRevisionReader({ models, runtime })();
+    assert.equal(Object.keys(result).length, toolIds.length);
+    assert.equal(queries.length, 3);
+    assert.doesNotMatch(queries[2], /SavedContent/);
+  } finally { console.warn = warn; }
+  const other = { request: () => ({ query: async () => { throw new Error('Login failed'); } }) };
+  await assert.rejects(createRevisionReader({ models, runtime: other })(), /Login failed/);
+});

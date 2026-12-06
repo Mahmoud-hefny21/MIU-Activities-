@@ -1,4 +1,5 @@
 // The page at /pages/attendance-qr.html, served by Express (services/react-pages.js) from this file.
+import { StudentQr } from '../../components/reverse-attendance.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -16,7 +17,6 @@ export function Head() {
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
-      <script src="/assets/js/reverse-attendance.js?v=20261203advisor1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
     </>
@@ -28,34 +28,14 @@ export function Body() {
     <>
       <div id="site-header"></div>
       {' '}
-      <main className="container reverse-attendance-page" data-reverse-attendance="student">
-        <a className="miu-intro-link" href="/?myForms=1">← My dashboard</a>
-        {' '}
-        <h1>My Attendance</h1>
-        {' '}
-        <nav className="miu-listing-nav" aria-label="Attendance pages">
-          <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">QR Check-in</a>
-          {' '}
-          <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
-        </nav>
-        {' '}
-        <p>Show this QR code to the person taking attendance. It refreshes every 15 seconds.</p>
-        {' '}
-        <label>
-          Registered event
-          <select data-ra-event=""><option value="">Loading registered events…</option></select>
-        </label>
-        {' '}
-        <p data-ra-status="" role="status" aria-live="polite"></p>
-        {' '}
-        <p data-ra-clock=""></p>
-        {' '}
-        <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR"></div>
-        {' '}
-        <button type="button" className="secondary-btn" data-ra-refresh="">Refresh status</button>
-      </main>
+      <main className="container reverse-attendance-page" data-reverse-attendance="student" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
     </>
   );
+}
+
+// React logic: renders into <main data-react-root> (client/components/reverse-attendance.jsx).
+export function App() {
+  return <StudentQr />;
 }

@@ -27,7 +27,7 @@ function revisionsFromModels(versions) {
 }
 function changedTools(previous, current) { return toolIds.filter(tool => previous?.[tool] !== current[tool]); }
 function createRevisionReader({ models = require('../database/catalog').catalog(), runtime = require('../database/runtime'), localRevisions = async () => ({}) }) {
-  let cached, savedAt = 0, pending;
+  let cached, savedAt = 0, pending, warned = false;
   return async function readRevisions() {
     if (cached && Date.now() - savedAt < 3000) return cached;
     if (pending) return pending;
@@ -36,8 +36,21 @@ function createRevisionReader({ models = require('../database/catalog').catalog(
       // Hash only IDs and optimistic versions, never download saved payloads.
       // Fast per-table fingerprint: row count, sum of row versions and a checksum of ids+versions.
       // Any insert, update or delete changes it, without reading every id.
-      const query = models.map(spec => `SELECT N'${spec.name}' AS model, CONCAT(COUNT_BIG(*), N':', COALESCE(SUM(CAST([_version] AS BIGINT)), 0), N':', COALESCE(CHECKSUM_AGG(BINARY_CHECKSUM([_id], [_version])), 0)) AS revision FROM ${spec.table}`).join(' UNION ALL ');
-      const result = await runtime.request().query(query);
+      const query = specs => specs.map(spec => `SELECT N'${spec.name}' AS model, CONCAT(COUNT_BIG(*), N':', COALESCE(SUM(CAST([_version] AS BIGINT)), 0), N':', COALESCE(CHECKSUM_AGG(BINARY_CHECKSUM([_id], [_version])), 0)) AS revision FROM ${spec.table}`).join(' UNION ALL ');
+      let result;
+      try { result = await runtime.request().query(query(models)); }
+      catch (error) {
+        // A table whose migration has not run yet (Invalid object name) must not stop the whole
+        // dashboard: read the tables that exist; the missing ones count as 'missing'.
+        if (!/Invalid object name/i.test(error.message || '')) throw error;
+        const existing = new Set((await runtime.request().query("SELECT QUOTENAME(s.name) + N'.' + QUOTENAME(t.name) AS name FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id")).recordset.map(row => row.name.toLowerCase()));
+        const present = models.filter(spec => existing.has(spec.table.toLowerCase()));
+        const missing = models.filter(spec => !present.includes(spec));
+        if (!present.length || !missing.length) throw error;
+        if (!warned) { warned = true; console.warn('Dashboard revisions: missing tables (run their migrations):', missing.map(spec => spec.table).join(', ')); }
+        missing.forEach(spec => { versions[spec.name] = 'missing'; });
+        result = await runtime.request().query(query(present));
+      }
       for (const row of result.recordset) versions[row.model] = row.revision;
       Object.assign(versions, await localRevisions());
       cached = revisionsFromModels(versions); savedAt = Date.now(); return cached;

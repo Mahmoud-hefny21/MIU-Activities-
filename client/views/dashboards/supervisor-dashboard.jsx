@@ -178,7 +178,6 @@ export function Body() {
       </dialog>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/pages/report-downloads.js?v=20261122empty1" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <script src="/assets/js/committee-sidebar.js?v=20261018unreadcards1" defer></script>
       <script src="/assets/js/staff-dashboard-polish.js?v=20261202perf2" defer></script>

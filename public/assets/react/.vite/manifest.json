@@ -6,7 +6,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/dashboards/staff-management.jsx": {
@@ -16,7 +16,7 @@
     "isEntry": true,
     "imports": [
       "_staff-management-CpGSIfWw.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/dashboards/supervisor-management.jsx": {
@@ -26,7 +26,7 @@
     "isEntry": true,
     "imports": [
       "_supervisor-management-Zuo3TlEE.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/pages/admin-login.jsx": {
@@ -37,7 +37,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_return-target-CIi0QBWS.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/pages/applicant-login.jsx": {
@@ -48,7 +48,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_return-target-CIi0QBWS.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/pages/ask-ai.jsx": {
@@ -58,7 +58,29 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
+  ".tmp-react-entries/pages/attendance-qr.jsx": {
+    "file": "pages/attendance-qr.js",
+    "name": "pages/attendance-qr",
+    "src": ".tmp-react-entries/pages/attendance-qr.jsx",
+    "isEntry": true,
+    "imports": [
+      "_reverse-attendance-D-knDBuJ.js",
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
+  ".tmp-react-entries/pages/attendance-scanner.jsx": {
+    "file": "pages/attendance-scanner.js",
+    "name": "pages/attendance-scanner",
+    "src": ".tmp-react-entries/pages/attendance-scanner.jsx",
+    "isEntry": true,
+    "imports": [
+      "_reverse-attendance-D-knDBuJ.js",
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/pages/event-reports.jsx": {
@@ -68,7 +90,7 @@
     "isEntry": true,
     "imports": [
       "_event-reports-BsrgOjJ7.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/pages/forgot-password.jsx": {
@@ -78,7 +100,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/pages/miu-attendance.jsx": {
@@ -88,7 +110,27 @@
     "isEntry": true,
     "imports": [
       "_miu-attendance-BuDvRG7b.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
+  ".tmp-react-entries/pages/post-event-reports.jsx": {
+    "file": "pages/post-event-reports.js",
+    "name": "pages/post-event-reports",
+    "src": ".tmp-react-entries/pages/post-event-reports.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
+  ".tmp-react-entries/pages/report-downloads.jsx": {
+    "file": "pages/report-downloads.js",
+    "name": "pages/report-downloads",
+    "src": ".tmp-react-entries/pages/report-downloads.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
     ]
   },
   ".tmp-react-entries/pages/reset-password.jsx": {
@@ -98,7 +140,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-wyXLA9qo.js"
+      "_mount-CvyP2Ce2.js"
     ]
   },
   "_event-reports-BsrgOjJ7.js": {
@@ -119,8 +161,8 @@
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "_mount-wyXLA9qo.js": {
-    "file": "chunks/mount-wyXLA9qo.js",
+  "_mount-CvyP2Ce2.js": {
+    "file": "chunks/mount-CvyP2Ce2.js",
     "name": "mount",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
@@ -129,6 +171,13 @@
   "_return-target-CIi0QBWS.js": {
     "file": "chunks/return-target-CIi0QBWS.js",
     "name": "return-target"
+  },
+  "_reverse-attendance-D-knDBuJ.js": {
+    "file": "chunks/reverse-attendance-D-knDBuJ.js",
+    "name": "reverse-attendance",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
   },
   "_staff-management-CpGSIfWw.js": {
     "file": "chunks/staff-management-CpGSIfWw.js",

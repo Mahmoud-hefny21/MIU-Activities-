@@ -48,7 +48,7 @@
     if (mode === 'open_attendance') label.textContent = 'Open event attendance';
     links[mode] = link;
   }
-  let templatePromise, miuAttendancePromise, revision = 0, previousAdminTab = null, previousDashboardPanel = '', previousPresidentSection = '';
+  let miuAttendancePromise, revision = 0, previousAdminTab = null, previousDashboardPanel = '', previousPresidentSection = '';
   let backgroundPreloadStarted = false;
   const preloadedDownloadPanels = new Map();
   async function ensureScript(globalName, src, marker, type = '') {
@@ -66,9 +66,9 @@
   function preloadDownloadPanel(mode) {
     if (!preloadedDownloadPanels.has(mode)) {
       const promise = (async () => {
-        const content = await template();
-        await ensureScript('mountReportDownloads', '/assets/js/pages/report-downloads.js?v=20261122empty1', 'preloadedReportDownloads');
-        const root = document.createElement('div'); root.className = 'report-preloaded-controls'; root.hidden = true; root.innerHTML = content;
+        // React panel (client/views/pages/report-downloads.jsx): it renders its own controls.
+        await loadReportDownloads();
+        const root = document.createElement('div'); root.className = 'report-preloaded-controls'; root.hidden = true;
         const ready = window.mountReportDownloads(root, 'attendance', mode === 'open_attendance' ? 'all_students' : 'members');
         return { root, ready };
       })().catch(error => { preloadedDownloadPanels.delete(mode); throw error; });
@@ -115,15 +115,8 @@
     const schedule = window.siteStartup?.afterStartup || (task => window.setTimeout(task, 0));
     schedule(() => { if (startBackgroundPreload()) observer.disconnect(); });
   }
-  async function template() {
-    if (!templatePromise) templatePromise = fetch('/pages/report-downloads.html', { cache: 'no-cache', siteStartupNonBlocking: true })
-      .then(async response => {
-        if (!response.ok) throw new Error('Could not load report controls.');
-        const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-        return html.querySelector('main > section').innerHTML;
-      }).catch(error => { templatePromise = null; throw error; });
-    return templatePromise;
-  }
+  // JS assets are revalidated on every request (services/static-assets.js), so a fixed ?v= is safe.
+  const loadReportDownloads = () => ensureScript('mountReportDownloads', '/assets/react/pages/report-downloads.js?v=20261206react2', 'preloadedReportDownloads', 'module');
   function deactivate() {
     panel.hidden = true; panel.classList.add('hidden');
     if (supervisor) supervisor.hidden = false;
@@ -196,10 +189,11 @@
         preloaded.root.hidden = false; panel.replaceChildren(back, preloaded.root);
         return;
       }
-      const html = await template();
+      await loadReportDownloads();
       if (current !== revision) return;
-      const controls = document.createElement('div'); controls.innerHTML = html;
-      panel.replaceChildren(back, controls); window.mountReportDownloads(controls, mode === 'open_attendance' ? 'attendance' : mode, mode === 'open_attendance' ? 'all_students' : 'members');
+      // The React panel owns its own root; the report editor sits beside it in controls.
+      const controls = document.createElement('div'), root = document.createElement('div'); controls.append(root);
+      panel.replaceChildren(back, controls); window.mountReportDownloads(root, mode === 'open_attendance' ? 'attendance' : mode, mode === 'open_attendance' ? 'all_students' : 'members');
       if (mode === 'reports' && hasReportEditor) {
         const editor = document.createElement('details');
         const heading = document.createElement('summary'); heading.textContent = 'Write, edit and review semester reports';

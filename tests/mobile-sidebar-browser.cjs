@@ -6,6 +6,7 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
+const { pageHtml } = require('./page-html');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 (async () => {
   const browser = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
@@ -14,12 +15,12 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const styles = ''; // Reports use shared styles, independently of administration.
   const names = ['Overview', 'Club Heads', 'Clubs', 'Analysis', 'MIU Posts', 'Student feedback', 'MIU polls & evaluations', 'Applications', 'Event reports', 'Attendance sheets per event'];
   let fixture = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/css/base.css"><style>${styles}</style><link rel="stylesheet" href="/assets/css/pages/event-reports.css"><link rel="stylesheet" href="/assets/css/mobile-sidebars.css"><main class="app-container"><div class="report-admin-layout"><div id="reportNavigation" class="tab-bar report-admin-sidebar">${names.map((n, i) => `<button class="tab-btn ${i ? '' : 'active'}">${n}</button>`).join('')}</div><section>Dashboard content</section></div></main><script src="/assets/js/mobile-sidebars.js"></script>`;
-  if (process.argv.includes('--events')) fixture = fs.readFileSync(path.join(root, 'public/pages/report-downloads.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace('</body>', '<script>history.replaceState(null,"","?type=attendance")</script><script src="/assets/js/pages/report-downloads.js"></script></body>');
+  if (process.argv.includes('--events')) fixture = pageHtml('public/pages/report-downloads.html').replace(/<script[\s\S]*?<\/script>/g, '').replace('</body>', '<script>history.replaceState(null,"","?type=attendance")</script><script src="/assets/js/pages/report-downloads.js"></script></body>');
   if (process.argv.includes('--registration')) fixture = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/css/base.css"><form id="regForm"><div class="field-group"><input required></div><button type="submit">Register</button></form><p id="regFeedback"></p><script type="module">import "/assets/js/student-event-registration.js";window.mountStudentEventRegistration(document.getElementById("regForm"),document.getElementById("regFeedback"),"/api/events/1/0/registrations");</script>';
   if (process.argv.includes('--audience')) {
-    const eventPage = fs.readFileSync(path.join(root, 'public/pages/event-form.html'), 'utf8');
+    const eventPage = pageHtml('public/pages/event-form.html');
     const eventForm = eventPage.match(/<form id="contentForm"[\s\S]*?<\/form>/)?.[0] || '';
-    const publisherPage = fs.readFileSync(path.join(root, 'public/dashboards/miu-events-dashboard.html'), 'utf8');
+    const publisherPage = pageHtml('public/dashboards/miu-events-dashboard.html');
     const adminStyles = fs.readFileSync(path.join(root, 'public/assets/css/pages/miu-events-dashboard.css'), 'utf8');
     const universityPublisher = require('../services/admin-dashboard-pages').element(publisherPage, 'form', 'universityPostForm');
     const visiblePublisher = universityPublisher.replace('id="universityEventFields" hidden', 'id="universityEventFields"').replace('id="universityAudienceField" for=', 'id="universityAudienceField" for=');

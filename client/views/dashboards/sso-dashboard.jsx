@@ -133,7 +133,6 @@ export function Body() {
       <script src="/assets/js/attendance-approval-workflow.js?v=20261203advisor1"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/pages/report-downloads.js?v=20261122empty1" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <script src="/assets/js/staff-dashboard-polish.js?v=20261202perf2" defer></script>
     </>

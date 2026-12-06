@@ -9,20 +9,22 @@ export function mount(target, element) {
 
 // Called by each page's generated bundle (see scripts/react-site/build.mjs) with the page's
 // exports. App renders into the page's [data-react-root] element.
-// A page that dashboards also embed exports `panel` (a global name such as
-// "mountEventReports"): window[panel](root) renders App into root and returns a promise
-// that settles once App calls onReady, as the old vanilla mount functions did.
 // A root marked data-embedded is an admin dashboard tool (services/admin-dashboard-pages.js):
-// App renders with standalone = false there, as inside the other dashboards.
-export function startPage({ App, panel }) {
+// App renders with standalone = false there. `pageProps({ standalone })`, when a page exports
+// it, gives App's props for its own root instead.
+// A page that dashboards also embed exports `panel` (a global name such as
+// "mountEventReports"): window[panel](root, ...args) renders App into root and returns a
+// promise that settles once App calls onReady, as the old vanilla mount functions did.
+// App's props come from `panelProps(...args)` when the page exports it, otherwise from
+// window[panel](root, { standalone }).
+export function startPage({ App, panel, panelProps, pageProps }) {
   const root = document.querySelector('[data-react-root]');
   const standalone = !root?.hasAttribute('data-embedded');
   if (panel) {
-    window[panel] = (target, options = {}) => new Promise(resolve => {
-      mount(target, <App onReady={resolve} standalone={options.standalone === true} />);
+    window[panel] = (target, ...args) => new Promise(resolve => {
+      const props = panelProps ? panelProps(...args) : { standalone: args[0]?.standalone === true };
+      mount(target, <App onReady={resolve} {...props} />);
     });
-    if (root) window[panel](root, { standalone });
-  } else if (root) {
-    mount(root, <App standalone={standalone} />);
   }
+  if (root) mount(root, <App onReady={() => {}} {...(pageProps ? pageProps({ standalone }) : { standalone })} />);
 }

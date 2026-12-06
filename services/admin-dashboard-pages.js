@@ -29,7 +29,6 @@ function renderDashboardPage(root, tool = '') {
   if (tool === 'student-attendance') scripts.push('student-attendance');
   if (['workflows', 'blocked-requests'].includes(tool)) { scripts.push('workflow-ui'); assets.push('workflow'); }
   if (tool === 'custom-roles') { scripts.push('custom-role-admin'); assets.push('workflow'); }
-  const main = relative => source(relative).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)[1];
   if (['staff', 'supervisors'].includes(tool)) {
     content = reactTool(`dashboards/${tool === 'staff' ? 'staff' : 'supervisor'}-management`, ' class="supervisor-main supervisor-management v2-management-content"');
     assets.push('supervisor-dashboard', 'supervisor-management');
@@ -37,14 +36,13 @@ function renderDashboardPage(root, tool = '') {
     content = '<div class="miu-events-dashboard-page v2-publishing-content"><span id="miuEventsCount" hidden></span>' + element(source('dashboards/miu-events-dashboard.html'), 'section', 'miuEventsPanel').replace(' hidden', '') + '</div>';
     assets.push('event-reports', 'miu-events-dashboard'); scripts.push('cloudinary-upload', 'miu-events-dashboard');
   } else if (tool === 'secure-attendance') {
-    content = '<div class="reverse-attendance-page" data-reverse-attendance="scanner">' + main('pages/attendance-scanner.html') + '</div>';
-    assets.push('reverse-attendance'); scripts.push('reverse-attendance');
+    content = reactTool('pages/attendance-scanner', ' class="reverse-attendance-page" data-reverse-attendance="scanner"');
+    assets.push('reverse-attendance'); scripts.push('attendance-qr-style');
   } else if (tool === 'miu-attendance') {
     content = reactTool('pages/miu-attendance');
     assets.push('event-reports');
   } else if (['reports', 'attendance', 'open-attendance'].includes(tool)) {
-    content = '<div class="event-reports v2-report-content">' + main('pages/report-downloads.html') + '</div>'; assets.push('event-reports');
-    scripts.push('pages/report-downloads');
+    content = reactTool('pages/report-downloads', ' class="event-reports v2-report-content"'); assets.push('event-reports');
   }
   html = html.replace('data-tool=""', `data-tool="${tool}"`)
     .replace('<!-- TOOL_CONTENT -->', content)

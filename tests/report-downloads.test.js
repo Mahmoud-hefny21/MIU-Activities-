@@ -165,11 +165,11 @@ test('all requested dashboards can download per-event sheets while club ownershi
 });
 
 test('each requested dashboard loads the shared native panel and controls', () => {
-  const fs = require('node:fs'), path = require('node:path');
   for (const file of ['public/index.html', 'public/dashboards/pr-dashboard.html', 'public/dashboards/sso-dashboard.html', 'public/dashboards/dean-dashboard.html', 'public/dashboards/supervisor-dashboard.html']) {
     const html = pageHtml(file);
     assert.equal((html.match(/src="\/assets\/js\/report-dashboard-panels.js/g) || []).length, 1, file);
-    assert.equal((html.match(/src="\/assets\/js\/pages\/report-downloads.js/g) || []).length, 1, file);
+    // The controls are the React panel (client/views/pages/report-downloads.jsx), loaded on demand by the panels script.
+    assert.equal(html.includes('/assets/js/pages/report-downloads.js'), false, file);
     assert.ok(html.includes('/assets/css/pages/event-reports.css'), file);
   }
 });

@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$11,
+	App: () => App$15,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$11() {
+function App$15() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -4137,10 +4137,6 @@ function Body$42() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/report-downloads.js?v=20261122empty1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
 		}),
@@ -5214,10 +5210,6 @@ function Body$40() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/report-downloads.js?v=20261122empty1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
 		}),
@@ -6037,10 +6029,6 @@ function Body$39() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/report-downloads.js?v=20261122empty1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
 		}),
@@ -6745,10 +6733,6 @@ function Body$37() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/report-downloads.js?v=20261122empty1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
 		}),
@@ -6760,11 +6744,11 @@ function Body$37() {
 }
 // client/views/dashboards/staff-management.jsx
 var staff_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$10,
+	App: () => App$14,
 	Body: () => Body$36,
 	Head: () => Head$36,
 	htmlProps: () => htmlProps$36,
-	panel: () => panel$3
+	panel: () => panel$4
 });
 var htmlProps$36 = { "lang": "en" };
 function Head$36() {
@@ -6857,7 +6841,7 @@ function Body$36() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-var panel$3 = "mountStaffManagement";
+var panel$4 = "mountStaffManagement";
 var MIU_EMAIL = /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i;
 var ONE_CLUB = [
 	"president",
@@ -6865,7 +6849,7 @@ var ONE_CLUB = [
 	"head"
 ];
 var SCOPED = [...ONE_CLUB, "supervisor"];
-async function api$2(options = {}, query = "") {
+async function api$4(options = {}, query = "") {
 	const response = await fetch(`/api/admin/staff-accounts${query}`, {
 		credentials: "same-origin",
 		cache: "no-store",
@@ -6962,7 +6946,7 @@ function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }
 		]
 	});
 }
-function App$10({ standalone = true, onReady }) {
+function App$14({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [rows, setRows] = (0, import_react.useState)([]);
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -6988,7 +6972,7 @@ function App$10({ standalone = true, onReady }) {
 		directoryTimer: 0
 	});
 	(0, import_react.useEffect)(() => {
-		const startup = api$2().then((result) => {
+		const startup = api$4().then((result) => {
 			setData(result);
 			setRows([newRow()]);
 			setFeedback({
@@ -7042,7 +7026,7 @@ function App$10({ standalone = true, onReady }) {
 		clearTimeout(lookups.current.emailTimer);
 		lookups.current.emailTimer = setTimeout(async () => {
 			try {
-				const result = await api$2({}, `?email=${encodeURIComponent(term)}`);
+				const result = await api$4({}, `?email=${encodeURIComponent(term)}`);
 				if (revision !== lookups.current.email || emailRef.current?.value.trim().toLowerCase() !== term) return;
 				setData((current) => ({
 					...current,
@@ -7065,7 +7049,7 @@ function App$10({ standalone = true, onReady }) {
 		setSearchStatus("Checking this email in the database…");
 		lookups.current.directoryTimer = setTimeout(async () => {
 			try {
-				const result = await api$2({}, `?email=${encodeURIComponent(term)}`);
+				const result = await api$4({}, `?email=${encodeURIComponent(term)}`);
 				if (revision !== lookups.current.directory) return;
 				setData((current) => ({
 					...current,
@@ -7096,7 +7080,7 @@ function App$10({ standalone = true, onReady }) {
 		if (!await (window.miuConfirmAction || window.confirm)(`Delete all dashboard roles for ${account.email}? This removes this account's staff dashboard access.`)) return;
 		setDeleting((current) => new Set(current).add(account.email));
 		try {
-			const result = await api$2({
+			const result = await api$4({
 				method: "DELETE",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ email: account.email })
@@ -7171,7 +7155,7 @@ function App$10({ standalone = true, onReady }) {
 		setRoleFilter("");
 		let saved;
 		try {
-			saved = await api$2({
+			saved = await api$4({
 				method: "PUT",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -7212,10 +7196,10 @@ function App$10({ standalone = true, onReady }) {
 			behavior: "smooth"
 		}));
 		try {
-			const latest = await api$2();
+			const latest = await api$4();
 			let confirmed = latest.accounts.find((item) => item.email.toLowerCase() === account.email.toLowerCase());
 			if (!confirmed) {
-				confirmed = (await api$2({}, `?email=${encodeURIComponent(account.email)}`)).account;
+				confirmed = (await api$4({}, `?email=${encodeURIComponent(account.email)}`)).account;
 				if (confirmed) latest.accounts.push(confirmed);
 			}
 			if (!confirmed) throw new Error("The role was verified during save, but the refreshed account list did not return it.");
@@ -7879,10 +7863,6 @@ function Body$35() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/report-downloads.js?v=20261122empty1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
 		}),
@@ -7898,11 +7878,11 @@ function Body$35() {
 }
 // client/views/dashboards/supervisor-management.jsx
 var supervisor_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$9,
+	App: () => App$13,
 	Body: () => Body$34,
 	Head: () => Head$34,
 	htmlProps: () => htmlProps$34,
-	panel: () => panel$2
+	panel: () => panel$3
 });
 var htmlProps$34 = { "lang": "en" };
 function Head$34() {
@@ -7995,8 +7975,8 @@ function Body$34() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-var panel$2 = "mountSupervisorManagement";
-async function api$1(options) {
+var panel$3 = "mountSupervisorManagement";
+async function api$3(options) {
 	const response = await fetch("/api/admin/supervisors", {
 		credentials: "same-origin",
 		cache: "no-store",
@@ -8007,7 +7987,7 @@ async function api$1(options) {
 	return result;
 }
 var confirmAction$1 = (message) => (window.miuConfirmAction || window.confirm)(message);
-function App$9({ standalone = true, onReady }) {
+function App$13({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading assignments…");
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -8019,7 +7999,7 @@ function App$9({ standalone = true, onReady }) {
 	const assignmentsRef = (0, import_react.useRef)(null);
 	async function load() {
 		try {
-			setData(await api$1());
+			setData(await api$3());
 			setFeedback("");
 			return true;
 		} catch (error) {
@@ -8063,7 +8043,7 @@ function App$9({ standalone = true, onReady }) {
 		setSaving(true);
 		setFeedback("Saving Faculty Advisor…");
 		try {
-			const result = await api$1({
+			const result = await api$3({
 				method: "PUT",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -8088,7 +8068,7 @@ function App$9({ standalone = true, onReady }) {
 		setDeleting(account.email);
 		setFeedback("Deleting Faculty Advisor account…");
 		try {
-			const result = await api$1({
+			const result = await api$3({
 				method: "DELETE",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ email: account.email })
@@ -13798,10 +13778,6 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/report-downloads.js?v=20261122empty1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
 		}),
@@ -13964,7 +13940,7 @@ function adminDestination(search) {
 }
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$8,
+	App: () => App$12,
 	Body: () => Body$31,
 	Head: () => Head$31,
 	htmlProps: () => htmlProps$31
@@ -14185,7 +14161,7 @@ function GoogleSignIn({ start }) {
 		]
 	});
 }
-function App$8() {
+function App$12() {
 	const [mode, setMode] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(true);
 	const [blocked, setBlocked] = (0, import_react.useState)(false);
@@ -14394,7 +14370,7 @@ function App$8() {
 }
 // client/views/pages/applicant-login.jsx
 var applicant_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$7,
+	App: () => App$11,
 	Body: () => Body$30,
 	Head: () => Head$30,
 	htmlProps: () => htmlProps$30
@@ -14568,7 +14544,7 @@ function GoogleIcon() {
 		]
 	});
 }
-function App$7() {
+function App$11() {
 	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
@@ -14861,7 +14837,7 @@ function App$7() {
 }
 // client/views/pages/ask-ai.jsx
 var ask_ai_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$6,
+	App: () => App$10,
 	Body: () => Body$29,
 	Head: () => Head$29,
 	htmlProps: () => htmlProps$29
@@ -15062,7 +15038,7 @@ function Message({ message, onRetry }) {
 		})]
 	});
 }
-function App$6() {
+function App$10() {
 	const [mode, setMode] = (0, import_react.useState)("Checking answer mode…");
 	const [messages, setMessages] = (0, import_react.useState)(() => [greeting()]);
 	const [pending, setPending] = (0, import_react.useState)(false);
@@ -15313,8 +15289,1088 @@ function App$6() {
 		})
 	] });
 }
+// client/components/reverse-attendance.jsx
+function attendanceLabel(event) {
+	const organizer = event.source === "miu" ? "Misr International University" : event.logoLabel || "Club event";
+	let day = "Date not set";
+	if (/^\d{4}-\d{2}-\d{2}$/.test(event.date || "")) day = (/* @__PURE__ */ new Date(event.date + "T12:00:00")).toLocaleDateString("en-GB", {
+		weekday: "short",
+		day: "numeric",
+		month: "short",
+		year: "numeric"
+	});
+	const time = event.time ? window.formatSiteTime?.(event.time) || event.time : "Time not set";
+	return `${event.title} — ${organizer} · ${day} · ${time}`;
+}
+async function api$2(url, options = {}) {
+	const response = await fetch(url, {
+		credentials: "same-origin",
+		cache: "no-store",
+		...options,
+		headers: {
+			"Content-Type": "application/json",
+			...options.headers
+		}
+	});
+	const value = await response.json().catch(() => ({}));
+	if (!response.ok) {
+		const error = new Error(value.message || "The operation could not be confirmed. Check your connection and refresh.");
+		error.status = response.status;
+		error.code = value.code;
+		throw error;
+	}
+	return value;
+}
+var write = (url, body, method = "POST") => api$2(url, {
+	method,
+	body: JSON.stringify(body)
+});
+var attendanceError = (error) => error.code === "SCHEDULE_REQUIRED" ? "This event needs a valid date and start time. Ask the event organizer to update the event schedule. The QR opens 30 minutes before it starts and refreshes every 15 seconds." : error.message;
+var parseRef = (value) => {
+	try {
+		return JSON.parse(value);
+	} catch {
+		return null;
+	}
+};
+function endpointFor(value, suffix = "") {
+	const ref = parseRef(value);
+	if (!ref) throw new Error("Select an event first.");
+	return `/api/reverse-attendance/${ref.source}/${ref.clubId}/${ref.eventIndex}${suffix}${ref.eventRequestId ? "?eventRequestId=" + ref.eventRequestId : ""}`;
+}
+function groupEvents(items) {
+	const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(/* @__PURE__ */ new Date());
+	const rank = (event) => !event.date ? 3 : event.date === today ? 0 : event.date > today ? 1 : 2;
+	const names = [
+		"Today",
+		"Upcoming",
+		"Past events",
+		"Date not set"
+	];
+	const sorted = items.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? String(b.date).localeCompare(String(a.date)) : String(a.date || "").localeCompare(String(b.date || ""))) || String(a.time || "").localeCompare(String(b.time || "")));
+	const groups = [];
+	for (const event of sorted) {
+		const name = names[rank(event)];
+		if (groups.at(-1)?.name !== name) groups.push({
+			name,
+			options: []
+		});
+		groups.at(-1).options.push({
+			value: JSON.stringify({
+				source: event.source,
+				clubId: event.clubId,
+				eventIndex: event.eventIndex,
+				eventRequestId: event.eventRequestId
+			}),
+			label: attendanceLabel(event)
+		});
+	}
+	return groups;
+}
+function useAttendanceEvents({ student, onChange }) {
+	const [groups, setGroups] = (0, import_react.useState)(null);
+	const [selected, setSelected] = (0, import_react.useState)("");
+	const [selectDisabled, setSelectDisabled] = (0, import_react.useState)(!student);
+	const [refreshing, setRefreshing] = (0, import_react.useState)(false);
+	const [status, setStatusState] = (0, import_react.useState)({
+		text: student ? "" : "Loading assigned events…",
+		signIn: false
+	});
+	const live = (0, import_react.useRef)({
+		generation: 0,
+		selected: "",
+		refreshing: false,
+		redirecting: false
+	});
+	const setStatus = (text) => setStatusState({
+		text,
+		signIn: false
+	});
+	const signInHref = () => "/pages/applicant-login.html?redirect=" + encodeURIComponent(location.pathname + location.search);
+	function signIn() {
+		setStatusState((current) => ({
+			...current,
+			signIn: true
+		}));
+		if (student && !live.current.redirecting) {
+			live.current.redirecting = true;
+			setTimeout(() => location.assign(signInHref()), 900);
+		}
+	}
+	const select = (value) => {
+		live.current.selected = value;
+		setSelected(value);
+	};
+	async function loadEvents() {
+		if (live.current.refreshing) return;
+		const previous = live.current.selected;
+		const params = new URLSearchParams(location.search);
+		live.current.refreshing = true;
+		setRefreshing(true);
+		setSelectDisabled(true);
+		setStatus("Loading assigned events…");
+		const ticket = ++live.current.generation;
+		onChange.current.reset();
+		try {
+			const data = await api$2("/api/reverse-attendance/" + (student ? "my-events" : "managed-events"));
+			if (ticket !== live.current.generation) return;
+			const nextGroups = groupEvents(data.items);
+			const options = nextGroups.flatMap((group) => group.options);
+			setGroups(nextGroups);
+			const matching = options.find((option) => option.value === previous) || params.has("eventIndex") && options.find((option) => {
+				const event = JSON.parse(option.value);
+				return event.source === params.get("source") && event.clubId === Number(params.get("clubId")) && (params.has("eventRequestId") ? event.eventRequestId === Number(params.get("eventRequestId")) : event.eventIndex === Number(params.get("eventIndex")));
+			});
+			select(matching ? matching.value : options[0]?.value || "");
+			if (!options.length) {
+				await onChange.current.change();
+				setStatus(student ? "No registered events yet. Register from an event page first." : "No events are assigned to your account.");
+				return;
+			}
+			setSelectDisabled(false);
+			await onChange.current.change();
+		} catch (error) {
+			if (ticket !== live.current.generation) return;
+			setStatus(attendanceError(error));
+			if (error.status === 401) signIn();
+		} finally {
+			live.current.refreshing = false;
+			setRefreshing(false);
+		}
+	}
+	const statusLine = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+		"data-ra-status": "",
+		role: "status",
+		"aria-live": "polite",
+		children: [status.text, status.signIn && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "secondary-btn",
+			href: signInHref(),
+			children: "Sign in"
+		})] })]
+	});
+	const eventSelect = (props, placeholder) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+		"data-ra-event": "",
+		disabled: selectDisabled,
+		value: selected,
+		...props,
+		onChange: (event) => {
+			select(event.target.value);
+			onChange.current.change();
+		},
+		children: !groups ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: placeholder
+		}) : !groups.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: "No assigned events"
+		}) : groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
+			label: group.name,
+			children: group.options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+				value: option.value,
+				children: option.label
+			}, option.value))
+		}, group.name))
+	});
+	return {
+		live,
+		loadEvents,
+		refreshing,
+		setStatus,
+		signIn,
+		statusLine,
+		eventSelect,
+		hasEvents: Boolean(groups?.length)
+	};
+}
+function useLifecycle(actions) {
+	(0, import_react.useEffect)(() => {
+		const visibility = () => document.hidden ? actions.current.stop() : actions.current.resume();
+		const pagehide = () => actions.current.stop();
+		const offline = () => actions.current.offline();
+		const online = () => actions.current.online();
+		document.addEventListener("visibilitychange", visibility);
+		window.addEventListener("pagehide", pagehide);
+		window.addEventListener("offline", offline);
+		window.addEventListener("online", online);
+		return () => {
+			document.removeEventListener("visibilitychange", visibility);
+			window.removeEventListener("pagehide", pagehide);
+			window.removeEventListener("offline", offline);
+			window.removeEventListener("online", online);
+		};
+	}, []);
+}
+function StudentQr() {
+	const qrRef = (0, import_react.useRef)(null);
+	const selectRef = (0, import_react.useRef)(null);
+	const [clock, setClock] = (0, import_react.useState)("");
+	const timers = (0, import_react.useRef)({
+		timer: 0,
+		countdown: 0,
+		controller: null
+	});
+	const onChange = (0, import_react.useRef)({});
+	const events = useAttendanceEvents({
+		student: true,
+		onChange
+	});
+	const { live, setStatus } = events;
+	function clearQr() {
+		clearTimeout(timers.current.timer);
+		clearInterval(timers.current.countdown);
+		qrRef.current?.replaceChildren();
+	}
+	async function loadQr() {
+		clearQr();
+		if (!parseRef(live.current.selected) || document.hidden) return;
+		const ticket = live.current.generation;
+		timers.current.controller?.abort();
+		timers.current.controller = new AbortController();
+		try {
+			const data = await api$2(endpointFor(live.current.selected, "/qr"), { signal: timers.current.controller.signal });
+			if (ticket !== live.current.generation) return;
+			const serverOffset = data.serverNow - Date.now();
+			setStatus(data.message);
+			if (data.attended || data.state === "closed") {
+				setClock(data.attendedAt ? "Recorded: " + new Date(data.attendedAt).toLocaleString() : "");
+				return;
+			}
+			if (data.available) {
+				await window.ensureQRCode();
+				if (ticket !== live.current.generation || Date.now() + serverOffset >= data.expiresAt) {
+					if (ticket === live.current.generation) timers.current.timer = setTimeout(loadQr, 50);
+					return;
+				}
+				await window.renderAttendanceQr(qrRef.current, data.token, {
+					size: 336,
+					logo: data.qrLogo,
+					label: data.qrLabel,
+					alt: `Rotating attendance QR for ${selectRef.current?.selectedOptions[0]?.textContent || "event"}`
+				});
+			}
+			const deadline = data.available ? data.expiresAt : data.opensAt;
+			const tick = () => {
+				const seconds = Math.max(0, Math.ceil((deadline - Date.now() - serverOffset) / 1e3));
+				setClock(data.available ? `QR refreshes in ${seconds}s` : `QR available in ${Math.floor(seconds / 60)}m ${seconds % 60}s (${data.timeZone})`);
+				if (!seconds) qrRef.current?.replaceChildren();
+			};
+			tick();
+			timers.current.countdown = setInterval(tick, 250);
+			timers.current.timer = setTimeout(loadQr, Math.min(15e3, Math.max(100, deadline - Date.now() - serverOffset + 25)));
+		} catch (error) {
+			if (ticket !== live.current.generation || error.name === "AbortError") return;
+			clearQr();
+			setStatus(attendanceError(error));
+			if (error.status === 401) events.signIn();
+			else if (!error.status || error.status >= 500) timers.current.timer = setTimeout(loadQr, 5e3);
+		}
+	}
+	const stop = () => {
+		live.current.generation++;
+		clearQr();
+		timers.current.controller?.abort();
+	};
+	onChange.current = {
+		reset: () => {},
+		change: () => {
+			live.current.generation++;
+			timers.current.controller?.abort();
+			clearQr();
+			return loadQr();
+		}
+	};
+	const lifecycle = (0, import_react.useRef)();
+	lifecycle.current = {
+		stop,
+		resume: () => void loadQr(),
+		offline: () => {
+			live.current.generation++;
+			clearQr();
+			setStatus("You are offline. Attendance cannot be confirmed until the connection returns.");
+		},
+		online: () => {
+			if (parseRef(live.current.selected)) onChange.current.change();
+		}
+	};
+	useLifecycle(lifecycle);
+	(0, import_react.useEffect)(() => {
+		events.loadEvents();
+		return stop;
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "miu-intro-link",
+			href: "/?myForms=1",
+			children: "← My dashboard"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "My Attendance" }),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+			className: "miu-listing-nav",
+			"aria-label": "Attendance pages",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "miu-intro-link",
+					href: "/pages/attendance-qr.html",
+					"aria-current": "page",
+					children: "QR Check-in"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "miu-intro-link",
+					href: "/?myForms=1&section=my-attendance",
+					children: "Attendance History"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Show this QR code to the person taking attendance. It refreshes every 15 seconds." }),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Registered event", events.eventSelect({ ref: selectRef }, "Loading registered events…")] }),
+		" ",
+		events.statusLine,
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			"data-ra-clock": "",
+			children: clock
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-ra-qr": "",
+			className: "reverse-qr",
+			role: "img",
+			"aria-label": "Personal attendance QR",
+			ref: qrRef
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "secondary-btn",
+			"data-ra-refresh": "",
+			disabled: events.refreshing,
+			onClick: () => {
+				if (parseRef(live.current.selected)) onChange.current.change();
+				else events.loadEvents();
+			},
+			children: "Refresh status"
+		})
+	] });
+}
+var VERDICT = {
+	recorded: [
+		"✓",
+		"CHECKED IN",
+		"Attendance saved. Let the student in."
+	],
+	duplicate: [
+		"✕",
+		"ALREADY CHECKED IN",
+		"This student was already recorded for this event."
+	],
+	device_used: [
+		"✕",
+		"DEVICE ALREADY USED",
+		"This phone already checked in another student. The student must use their own phone."
+	],
+	verification_required: [
+		"!",
+		"ACCOUNT SWITCHED ON THIS PHONE",
+		"Check the student’s university ID card before approving."
+	]
+};
+function ScanResult({ value }) {
+	const [icon, title, hint] = VERDICT[value.result] || (value.color === "green" ? VERDICT.recorded : [
+		"✕",
+		"NOT ACCEPTED",
+		"Read the reason below."
+	]);
+	const lines = [
+		["Student", value.name],
+		["University ID", value.universityId],
+		["Event", value.eventTitle],
+		["Type", value.eventType],
+		["Registration", value.registrationStatus],
+		["Attendance time", value.attendedAt ? new Date(value.attendedAt).toLocaleString() : ""]
+	].filter(([, item]) => item);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "ra-verdict",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "ra-verdict-icon",
+				"aria-hidden": "true",
+				children: icon
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: hint })] })]
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: value.message }),
+		lines.map(([label, item]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: label + ": " + item }, label)),
+		value.result === "verification_required" && !value.canVerify && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Ask the authorized event Faculty Advisor to verify the student and scan their refreshed QR." })
+	] });
+}
+function signal(color) {
+	const pattern = color === "green" ? [80] : color === "yellow" ? [
+		120,
+		80,
+		120
+	] : [
+		200,
+		80,
+		200,
+		80,
+		200
+	];
+	try {
+		navigator.vibrate?.(pattern);
+	} catch {}
+	try {
+		const audio = new (window.AudioContext || window.webkitAudioContext)(), tone = audio.createOscillator(), gain = audio.createGain();
+		tone.frequency.value = color === "green" ? 880 : color === "yellow" ? 520 : 220;
+		gain.gain.value = .08;
+		tone.connect(gain).connect(audio.destination);
+		tone.start();
+		tone.stop(audio.currentTime + (color === "green" ? .15 : .4));
+	} catch {}
+}
+var decoderPromise;
+function loadDecoder() {
+	if (window.jsQR) return Promise.resolve();
+	if (!decoderPromise) decoderPromise = new Promise((resolve, reject) => {
+		const script = document.createElement("script");
+		script.src = "/assets/vendor/jsQR.js";
+		script.onload = () => window.jsQR ? resolve() : reject(/* @__PURE__ */ new Error("Attendance code reader unavailable."));
+		script.onerror = () => {
+			decoderPromise = null;
+			reject(/* @__PURE__ */ new Error("Attendance code reader could not load. Check your connection."));
+		};
+		document.head.append(script);
+	});
+	return decoderPromise;
+}
+function Scanner() {
+	const [details, setDetails] = (0, import_react.useState)("");
+	const [result, setResult] = (0, import_react.useState)(null);
+	const [resultVersion, setResultVersion] = (0, import_react.useState)(0);
+	const [verifyVisible, setVerifyVisible] = (0, import_react.useState)(false);
+	const [nextVisible, setNextVisible] = (0, import_react.useState)(false);
+	const [nextDisabled, setNextDisabled] = (0, import_react.useState)(false);
+	const [settings, setSettings] = (0, import_react.useState)(null);
+	const [settingsFeedback, setSettingsFeedback] = (0, import_react.useState)("");
+	const [settingsBusy, setSettingsBusy] = (0, import_react.useState)(false);
+	const [camera, setCamera] = (0, import_react.useState)({
+		open: false,
+		buttonDisabled: true,
+		closeHidden: true,
+		videoHidden: true
+	});
+	const [manualBusy, setManualBusy] = (0, import_react.useState)(false);
+	const [token, setToken] = (0, import_react.useState)("");
+	const videoRef = (0, import_react.useRef)(null);
+	const verifyRef = (0, import_react.useRef)(null);
+	const onChange = (0, import_react.useRef)({});
+	const events = useAttendanceEvents({
+		student: false,
+		onChange
+	});
+	const { live, setStatus } = events;
+	const s = (0, import_react.useRef)({
+		stream: null,
+		frame: 0,
+		detector: null,
+		paused: true,
+		scanning: false,
+		window: null,
+		serverOffset: 0,
+		verificationToken: null,
+		cameraGeneration: 0,
+		lastCode: "",
+		lastCodeAt: 0,
+		resumeTimer: 0,
+		canvas: null,
+		context: null
+	}).current;
+	const endpoint = (suffix) => endpointFor(live.current.selected, suffix);
+	function stopCamera() {
+		s.cameraGeneration++;
+		cancelAnimationFrame(s.frame);
+		s.stream?.getTracks().forEach((track) => track.stop());
+		s.stream = null;
+		s.paused = true;
+		if (videoRef.current) videoRef.current.srcObject = null;
+		setCamera({
+			open: false,
+			buttonDisabled: s.window?.state !== "open",
+			closeHidden: true,
+			videoHidden: true
+		});
+	}
+	function showResult(value) {
+		setResult(value);
+		signal(value.color);
+		s.verificationToken = value.verificationToken;
+		setVerifyVisible(Boolean(value.result === "verification_required" && value.canVerify && s.verificationToken));
+		setResultVersion((version) => version + 1);
+		setNextVisible(true);
+	}
+	function autoResume(value) {
+		clearTimeout(s.resumeTimer);
+		if (value.result === "verification_required" || !s.stream) return;
+		s.resumeTimer = setTimeout(() => {
+			if (!s.stream || s.scanning || s.verificationToken) return;
+			s.paused = false;
+			setNextVisible(false);
+			setStatus("Ready for the next student.");
+		}, value.color === "green" ? 1200 : 2200);
+	}
+	async function loadOverview() {
+		if (!parseRef(live.current.selected)) return;
+		const ticket = live.current.generation;
+		try {
+			const value = await api$2(endpoint());
+			if (ticket !== live.current.generation) return;
+			s.window = value;
+			s.serverOffset = value.serverNow - Date.now();
+			setStatus(value.message || (value.state === "waiting" ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.` : value.state === "open" ? "Ready to scan." : "Attendance is closed for this event."));
+			setDetails(`${attendanceLabel({
+				title: value.title,
+				source: value.eventType === "miu" ? "miu" : "club",
+				logoLabel: value.clubName || value.logoLabel,
+				date: value.date,
+				time: value.time
+			})} · ${value.registrationCount} registered / ${value.registrationCapacity ?? "unlimited"} places · ${value.attendanceCount} attended`);
+			setCamera((current) => ({
+				...current,
+				buttonDisabled: value.state !== "open"
+			}));
+			setSettings(value.canManageCapacity ? {
+				key: Date.now(),
+				capacity: value.registrationCapacity ?? "",
+				timeZone: value.settings?.timeZone || "Africa/Cairo",
+				endTime: value.settings?.endTime || "",
+				cancellationEnabled: value.settings?.cancellationEnabled === true
+			} : null);
+		} catch (error) {
+			if (ticket !== live.current.generation) return;
+			s.window = null;
+			setStatus(attendanceError(error));
+			stopCamera();
+			if (error.status === 401) events.signIn();
+		}
+	}
+	async function submitToken(value, verified = false, manual = false) {
+		if (!verified && !manual && value === s.lastCode && Date.now() - s.lastCodeAt < 4e3) return false;
+		if (!verified) {
+			s.lastCode = value;
+			s.lastCodeAt = Date.now();
+		}
+		if (!parseRef(live.current.selected)) {
+			showResult({
+				color: "red",
+				message: events.hasEvents ? "Choose the assigned event first, then validate the code." : "No events are assigned to your account, so codes cannot be validated here."
+			});
+			setStatus("Choose an assigned event first.");
+			return false;
+		}
+		if (s.scanning) {
+			setStatus("Still validating the previous code…");
+			return false;
+		}
+		s.scanning = true;
+		s.paused = true;
+		setNextDisabled(true);
+		const ticket = live.current.generation;
+		setStatus("Validating with the server…");
+		try {
+			const form = verifyRef.current;
+			const answer = await write(endpoint("/scan"), verified ? {
+				verificationToken: s.verificationToken,
+				verifiedIdentity: form.elements.verified.checked,
+				verificationNote: form.elements.note.value
+			} : { token: value });
+			if (ticket !== live.current.generation) return false;
+			if (answer.result === "recorded" && answer.savedToDatabase !== true) throw new Error("Attendance was not confirmed by the database.");
+			showResult(answer);
+			setStatus(answer.message);
+			if (answer.result === "recorded") loadOverview();
+			autoResume(answer);
+			return true;
+		} catch (error) {
+			if (ticket === live.current.generation) {
+				showResult({
+					color: "red",
+					message: error.message
+				});
+				setStatus(error.message);
+			}
+			if ([401, 403].includes(error.status)) stopCamera();
+			return Boolean(error.status);
+		} finally {
+			s.scanning = false;
+			setNextDisabled(false);
+		}
+	}
+	async function decode(source, width, height, options = {}) {
+		if (!s.canvas) {
+			s.canvas = document.createElement("canvas");
+			s.context = s.canvas.getContext("2d", { willReadFrequently: true });
+		}
+		const { canvas, context } = s;
+		const scale = Math.min(1, 1400 / Math.max(width, height));
+		canvas.width = Math.max(1, Math.round(width * scale));
+		canvas.height = Math.max(1, Math.round(height * scale));
+		context.drawImage(source, 0, 0, canvas.width, canvas.height);
+		const image = context.getImageData(0, 0, canvas.width, canvas.height);
+		if (s.detector) {
+			const values = await s.detector.detect(source);
+			if (values[0]?.rawValue) return values[0].rawValue;
+		} else {
+			await loadDecoder();
+			const found = window.jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" })?.data;
+			if (found) return found;
+		}
+		if (options.search || options.circular) return window.decodeCircularAttendanceCode?.(image, options) || "";
+		return "";
+	}
+	async function openCamera() {
+		if (s.window?.state !== "open") return;
+		stopCamera();
+		const ticket = s.cameraGeneration;
+		setStatus("Requesting camera access…");
+		setCamera((current) => ({
+			...current,
+			buttonDisabled: true,
+			closeHidden: false
+		}));
+		try {
+			if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error("Camera scanning requires HTTPS and a supported browser. You can upload an attendance code image instead.");
+			const opened = await navigator.mediaDevices.getUserMedia({
+				video: {
+					facingMode: { ideal: "environment" },
+					width: { ideal: 1280 },
+					height: { ideal: 720 }
+				},
+				audio: false
+			});
+			if (ticket !== s.cameraGeneration) {
+				opened.getTracks().forEach((track) => track.stop());
+				return;
+			}
+			s.stream = opened;
+			s.detector = null;
+			try {
+				if (window.BarcodeDetector && (await window.BarcodeDetector.getSupportedFormats()).includes("qr_code")) s.detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+			} catch {}
+			if (!s.detector) await loadDecoder();
+			if (ticket !== s.cameraGeneration) return;
+			const video = videoRef.current;
+			video.srcObject = s.stream;
+			video.hidden = false;
+			await video.play();
+			if (ticket !== s.cameraGeneration) return;
+			setCamera((current) => ({
+				...current,
+				open: true,
+				videoHidden: false
+			}));
+			s.paused = false;
+			setStatus("Scan the current QR displayed on the student’s device.");
+			let last = 0;
+			const loop = async (time) => {
+				if (!s.stream || ticket !== s.cameraGeneration) return;
+				if (s.window?.endsAt && Date.now() + s.serverOffset >= s.window.endsAt) {
+					stopCamera();
+					setStatus("Attendance has closed for this event.");
+					return;
+				}
+				if (!s.paused && !s.scanning && time - last > 200 && video.readyState >= 2) {
+					last = time;
+					try {
+						const code = await decode(video, video.videoWidth, video.videoHeight);
+						if (code && ticket === s.cameraGeneration) await submitToken(code);
+					} catch {
+						setStatus("Could not read this frame. Hold the QR steady or upload an attendance code image.");
+					}
+				}
+				if (s.stream && ticket === s.cameraGeneration) s.frame = requestAnimationFrame(loop);
+			};
+			s.frame = requestAnimationFrame(loop);
+		} catch (error) {
+			if (ticket !== s.cameraGeneration) return;
+			stopCamera();
+			setStatus(error.name === "NotAllowedError" ? "Camera permission was denied. Allow camera access in browser settings, or upload a current QR image." : error.name === "NotReadableError" ? "The camera is already in use. Close the other app and try again." : error.message);
+		}
+	}
+	function clearEvent() {
+		s.window = null;
+		stopCamera();
+		setDetails("");
+		setResult(null);
+		setVerifyVisible(false);
+		setNextVisible(false);
+		setSettings(null);
+		s.verificationToken = null;
+	}
+	onChange.current = {
+		reset: () => {
+			s.window = null;
+			stopCamera();
+		},
+		change: () => {
+			live.current.generation++;
+			clearEvent();
+			return loadOverview();
+		}
+	};
+	const lifecycle = (0, import_react.useRef)();
+	lifecycle.current = {
+		stop: () => {
+			live.current.generation++;
+			stopCamera();
+		},
+		resume: () => void loadOverview(),
+		offline: () => {
+			live.current.generation++;
+			stopCamera();
+			setStatus("You are offline. Attendance cannot be confirmed until the connection returns.");
+		},
+		online: () => {
+			if (parseRef(live.current.selected)) onChange.current.change();
+		}
+	};
+	useLifecycle(lifecycle);
+	(0, import_react.useEffect)(() => {
+		events.loadEvents();
+		return () => {
+			live.current.generation++;
+			stopCamera();
+		};
+	}, []);
+	async function submitManual(event) {
+		event.preventDefault();
+		const value = token.replace(/\s+/g, "");
+		if (!value) {
+			showResult({
+				color: "red",
+				message: "Paste the scanned attendance code first."
+			});
+			return;
+		}
+		if (manualBusy) return;
+		setManualBusy(true);
+		try {
+			if (await submitToken(value, false, true)) setToken("");
+		} finally {
+			setManualBusy(false);
+		}
+	}
+	async function uploadImage(input) {
+		const file = input.files?.[0];
+		if (!file) return;
+		try {
+			if (file.size > 0xa00000) throw new Error("Choose an attendance code image up to 10 MB.");
+			const bitmap = await createImageBitmap(file);
+			let code;
+			try {
+				code = await decode(bitmap, bitmap.width, bitmap.height, { search: true });
+			} finally {
+				bitmap.close();
+			}
+			if (!code) throw new Error("No attendance code was found in this image.");
+			await submitToken(code);
+		} catch (error) {
+			setStatus(error.message);
+		} finally {
+			input.value = "";
+		}
+	}
+	async function saveSettings(event) {
+		event.preventDefault();
+		const form = event.currentTarget;
+		setSettingsBusy(true);
+		try {
+			const answer = await write(endpoint("/settings"), {
+				capacity: form.elements.capacity.value === "" ? null : Number(form.elements.capacity.value),
+				timeZone: form.elements.timeZone.value,
+				endTime: form.elements.endTime.value,
+				cancellationEnabled: form.elements.cancellationEnabled.checked
+			}, "PUT");
+			if (answer.savedToDatabase !== true) throw new Error("The settings were not confirmed.");
+			await loadOverview();
+			setSettingsFeedback(answer.message);
+		} catch (error) {
+			setSettingsFeedback(error.message);
+		} finally {
+			setSettingsBusy(false);
+		}
+	}
+	function next() {
+		s.paused = false;
+		s.verificationToken = null;
+		setResult(null);
+		setVerifyVisible(false);
+		setNextVisible(false);
+		setStatus(s.stream ? "Ready for the next student." : "Open the scanner for the next student.");
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+			className: "ra-scanner-heading",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Attendance Scanner" }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Check students in for your assigned events." })
+				] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "secondary-btn",
+					"data-ra-refresh": "",
+					disabled: events.refreshing,
+					onClick: () => void events.loadEvents(),
+					children: "Refresh events"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "ra-scanner-event",
+			"aria-label": "Assigned event",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					htmlFor: "scannerEvent",
+					children: "Assigned event"
+				}),
+				" ",
+				events.eventSelect({ id: "scannerEvent" }, "Loading assigned events…"),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					"data-ra-details": "",
+					hidden: !details,
+					children: details
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "ra-scanner-capture",
+			"aria-label": "Scan attendance",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "ra-scanner-viewport",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+							"data-ra-video": "",
+							playsInline: true,
+							muted: true,
+							"aria-label": "Attendance scanner camera",
+							hidden: camera.videoHidden,
+							ref: videoRef
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "ra-scanner-idle",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+									width: "42",
+									height: "42",
+									viewBox: "0 0 24 24",
+									fill: "none",
+									stroke: "currentColor",
+									strokeWidth: "1.6",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10" })
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Center the student’s QR code in the camera." })
+							]
+						})
+					]
+				}),
+				" ",
+				events.statusLine,
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "reverse-attendance-actions",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "primary-btn",
+							"data-ra-camera": "",
+							hidden: camera.open,
+							disabled: camera.buttonDisabled,
+							onClick: openCamera,
+							children: "Open scanner"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "secondary-btn",
+							"data-ra-close": "",
+							hidden: camera.closeHidden,
+							onClick: stopCamera,
+							children: "Close camera"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Upload a QR image or paste a scanned code" }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Attendance code image", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						"data-ra-file": "",
+						type: "file",
+						accept: "image/*",
+						onChange: (event) => uploadImage(event.target)
+					})] }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						"data-ra-manual": "",
+						"aria-busy": manualBusy || void 0,
+						onSubmit: submitManual,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Scanned attendance code", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								name: "token",
+								required: true,
+								maxLength: "2500",
+								autoComplete: "off",
+								spellCheck: "false",
+								value: token,
+								onChange: (event) => setToken(event.target.value)
+							})] }),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								className: "secondary-btn",
+								type: "submit",
+								disabled: manualBusy,
+								children: manualBusy ? "Validating…" : "Validate scanned code"
+							})
+						]
+					})
+				] })
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+			"data-ra-result": "",
+			className: "reverse-attendance-result",
+			role: "status",
+			"aria-live": "polite",
+			hidden: !result,
+			"data-color": result ? result.color || "red" : void 0,
+			children: result && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScanResult, { value: result })
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			"data-ra-verify": "",
+			hidden: !verifyVisible,
+			ref: verifyRef,
+			onSubmit: (event) => {
+				event.preventDefault();
+				submitToken("", true);
+			},
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Compare the student’s name and university ID with their university card." }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "reverse-checkbox",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "verified",
+							type: "checkbox",
+							required: true
+						}),
+						" ",
+						"I verified this student’s university card"
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Verification note", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					name: "note",
+					required: true,
+					minLength: "5",
+					maxLength: "500"
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "primary-btn",
+					type: "submit",
+					children: "Confirm verified attendance"
+				})
+			]
+		}, resultVersion),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: "secondary-btn",
+			type: "button",
+			"data-ra-next": "",
+			hidden: !nextVisible,
+			disabled: nextDisabled,
+			onClick: next,
+			children: "Scan next student"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			"data-ra-settings": "",
+			hidden: !settings,
+			onSubmit: saveSettings,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Capacity & attendance schedule" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Lowering capacity preserves existing registrations." }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Maximum registrations (blank = unlimited)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					name: "capacity",
+					type: "number",
+					min: "0",
+					max: "100000",
+					step: "1",
+					defaultValue: settings?.capacity ?? ""
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Event timezone", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					name: "timeZone",
+					defaultValue: settings?.timeZone || "Africa/Cairo",
+					required: true,
+					maxLength: "80"
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Attendance end time (blank = end of event day)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					name: "endTime",
+					type: "time",
+					defaultValue: settings?.endTime || ""
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "reverse-checkbox",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "cancellationEnabled",
+							type: "checkbox",
+							defaultChecked: settings?.cancellationEnabled === true
+						}),
+						" ",
+						"Allow students to cancel registration before the event starts"
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "primary-btn",
+					type: "submit",
+					disabled: settingsBusy,
+					children: "Save capacity & schedule"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					"data-ra-settings-feedback": "",
+					role: "status",
+					children: settingsFeedback
+				})
+			]
+		}, settings?.key)
+	] });
+}
 // client/views/pages/attendance-qr.jsx
 var attendance_qr_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$9,
 	Body: () => Body$28,
 	Head: () => Head$28,
 	htmlProps: () => htmlProps$28
@@ -15358,10 +16414,6 @@ function Head$28() {
 			src: "/assets/js/attendance-qr-style.js?v=20261120qr2",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/reverse-attendance.js?v=20261203advisor1",
-			defer: true
-		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/site-polish.css?v=20261202undo1"
@@ -15376,76 +16428,21 @@ function Body$28() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "container reverse-attendance-page",
 			"data-reverse-attendance": "student",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "miu-intro-link",
-					href: "/?myForms=1",
-					children: "← My dashboard"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "My Attendance" }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-					className: "miu-listing-nav",
-					"aria-label": "Attendance pages",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							className: "miu-intro-link",
-							href: "/pages/attendance-qr.html",
-							"aria-current": "page",
-							children: "QR Check-in"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							className: "miu-intro-link",
-							href: "/?myForms=1&section=my-attendance",
-							children: "Attendance History"
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Show this QR code to the person taking attendance. It refreshes every 15 seconds." }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Registered event", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-					"data-ra-event": "",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value: "",
-						children: "Loading registered events…"
-					})
-				})] }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					"data-ra-status": "",
-					role: "status",
-					"aria-live": "polite"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { "data-ra-clock": "" }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-ra-qr": "",
-					className: "reverse-qr",
-					role: "img",
-					"aria-label": "Personal attendance QR"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: "secondary-btn",
-					"data-ra-refresh": "",
-					children: "Refresh status"
-				})
-			]
+			"data-react-root": true
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
+function App$9() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentQr, {});
+}
 // client/views/pages/attendance-scanner.jsx
 var attendance_scanner_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$8,
 	Body: () => Body$27,
 	Head: () => Head$27,
 	htmlProps: () => htmlProps$27
@@ -15496,10 +16493,6 @@ function Head$27() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/attendance-qr-style.js?v=20261120qr2",
 			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/reverse-attendance.js?v=20261203advisor1",
-			defer: true
 		})
 	] });
 }
@@ -15507,255 +16500,17 @@ function Body$27() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "container reverse-attendance-page",
 			"data-reverse-attendance": "scanner",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "ra-scanner-heading",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Attendance Scanner" }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Check students in for your assigned events." })
-						] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							className: "secondary-btn",
-							"data-ra-refresh": "",
-							children: "Refresh events"
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "ra-scanner-event",
-					"aria-label": "Assigned event",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							htmlFor: "scannerEvent",
-							children: "Assigned event"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							id: "scannerEvent",
-							"data-ra-event": "",
-							disabled: true,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: "",
-								children: "Loading assigned events…"
-							})
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-ra-details": "",
-							hidden: true
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "ra-scanner-capture",
-					"aria-label": "Scan attendance",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "ra-scanner-viewport",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
-									"data-ra-video": "",
-									playsInline: true,
-									muted: true,
-									"aria-label": "Attendance scanner camera",
-									hidden: true
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "ra-scanner-idle",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-											width: "42",
-											height: "42",
-											viewBox: "0 0 24 24",
-											fill: "none",
-											stroke: "currentColor",
-											strokeWidth: "1.6",
-											"aria-hidden": "true",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10" })
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Center the student’s QR code in the camera." })
-									]
-								})
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-ra-status": "",
-							role: "status",
-							"aria-live": "polite",
-							children: "Loading assigned events…"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "reverse-attendance-actions",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									className: "primary-btn",
-									"data-ra-camera": "",
-									disabled: true,
-									children: "Open scanner"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									className: "secondary-btn",
-									"data-ra-close": "",
-									hidden: true,
-									children: "Close camera"
-								})
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Upload a QR image or paste a scanned code" }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Attendance code image", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								"data-ra-file": "",
-								type: "file",
-								accept: "image/*"
-							})] }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								"data-ra-manual": "",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Scanned attendance code", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-										name: "token",
-										required: true,
-										maxLength: "2500",
-										autoComplete: "off",
-										spellCheck: "false"
-									})] }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										className: "secondary-btn",
-										type: "submit",
-										children: "Validate scanned code"
-									})
-								]
-							})
-						] })
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-					"data-ra-result": "",
-					className: "reverse-attendance-result",
-					role: "status",
-					"aria-live": "polite",
-					hidden: true
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-ra-verify": "",
-					hidden: true,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Compare the student’s name and university ID with their university card." }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "reverse-checkbox",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "verified",
-									type: "checkbox",
-									required: true
-								}),
-								" ",
-								"I verified this student’s university card"
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Verification note", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-							name: "note",
-							required: true,
-							minLength: "5",
-							maxLength: "500"
-						})] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "primary-btn",
-							type: "submit",
-							children: "Confirm verified attendance"
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					className: "secondary-btn",
-					type: "button",
-					"data-ra-next": "",
-					hidden: true,
-					children: "Scan next student"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-ra-settings": "",
-					hidden: true,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Capacity & attendance schedule" }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Lowering capacity preserves existing registrations." }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Maximum registrations (blank = unlimited)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "capacity",
-							type: "number",
-							min: "0",
-							max: "100000",
-							step: "1"
-						})] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Event timezone", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "timeZone",
-							defaultValue: "Africa/Cairo",
-							required: true,
-							maxLength: "80"
-						})] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Attendance end time (blank = end of event day)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "endTime",
-							type: "time"
-						})] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "reverse-checkbox",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "cancellationEnabled",
-									type: "checkbox"
-								}),
-								" ",
-								"Allow students to cancel registration before the event starts"
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "primary-btn",
-							type: "submit",
-							children: "Save capacity & schedule"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							"data-ra-settings-feedback": "",
-							role: "status"
-						})
-					]
-				})
-			]
+			"data-react-root": true
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
+}
+function App$8() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
 // client/views/pages/booth-form.jsx
 var booth_form_exports = /* @__PURE__ */ __exportAll({
@@ -17634,11 +18389,11 @@ function Body$22() {
 }
 // client/views/pages/event-reports.jsx
 var event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$5,
+	App: () => App$7,
 	Body: () => Body$21,
 	Head: () => Head$21,
 	htmlProps: () => htmlProps$21,
-	panel: () => panel$1
+	panel: () => panel$2
 });
 var htmlProps$21 = { "lang": "en" };
 function Head$21() {
@@ -17709,7 +18464,7 @@ function Body$21() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-var panel$1 = "mountEventReports";
+var panel$2 = "mountEventReports";
 var FIELDS = {
 	summary: "Event summary",
 	objectives: "Objectives",
@@ -17719,7 +18474,7 @@ var FIELDS = {
 };
 var count = (value) => value === null ? "Unavailable" : String(value);
 var when = (value) => new Date(value).toLocaleString();
-async function api(path, options) {
+async function api$1(path, options) {
 	const response = await fetch("/api/event-reports" + path, {
 		credentials: "same-origin",
 		...options
@@ -17804,7 +18559,7 @@ function EventReport({ event, role, onSave }) {
 		]
 	});
 }
-function App$5({ standalone, onReady }) {
+function App$7({ standalone, onReady }) {
 	const [clubs, setClubs] = (0, import_react.useState)(null);
 	const [role, setRole] = (0, import_react.useState)("");
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading authorized clubs…");
@@ -17816,7 +18571,7 @@ function App$5({ standalone, onReady }) {
 	const [loaded, setLoaded] = (0, import_react.useState)(null);
 	const [data, setData] = (0, import_react.useState)(null);
 	(0, import_react.useEffect)(() => {
-		api("/clubs").then((result) => {
+		api$1("/clubs").then((result) => {
 			setRole(result.role);
 			setClubs(result.clubs);
 			if (result.clubs.length) setFilters((current) => ({
@@ -17829,7 +18584,7 @@ function App$5({ standalone, onReady }) {
 	async function load(query) {
 		setFeedback("Loading reports…");
 		setData(null);
-		const result = await api(`/clubs/${query.clubId}?${new URLSearchParams({
+		const result = await api$1(`/clubs/${query.clubId}?${new URLSearchParams({
 			start: query.start,
 			end: query.end
 		})}`);
@@ -17848,7 +18603,7 @@ function App$5({ standalone, onReady }) {
 	}
 	async function saveReport(key, body) {
 		try {
-			await api(`/clubs/${loaded.clubId}/events/${encodeURIComponent(key)}`, {
+			await api$1(`/clubs/${loaded.clubId}/events/${encodeURIComponent(key)}`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(body)
@@ -19490,7 +20245,7 @@ function Body$17() {
 }
 // client/views/pages/forgot-password.jsx
 var forgot_password_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$4,
+	App: () => App$6,
 	Body: () => Body$16,
 	Head: () => Head$16,
 	htmlProps: () => htmlProps$16
@@ -19596,7 +20351,7 @@ function Body$16() {
 		})
 	] });
 }
-function App$4() {
+function App$6() {
 	const formRef = (0, import_react.useRef)(null);
 	const emailRef = (0, import_react.useRef)(null);
 	const [busy, setBusy] = (0, import_react.useState)(false);
@@ -20083,12 +20838,12 @@ function Body$15() {
 }
 // client/views/pages/miu-attendance.jsx
 var miu_attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$3,
+	App: () => App$5,
 	Body: () => Body$14,
 	Head: () => Head$14,
 	bodyProps: () => bodyProps$1,
 	htmlProps: () => htmlProps$14,
-	panel: () => panel
+	panel: () => panel$1
 });
 var htmlProps$14 = { "lang": "en" };
 var bodyProps$1 = { "className": "miu-attendance-page" };
@@ -20155,7 +20910,7 @@ function Body$14() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-var panel = "mountMiuAttendance";
+var panel$1 = "mountMiuAttendance";
 var MAX_TEAMS = 20;
 var todayCairo = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(/* @__PURE__ */ new Date());
 var confirmAction = (message) => (window.miuConfirmAction || window.confirm)(message);
@@ -20165,7 +20920,7 @@ var newTeam = () => ({
 	supervisor: "",
 	usher: ""
 });
-function App$3({ standalone, onReady }) {
+function App$5({ standalone, onReady }) {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -20784,7 +21539,7 @@ function Body$13() {
 }
 // client/views/pages/my-attendance-task.jsx
 var my_attendance_task_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$2,
+	App: () => App$4,
 	Body: () => Body$12,
 	Head: () => Head$12,
 	htmlProps: () => htmlProps$12
@@ -20880,7 +21635,7 @@ var PROFILE_FIELDS = [
 		{ maxLength: 120 }
 	]
 ];
-function App$2() {
+function App$4() {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -21049,12 +21804,370 @@ function App$2() {
 		]
 	});
 }
+// node_modules/react-dom/cjs/react-dom.production.js
+/**
+* @license React
+* react-dom.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var React = require_react();
+	function formatProdErrorMessage(code) {
+		var url = "https://react.dev/errors/" + code;
+		if (1 < arguments.length) {
+			url += "?args[]=" + encodeURIComponent(arguments[1]);
+			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
+		}
+		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+	}
+	function noop() {}
+	var Internals = {
+		d: {
+			f: noop,
+			r: function() {
+				throw Error(formatProdErrorMessage(522));
+			},
+			D: noop,
+			C: noop,
+			L: noop,
+			m: noop,
+			X: noop,
+			S: noop,
+			M: noop
+		},
+		p: 0,
+		findDOMNode: null
+	};
+	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
+	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
+	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
+	function createPortal$1(children, containerInfo, implementation) {
+		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+		return {
+			$$typeof: REACT_PORTAL_TYPE,
+			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
+			children,
+			containerInfo,
+			implementation
+		};
+	}
+	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+	function getCrossOriginStringAs(as, input) {
+		if ("font" === as) return "";
+		if ("string" === typeof input) return "use-credentials" === input ? input : "";
+	}
+	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+	exports.browser = function(reason) {
+		return {
+			$$typeof: REACT_RECOVERABLE_TYPE,
+			_reason: reason
+		};
+	};
+	exports.createPortal = function(children, container) {
+		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
+		return createPortal$1(children, container, null, key);
+	};
+	exports.flushSync = function(fn) {
+		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+		try {
+			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+		} finally {
+			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
+		}
+	};
+	exports.preconnect = function(href, options) {
+		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+	};
+	exports.prefetchDNS = function(href) {
+		"string" === typeof href && Internals.d.D(href);
+	};
+	exports.preinit = function(href, options) {
+		if ("string" === typeof href && options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+				crossOrigin,
+				integrity,
+				fetchPriority
+			}) : "script" === as && Internals.d.X(href, {
+				crossOrigin,
+				integrity,
+				fetchPriority,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0
+			});
+		}
+	};
+	exports.preinitModule = function(href, options) {
+		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+			if (null == options.as || "script" === options.as) {
+				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+				Internals.d.M(href, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			}
+		} else options ?? Internals.d.M(href);
+	};
+	exports.preload = function(href, options) {
+		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
+			Internals.d.L(href, as, {
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				type: "string" === typeof options.type ? options.type : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+				media: "string" === typeof options.media ? options.media : void 0
+			});
+		}
+	};
+	exports.preloadModule = function(href, options) {
+		if ("string" === typeof href) if (options) {
+			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+			Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			});
+		} else Internals.d.m(href);
+	};
+	exports.requestFormReset = function(form) {
+		Internals.d.r(form);
+	};
+	exports.unstable_batchedUpdates = function(fn, a) {
+		return fn(a);
+	};
+	exports.useFormState = function(action, initialState, permalink) {
+		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
+	};
+	exports.useFormStatus = function() {
+		return ReactSharedInternals.H.useHostTransitionStatus();
+	};
+	exports.version = "19.3.1";
+}));
+// node_modules/react-dom/cjs/react-dom.development.js
+/**
+* @license React
+* react-dom.development.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
+	"production" !== process.env.NODE_ENV && (function() {
+		function noop() {}
+		function testStringCoercion(value) {
+			return "" + value;
+		}
+		function createPortal$1(children, containerInfo, implementation) {
+			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+			if (null == key) key = null;
+			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
+			else {
+				try {
+					testStringCoercion(key);
+					var JSCompiler_inline_result = !1;
+				} catch (e) {
+					JSCompiler_inline_result = !0;
+				}
+				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
+				key = "" + key;
+			}
+			return {
+				$$typeof: REACT_PORTAL_TYPE,
+				key,
+				children,
+				containerInfo,
+				implementation
+			};
+		}
+		function getCrossOriginStringAs(as, input) {
+			if ("font" === as) return "";
+			if ("string" === typeof input) return "use-credentials" === input ? input : "";
+		}
+		function getValueDescriptorExpectingObjectForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
+		}
+		function getValueDescriptorExpectingEnumForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
+		}
+		function resolveDispatcher() {
+			var dispatcher = ReactSharedInternals.H;
+			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
+			return dispatcher;
+		}
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
+		var React = require_react(), Internals = {
+			d: {
+				f: noop,
+				r: function() {
+					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
+				},
+				D: noop,
+				C: noop,
+				L: noop,
+				m: noop,
+				X: noop,
+				S: noop,
+				M: noop
+			},
+			p: 0,
+			findDOMNode: null
+		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
+		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+		exports.browser = function(reason) {
+			return {
+				$$typeof: REACT_RECOVERABLE_TYPE,
+				_reason: reason
+			};
+		};
+		exports.createPortal = function(children, container) {
+			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
+			return createPortal$1(children, container, null, key);
+		};
+		exports.flushSync = function(fn) {
+			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+			try {
+				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+			} finally {
+				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
+			}
+		};
+		exports.preconnect = function(href, options) {
+			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+		};
+		exports.prefetchDNS = function(href) {
+			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			else if (1 < arguments.length) {
+				var options = arguments[1];
+				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
+			}
+			"string" === typeof href && Internals.d.D(href);
+		};
+		exports.preinit = function(href, options) {
+			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			if ("string" === typeof href && options && "string" === typeof options.as) {
+				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+					crossOrigin,
+					integrity,
+					fetchPriority
+				}) : "script" === as && Internals.d.X(href, {
+					crossOrigin,
+					integrity,
+					fetchPriority,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0
+				});
+			}
+		};
+		exports.preinitModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
+			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
+			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
+				case "script": break;
+				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
+			}
+			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
+					crossOrigin: encountered,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			} else options ?? Internals.d.M(href);
+		};
+		exports.preload = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
+			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+				encountered = options.as;
+				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
+				Internals.d.L(href, encountered, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					type: "string" === typeof options.type ? options.type : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+					media: "string" === typeof options.media ? options.media : void 0
+				});
+			}
+		};
+		exports.preloadModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
+			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin: encountered,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			})) : Internals.d.m(href));
+		};
+		exports.requestFormReset = function(form) {
+			Internals.d.r(form);
+		};
+		exports.unstable_batchedUpdates = function(fn, a) {
+			return fn(a);
+		};
+		exports.useFormState = function(action, initialState, permalink) {
+			return resolveDispatcher().useFormState(action, initialState, permalink);
+		};
+		exports.useFormStatus = function() {
+			return resolveDispatcher().useHostTransitionStatus();
+		};
+		exports.version = "19.3.1";
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
+	})();
+}));
+// node_modules/react-dom/index.js
+var require_react_dom = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+	function checkDCE() {
+		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
+		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
+		try {
+			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
+		} catch (err) {
+			console.error(err);
+		}
+	}
+	if (process.env.NODE_ENV === "production") {
+		checkDCE();
+		module.exports = require_react_dom_production();
+	} else module.exports = require_react_dom_development();
+}));
 // client/views/pages/post-event-reports.jsx
 var post_event_reports_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$3,
 	Body: () => Body$11,
 	Head: () => Head$11,
 	htmlProps: () => htmlProps$11
 });
+var import_react_dom = require_react_dom();
 var htmlProps$11 = { "lang": "en" };
 function Head$11() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -21143,85 +22256,12 @@ function Body$11() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "app-container per-page",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "committee-card",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "committee-top",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "committee-label",
-									children: "AFTER THE EVENT"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									id: "perTitle",
-									className: "per-title",
-									children: "Post-event reports"
-								})
-							] }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "top-actions",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-									className: "secondary-btn",
-									href: "/",
-									"data-history-back": "",
-									children: "Back"
-								})
-							})
-						]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "perStatus",
-						className: "admin-feedback",
-						role: "status",
-						"aria-live": "polite",
-						children: "Loading reports…"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						id: "perOverview",
-						hidden: true
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						id: "perDetail",
-						hidden: true
-					})
-				]
-			})
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
-			id: "perPhotoDialog",
-			className: "per-photo-dialog",
-			"aria-label": "Event photo",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: "close-btn",
-					"data-close-photo": "",
-					"aria-label": "Close photo",
-					children: "×"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					id: "perPhotoLarge",
-					alt: ""
-				})
-			]
+			"data-react-root": true
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/cloudinary-upload.js",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/post-event-reports.js?v=20261203advisor1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -21233,6 +22273,879 @@ function Body$11() {
 			defer: true
 		})
 	] });
+}
+var MAX_PHOTOS = 12;
+var STATUS_CLASS = {
+	missing: "is-required",
+	draft: "is-draft",
+	changes_requested: "is-changes",
+	approved: "is-approved",
+	pending_supervisor: "is-pending",
+	pending_pr: "is-pending",
+	pending_english: "is-pending",
+	pending_dean: "is-pending"
+};
+var CHIPS = [
+	["missing", "Missing"],
+	["draft", "Drafts"],
+	["pending_supervisor", "Pending Faculty Advisor"],
+	["pending_pr", "Pending PR"],
+	["pending_english", "Pending English"],
+	["pending_dean", "Pending Dean"],
+	["changes_requested", "Changes Requested"],
+	["approved", "Fully Approved"]
+];
+var HISTORY_LABELS = {
+	draft_saved: "Draft saved",
+	submitted: "Submitted",
+	resubmitted: "Resubmitted",
+	approved: "Approved",
+	changes_requested: "Changes requested"
+};
+var HISTORY_ROLES = {
+	president: "Club President",
+	supervisor: "Faculty Advisor",
+	pr: "PR",
+	english: "English",
+	dean: "Dean"
+};
+var LOADING_REPORTS = "Loading reports…";
+var LOADING_REPORT = "Loading report…";
+var Pill = ({ status, label }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+	className: `per-pill ${STATUS_CLASS[status] || ""}`,
+	children: label
+});
+var formatDate = (value) => {
+	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || "");
+	return match ? new Date(+match[1], +match[2] - 1, +match[3]).toLocaleDateString("en-GB", {
+		day: "numeric",
+		month: "short",
+		year: "numeric"
+	}) : value || "—";
+};
+var formatTime = (value) => value ? new Date(value).toLocaleString("en-GB", {
+	day: "numeric",
+	month: "short",
+	year: "numeric",
+	hour: "2-digit",
+	minute: "2-digit"
+}) : "";
+async function api(path, options = {}) {
+	const response = await fetch(`/api/post-event-reports${path}`, {
+		credentials: "same-origin",
+		cache: "no-store",
+		...options,
+		headers: {
+			"Content-Type": "application/json",
+			...options.headers || {}
+		}
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw Object.assign(new Error(data.message || "Something went wrong. Please try again."), { status: response.status });
+	return data;
+}
+function readFileAsDataUrl(file) {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(reader.result);
+		reader.onerror = reject;
+		reader.readAsDataURL(file);
+	});
+}
+async function uploadPhoto(file) {
+	try {
+		return await window.uploadImageToCloudinary(file, "eventReport");
+	} catch (error) {
+		if (!/not configured/i.test(error.message)) throw error;
+		if (file.size > 1572864) throw new Error("Photo storage is not configured; choose images up to 1.5 MB.");
+		return { url: await readFileAsDataUrl(file) };
+	}
+}
+function PhotoGrid({ photos, onOpen, onRemove }) {
+	if (!photos.length) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "per-muted",
+		children: "No photos added yet."
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+		className: "per-photos",
+		children: photos.map((photo, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "per-photo",
+			"aria-label": `Open photo ${index + 1}`,
+			onClick: () => onOpen(photo.url),
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				src: photo.url,
+				alt: `Event photo ${index + 1}`,
+				loading: "lazy"
+			})
+		}), onRemove && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "per-photo-remove",
+			"aria-label": `Remove photo ${index + 1}`,
+			onClick: () => onRemove(index),
+			children: "Remove"
+		})] }, index))
+	});
+}
+function reportActionLabel(event) {
+	if (event.status === "missing") return "Submit event report";
+	if (event.status === "draft") return "Edit draft";
+	if (event.status === "changes_requested") return "Edit and resubmit";
+	if (["submitted", "reviewed"].includes(event.status)) return "Submit event report";
+	return "View report";
+}
+function EventCard$1({ event, overview, showClub, onOpen }) {
+	const primary = event.awaitingYou || [
+		"missing",
+		"draft",
+		"changes_requested"
+	].includes(event.status);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+		className: `per-card${event.awaitingYou ? " is-awaiting" : ""}`,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "per-card-main",
+			children: [
+				showClub && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-card-club",
+					children: event.club.name
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+					className: "per-card-title",
+					children: event.title
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-muted",
+					children: [formatDate(event.date), event.location].filter(Boolean).join(" · ")
+				})
+			]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "per-card-side",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pill, {
+					status: event.status,
+					label: event.statusLabel
+				}),
+				event.awaitingYou && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-awaiting",
+					children: "Awaiting your decision"
+				}),
+				!event.required && event.status === "missing" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-muted per-small",
+					children: "Optional (before reports were required)"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: primary ? "primary-btn" : "secondary-btn",
+					onClick: () => onOpen(event.club?.id || overview.club?.id, event.key),
+					children: overview.role === "president" ? reportActionLabel(event) : event.awaitingYou ? "Review report" : "View report"
+				})
+			]
+		})]
+	});
+}
+function Overview({ overview, onOpen }) {
+	const [filter, setFilter] = (0, import_react.useState)("");
+	if (overview.role === "president") {
+		const { block } = overview;
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			id: "perOverview",
+			children: [
+				block.blocked ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "per-banner is-blocked",
+					role: "alert",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "New event requests are paused" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${block.message} Submit the reports marked “Report Required” or fix those with “Changes Requested”.` })]
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "per-banner is-clear",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "New event requests are open" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "All required post-event reports are fully approved." })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "per-section-title",
+					children: "Completed events"
+				}),
+				overview.events.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					className: "per-list",
+					children: overview.events.map((event) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$1, {
+						event,
+						overview,
+						onOpen
+					}, event.key))
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "per-empty",
+					children: "No completed events yet. After an approved event ends, you can report on it here."
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "per-muted per-small",
+					children: `Reports are required for events ending on or after ${formatDate(overview.requiredFrom)}. Earlier events can still be reported but do not pause new requests.`
+				})
+			]
+		});
+	}
+	const admin = overview.role === "admin";
+	const chips = CHIPS.filter(([status]) => admin || !["missing", "draft"].includes(status));
+	const awaiting = overview.reports.filter((report) => report.awaitingYou);
+	const rows = overview.reports.filter((report) => !filter || report.status === filter);
+	const card = (report) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$1, {
+		event: report,
+		overview,
+		showClub: true,
+		onOpen
+	}, report.club.id + ":" + report.key);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		id: "perOverview",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "per-stats",
+				children: chips.map(([status, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "per-stat",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(overview.counts[status] || 0) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label })]
+				}, status))
+			}),
+			!admin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "per-section-title",
+				children: `Awaiting your decision (${awaiting.length})`
+			}), awaiting.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "per-list",
+				children: awaiting.map(card)
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "per-empty",
+				children: "Nothing is waiting for you right now."
+			})] }),
+			overview.blockedClubs && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "per-section-title",
+				children: `Clubs paused from new event requests (${overview.blockedClubs.length})`
+			}), overview.blockedClubs.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "per-blocked",
+				children: overview.blockedClubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: `${club.name} — ${club.pending} report${club.pending === 1 ? "" : "s"} not fully approved` }, club.name))
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "per-empty",
+				children: "No club is paused."
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-section-head",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					className: "per-section-title",
+					children: "All reports"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					"aria-label": "Filter reports by status",
+					value: filter,
+					onChange: (event) => setFilter(event.target.value),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: "",
+						children: "All statuses"
+					}), chips.map(([status, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: status,
+						children: label
+					}, status))]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "per-list",
+				children: rows.length ? rows.map(card) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+					className: "per-empty",
+					children: "No reports match this filter."
+				})
+			})
+		]
+	});
+}
+function StageTrack({ data }) {
+	const report = data.event.report;
+	const approved = new Set((report?.approvals || []).map((approval) => approval.role));
+	const current = report?.status?.startsWith("pending_") ? report.status.slice(8) : "";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+		className: "per-stages",
+		"aria-label": "Approval progress",
+		children: data.stages.map(({ stage, label }) => {
+			const state = approved.has(stage) ? "is-done" : stage === current ? "is-current" : "";
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+				className: state || void 0,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "per-stage-dot",
+						"aria-hidden": "true"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "visually-hidden",
+						children: state === "is-done" ? " (approved)" : state === "is-current" ? " (current)" : ""
+					})
+				]
+			}, stage);
+		})
+	});
+}
+function Bars({ rows, total, labelOf }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+		className: "per-bars",
+		children: rows.map((row, index) => {
+			const percent = total ? Math.round(row.count / total * 100) : 0;
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-bar-label",
+					children: labelOf(row)
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-bar-track",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "per-bar-fill",
+						style: { width: `${percent}%` }
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-bar-value",
+					children: `${row.count} (${percent}%)`
+				})
+			] }, index);
+		})
+	});
+}
+var Quotes = ({ items }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+	className: "per-quotes",
+	children: items.map((text, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: text }, index))
+});
+var star = (row) => `${row.star} ★`;
+function Evaluation({ evaluation }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "per-block",
+		"aria-labelledby": "perEvalTitle",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			id: "perEvalTitle",
+			children: "Student evaluation results"
+		}), !evaluation.count ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "per-empty",
+			children: "No evaluations submitted yet."
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-stats",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "per-stat",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: `${evaluation.average} / 5` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Average rating" })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "per-stat",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(evaluation.count) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Responses" })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Rating distribution" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bars, {
+				rows: evaluation.distribution,
+				total: evaluation.count,
+				labelOf: star
+			}),
+			evaluation.questions.map((question, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-question",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: question.text }), question.kind === "scale" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "per-muted",
+					children: question.average === null ? "No answers yet." : `Average ${question.average} / 5 from ${question.responses} answers`
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bars, {
+					rows: question.distribution,
+					total: question.responses,
+					labelOf: star
+				})] }) : question.kind === "choice" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Bars, {
+					rows: question.counts,
+					total: question.responses,
+					labelOf: (row) => row.option
+				}) : question.answers.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Quotes, { items: question.answers }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "per-muted",
+					children: "No suggestions yet."
+				})]
+			}, index)),
+			evaluation.comments.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Student feedback" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Quotes, { items: evaluation.comments })] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "per-muted per-small",
+				children: "Responses are anonymous. Results update as students submit or edit their evaluations."
+			})
+		] })]
+	});
+}
+function History({ report }) {
+	if (!report?.history?.length) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "per-block",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Approval history" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+			className: "per-history",
+			children: [...report.history].reverse().map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: `${HISTORY_LABELS[entry.action] || entry.action} — ${HISTORY_ROLES[entry.role] || entry.role || ""}` }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "per-muted",
+					children: `${entry.actor || ""} · ${formatTime(entry.at)}`
+				}),
+				entry.note && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: entry.note })
+			] }, index))
+		})]
+	});
+}
+function useAction() {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)("");
+	async function run(button, work) {
+		setBusy(true);
+		try {
+			await work();
+		} catch (error) {
+			setFeedback(error.message);
+			setBusy(false);
+			requestAnimationFrame(() => button.focus());
+		}
+	}
+	return {
+		busy,
+		feedback,
+		setFeedback,
+		run
+	};
+}
+function EditForm({ data, onOpenPhoto, onSaved }) {
+	const report = data.event.report;
+	const [participants, setParticipants] = (0, import_react.useState)(String(report?.totalParticipants ?? ""));
+	const [external, setExternal] = (0, import_react.useState)(String(report?.externalBeneficiaries ?? ""));
+	const [photos, setPhotos] = (0, import_react.useState)(() => [...report?.photos || []]);
+	const { busy, feedback, setFeedback, run } = useAction();
+	const changes = report?.status === "changes_requested" ? [...report.history || []].reverse().find((entry) => entry.action === "changes_requested") : null;
+	async function addPhotos(input) {
+		const files = [...input.files];
+		input.value = "";
+		if (photos.length + files.length > MAX_PHOTOS) {
+			setFeedback(`Add up to ${MAX_PHOTOS} photos.`);
+			return;
+		}
+		for (const [index, file] of files.entries()) {
+			setFeedback(`Uploading photo ${index + 1} of ${files.length}…`);
+			try {
+				const photo = await uploadPhoto(file);
+				setPhotos((current) => [...current, photo]);
+			} catch (error) {
+				setFeedback(error.message);
+				return;
+			}
+		}
+		setFeedback(`${files.length} photo${files.length === 1 ? "" : "s"} added. Save or submit to keep them.`);
+	}
+	const save = (submit, button) => run(button, async () => {
+		setFeedback(submit ? "Submitting…" : "Saving…");
+		await onSaved((await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}`, {
+			method: "PUT",
+			body: JSON.stringify({
+				revision: report?.revision || 0,
+				submit,
+				totalParticipants: participants === "" ? null : Number(participants),
+				externalBeneficiaries: external === "" ? null : Number(external),
+				photos
+			})
+		})).message);
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		className: "per-block per-form",
+		onSubmit: (event) => event.preventDefault(),
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Your report" }),
+			changes && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-banner is-blocked",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Changes requested" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: changes.note })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-fields",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					htmlFor: "perParticipants",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total participants (inside MIU)" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Everyone from MIU who took part, in one number." }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							id: "perParticipants",
+							type: "number",
+							min: "0",
+							step: "1",
+							inputMode: "numeric",
+							value: participants,
+							onChange: (event) => setParticipants(event.target.value)
+						})
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					htmlFor: "perExternal",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total external beneficiaries" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "People from outside MIU who benefited." }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							id: "perExternal",
+							type: "number",
+							min: "0",
+							step: "1",
+							inputMode: "numeric",
+							value: external,
+							onChange: (event) => setExternal(event.target.value)
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-photo-field",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "per-label",
+						children: `Event photos (${MAX_PHOTOS} max)`
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "PNG, JPG or WebP. Students see them after the Dean approves the report." }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PhotoGrid, {
+						photos,
+						onOpen: onOpenPhoto,
+						onRemove: (index) => setPhotos((current) => current.filter((_, i) => i !== index))
+					}) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						htmlFor: "perPhotoInput",
+						className: "secondary-btn per-upload",
+						children: "Add photos"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "perPhotoInput",
+						type: "file",
+						accept: "image/png,image/jpeg,image/webp",
+						multiple: true,
+						className: "visually-hidden",
+						onChange: (event) => addPhotos(event.target)
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-actions",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "secondary-btn",
+					disabled: busy,
+					onClick: (event) => save(false, event.currentTarget),
+					children: "Save draft"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "primary-btn",
+					disabled: busy,
+					onClick: (event) => save(true, event.currentTarget),
+					children: report?.status === "changes_requested" ? "Resubmit report" : "Submit report"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "admin-feedback",
+				role: "status",
+				"aria-live": "polite",
+				children: feedback
+			})
+		]
+	});
+}
+function DecisionForm({ data, onSaved }) {
+	const [comment, setComment] = (0, import_react.useState)("");
+	const commentRef = (0, import_react.useRef)(null);
+	const { busy, feedback, setFeedback, run } = useAction();
+	function decide(action, button) {
+		if (action === "request_changes" && !comment.trim()) {
+			setFeedback("Add a comment explaining the changes you need.");
+			commentRef.current.focus();
+			return;
+		}
+		run(button, async () => {
+			await onSaved((await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}/decision`, {
+				method: "POST",
+				body: JSON.stringify({
+					action,
+					comment,
+					revision: data.event.report.revision
+				})
+			})).message);
+		});
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		className: "per-block per-form",
+		onSubmit: (event) => event.preventDefault(),
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Your decision" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+				htmlFor: "perDecisionComment",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Comment" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Required when requesting changes." }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						id: "perDecisionComment",
+						rows: "3",
+						maxLength: "2000",
+						ref: commentRef,
+						value: comment,
+						onChange: (event) => setComment(event.target.value)
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "per-actions",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "secondary-btn",
+					disabled: busy,
+					onClick: (event) => decide("request_changes", event.currentTarget),
+					children: "Request changes"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "primary-btn",
+					disabled: busy,
+					onClick: (event) => decide("approve", event.currentTarget),
+					children: "Approve"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "admin-feedback",
+				role: "status",
+				"aria-live": "polite",
+				children: feedback
+			})
+		]
+	});
+}
+function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
+	const { event } = data;
+	const report = event.report;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		id: "perDetail",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "club-profile-back",
+				onClick: onBack,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					children: "←"
+				}), " All reports"]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "per-detail-head",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StageTrack, { data })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "per-block",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "per-section-head",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Event details" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pill, {
+							status: event.status,
+							label: event.statusLabel
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+						className: "per-info",
+						children: [
+							["Club", event.clubName],
+							["Event", event.title],
+							["Date", formatDate(event.date)],
+							["Location", event.location || "—"]
+						].map(([term, value]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: term }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: value })] }, term))
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "per-muted per-small",
+						children: "These details come from the approved event and cannot be changed here."
+					})
+				]
+			}),
+			data.canEdit ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EditForm, {
+				data,
+				onOpenPhoto,
+				onSaved
+			}, version) : report && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "per-block",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Report" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", {
+						className: "per-info",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Total participants (inside MIU)" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: report.totalParticipants ?? "—" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Total external beneficiaries" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: report.externalBeneficiaries ?? "—" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: "Submitted" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: formatTime(report.submittedAt) || "—" })
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Event photos" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PhotoGrid, {
+						photos: report.photos || [],
+						onOpen: onOpenPhoto
+					})
+				]
+			}),
+			!data.canEdit && !report && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "per-empty",
+				children: "The club president has not submitted this report yet."
+			}),
+			data.canDecide && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DecisionForm, {
+				data,
+				onSaved
+			}, version),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Evaluation, { evaluation: data.evaluation }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(History, { report })
+		]
+	});
+}
+function App$3() {
+	const [status, setStatusState] = (0, import_react.useState)({
+		text: LOADING_REPORTS,
+		error: false
+	});
+	const [view, setView] = (0, import_react.useState)(null);
+	const [photo, setPhoto] = (0, import_react.useState)("");
+	const overviewRef = (0, import_react.useRef)(null);
+	const versionRef = (0, import_react.useRef)(0);
+	const dialogRef = (0, import_react.useRef)(null);
+	const setStatus = (text, error = false) => setStatusState({
+		text,
+		error
+	});
+	const clearLoading = (loading) => setStatusState((current) => current.text === loading ? {
+		text: "",
+		error: false
+	} : current);
+	async function loadDetail(clubId, eventKey) {
+		setStatus(LOADING_REPORT);
+		try {
+			const data = await api(`/reports/${encodeURIComponent(clubId)}/${encodeURIComponent(eventKey)}`);
+			clearLoading(LOADING_REPORT);
+			setView({
+				kind: "detail",
+				data,
+				version: ++versionRef.current
+			});
+			window.scrollTo({
+				top: 0,
+				behavior: "instant"
+			});
+		} catch (error) {
+			setStatus(error.message, true);
+		}
+	}
+	async function showOverview() {
+		if (!overviewRef.current) try {
+			overviewRef.current = await api("/overview");
+		} catch (error) {
+			setStatus(error.status === 401 ? "Sign in with your club or staff account to see post-event reports." : error.message, true);
+			return;
+		}
+		clearLoading(LOADING_REPORTS);
+		setView({
+			kind: "overview",
+			data: overviewRef.current,
+			version: ++versionRef.current
+		});
+	}
+	async function route() {
+		const params = new URLSearchParams(location.search);
+		const club = params.get("club"), event = params.get("event");
+		if (club && event) {
+			if (!overviewRef.current) try {
+				overviewRef.current = await api("/overview");
+			} catch {}
+			await loadDetail(club, event);
+		} else {
+			overviewRef.current = null;
+			await showOverview();
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		route();
+		window.addEventListener("popstate", route);
+		return () => window.removeEventListener("popstate", route);
+	}, []);
+	function openDetail(clubId, eventKey) {
+		const url = new URL(location.href);
+		url.searchParams.set("club", clubId);
+		url.searchParams.set("event", eventKey);
+		history.pushState({ per: true }, "", url);
+		loadDetail(clubId, eventKey);
+	}
+	function openPhoto(url) {
+		setPhoto(url);
+		const dialog = dialogRef.current;
+		if (typeof dialog.showModal === "function") dialog.showModal();
+		else window.open(url, "_blank", "noopener");
+	}
+	async function saved(message, data) {
+		setStatus(message);
+		await loadDetail(data.club.id, data.event.key);
+	}
+	overviewRef.current;
+	const title = view?.kind === "detail" ? view.data.event.title : view?.kind === "overview" ? view.data.role === "president" ? `${view.data.club.name} — post-event reports` : view.data.role === "admin" ? "Post-event reports — oversight" : "Post-event reports to review" : "Post-event reports";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "committee-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "committee-top",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "committee-label",
+							children: "AFTER THE EVENT"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+							id: "perTitle",
+							className: "per-title",
+							children: title
+						})
+					] }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "top-actions",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							className: "secondary-btn",
+							href: "/",
+							"data-history-back": "",
+							children: "Back"
+						})
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "perStatus",
+				className: "admin-feedback" + (status.error ? " is-error" : ""),
+				role: "status",
+				"aria-live": "polite",
+				hidden: !status.text,
+				children: status.text
+			}),
+			" ",
+			view?.kind === "overview" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overview, {
+				overview: view.data,
+				onOpen: openDetail
+			}, view.version),
+			view?.kind === "detail" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail, {
+				data: view.data,
+				version: view.version,
+				onOpenPhoto: openPhoto,
+				onBack: () => {
+					history.pushState({}, "", location.pathname);
+					route();
+				},
+				onSaved: (message) => saved(message, view.data)
+			})
+		]
+	}), (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
+		id: "perPhotoDialog",
+		className: "per-photo-dialog",
+		"aria-label": "Event photo",
+		ref: dialogRef,
+		onClick: (event) => {
+			if (event.target === dialogRef.current) dialogRef.current.close();
+		},
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "close-btn",
+				"data-close-photo": "",
+				"aria-label": "Close photo",
+				onClick: () => dialogRef.current.close(),
+				children: "×"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				id: "perPhotoLarge",
+				alt: "",
+				src: photo || void 0
+			})
+		]
+	}), document.body)] });
 }
 // client/views/pages/privacy-policy.jsx
 var privacy_policy_exports = /* @__PURE__ */ __exportAll({
@@ -21620,9 +23533,13 @@ function Body$10() {
 }
 // client/views/pages/report-downloads.jsx
 var report_downloads_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$2,
 	Body: () => Body$9,
 	Head: () => Head$9,
-	htmlProps: () => htmlProps$9
+	htmlProps: () => htmlProps$9,
+	pageProps: () => pageProps,
+	panel: () => panel,
+	panelProps: () => panelProps
 });
 var htmlProps$9 = { "lang": "en" };
 function Head$9() {
@@ -21663,10 +23580,6 @@ function Head$9() {
 			src: "/assets/js/install-welcome.js?v=20261014promptqueue1",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/report-downloads.js?v=20261122empty1",
-			defer: true
-		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/site-polish.css?v=20261202undo1"
@@ -21687,108 +23600,359 @@ function Body$9() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "app-container event-reports",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "committee-card",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						id: "downloadTitle",
-						children: "Event reports"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "downloadIntro",
-						children: "Choose a calendar year or a custom period. Both date boundaries are included."
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-						id: "downloadForm",
-						className: "report-filters",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-								id: "downloadClub",
-								required: true,
-								disabled: true
-							})] }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								id: "downloadEventLabel",
-								children: ["Event", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-									id: "downloadEvent",
-									disabled: true,
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: "",
-										children: "Select a published event"
-									})
-								})]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Period", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								id: "downloadPeriod",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "range",
-									children: "From date to date"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "year",
-									children: "Full calendar year"
-								})]
-							})] }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								id: "downloadYearLabel",
-								hidden: true,
-								children: ["Year", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									id: "downloadYear",
-									type: "number",
-									min: "1900",
-									max: "9998",
-									step: "1",
-									disabled: true
-								})]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								id: "downloadStartLabel",
-								children: ["From", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									id: "downloadStart",
-									type: "date",
-									required: true
-								})]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								id: "downloadEndLabel",
-								children: ["To", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									id: "downloadEnd",
-									type: "date",
-									required: true
-								})]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								id: "downloadButton",
-								className: "primary-btn",
-								type: "submit",
-								disabled: true,
-								children: "Download Excel"
-							})
-						]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "downloadFeedback",
-						role: "status",
-						"aria-live": "polite",
-						children: "Loading download permissions…"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { id: "downloadHelp" }),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "downloadEvents" })
-				]
-			})
+			"data-react-root": true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
+}
+var panel = "mountReportDownloads";
+var panelProps = (kind, audience) => ({
+	kind,
+	audience
+});
+function pageProps() {
+	const tool = document.body.dataset.tool;
+	return {
+		card: true,
+		kind: ["attendance", "open-attendance"].includes(tool) ? "attendance" : new URLSearchParams(location.search).get("type") || "reports",
+		audience: tool === "open-attendance" ? "all_students" : void 0
+	};
+}
+async function save(path) {
+	const response = await fetch("/api/report-downloads" + path, { credentials: "same-origin" });
+	if (!response.ok) {
+		const error = await response.json();
+		throw new Error(error.message);
+	}
+	const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement("a");
+	link.href = url;
+	link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "event-sheet.csv";
+	document.body.append(link);
+	link.click();
+	link.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 1e3);
+	return response.headers.get("X-Export-Empty") || "";
+}
+function EventCard({ item, hidden, openAudience, params, setFeedback }) {
+	const [busy, setBusy] = (0, import_react.useState)("");
+	const sheets = openAudience ? [["verified", "Download open event attendance"]] : [["verified", "Download attendance sheet"], ["registered", "Registrations only (not attendance)"]];
+	async function download(sheet) {
+		setBusy(sheet);
+		const query = new URLSearchParams(params);
+		query.set("clubId", item.clubId);
+		query.set("eventKey", item.key);
+		query.set("sheet", sheet);
+		try {
+			const empty = await save("/event-sheet.xlsx?" + query);
+			setFeedback(empty === "verified" ? `${item.title}: downloaded. No verified check-ins are recorded yet, so the sheet is empty.` : empty === "registered" ? `${item.title}: downloaded. No registrations are recorded yet, so the sheet is empty.` : `${item.title}: download ready.`);
+		} catch (error) {
+			setFeedback(error.message);
+		} finally {
+			setBusy("");
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "event-report",
+		"data-event": `${item.clubId}:${item.key}`,
+		hidden,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: item.title }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.clubName} · ${item.date}` }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.verifiedCount ?? 0} verified check-ins${item.source === "attendance" ? " · From existing attendance records" : ""}` }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "report-actions",
+				children: sheets.map(([sheet, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: sheet === "verified" ? "primary-btn" : "secondary-btn",
+					disabled: busy === sheet,
+					onClick: () => download(sheet),
+					children: title
+				}, sheet))
+			})
+		]
+	});
+}
+function App$2({ kind, audience, card = false, onReady }) {
+	const attendance = kind === "attendance";
+	const openAudience = attendance && (audience || new URLSearchParams(location.search).get("audience")) === "all_students";
+	const [clubs, setClubs] = (0, import_react.useState)(null);
+	const [values, setValues] = (0, import_react.useState)({
+		clubId: "",
+		period: attendance ? "all" : "range",
+		year: "",
+		start: "",
+		end: ""
+	});
+	const [feedback, setFeedback] = (0, import_react.useState)("Loading download permissions…");
+	const [buttonDisabled, setButtonDisabled] = (0, import_react.useState)(true);
+	const [listing, setListing] = (0, import_react.useState)(null);
+	const [eventValue, setEventValue] = (0, import_react.useState)("");
+	const valuesRef = (0, import_react.useRef)(values);
+	const run = (0, import_react.useRef)({
+		generation: 0,
+		active: null,
+		cache: /* @__PURE__ */ new Map()
+	});
+	const title = attendance ? openAudience ? "Open event attendance sheets" : "Club member attendance sheets" : "Download event reports";
+	(0, import_react.useEffect)(() => {
+		if (location.pathname === "/pages/report-downloads.html") document.title = title + " · MIU Activities";
+		initialize().finally(() => onReady?.());
+	}, []);
+	async function loadEvents(params) {
+		const key = params.toString(), cached = run.current.cache.get(key);
+		if (cached && Date.now() - cached.at < 15e3) return cached.data;
+		run.current.active?.abort();
+		const controller = new AbortController();
+		run.current.active = controller;
+		const deadline = setTimeout(() => controller.abort(), 8e3);
+		try {
+			const response = await fetch(`/api/report-downloads/events?${params}`, {
+				credentials: "same-origin",
+				cache: "no-store",
+				signal: controller.signal,
+				siteStartupNonBlocking: true
+			});
+			const data = await response.json();
+			if (!response.ok) throw new Error(data.message || "Could not load events.");
+			run.current.cache.set(key, {
+				data,
+				at: Date.now()
+			});
+			return data;
+		} catch (error) {
+			if (error.name === "AbortError") throw new Error("Loading events timed out. Press Show events to retry.");
+			if (!(error instanceof TypeError)) throw error;
+			throw new Error("Could not connect to the server. Press Show events to retry.");
+		} finally {
+			clearTimeout(deadline);
+		}
+	}
+	async function initialize() {
+		try {
+			const response = await fetch("/api/report-downloads/clubs", {
+				credentials: "same-origin",
+				siteStartupNonBlocking: true
+			});
+			const data = await response.json();
+			if (!response.ok) throw new Error(data.message);
+			if (!data[attendance ? "attendance" : "reports"]) throw new Error("You do not have access to this download page.");
+			const options = [...data.clubs.length > 1 ? [{
+				id: "all",
+				name: "All authorized clubs"
+			}] : [], ...data.clubs];
+			const enabled = data.clubs.length > 0;
+			setClubs({
+				options,
+				enabled
+			});
+			if (options.length) update({ clubId: String(options[0].id) }, false);
+			setButtonDisabled(!enabled);
+			setFeedback(enabled ? "Choose the period and download." : "No authorized clubs are available.");
+			if (enabled && attendance) await loadSelected();
+		} catch (error) {
+			setFeedback(error.message || "Could not load download permissions.");
+		}
+	}
+	function update(patch, changed = true) {
+		valuesRef.current = {
+			...valuesRef.current,
+			...patch
+		};
+		setValues(valuesRef.current);
+		if (!changed) return;
+		run.current.generation++;
+		run.current.active?.abort();
+		setListing(null);
+		setEventValue("");
+		setButtonDisabled(!clubs?.enabled);
+	}
+	async function loadSelected(event) {
+		event?.preventDefault();
+		const current = ++run.current.generation;
+		setListing(null);
+		const { clubId, period, year, start, end } = valuesRef.current;
+		const params = new URLSearchParams({ clubId });
+		if (attendance) params.set("audience", openAudience ? "all_students" : "members");
+		if (attendance && period === "all") params.set("period", "all");
+		else if (period === "year") params.set("year", year);
+		else {
+			params.set("start", start);
+			params.set("end", end);
+		}
+		setButtonDisabled(true);
+		setFeedback(attendance ? "Loading published events…" : "Preparing download…");
+		try {
+			if (!attendance) {
+				await save("/reports.xlsx?" + params);
+				setFeedback("Download ready.");
+				return;
+			}
+			const data = await loadEvents(params);
+			if (run.current.generation !== current) return;
+			setListing({
+				events: data.events,
+				params,
+				allClubs: clubId === "all"
+			});
+			setEventValue(data.events.length ? `${data.events[0].clubId}:${data.events[0].key}` : "");
+			setFeedback(data.events.length ? "Choose a published event from the Event list to download its sheet." : data.message || "No events in this period.");
+		} catch (error) {
+			if (run.current.generation === current) setFeedback(error.message || "Download failed. Please retry.");
+		} finally {
+			if (run.current.generation === current) setButtonDisabled(false);
+		}
+	}
+	const { period } = values;
+	const year = period === "year", all = period === "all";
+	const events = listing?.events || [];
+	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+			id: "downloadTitle",
+			children: title
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "downloadIntro",
+			children: attendance ? openAudience ? "Choose a published MIU or club event with open student attendance." : "Choose a published club event to download member attendance." : "Download a formatted Excel workbook with a period summary, event statistics, detailed reports and review history."
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			id: "downloadForm",
+			className: "report-filters",
+			onSubmit: loadSelected,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+					id: "downloadClub",
+					required: true,
+					disabled: !clubs?.enabled,
+					value: values.clubId,
+					onChange: (event) => {
+						update({ clubId: event.target.value });
+						if (attendance && valuesRef.current.period === "all") Promise.resolve().then(() => loadSelected());
+					},
+					children: clubs?.options.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: club.id,
+						children: club.name
+					}, club.id))
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadEventLabel",
+					hidden: !attendance,
+					children: ["Event", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						id: "downloadEvent",
+						disabled: !events.length,
+						value: eventValue,
+						onChange: (event) => setEventValue(event.target.value),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: listing ? events.length ? "Select an event" : "No published events" : clubs ? "Select an event" : "Select a published event"
+						}), events.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: `${item.clubId}:${item.key}`,
+							children: `${item.title} · ${item.date || "Date not set"} · ${item.verifiedCount ?? 0} check-ins${item.itemType === "booth" ? " · Booth" : ""}${listing.allClubs ? " · " + item.clubName : ""}`
+						}, `${item.clubId}:${item.key}`))]
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Period", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					id: "downloadPeriod",
+					value: period,
+					onChange: (event) => update({ period: event.target.value }),
+					children: [
+						attendance && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "all",
+							children: "All published events"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "range",
+							children: "From date to date"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "year",
+							children: "Full calendar year"
+						})
+					]
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadYearLabel",
+					hidden: !year,
+					children: ["Year", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "downloadYear",
+						type: "number",
+						min: "1900",
+						max: "9998",
+						step: "1",
+						disabled: !year,
+						required: year,
+						value: values.year,
+						onChange: (event) => update({ year: event.target.value })
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadStartLabel",
+					hidden: year || all,
+					children: ["From", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "downloadStart",
+						type: "date",
+						required: !year && !all,
+						disabled: year || all,
+						value: values.start,
+						onChange: (event) => update({ start: event.target.value })
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadEndLabel",
+					hidden: year || all,
+					children: ["To", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "downloadEnd",
+						type: "date",
+						required: !year && !all,
+						disabled: year || all,
+						value: values.end,
+						onChange: (event) => update({ end: event.target.value })
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "downloadButton",
+					className: "primary-btn",
+					type: "submit",
+					disabled: buttonDisabled,
+					children: attendance ? "Show events" : "Download Excel report"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "downloadFeedback",
+			role: "status",
+			"aria-live": "polite",
+			children: feedback
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "downloadHelp",
+			children: attendance ? openAudience ? "This is a separate verified check-in workbook. Each attendee is labeled Member with their club names, or Non-member. Registration is never counted as attendance." : "This workbook contains verified club member check-ins. Open-event attendance is available in its separate download." : "Download event reports for the selected period, including events without reports. Registration and verified attendance statistics remain separate."
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "downloadEvents",
+			children: events.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard, {
+				item,
+				hidden: `${item.clubId}:${item.key}` !== eventValue,
+				openAudience,
+				params: listing.params,
+				setFeedback
+			}, `${item.clubId}:${item.key}`))
+		})
+	] });
+	return card ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+		className: "committee-card",
+		children: content
+	}) : content;
 }
 // client/views/pages/reset-password.jsx
 var reset_password_exports = /* @__PURE__ */ __exportAll({
@@ -24535,7 +26699,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=23cd865808",
+		"script": "/assets/react/attendance.js?v=29faec5c8a",
 		"preloads": [],
 		"spa": false
 	},
@@ -24631,31 +26795,31 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=58d01515f3",
+		"script": "/assets/react/pages/admin-login.js?v=090d8c641a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=c0b82d6529",
+		"script": "/assets/react/pages/applicant-login.js?v=bb8e525b8d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=c1101c95a3",
+		"script": "/assets/react/pages/ask-ai.js?v=f3228a4b74",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": null,
+		"script": "/assets/react/pages/attendance-qr.js?v=7ae41d5b62",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": null,
+		"script": "/assets/react/pages/attendance-scanner.js?v=b1c3e44cf6",
 		"preloads": [],
 		"spa": false
 	},
@@ -24721,7 +26885,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=327c323233",
+		"script": "/assets/react/pages/forgot-password.js?v=14a7cb4623",
 		"preloads": [],
 		"spa": false
 	},
@@ -24751,7 +26915,7 @@ var info = [
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": null,
+		"script": "/assets/react/pages/post-event-reports.js?v=98cb501e50",
 		"preloads": [],
 		"spa": false
 	},
@@ -24763,13 +26927,13 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": null,
+		"script": "/assets/react/pages/report-downloads.js?v=9ee3eab3c1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=21864e6ba3",
+		"script": "/assets/react/pages/reset-password.js?v=2fb5f0a185",
 		"preloads": [],
 		"spa": false
 	},
@@ -24823,16 +26987,20 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=23cd865808",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=f4722026bc",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=cff14c3c7d",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=58d01515f3",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=c0b82d6529",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=c1101c95a3",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=afdc74e2c6",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=327c323233",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=247f8e9ee9",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=21864e6ba3"
+	"attendance": "/assets/react/attendance.js?v=29faec5c8a",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=04f2530905",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=807afcef7f",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=090d8c641a",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=bb8e525b8d",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f3228a4b74",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=7ae41d5b62",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=b1c3e44cf6",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=fc2607d8a1",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=14a7cb4623",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=03b19ef1d0",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=98cb501e50",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=9ee3eab3c1",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=2fb5f0a185"
 };
 var modules = [
 	_404_exports,

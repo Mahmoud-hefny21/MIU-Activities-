@@ -1,0 +1,583 @@
+// Reverse attendance: the student's rotating QR (/pages/attendance-qr.html) and the scanner that
+// attendance takers use (/pages/attendance-scanner.html and the admin Secure attendance tool).
+// The QR drawing and the circular-code reader stay in /assets/js/attendance-qr-style.js, which the
+// home page shares (window.ensureQRCode, renderAttendanceQr, decodeCircularAttendanceCode).
+import { useEffect, useRef, useState } from 'react';
+
+// Official event label: "Event title — Club · Wed, 22 Oct 2026 · 6:00 PM".
+export function attendanceLabel(event) {
+  const organizer = event.source === 'miu' ? 'Misr International University' : (event.logoLabel || 'Club event');
+  let day = 'Date not set';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(event.date || '')) day = new Date(event.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const time = event.time ? (window.formatSiteTime?.(event.time) || event.time) : 'Time not set';
+  return `${event.title} — ${organizer} · ${day} · ${time}`;
+}
+
+async function api(url, options = {}) {
+  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
+  const value = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(value.message || 'The operation could not be confirmed. Check your connection and refresh.');
+    error.status = response.status; error.code = value.code;
+    throw error;
+  }
+  return value;
+}
+const write = (url, body, method = 'POST') => api(url, { method, body: JSON.stringify(body) });
+const attendanceError = error => error.code === 'SCHEDULE_REQUIRED'
+  ? 'This event needs a valid date and start time. Ask the event organizer to update the event schedule. The QR opens 30 minutes before it starts and refreshes every 15 seconds.'
+  : error.message;
+const parseRef = value => { try { return JSON.parse(value); } catch { return null; } };
+function endpointFor(value, suffix = '') {
+  const ref = parseRef(value);
+  if (!ref) throw new Error('Select an event first.');
+  return `/api/reverse-attendance/${ref.source}/${ref.clubId}/${ref.eventIndex}${suffix}${ref.eventRequestId ? '?eventRequestId=' + ref.eventRequestId : ''}`;
+}
+
+// Events grouped Today / Upcoming / Past events / Date not set, as <optgroup>s.
+function groupEvents(items) {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  const rank = event => !event.date ? 3 : event.date === today ? 0 : event.date > today ? 1 : 2;
+  const names = ['Today', 'Upcoming', 'Past events', 'Date not set'];
+  const sorted = items.slice().sort((a, b) => rank(a) - rank(b)
+    || (rank(a) === 2 ? String(b.date).localeCompare(String(a.date)) : String(a.date || '').localeCompare(String(b.date || '')))
+    || String(a.time || '').localeCompare(String(b.time || '')));
+  const groups = [];
+  for (const event of sorted) {
+    const name = names[rank(event)];
+    if (groups.at(-1)?.name !== name) groups.push({ name, options: [] });
+    groups.at(-1).options.push({ value: JSON.stringify({ source: event.source, clubId: event.clubId, eventIndex: event.eventIndex, eventRequestId: event.eventRequestId }), label: attendanceLabel(event) });
+  }
+  return groups;
+}
+
+// What both pages share: the event list, the status line (with a Sign in link after a 401),
+// and a generation counter that discards answers for an event no longer selected.
+function useAttendanceEvents({ student, onChange }) {
+  const [groups, setGroups] = useState(null);
+  const [selected, setSelected] = useState('');
+  const [selectDisabled, setSelectDisabled] = useState(!student);
+  const [refreshing, setRefreshing] = useState(false);
+  const [status, setStatusState] = useState({ text: student ? '' : 'Loading assigned events…', signIn: false });
+  const live = useRef({ generation: 0, selected: '', refreshing: false, redirecting: false });
+  const setStatus = text => setStatusState({ text, signIn: false });
+  const signInHref = () => '/pages/applicant-login.html?redirect=' + encodeURIComponent(location.pathname + location.search);
+  function signIn() {
+    setStatusState(current => ({ ...current, signIn: true }));
+    // Students' attendance comes from their own signed-in account: take them to sign in and straight back.
+    if (student && !live.current.redirecting) { live.current.redirecting = true; setTimeout(() => location.assign(signInHref()), 900); }
+  }
+  const select = value => { live.current.selected = value; setSelected(value); };
+
+  async function loadEvents() {
+    if (live.current.refreshing) return;
+    const previous = live.current.selected;
+    const params = new URLSearchParams(location.search);
+    live.current.refreshing = true; setRefreshing(true);
+    setSelectDisabled(true);
+    setStatus('Loading assigned events…');
+    const ticket = ++live.current.generation;
+    onChange.current.reset();
+    try {
+      const data = await api('/api/reverse-attendance/' + (student ? 'my-events' : 'managed-events'));
+      if (ticket !== live.current.generation) return;
+      const nextGroups = groupEvents(data.items);
+      const options = nextGroups.flatMap(group => group.options);
+      setGroups(nextGroups);
+      const matching = options.find(option => option.value === previous) || (params.has('eventIndex') && options.find(option => {
+        const event = JSON.parse(option.value);
+        return event.source === params.get('source') && event.clubId === Number(params.get('clubId')) &&
+          (params.has('eventRequestId') ? event.eventRequestId === Number(params.get('eventRequestId')) : event.eventIndex === Number(params.get('eventIndex')));
+      }));
+      // A select shows its first option when nothing matches, as browsers do.
+      select(matching ? matching.value : options[0]?.value || '');
+      if (!options.length) {
+        await onChange.current.change();
+        setStatus(student ? 'No registered events yet. Register from an event page first.' : 'No events are assigned to your account.');
+        return;
+      }
+      setSelectDisabled(false);
+      await onChange.current.change();
+    } catch (error) {
+      if (ticket !== live.current.generation) return;
+      setStatus(attendanceError(error));
+      if (error.status === 401) signIn();
+    } finally {
+      live.current.refreshing = false; setRefreshing(false);
+    }
+  }
+
+  const statusLine = (
+    <p data-ra-status="" role="status" aria-live="polite">
+      {status.text}
+      {status.signIn && <>{' '}<a className="secondary-btn" href={signInHref()}>Sign in</a></>}
+    </p>
+  );
+  const eventSelect = (props, placeholder) => (
+    <select data-ra-event="" disabled={selectDisabled} value={selected} {...props}
+      onChange={event => { select(event.target.value); void onChange.current.change(); }}>
+      {!groups ? <option value="">{placeholder}</option>
+        : !groups.length ? <option value="">No assigned events</option>
+          : groups.map(group => <optgroup key={group.name} label={group.name}>{group.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</optgroup>)}
+    </select>
+  );
+  return { live, loadEvents, refreshing, setStatus, signIn, statusLine, eventSelect, hasEvents: Boolean(groups?.length) };
+}
+
+// Pauses work while the page is hidden, and stops on pagehide and when the device goes offline.
+function useLifecycle(actions) {
+  useEffect(() => {
+    const visibility = () => document.hidden ? actions.current.stop() : actions.current.resume();
+    const pagehide = () => actions.current.stop();
+    const offline = () => actions.current.offline();
+    const online = () => actions.current.online();
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', pagehide);
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', online);
+    return () => {
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', pagehide);
+      window.removeEventListener('offline', offline);
+      window.removeEventListener('online', online);
+    };
+  }, []);
+}
+
+export function StudentQr() {
+  const qrRef = useRef(null);
+  const selectRef = useRef(null);
+  const [clock, setClock] = useState('');
+  const timers = useRef({ timer: 0, countdown: 0, controller: null });
+  const onChange = useRef({});
+  const events = useAttendanceEvents({ student: true, onChange });
+  const { live, setStatus } = events;
+
+  function clearQr() { clearTimeout(timers.current.timer); clearInterval(timers.current.countdown); qrRef.current?.replaceChildren(); }
+  async function loadQr() {
+    clearQr(); if (!parseRef(live.current.selected) || document.hidden) return;
+    const ticket = live.current.generation;
+    timers.current.controller?.abort(); timers.current.controller = new AbortController();
+    try {
+      const data = await api(endpointFor(live.current.selected, '/qr'), { signal: timers.current.controller.signal });
+      if (ticket !== live.current.generation) return;
+      const serverOffset = data.serverNow - Date.now();
+      setStatus(data.message);
+      if (data.attended || data.state === 'closed') { setClock(data.attendedAt ? 'Recorded: ' + new Date(data.attendedAt).toLocaleString() : ''); return; }
+      if (data.available) {
+        await window.ensureQRCode();
+        if (ticket !== live.current.generation || Date.now() + serverOffset >= data.expiresAt) { if (ticket === live.current.generation) timers.current.timer = setTimeout(loadQr, 50); return; }
+        await window.renderAttendanceQr(qrRef.current, data.token, { size: 336, logo: data.qrLogo, label: data.qrLabel, alt: `Rotating attendance QR for ${selectRef.current?.selectedOptions[0]?.textContent || 'event'}` });
+      }
+      const deadline = data.available ? data.expiresAt : data.opensAt;
+      const tick = () => {
+        const seconds = Math.max(0, Math.ceil((deadline - Date.now() - serverOffset) / 1000));
+        setClock(data.available ? `QR refreshes in ${seconds}s` : `QR available in ${Math.floor(seconds / 60)}m ${seconds % 60}s (${data.timeZone})`);
+        if (!seconds) qrRef.current?.replaceChildren();
+      };
+      tick(); timers.current.countdown = setInterval(tick, 250);
+      timers.current.timer = setTimeout(loadQr, Math.min(15000, Math.max(100, deadline - Date.now() - serverOffset + 25)));
+    } catch (error) {
+      if (ticket !== live.current.generation || error.name === 'AbortError') return;
+      clearQr(); setStatus(attendanceError(error));
+      if (error.status === 401) events.signIn();
+      else if (!error.status || error.status >= 500) timers.current.timer = setTimeout(loadQr, 5000);
+    }
+  }
+  const stop = () => { live.current.generation++; clearQr(); timers.current.controller?.abort(); };
+  onChange.current = {
+    reset: () => {},
+    change: () => { live.current.generation++; timers.current.controller?.abort(); clearQr(); return loadQr(); }
+  };
+  const lifecycle = useRef();
+  lifecycle.current = {
+    stop, resume: () => void loadQr(),
+    offline: () => { live.current.generation++; clearQr(); setStatus('You are offline. Attendance cannot be confirmed until the connection returns.'); },
+    online: () => { if (parseRef(live.current.selected)) void onChange.current.change(); }
+  };
+  useLifecycle(lifecycle);
+  useEffect(() => { void events.loadEvents(); return stop; }, []);
+
+  return (
+    <>
+      <a className="miu-intro-link" href="/?myForms=1">← My dashboard</a>{' '}
+      <h1>My Attendance</h1>{' '}
+      <nav className="miu-listing-nav" aria-label="Attendance pages">
+        <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">QR Check-in</a>{' '}
+        <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
+      </nav>{' '}
+      <p>Show this QR code to the person taking attendance. It refreshes every 15 seconds.</p>{' '}
+      <label>
+        Registered event
+        {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
+      </label>{' '}
+      {events.statusLine}{' '}
+      <p data-ra-clock="">{clock}</p>{' '}
+      <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef}></div>{' '}
+      <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
+        onClick={() => { if (parseRef(live.current.selected)) void onChange.current.change(); else void events.loadEvents(); }}>Refresh status</button>
+    </>
+  );
+}
+
+const VERDICT = {
+  recorded: ['✓', 'CHECKED IN', 'Attendance saved. Let the student in.'],
+  duplicate: ['✕', 'ALREADY CHECKED IN', 'This student was already recorded for this event.'],
+  device_used: ['✕', 'DEVICE ALREADY USED', 'This phone already checked in another student. The student must use their own phone.'],
+  verification_required: ['!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.']
+};
+
+function ScanResult({ value }) {
+  const [icon, title, hint] = VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['✕', 'NOT ACCEPTED', 'Read the reason below.']);
+  const lines = [['Student', value.name], ['University ID', value.universityId], ['Event', value.eventTitle], ['Type', value.eventType],
+    ['Registration', value.registrationStatus], ['Attendance time', value.attendedAt ? new Date(value.attendedAt).toLocaleString() : '']].filter(([, item]) => item);
+  return (
+    <>
+      {/* A big, clear verdict first so the scanning person knows at a glance what to do. */}
+      <div className="ra-verdict"><span className="ra-verdict-icon" aria-hidden="true">{icon}</span><div><b>{title}</b><span>{hint}</span></div></div>
+      <strong>{value.message}</strong>
+      {lines.map(([label, item]) => <p key={label}>{label + ': ' + item}</p>)}
+      {value.result === 'verification_required' && !value.canVerify && <p>Ask the authorized event Faculty Advisor to verify the student and scan their refreshed QR.</p>}
+    </>
+  );
+}
+
+// Feel and hear the result without looking: one buzz for OK, two for a warning, three for refused.
+function signal(color) {
+  const pattern = color === 'green' ? [80] : color === 'yellow' ? [120, 80, 120] : [200, 80, 200, 80, 200];
+  try { navigator.vibrate?.(pattern); } catch { /* vibration unsupported */ }
+  try {
+    const audio = new (window.AudioContext || window.webkitAudioContext)(), tone = audio.createOscillator(), gain = audio.createGain();
+    tone.frequency.value = color === 'green' ? 880 : color === 'yellow' ? 520 : 220; gain.gain.value = 0.08;
+    tone.connect(gain).connect(audio.destination); tone.start(); tone.stop(audio.currentTime + (color === 'green' ? 0.15 : 0.4));
+  } catch { /* audio unavailable */ }
+}
+
+let decoderPromise;
+function loadDecoder() {
+  if (window.jsQR) return Promise.resolve();
+  if (!decoderPromise) decoderPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script'); script.src = '/assets/vendor/jsQR.js';
+    script.onload = () => window.jsQR ? resolve() : reject(new Error('Attendance code reader unavailable.'));
+    script.onerror = () => { decoderPromise = null; reject(new Error('Attendance code reader could not load. Check your connection.')); };
+    document.head.append(script);
+  });
+  return decoderPromise;
+}
+
+export function Scanner() {
+  const [details, setDetails] = useState('');
+  const [result, setResult] = useState(null);
+  const [resultVersion, setResultVersion] = useState(0);
+  const [verifyVisible, setVerifyVisible] = useState(false);
+  const [nextVisible, setNextVisible] = useState(false);
+  const [nextDisabled, setNextDisabled] = useState(false);
+  const [settings, setSettings] = useState(null);
+  const [settingsFeedback, setSettingsFeedback] = useState('');
+  const [settingsBusy, setSettingsBusy] = useState(false);
+  const [camera, setCamera] = useState({ open: false, buttonDisabled: true, closeHidden: true, videoHidden: true });
+  const [manualBusy, setManualBusy] = useState(false);
+  const [token, setToken] = useState('');
+  const videoRef = useRef(null);
+  const verifyRef = useRef(null);
+  const onChange = useRef({});
+  const events = useAttendanceEvents({ student: false, onChange });
+  const { live, setStatus } = events;
+  // Mutable scanner state the camera loop reads between renders.
+  const scan = useRef({ stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
+    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, resumeTimer: 0, canvas: null, context: null });
+  const s = scan.current;
+  const endpoint = suffix => endpointFor(live.current.selected, suffix);
+
+  function stopCamera() {
+    s.cameraGeneration++;
+    cancelAnimationFrame(s.frame);
+    s.stream?.getTracks().forEach(track => track.stop());
+    s.stream = null; s.paused = true;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCamera({ open: false, buttonDisabled: s.window?.state !== 'open', closeHidden: true, videoHidden: true });
+  }
+
+  function showResult(value) {
+    setResult(value);
+    signal(value.color);
+    s.verificationToken = value.verificationToken;
+    setVerifyVisible(Boolean(value.result === 'verification_required' && value.canVerify && s.verificationToken));
+    setResultVersion(version => version + 1); // resets the verification form
+    setNextVisible(true);
+  }
+
+  // Fast queue: the camera keeps going by itself after a clear green or red verdict.
+  // Yellow (account switched) waits for the Faculty Advisor, and the same code is not sent twice within 4 seconds.
+  function autoResume(value) {
+    clearTimeout(s.resumeTimer);
+    if (value.result === 'verification_required' || !s.stream) return;
+    s.resumeTimer = setTimeout(() => {
+      if (!s.stream || s.scanning || s.verificationToken) return;
+      s.paused = false; setNextVisible(false); setStatus('Ready for the next student.');
+    }, value.color === 'green' ? 1200 : 2200);
+  }
+
+  async function loadOverview() {
+    if (!parseRef(live.current.selected)) return;
+    const ticket = live.current.generation;
+    try {
+      const value = await api(endpoint());
+      if (ticket !== live.current.generation) return;
+      s.window = value;
+      s.serverOffset = value.serverNow - Date.now();
+      setStatus(value.message || (value.state === 'waiting'
+        ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.`
+        : value.state === 'open' ? 'Ready to scan.' : 'Attendance is closed for this event.'));
+      setDetails(`${attendanceLabel({ title: value.title, source: value.eventType === 'miu' ? 'miu' : 'club', logoLabel: value.clubName || value.logoLabel, date: value.date, time: value.time })} · ${value.registrationCount} registered / ${value.registrationCapacity ?? 'unlimited'} places · ${value.attendanceCount} attended`);
+      setCamera(current => ({ ...current, buttonDisabled: value.state !== 'open' }));
+      setSettings(value.canManageCapacity ? {
+        key: Date.now(), capacity: value.registrationCapacity ?? '', timeZone: value.settings?.timeZone || 'Africa/Cairo',
+        endTime: value.settings?.endTime || '', cancellationEnabled: value.settings?.cancellationEnabled === true
+      } : null);
+    } catch (error) {
+      if (ticket !== live.current.generation) return;
+      s.window = null; setStatus(attendanceError(error)); stopCamera();
+      if (error.status === 401) events.signIn();
+    }
+  }
+
+  // Returns true when the server answered (green, yellow or red), false when nothing was sent or it failed.
+  async function submitToken(value, verified = false, manual = false) {
+    // The camera reads the same QR many times a second; a typed or pasted code is always sent.
+    if (!verified && !manual && value === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
+    if (!verified) { s.lastCode = value; s.lastCodeAt = Date.now(); }
+    if (!parseRef(live.current.selected)) {
+      showResult({ color: 'red', message: events.hasEvents ? 'Choose the assigned event first, then validate the code.' : 'No events are assigned to your account, so codes cannot be validated here.' });
+      setStatus('Choose an assigned event first.');
+      return false;
+    }
+    if (s.scanning) { setStatus('Still validating the previous code…'); return false; }
+    s.scanning = true; s.paused = true; setNextDisabled(true);
+    const ticket = live.current.generation; setStatus('Validating with the server…');
+    try {
+      const form = verifyRef.current;
+      const answer = await write(endpoint('/scan'), verified
+        ? { verificationToken: s.verificationToken, verifiedIdentity: form.elements.verified.checked, verificationNote: form.elements.note.value }
+        : { token: value });
+      if (ticket !== live.current.generation) return false;
+      if (answer.result === 'recorded' && answer.savedToDatabase !== true) throw new Error('Attendance was not confirmed by the database.');
+      // Show the verdict at once; the event totals refresh in the background.
+      showResult(answer); setStatus(answer.message);
+      if (answer.result === 'recorded') void loadOverview();
+      autoResume(answer);
+      return true;
+    } catch (error) {
+      if (ticket === live.current.generation) { showResult({ color: 'red', message: error.message }); setStatus(error.message); }
+      if ([401, 403].includes(error.status)) stopCamera();
+      return Boolean(error.status);
+    } finally { s.scanning = false; setNextDisabled(false); }
+  }
+
+  async function decode(source, width, height, options = {}) {
+    if (!s.canvas) { s.canvas = document.createElement('canvas'); s.context = s.canvas.getContext('2d', { willReadFrequently: true }); }
+    const { canvas, context } = s;
+    const scale = Math.min(1, 1400 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const image = context.getImageData(0, 0, canvas.width, canvas.height);
+    // Standard QR (built-in reader or jsQR, about 0.1 s). The older circular code takes seconds to search for,
+    // so only uploaded images try it; the live camera never stalls on it.
+    if (s.detector) { const values = await s.detector.detect(source); if (values[0]?.rawValue) return values[0].rawValue; }
+    else { await loadDecoder(); const found = window.jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' })?.data; if (found) return found; }
+    if (options.search || options.circular) return window.decodeCircularAttendanceCode?.(image, options) || '';
+    return '';
+  }
+
+  async function openCamera() {
+    if (s.window?.state !== 'open') return;
+    stopCamera(); const ticket = s.cameraGeneration; setStatus('Requesting camera access…');
+    setCamera(current => ({ ...current, buttonDisabled: true, closeHidden: false }));
+    try {
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('Camera scanning requires HTTPS and a supported browser. You can upload an attendance code image instead.');
+      const opened = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (ticket !== s.cameraGeneration) { opened.getTracks().forEach(track => track.stop()); return; }
+      s.stream = opened;
+      s.detector = null;
+      try {
+        if (window.BarcodeDetector && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) s.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      } catch { /* Use the local QR reader when the native detector cannot start. */ }
+      if (!s.detector) await loadDecoder();
+      if (ticket !== s.cameraGeneration) return;
+      const video = videoRef.current;
+      video.srcObject = s.stream;
+      video.hidden = false;
+      await video.play();
+      if (ticket !== s.cameraGeneration) return;
+      setCamera(current => ({ ...current, open: true, videoHidden: false }));
+      s.paused = false;
+      setStatus('Scan the current QR displayed on the student’s device.');
+      let last = 0;
+      const loop = async time => {
+        if (!s.stream || ticket !== s.cameraGeneration) return;
+        if (s.window?.endsAt && Date.now() + s.serverOffset >= s.window.endsAt) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
+        if (!s.paused && !s.scanning && time - last > 200 && video.readyState >= 2) {
+          last = time;
+          try { const code = await decode(video, video.videoWidth, video.videoHeight); if (code && ticket === s.cameraGeneration) await submitToken(code); }
+          catch { setStatus('Could not read this frame. Hold the QR steady or upload an attendance code image.'); }
+        }
+        if (s.stream && ticket === s.cameraGeneration) s.frame = requestAnimationFrame(loop);
+      };
+      s.frame = requestAnimationFrame(loop);
+    } catch (error) {
+      if (ticket !== s.cameraGeneration) return;
+      stopCamera();
+      setStatus(error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in browser settings, or upload a current QR image.'
+        : error.name === 'NotReadableError' ? 'The camera is already in use. Close the other app and try again.' : error.message);
+    }
+  }
+
+  function clearEvent() {
+    s.window = null; stopCamera();
+    setDetails(''); setResult(null); setVerifyVisible(false); setNextVisible(false); setSettings(null); s.verificationToken = null;
+  }
+  onChange.current = {
+    reset: () => { s.window = null; stopCamera(); },
+    change: () => { live.current.generation++; clearEvent(); return loadOverview(); }
+  };
+  const lifecycle = useRef();
+  lifecycle.current = {
+    stop: () => { live.current.generation++; stopCamera(); },
+    resume: () => void loadOverview(),
+    offline: () => { live.current.generation++; stopCamera(); setStatus('You are offline. Attendance cannot be confirmed until the connection returns.'); },
+    online: () => { if (parseRef(live.current.selected)) void onChange.current.change(); }
+  };
+  useLifecycle(lifecycle);
+  useEffect(() => { void events.loadEvents(); return () => { live.current.generation++; stopCamera(); }; }, []);
+
+  async function submitManual(event) {
+    event.preventDefault();
+    // Scanned text can arrive wrapped across lines or with spaces; an attendance code never contains any.
+    const value = token.replace(/\s+/g, '');
+    if (!value) { showResult({ color: 'red', message: 'Paste the scanned attendance code first.' }); return; }
+    if (manualBusy) return;
+    setManualBusy(true);
+    try { if (await submitToken(value, false, true)) setToken(''); }
+    finally { setManualBusy(false); }
+  }
+
+  async function uploadImage(input) {
+    const file = input.files?.[0]; if (!file) return;
+    try {
+      if (file.size > 10 * 1024 * 1024) throw new Error('Choose an attendance code image up to 10 MB.');
+      const bitmap = await createImageBitmap(file);
+      let code;
+      try { code = await decode(bitmap, bitmap.width, bitmap.height, { search: true }); } finally { bitmap.close(); }
+      if (!code) throw new Error('No attendance code was found in this image.');
+      await submitToken(code);
+    } catch (error) { setStatus(error.message); }
+    finally { input.value = ''; }
+  }
+
+  async function saveSettings(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setSettingsBusy(true);
+    try {
+      const answer = await write(endpoint('/settings'), {
+        capacity: form.elements.capacity.value === '' ? null : Number(form.elements.capacity.value), timeZone: form.elements.timeZone.value,
+        endTime: form.elements.endTime.value, cancellationEnabled: form.elements.cancellationEnabled.checked
+      }, 'PUT');
+      if (answer.savedToDatabase !== true) throw new Error('The settings were not confirmed.');
+      await loadOverview();
+      setSettingsFeedback(answer.message);
+    } catch (error) { setSettingsFeedback(error.message); }
+    finally { setSettingsBusy(false); }
+  }
+
+  function next() {
+    s.paused = false; s.verificationToken = null;
+    setResult(null); setVerifyVisible(false); setNextVisible(false);
+    setStatus(s.stream ? 'Ready for the next student.' : 'Open the scanner for the next student.');
+  }
+
+  return (
+    <>
+      <header className="ra-scanner-heading">
+        <div>
+          <h1>Attendance Scanner</h1>{' '}
+          <p>Check students in for your assigned events.</p>
+        </div>{' '}
+        <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing} onClick={() => void events.loadEvents()}>Refresh events</button>
+      </header>{' '}
+      <section className="ra-scanner-event" aria-label="Assigned event">
+        <label htmlFor="scannerEvent">Assigned event</label>{' '}
+        {events.eventSelect({ id: 'scannerEvent' }, 'Loading assigned events…')}{' '}
+        <p data-ra-details="" hidden={!details}>{details}</p>
+      </section>{' '}
+      <section className="ra-scanner-capture" aria-label="Scan attendance">
+        <div className="ra-scanner-viewport">
+          <video data-ra-video="" playsInline muted aria-label="Attendance scanner camera" hidden={camera.videoHidden} ref={videoRef}></video>{' '}
+          <div className="ra-scanner-idle">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10"></path>
+            </svg>{' '}
+            <p>Center the student’s QR code in the camera.</p>
+          </div>
+        </div>{' '}
+        {events.statusLine}{' '}
+        <div className="reverse-attendance-actions">
+          <button type="button" className="primary-btn" data-ra-camera="" hidden={camera.open} disabled={camera.buttonDisabled} onClick={openCamera}>Open scanner</button>{' '}
+          <button type="button" className="secondary-btn" data-ra-close="" hidden={camera.closeHidden} onClick={stopCamera}>Close camera</button>
+        </div>{' '}
+        <details>
+          <summary>Upload a QR image or paste a scanned code</summary>{' '}
+          <label>
+            Attendance code image
+            <input data-ra-file="" type="file" accept="image/*" onChange={event => uploadImage(event.target)} />
+          </label>{' '}
+          <form data-ra-manual="" aria-busy={manualBusy || undefined} onSubmit={submitManual}>
+            <label>
+              Scanned attendance code
+              <textarea name="token" required maxLength="2500" autoComplete="off" spellCheck="false" value={token} onChange={event => setToken(event.target.value)} />
+            </label>{' '}
+            <button className="secondary-btn" type="submit" disabled={manualBusy}>{manualBusy ? 'Validating…' : 'Validate scanned code'}</button>
+          </form>
+        </details>
+      </section>{' '}
+      <section data-ra-result="" className="reverse-attendance-result" role="status" aria-live="polite" hidden={!result} data-color={result ? result.color || 'red' : undefined}>
+        {result && <ScanResult value={result} />}
+      </section>{' '}
+      <form data-ra-verify="" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
+        <p>Compare the student’s name and university ID with their university card.</p>{' '}
+        <label className="reverse-checkbox">
+          <input name="verified" type="checkbox" required />{' '}
+          I verified this student’s university card
+        </label>{' '}
+        <label>
+          Verification note
+          <textarea name="note" required minLength="5" maxLength="500" />
+        </label>{' '}
+        <button className="primary-btn" type="submit">Confirm verified attendance</button>
+      </form>{' '}
+      <button className="secondary-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>Scan next student</button>{' '}
+      <form data-ra-settings="" hidden={!settings} key={settings?.key} onSubmit={saveSettings}>
+        <h2>{"Capacity & attendance schedule"}</h2>{' '}
+        <p>Lowering capacity preserves existing registrations.</p>{' '}
+        <label>
+          Maximum registrations (blank = unlimited)
+          <input name="capacity" type="number" min="0" max="100000" step="1" defaultValue={settings?.capacity ?? ''} />
+        </label>{' '}
+        <label>
+          Event timezone
+          <input name="timeZone" defaultValue={settings?.timeZone || 'Africa/Cairo'} required maxLength="80" />
+        </label>{' '}
+        <label>
+          Attendance end time (blank = end of event day)
+          <input name="endTime" type="time" defaultValue={settings?.endTime || ''} />
+        </label>{' '}
+        <label className="reverse-checkbox">
+          <input name="cancellationEnabled" type="checkbox" defaultChecked={settings?.cancellationEnabled === true} />{' '}
+          Allow students to cancel registration before the event starts
+        </label>{' '}
+        <button className="primary-btn" type="submit" disabled={settingsBusy}>{"Save capacity & schedule"}</button>{' '}
+        <p data-ra-settings-feedback="" role="status">{settingsFeedback}</p>
+      </form>
+    </>
+  );
+}
