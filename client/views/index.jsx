@@ -2261,7 +2261,7 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
+      <Slot name="BUNDLE:dashboard-sidebar" />
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <Slot name="BUNDLE:student-feedback" />
       <Slot name="BUNDLE:homepage-copy" />

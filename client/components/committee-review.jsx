@@ -1,5 +1,5 @@
 // Request review for the PR, English, Security Office and Dean dashboards (React port of committee-dashboard.js).
-// The dialog frames, sidebar and hero stay server-rendered: committee-sidebar.js moves the status panel into
+// The dialog frames, sidebar and hero stay server-rendered: the dashboard sidebar component moves the status panel into
 // the dashboard content, and each page has its own dialog buttons (the Dean's return / delete buttons).
 // React draws the request queue (#requestsList), the status list (#statusOverviewList), the request details
 // (#requestDetails) and the review history (#reviewHistoryList); the frame buttons are set as before.

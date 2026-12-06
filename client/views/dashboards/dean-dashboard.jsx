@@ -359,7 +359,7 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
+      <Slot name="BUNDLE:dashboard-sidebar" />
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
@@ -369,7 +369,7 @@ export function Body() {
 }
 
 // Request review and attendance panels are React (client/components); the sidebar, overview and dialog
-// frames stay server-rendered for committee-sidebar.js and the page's other scripts.
+// frames stay server-rendered for the dashboard sidebar component and the page's other scripts.
 export function App() {
   return (
     <>

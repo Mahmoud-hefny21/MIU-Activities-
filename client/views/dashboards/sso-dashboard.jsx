@@ -32,6 +32,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
       <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
+      <Slot name="BUNDLE:dashboard-sidebar" />
     </>
   );
 }
@@ -132,7 +133,6 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/committee-sidebar.js?v=20261013lighter1"></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
@@ -142,7 +142,7 @@ export function Body() {
 }
 
 // The attendance panels are React (client/components); the sidebar, overview and panel frames stay
-// server-rendered for committee-sidebar.js, report-dashboard-panels.js and the staff sidebar component.
+// server-rendered for the dashboard sidebar component, report-dashboard-panels.js and the staff sidebar component.
 export function App() {
   return <><AttendanceApprovals /><CommitteeAttendance /></>;
 }

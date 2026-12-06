@@ -1,6 +1,6 @@
 // "All attendance history" panel of the PR, SSO and Dean dashboards (React port of committee-attendance.js).
 // The panel markup (#committeeAttendanceDialog: search, Refresh, feedback line, list) stays server-rendered,
-// because committee-sidebar.js moves it into the dashboard content when the page loads; React draws the
+// because the dashboard sidebar component moves it into the dashboard content when the page loads; React draws the
 // activity cards into #committeeAttendanceRecords.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -9,7 +9,7 @@ import { whenReady } from '../when-ready.js';
 const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean', approved: 'Dean approved', rejected: 'Rejected' };
 const STAGES = { pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' };
 const FRESH_MS = 25_000;
-// Run after the page's deferred scripts (committee-sidebar.js defines dashboardPanels / dashboardUnread / dashboardSync).
+// Run after the page's deferred scripts (the dashboard sidebar component defines dashboardPanels / dashboardUnread / dashboardSync).
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 export const formatDateTime = value => {
   const date = new Date(value);

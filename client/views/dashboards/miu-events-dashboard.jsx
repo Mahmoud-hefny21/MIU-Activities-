@@ -1,4 +1,5 @@
 // The page at /dashboards/miu-events-dashboard.html, served by Express (services/react-pages.js) from this file.
+import { Slot } from '../../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/story-share-panel.jsx';
@@ -119,7 +120,7 @@ export function Body() {
       {' '}
       <div data-react-root hidden></div>
       <div id="site-footer"></div>
-      <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
+      <Slot name="BUNDLE:dashboard-sidebar" />
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer></script>
       <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer></script>
@@ -128,7 +129,7 @@ export function Body() {
 }
 
 // React logic: a hidden root that draws into the page's own containers (portals), so the sidebar
-// and panels stay server-rendered for committee-sidebar.js. The admin dashboard's Publishing tool
+// and panels stay server-rendered for the dashboard sidebar component. The admin dashboard's Publishing tool
 // (services/admin-dashboard-pages.js) embeds the same App with only #miuEventsPanel present.
 const MIU = { key: 'miu', name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
 const FILL = { universityPostType: 'type', universityPostTitle: 'title', universityPostDescription: 'description', universityPostDate: 'date', universityPostTime: 'time', universityPostLocation: 'location', universityQuestion: 'question' };

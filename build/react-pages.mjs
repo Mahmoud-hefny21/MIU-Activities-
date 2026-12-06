@@ -8666,10 +8666,7 @@ function Body$42() {
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-sidebar.js?v=20261013lighter1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206react1",
 			defer: true
@@ -8800,7 +8797,8 @@ function Head$41() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
-		})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
 }
 function Body$41() {
@@ -9113,7 +9111,6 @@ function Body$41() {
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-sidebar.js?v=20261013lighter1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206react1",
 			defer: true
@@ -10170,10 +10167,7 @@ function Body$40() {
 			hidden: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-sidebar.js?v=20261013lighter1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
@@ -12233,10 +12227,7 @@ function Body$39() {
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-sidebar.js?v=20261013lighter1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206react1",
 			defer: true
@@ -12363,7 +12354,8 @@ function Head$38() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
-		})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
 }
 function Body$38() {
@@ -12628,7 +12620,6 @@ function Body$38() {
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-sidebar.js?v=20261013lighter1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206react1",
 			defer: true
@@ -12737,7 +12728,8 @@ function Head$37() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
-		})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
 }
 function Body$37() {
@@ -12946,7 +12938,6 @@ function Body$37() {
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-sidebar.js?v=20261013lighter1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206react1",
 			defer: true
@@ -13953,10 +13944,7 @@ function Body$35() {
 			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-sidebar.js?v=20261018unreadcards1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
@@ -25983,10 +25971,7 @@ function Body$33() {
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-sidebar.js?v=20261013lighter1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
 			defer: true
@@ -42020,7 +42005,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=53f7313d21",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=56ac37a02e",
 		"preloads": [],
 		"spa": false
 	},
@@ -42337,7 +42322,7 @@ var bundles = {
 	"attendance": "/assets/react/attendance.js?v=962410af30",
 	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=63eef54dfa",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=8a08523f4b",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=53f7313d21",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=56ac37a02e",
 	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=d818132eec",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=8a08523f4b",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=1aed22399e",
@@ -42359,6 +42344,7 @@ var bundles = {
 	"pages/workflow": "/assets/react/pages/workflow.js?v=e56ec48cc3",
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
+	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
 	"homepage-copy": "/assets/react/homepage-copy.js?v=55e2bd24c5",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",

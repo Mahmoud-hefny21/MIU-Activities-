@@ -1,6 +1,10 @@
-(() => {
+import { useLayoutEffect } from 'react';
+
+function connectDashboardSidebar() {
   const sidebar = document.querySelector('.committee-sidebar, .president-sidebar');
   if (!sidebar) return;
+  const controller = new AbortController();
+  const listenerOptions = { signal: controller.signal };
 
   const scope = sidebar.dataset.unreadScope || location.pathname;
   const storageKey = `miu-dashboard-unread:${scope}`;
@@ -143,7 +147,7 @@
       button.disabled = true;
       window.dispatchEvent(new CustomEvent('dashboard:refresh'));
       window.setTimeout(() => { button.disabled = false; }, 1200);
-    });
+    }, listenerOptions);
   });
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-return-dashboard-overview]')) {
@@ -158,7 +162,7 @@
     sidebar.querySelectorAll('.committee-sidebar-link').forEach((item) => item.classList.toggle('is-active', item === navLink));
     window.dashboardUnread.activate('requests');
     showPanel(panelId);
-  });
+  }, listenerOptions);
 
   sidebar.addEventListener('click', (event) => {
     const link = event.target.closest('.committee-sidebar-link, .president-sidebar-action, [data-dashboard-section]');
@@ -176,7 +180,7 @@
       event.preventDefault();
       showPanel(panelId);
     }
-  });
+  }, listenerOptions);
 
   let savedPanel = '';
   if (isReloadNavigation) {
@@ -200,6 +204,13 @@
 
   document.querySelectorAll('dialog').forEach((dialog) => {
     if (dialog.classList.contains('committee-inline-panel')) return;
-    dialog.addEventListener('close', () => window.dashboardUnread.activate(''));
+    dialog.addEventListener('close', () => window.dashboardUnread.activate(''), listenerOptions);
   });
-})();
+
+  return () => controller.abort();
+}
+
+export function DashboardSidebar() {
+  useLayoutEffect(connectDashboardSidebar, []);
+  return null;
+}

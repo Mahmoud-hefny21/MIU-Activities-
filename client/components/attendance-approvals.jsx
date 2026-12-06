@@ -1,7 +1,7 @@
 // "Attendance approvals" panel of the PR, SSO and Dean dashboards (React port of attendance-approval-workflow.js):
 // complete check-in lists waiting for this reviewer, approved, rejected or noted as a whole.
 // The panel (#attendanceReviewDialog: title, Refresh, close, message line) stays server-rendered because
-// committee-sidebar.js turns it into an inline panel; React draws the cards into [data-attendance-review-list].
+// the dashboard sidebar component turns it into an inline panel; React draws the cards into [data-attendance-review-list].
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ClubAvatar } from './committee-attendance.jsx';

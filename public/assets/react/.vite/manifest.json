@@ -42,6 +42,7 @@
     "src": ".tmp-react-entries/dashboards/miu-events-dashboard.jsx",
     "isEntry": true,
     "imports": [
+      "_slot-BvRk9kiK.js",
       "_jsx-runtime-DU-12f7g.js",
       "_story-share-panel-BCUPMjTR.js",
       "_mount-Bs13u76v.js"
@@ -483,6 +484,16 @@
       "client/views/pages/booth-form.jsx",
       "client/views/pages/entry-permit-form.jsx",
       "client/views/dashboards/custom-role.jsx"
+    ]
+  },
+  "client/entries/dashboard-sidebar.jsx": {
+    "file": "dashboard-sidebar.js",
+    "name": "dashboard-sidebar",
+    "src": "client/entries/dashboard-sidebar.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DU-12f7g.js",
+      "_client-BqV-FI-Z.js"
     ]
   },
   "client/entries/event-modal.jsx": {
