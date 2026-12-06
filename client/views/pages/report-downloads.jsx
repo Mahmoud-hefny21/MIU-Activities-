@@ -36,7 +36,7 @@ export function Body() {
 
 // React logic: renders into <main data-react-root> (inside its card), into the admin dashboard's
 // reports and attendance tools (embedded), and into dashboard panels via
-// window.mountReportDownloads(root, kind, audience) (public/assets/js/report-dashboard-panels.js), where it
+// window.mountReportDownloads(root, kind, audience) (client/lib/report-dashboard-panels.mjs), where it
 // renders the card's contents only. kind = 'reports' (Excel workbook) or 'attendance' (per-event
 // sheets); audience 'all_students' = open event attendance.
 export const panel = 'mountReportDownloads';

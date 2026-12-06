@@ -531,6 +531,16 @@
       "_client-BqV-FI-Z.js"
     ]
   },
+  "client/entries/report-dashboard-panels.jsx": {
+    "file": "report-dashboard-panels.js",
+    "name": "report-dashboard-panels",
+    "src": "client/entries/report-dashboard-panels.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DU-12f7g.js",
+      "_client-BqV-FI-Z.js"
+    ]
+  },
   "client/entries/staff-overview-card.jsx": {
     "file": "staff-overview-card.js",
     "name": "staff-overview-card",

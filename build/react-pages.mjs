@@ -8675,10 +8675,7 @@ function Body$42() {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
@@ -10168,10 +10165,7 @@ function Body$40() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/story-share-card.js?v=20261202sharemenu",
 			defer: true
@@ -12236,10 +12230,7 @@ function Body$39() {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
@@ -12946,10 +12937,7 @@ function Body$37() {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
@@ -13940,10 +13928,7 @@ function Body$35() {
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
@@ -25990,10 +25975,7 @@ function Body$33() {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/report-dashboard-panels.js?v=20261206site1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
 			id: "clubQrDialog",
 			className: "club-qr-dialog",
@@ -42348,6 +42330,7 @@ var bundles = {
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
 	"homepage-copy": "/assets/react/homepage-copy.js?v=55e2bd24c5",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
+	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=07e72f6bce",
 	"staff-overview-card": "/assets/react/staff-overview-card.js?v=fd3ecd6ef6",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",

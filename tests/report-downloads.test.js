@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const { registerReportDownloads, csv, boundaries } = require('../services/report-downloads');
-const { pageHtml } = require('./page-html');
+const { publicPage } = require('../services/react-pages');
 const q = value => ({ select() { return this; }, lean: async () => value });
 async function harness(t, overrides = {}) {
   const filters = [];
@@ -166,8 +166,9 @@ test('all requested dashboards can download per-event sheets while club ownershi
 
 test('each requested dashboard loads the shared native panel and controls', () => {
   for (const file of ['public/index.html', 'public/dashboards/pr-dashboard.html', 'public/dashboards/sso-dashboard.html', 'public/dashboards/dean-dashboard.html', 'public/dashboards/supervisor-dashboard.html']) {
-    const html = pageHtml(file);
-    assert.equal((html.match(/src="\/assets\/js\/report-dashboard-panels.js/g) || []).length, 1, file);
+    const html = publicPage(file.slice('public'.length));
+    assert.equal((html.match(/src="\/assets\/react\/report-dashboard-panels.js/g) || []).length, 1, file);
+    assert.equal(html.includes('/assets/js/report-dashboard-panels.js'), false, file);
     // The controls are the React panel (client/views/pages/report-downloads.jsx), loaded on demand by the panels script.
     assert.equal(html.includes('/assets/js/pages/report-downloads.js'), false, file);
     assert.ok(html.includes('/assets/css/pages/event-reports.css'), file);

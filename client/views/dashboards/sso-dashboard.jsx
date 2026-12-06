@@ -135,14 +135,14 @@ export function Body() {
       <div id="site-footer"></div>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
+      <Slot name="BUNDLE:report-dashboard-panels" />
       <Slot name="BUNDLE:staff-overview-card" />
     </>
   );
 }
 
 // The attendance panels are React (client/components); the sidebar, overview and panel frames stay
-// server-rendered for the dashboard sidebar component, report-dashboard-panels.js and the staff sidebar component.
+// server-rendered for the dashboard sidebar component, the report dashboard panels component and the staff sidebar component.
 export function App() {
   return <><AttendanceApprovals /><CommitteeAttendance /></>;
 }

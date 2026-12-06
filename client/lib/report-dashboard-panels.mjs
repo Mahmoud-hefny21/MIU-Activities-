@@ -1,5 +1,4 @@
-(() => {
-  'use strict';
+export function connectReportDashboardPanels() {
   // This bundle is shared by the SPA shell, but public home never opens these panels.
   if (location.pathname === '/' || location.pathname === '/index.html' || location.pathname === '/clubs') return;
   const adminTabs = document.getElementById('adminTabs');
@@ -18,6 +17,8 @@
     adminTabs.classList.add('report-admin-sidebar');
   }
   if (!host) return;
+  const controller = new AbortController();
+  const listenerOptions = { signal: controller.signal };
   // All entry points share these two native panels; no iframe or navigation.
   const panel = document.createElement('section');
   panel.id = 'reportInlinePanel'; panel.className = 'committee-inline-panel event-reports'; panel.hidden = true;
@@ -113,7 +114,8 @@
     });
     observer.observe(document.body, { attributes: true, childList: true, subtree: true, attributeFilter: ['class', 'hidden', 'style'] });
     const schedule = window.siteStartup?.afterStartup || (task => window.setTimeout(task, 0));
-    schedule(() => { if (startBackgroundPreload()) observer.disconnect(); });
+    schedule(() => { if (!controller.signal.aborted && startBackgroundPreload()) observer.disconnect(); });
+    return observer;
   }
   // JS assets are revalidated on every request (services/static-assets.js), so a fixed ?v= is safe.
   const loadReportDownloads = () => ensureScript('mountReportDownloads', '/assets/react/pages/report-downloads.js?v=20261206react2', 'preloadedReportDownloads', 'module');
@@ -139,8 +141,8 @@
   back.addEventListener('click', () => {
     if (history.state?.miuDashboardInline) history.back();
     else deactivate();
-  });
-  window.addEventListener('popstate', event => { if (event.state?.miuDashboardInline || !panel.hidden) deactivate(); });
+  }, listenerOptions);
+  window.addEventListener('popstate', event => { if (event.state?.miuDashboardInline || !panel.hidden) deactivate(); }, listenerOptions);
   document.addEventListener('click', async event => {
     const link = event.target.closest('a[href*="/pages/report-downloads.html"], a[href="/pages/miu-attendance.html"]');
     if (!link) {
@@ -213,6 +215,12 @@
         });
       }
     } catch (error) { if (current === revision) panel.replaceChildren(back, document.createTextNode(error.message)); }
-  });
-  scheduleBackgroundPreload();
-})();
+  }, listenerOptions);
+  const preloadObserver = scheduleBackgroundPreload();
+
+  return () => {
+    revision++;
+    controller.abort();
+    preloadObserver.disconnect();
+  };
+}

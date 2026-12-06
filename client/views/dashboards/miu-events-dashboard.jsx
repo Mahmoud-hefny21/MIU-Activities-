@@ -121,7 +121,7 @@ export function Body() {
       <div data-react-root hidden></div>
       <div id="site-footer"></div>
       <Slot name="BUNDLE:dashboard-sidebar" />
-      <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
+      <Slot name="BUNDLE:report-dashboard-panels" />
       <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer></script>
       <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer></script>
     </>

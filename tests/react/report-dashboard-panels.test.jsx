@@ -1,0 +1,64 @@
+﻿import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, test, vi } from 'vitest';
+import { ReportDashboardPanels } from '../../client/components/report-dashboard-panels.jsx';
+import { Body } from '../../client/views/dashboards/pr-dashboard.jsx';
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  document.querySelector('[data-preloaded-report-downloads]')?.remove();
+  window.history.replaceState(null, '', '/');
+});
+
+function openAttendance() {
+  window.history.replaceState(null, '', '/dashboards/pr-dashboard.html');
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  vi.stubGlobal('siteStartup', { afterStartup: vi.fn() });
+  const show = vi.fn();
+  vi.stubGlobal('dashboardPanels', { show });
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  render(<ReportDashboardPanels />);
+  const link = container.querySelector('a[data-report-mode="attendance"]');
+  const panel = container.querySelector('#reportInlinePanel');
+  expect(panel.hidden).toBe(true);
+  fireEvent.click(link);
+  expect(panel.hidden).toBe(false);
+  expect(panel.getAttribute('aria-label')).toBe('Event reports and attendance sheets');
+  expect(panel.querySelector('button').textContent).toBe('\u2190 Back to dashboard');
+  expect(link.getAttribute('aria-current')).toBe('page');
+  expect(show).toHaveBeenCalledWith('reportInlinePanel');
+  return { panel, link };
+}
+
+test('mounts the regular attendance sheet controls and restores sidebar state on Back', async () => {
+  const mount = vi.fn((root, kind, audience) => {
+    root.textContent = kind + ': ' + audience;
+    return Promise.resolve();
+  });
+  vi.stubGlobal('mountReportDownloads', mount);
+  const { panel, link } = openAttendance();
+  await waitFor(() => expect(panel.querySelector('.report-preloaded-controls')?.textContent).toBe('attendance: members'));
+  expect(mount).toHaveBeenCalledOnce();
+  expect(panel.querySelector('.report-preloaded-controls').hidden).toBe(false);
+
+  const back = vi.spyOn(window.history, 'back').mockImplementation(() => {
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  fireEvent.click(panel.querySelector('button'));
+  expect(back).toHaveBeenCalledOnce();
+  expect(panel.hidden).toBe(true);
+  expect(link.hasAttribute('aria-current')).toBe(false);
+});
+
+test('retains the Back button when the React attendance bundle cannot load', async () => {
+  const { panel } = openAttendance();
+  expect(panel.textContent).toContain('Loading\u2026');
+  const script = document.querySelector('[data-preloaded-report-downloads]');
+  expect(script.type).toBe('module');
+  expect(script.getAttribute('src')).toContain('/assets/react/pages/report-downloads.js');
+  await act(async () => { script.dispatchEvent(new Event('load')); });
+  expect(panel.textContent).toContain('The dashboard section could not be prepared.');
+  expect(panel.querySelector('button').className).toBe('secondary-btn report-panel-back');
+});
