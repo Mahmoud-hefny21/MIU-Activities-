@@ -1,4 +1,7 @@
-async function deleteApplication(appId) {
+import { mountInHost } from '../mount.jsx';
+import { HomeLoadError } from './home-load-error.jsx';
+
+export async function deleteApplication(appId) {
   const response = await fetch(`/api/applications/${appId}`, { method: 'DELETE' });
   if (!response.ok) {
     window.alert('Could not delete this application.');
@@ -8,20 +11,24 @@ async function deleteApplication(appId) {
   await loadApplications();
 }
 
-async function loadApplicationCommittees(clubId) {
-  applicationCommitteeInput.replaceChildren(new Option('Loading committees…', ''));
+function mountCommitteeOptions(prompt, committees = []) {
+  mountInHost(applicationCommitteeInput, <>
+    <option value="">{prompt}</option>
+    {committees.map((committee, index) => <option key={index} value={String(committee.committee)} disabled={committee.selectable !== true}>
+      {String(committee.label || committee.committee)}
+    </option>)}
+  </>);
+}
+
+export async function loadApplicationCommittees(clubId) {
+  mountCommitteeOptions('Loading committees…');
   applicationCommitteeInput.disabled = true;
   applicationForm.querySelector('[type="submit"]').disabled = true;
   try {
     const response = await fetch(`/api/clubs/${clubId}/application-committees`, { cache: 'no-store' });
     const committees = await response.json();
     if (!response.ok) throw new Error(committees.message || 'Could not load this club’s committees.');
-    applicationCommitteeInput.replaceChildren(new Option('Choose a committee', ''));
-    for (const committee of committees) {
-      const option = new Option(committee.label || committee.committee, committee.committee);
-      option.disabled = committee.selectable !== true;
-      applicationCommitteeInput.add(option);
-    }
+    mountCommitteeOptions('Choose a committee', committees);
     const hasOpenCommittees = committees.some((committee) => committee.selectable === true);
     applicationCommitteeInput.disabled = committees.length === 0;
     applicationForm.querySelector('[type="submit"]').disabled = !hasOpenCommittees;
@@ -33,15 +40,13 @@ async function loadApplicationCommittees(clubId) {
       applicationFeedback.classList.add('is-error');
     }
   } catch (error) {
-    applicationCommitteeInput.replaceChildren(new Option('Committees could not be loaded', ''));
+    mountCommitteeOptions('Committees could not be loaded');
     applicationFeedback.textContent = error.message;
     applicationFeedback.classList.add('is-error');
   }
 }
 
-document.getElementById('myFormsButton')?.addEventListener('click', () => {});
-document.getElementById('myFormsBackHomeBtn').addEventListener('click', returnToPreviousAppView);
-function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
+export function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
   // The dashboard opens on My Profile; the old Overview panel is no longer shown (old links land on the profile).
   const section = ['profile', 'clubs', 'applications', 'attendance', 'my-attendance'].includes(sectionName) ? sectionName : 'profile';
   document.querySelectorAll('[data-student-panel]').forEach((panel) => {
@@ -66,77 +71,9 @@ function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
     window.history.replaceState({}, '', url);
   }
 }
-window.setStudentDashboardSection = setStudentDashboardSection;
-
-document.querySelectorAll('[data-student-section]').forEach((button) => {
-  button.addEventListener('click', () => setStudentDashboardSection(button.dataset.studentSection));
-});
-document.getElementById('applicationBackHomeBtn').addEventListener('click', () => {
-  state.editingMyForm = null;
-  const returnView = views[state.applicationReturnView] && state.applicationReturnView !== 'application'
-    ? state.applicationReturnView
-    : 'home';
-  showView(returnView);
-});
-// Coming back to this page with the browser's Back/Forward button should never land on the
-// application form again: if the page is restored from the back/forward cache with the form open, close it.
-window.addEventListener('pageshow', (event) => {
-  if (event.persisted && views.application?.classList.contains('active')) {
-    document.getElementById('applicationBackHomeBtn')?.click();
-  }
-});
-document.getElementById('logoutBtn')?.addEventListener('click', async () => {
-  try { localStorage.removeItem('miu:header-session'); } catch (_) {}
-  await fetch('/api/club-auth/logout', { method: 'POST' });
-  await window.refreshHeaderAccountState?.();
-  state.clubAccount = null;
-  state.applications = [];
-  window.location.replace('/pages/applicant-login.html?redirect=%2Fclub-dashboard');
-});
-
-document.getElementById('backHomeBtn').addEventListener('click', returnToPreviousAppView);
-
-document.getElementById('presidentClubStatusForm').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const select = document.getElementById('presidentClubStatusSelect');
-  const feedback = document.getElementById('presidentClubStatusFeedback');
-  const saveButton = form.querySelector('button[type="submit"]');
-  if (state.clubAccount?.role !== 'president') {
-    feedback.textContent = 'Only the club president can change club status.';
-    return;
-  }
-  saveButton.disabled = true;
-  feedback.textContent = 'Saving club status…';
-  feedback.classList.remove('is-error');
-  try {
-    const response = await fetch('/api/club/status', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: select.value })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || result.savedToDatabase !== true) throw new Error(result.message || 'Could not save club status.');
-    state.clubAccount.status = result.status;
-    const club = state.clubs.find((item) => Number(item.id) === Number(result.clubId));
-    if (club) {
-      club.status = result.status;
-      if (Number.isFinite(Number(result.applicants))) club.applicants = Number(result.applicants);
-    }
-    if (typeof renderClubGrid === 'function') renderClubGrid();
-    const labels = { open: 'Open', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' };
-    feedback.textContent = `Club status saved as ${labels[result.status] || result.status}.`;
-  } catch (error) {
-    feedback.textContent = error.message;
-    feedback.classList.add('is-error');
-  } finally {
-    saveButton.disabled = false;
-  }
-});
-
 const lastAppViewStorageKey = 'miu-last-app-view';
 
-function persistCurrentViewState() {
+export function persistCurrentViewState() {
   const viewName = Object.keys(views).find((key) => views[key]?.classList.contains('active'));
   if (!viewName || viewName === 'authLoading') return;
   const snapshot = {
@@ -167,7 +104,7 @@ function returnToPreviousAppView() {
   showView(previous);
   returningToAppView = false;
 }
-function showView(viewName) {
+export function showView(viewName) {
   const current = Object.entries(views).find(([, view]) => view.classList.contains('active'))?.[0];
   if (!returningToAppView && current && current !== viewName && !['authLoading', 'signIn'].includes(current)) appViewBackStack.push(current);
   Object.entries(views).forEach(([key, view]) => {
@@ -309,46 +246,85 @@ async function initWithRetry() {
     catch (error) { if (attempt >= 2 || navigator.onLine === false) throw error; await new Promise(resolve => setTimeout(resolve, 1200 * (attempt + 1))); }
   }
 }
-const pageStartup = initWithRetry().catch(() => {
-  // A failed initial API must show an error, not an empty directory or an
-  // indefinite loading screen. Reload retries the real data requests.
-  const panel = document.createElement('section');
-  panel.className = 'page-load-error';
-  panel.setAttribute('role', 'alert');
-  panel.setAttribute('aria-labelledby', 'pageLoadErrorTitle');
-  const icon = document.createElement('div');
-  icon.className = 'page-load-error-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 35h-3a9 9 0 0 1-1-18 12 12 0 0 1 23-3 10.5 10.5 0 0 1 2 20.8"/><circle cx="25" cy="32" r="9"/><path d="M25 27v5m0 4h.01"/></svg>';
-  const eyebrow = document.createElement('p');
-  eyebrow.className = 'page-load-error-eyebrow';
-  eyebrow.textContent = 'TEMPORARILY UNAVAILABLE';
-  const title = document.createElement('h1');
-  title.id = 'pageLoadErrorTitle';
-  title.textContent = 'Let\u2019s try that again';
-  const message = document.createElement('p');
-  message.className = 'page-load-error-message';
-  message.textContent = 'We couldn\u2019t load the page right now. Please try again in a moment.';
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.className = 'primary-btn';
-  retry.textContent = 'Try again';
-  retry.addEventListener('click', () => {
-    retry.disabled = true;
-    retry.textContent = 'Retrying...';
-    window.location.reload();
+export function startHomePage() {
+  const pageStartup = initWithRetry().catch(() => {
+    // Keep the failure panel visible while the public club endpoint recovers.
+    mountInHost(document.querySelector('main'), <HomeLoadError />);
+    document.documentElement.classList.remove('auth-route-pending');
   });
-  panel.append(icon, eyebrow, title, message, retry);
-  // Keep trying by itself: reload as soon as the server answers again.
-  const waitForServer = setInterval(async () => {
-    try { const r = await fetch('/api/clubs', { cache: 'no-store' }); if (r.ok) { clearInterval(waitForServer); window.location.reload(); } } catch { /* still offline */ }
-  }, 8000);
-  const wrapper = document.createElement('div');
-  wrapper.className = 'page-load-error-wrap';
-  wrapper.append(panel);
-  document.querySelector('main').replaceChildren(wrapper);
-  document.documentElement.classList.remove('auth-route-pending');
-});
-window.siteStartup?.track(pageStartup);
+  window.siteStartup?.track(pageStartup);
+  return pageStartup;
+}
 
-document.addEventListener("keydown", event => { if(event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "a") { event.preventDefault(); location.assign("/admin"); } });
+export function initializeHomeNavigation() {
+  document.getElementById('myFormsButton')?.addEventListener('click', () => {});
+  document.getElementById('myFormsBackHomeBtn')?.addEventListener('click', returnToPreviousAppView);
+
+  document.querySelectorAll('[data-student-section]').forEach((button) => {
+    button.addEventListener('click', () => setStudentDashboardSection(button.dataset.studentSection));
+  });
+  document.getElementById('applicationBackHomeBtn')?.addEventListener('click', () => {
+    state.editingMyForm = null;
+    const returnView = views[state.applicationReturnView] && state.applicationReturnView !== 'application'
+      ? state.applicationReturnView
+      : 'home';
+    showView(returnView);
+  });
+  // Coming back to this page with the browser's Back/Forward button should never land on the
+  // application form again: if the page is restored from the back/forward cache with the form open, close it.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && views.application?.classList.contains('active')) {
+      document.getElementById('applicationBackHomeBtn')?.click();
+    }
+  });
+  document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+    try { localStorage.removeItem('miu:header-session'); } catch (_) {}
+    await fetch('/api/club-auth/logout', { method: 'POST' });
+    await window.refreshHeaderAccountState?.();
+    state.clubAccount = null;
+    state.applications = [];
+    window.location.replace('/pages/applicant-login.html?redirect=%2Fclub-dashboard');
+  });
+
+  document.getElementById('backHomeBtn')?.addEventListener('click', returnToPreviousAppView);
+
+  document.getElementById('presidentClubStatusForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const select = document.getElementById('presidentClubStatusSelect');
+    const feedback = document.getElementById('presidentClubStatusFeedback');
+    const saveButton = form.querySelector('button[type="submit"]');
+    if (state.clubAccount?.role !== 'president') {
+      feedback.textContent = 'Only the club president can change club status.';
+      return;
+    }
+    saveButton.disabled = true;
+    feedback.textContent = 'Saving club status…';
+    feedback.classList.remove('is-error');
+    try {
+      const response = await fetch('/api/club/status', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: select.value })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.savedToDatabase !== true) throw new Error(result.message || 'Could not save club status.');
+      state.clubAccount.status = result.status;
+      const club = state.clubs.find((item) => Number(item.id) === Number(result.clubId));
+      if (club) {
+        club.status = result.status;
+        if (Number.isFinite(Number(result.applicants))) club.applicants = Number(result.applicants);
+      }
+      if (typeof renderClubGrid === 'function') renderClubGrid();
+      const labels = { open: 'Open', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' };
+      feedback.textContent = `Club status saved as ${labels[result.status] || result.status}.`;
+    } catch (error) {
+      feedback.textContent = error.message;
+      feedback.classList.add('is-error');
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  document.addEventListener("keydown", event => { if(event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "a") { event.preventDefault(); location.assign("/admin"); } });
+}

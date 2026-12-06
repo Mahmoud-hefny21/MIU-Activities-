@@ -30,14 +30,15 @@ test('opening a club mounts the same content sections and preserves the original
   vi.stubGlobal('getClubActionLabel', () => 'Applications Closed');
   vi.stubGlobal('openClubCalendar', calendar);
 
-  const showView = vi.fn();
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('clubDetail', host);
   vi.stubGlobal('state', { clubs: [club, empty] });
-  vi.stubGlobal('showView', showView);
+  const clubView = container.querySelector('#clubView');
+  vi.stubGlobal('views', { club: clubView, home: container.querySelector('#homeView') });
+  vi.stubGlobal('resetPageScroll', vi.fn());
 
   act(() => window.openClubDetail(9));
-  expect(showView).toHaveBeenCalledWith('club');
+  expect(clubView.classList.contains('active')).toBe(true);
   expect(host.querySelector('.detail-title').textContent).toBe('Arts & Design');
   expect(host.querySelector('.club-social-link').getAttribute('href')).toBe('https://instagram.com/arts');
   expect(host.querySelector('.club-rating-dialog form').dataset.feedbackId).toBe('9');

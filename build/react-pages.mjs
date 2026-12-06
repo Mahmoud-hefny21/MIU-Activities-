@@ -26023,10 +26023,6 @@ function Body$33() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:student-feedback" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:homepage-copy" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-dashboard.js?v=20261207members1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/attendance-qr-style.js?v=20261120qr2",
 			defer: true
 		}),
@@ -42409,7 +42405,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=fb20e279b5",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=719beeee65",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"

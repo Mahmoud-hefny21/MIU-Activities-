@@ -1,3 +1,4 @@
+import { deleteApplication, initializeHomeNavigation, loadApplicationCommittees, persistCurrentViewState, setStudentDashboardSection, showView, startHomePage } from '../components/home-navigation.jsx';
 import { initializeMemberRoster, loadClubMembers } from '../components/member-roster-controls.jsx';
 import { initializeCommitteeHeads, loadCommitteeHeads } from '../components/committee-head-controls.jsx';
 import { initializeInterviewReview, openReviewModal } from '../components/interview-review-controls.jsx';
@@ -70,3 +71,8 @@ window.loadCommitteeHeads = loadCommitteeHeads;
 initializeCommitteeHeads();
 window.loadClubMembers = loadClubMembers;
 initializeMemberRoster();
+Object.assign(window, { deleteApplication, loadApplicationCommittees, persistCurrentViewState, setStudentDashboardSection, showView });
+if (document.querySelector('[data-react-root]')) {
+  initializeHomeNavigation();
+  startHomePage();
+}
