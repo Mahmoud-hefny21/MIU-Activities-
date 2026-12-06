@@ -9,6 +9,30 @@
       "_mount-CvyP2Ce2.js"
     ]
   },
+  ".tmp-react-entries/dashboards/dean-dashboard.jsx": {
+    "file": "dashboards/dean-dashboard.js",
+    "name": "dashboards/dean-dashboard",
+    "src": ".tmp-react-entries/dashboards/dean-dashboard.jsx",
+    "isEntry": true,
+    "imports": [
+      "_attendance-approvals-BAoax_hF.js",
+      "_committee-attendance-CaTmBwOy.js",
+      "_committee-review-wQ5KYKD1.js",
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
+  ".tmp-react-entries/dashboards/english-dashboard.jsx": {
+    "file": "dashboards/english-dashboard.js",
+    "name": "dashboards/english-dashboard",
+    "src": ".tmp-react-entries/dashboards/english-dashboard.jsx",
+    "isEntry": true,
+    "imports": [
+      "_committee-review-wQ5KYKD1.js",
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
   ".tmp-react-entries/dashboards/miu-events-dashboard.jsx": {
     "file": "dashboards/miu-events-dashboard.js",
     "name": "dashboards/miu-events-dashboard",
@@ -20,12 +44,38 @@
       "_mount-CvyP2Ce2.js"
     ]
   },
+  ".tmp-react-entries/dashboards/pr-dashboard.jsx": {
+    "file": "dashboards/pr-dashboard.js",
+    "name": "dashboards/pr-dashboard",
+    "src": ".tmp-react-entries/dashboards/pr-dashboard.jsx",
+    "isEntry": true,
+    "imports": [
+      "_attendance-approvals-BAoax_hF.js",
+      "_committee-attendance-CaTmBwOy.js",
+      "_committee-review-wQ5KYKD1.js",
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
+  ".tmp-react-entries/dashboards/security-dashboard.jsx": {
+    "file": "dashboards/security-dashboard.js",
+    "name": "dashboards/security-dashboard",
+    "src": ".tmp-react-entries/dashboards/security-dashboard.jsx",
+    "isEntry": true,
+    "imports": [
+      "_committee-review-wQ5KYKD1.js",
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
   ".tmp-react-entries/dashboards/sso-dashboard.jsx": {
     "file": "dashboards/sso-dashboard.js",
     "name": "dashboards/sso-dashboard",
     "src": ".tmp-react-entries/dashboards/sso-dashboard.jsx",
     "isEntry": true,
     "imports": [
+      "_attendance-approvals-BAoax_hF.js",
+      "_committee-attendance-CaTmBwOy.js",
       "_jsx-runtime-DOrUsTKM.js",
       "_mount-CvyP2Ce2.js"
     ]
@@ -208,6 +258,29 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_mount-CvyP2Ce2.js"
+    ]
+  },
+  "_attendance-approvals-BAoax_hF.js": {
+    "file": "chunks/attendance-approvals-BAoax_hF.js",
+    "name": "attendance-approvals",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_committee-attendance-CaTmBwOy.js"
+    ]
+  },
+  "_committee-attendance-CaTmBwOy.js": {
+    "file": "chunks/committee-attendance-CaTmBwOy.js",
+    "name": "committee-attendance",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
+  },
+  "_committee-review-wQ5KYKD1.js": {
+    "file": "chunks/committee-review-wQ5KYKD1.js",
+    "name": "committee-review",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_committee-attendance-CaTmBwOy.js"
     ]
   },
   "_content-studio-Ce2lS5rj.js": {

@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$34,
+	App: () => App$38,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$3 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$34() {
+function App$38() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -4256,7 +4256,7 @@ function RequestView({ data, kind, id, reload }) {
 		})
 	] });
 }
-function Detail$2({ kind, id, onReady, onError }) {
+function Detail$3({ kind, id, onReady, onError }) {
 	const [state, setState] = (0, import_react.useState)({
 		data: null,
 		version: 0,
@@ -4290,7 +4290,7 @@ function Detail$2({ kind, id, onReady, onError }) {
 }
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$33,
+	App: () => App$37,
 	Body: () => Body$43,
 	Head: () => Head$43,
 	bodyProps: () => bodyProps$11,
@@ -4386,7 +4386,7 @@ async function api$5(url) {
 	if (!response.ok) throw Error(data.message || "Dashboard access could not be confirmed.");
 	return data;
 }
-function App$33() {
+function App$37() {
 	const [role, setRole] = (0, import_react.useState)(null);
 	const [total, setTotal] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
@@ -4542,8 +4542,2540 @@ function App$33() {
 		})
 	] });
 }
+// node_modules/react-dom/cjs/react-dom.production.js
+/**
+* @license React
+* react-dom.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var React = require_react();
+	function formatProdErrorMessage(code) {
+		var url = "https://react.dev/errors/" + code;
+		if (1 < arguments.length) {
+			url += "?args[]=" + encodeURIComponent(arguments[1]);
+			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
+		}
+		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+	}
+	function noop() {}
+	var Internals = {
+		d: {
+			f: noop,
+			r: function() {
+				throw Error(formatProdErrorMessage(522));
+			},
+			D: noop,
+			C: noop,
+			L: noop,
+			m: noop,
+			X: noop,
+			S: noop,
+			M: noop
+		},
+		p: 0,
+		findDOMNode: null
+	};
+	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
+	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
+	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
+	function createPortal$1(children, containerInfo, implementation) {
+		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+		return {
+			$$typeof: REACT_PORTAL_TYPE,
+			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
+			children,
+			containerInfo,
+			implementation
+		};
+	}
+	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+	function getCrossOriginStringAs(as, input) {
+		if ("font" === as) return "";
+		if ("string" === typeof input) return "use-credentials" === input ? input : "";
+	}
+	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+	exports.browser = function(reason) {
+		return {
+			$$typeof: REACT_RECOVERABLE_TYPE,
+			_reason: reason
+		};
+	};
+	exports.createPortal = function(children, container) {
+		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
+		return createPortal$1(children, container, null, key);
+	};
+	exports.flushSync = function(fn) {
+		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+		try {
+			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+		} finally {
+			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
+		}
+	};
+	exports.preconnect = function(href, options) {
+		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+	};
+	exports.prefetchDNS = function(href) {
+		"string" === typeof href && Internals.d.D(href);
+	};
+	exports.preinit = function(href, options) {
+		if ("string" === typeof href && options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+				crossOrigin,
+				integrity,
+				fetchPriority
+			}) : "script" === as && Internals.d.X(href, {
+				crossOrigin,
+				integrity,
+				fetchPriority,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0
+			});
+		}
+	};
+	exports.preinitModule = function(href, options) {
+		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+			if (null == options.as || "script" === options.as) {
+				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+				Internals.d.M(href, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			}
+		} else options ?? Internals.d.M(href);
+	};
+	exports.preload = function(href, options) {
+		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
+			Internals.d.L(href, as, {
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				type: "string" === typeof options.type ? options.type : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+				media: "string" === typeof options.media ? options.media : void 0
+			});
+		}
+	};
+	exports.preloadModule = function(href, options) {
+		if ("string" === typeof href) if (options) {
+			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+			Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			});
+		} else Internals.d.m(href);
+	};
+	exports.requestFormReset = function(form) {
+		Internals.d.r(form);
+	};
+	exports.unstable_batchedUpdates = function(fn, a) {
+		return fn(a);
+	};
+	exports.useFormState = function(action, initialState, permalink) {
+		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
+	};
+	exports.useFormStatus = function() {
+		return ReactSharedInternals.H.useHostTransitionStatus();
+	};
+	exports.version = "19.3.1";
+}));
+// node_modules/react-dom/cjs/react-dom.development.js
+/**
+* @license React
+* react-dom.development.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
+	"production" !== process.env.NODE_ENV && (function() {
+		function noop() {}
+		function testStringCoercion(value) {
+			return "" + value;
+		}
+		function createPortal$1(children, containerInfo, implementation) {
+			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+			if (null == key) key = null;
+			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
+			else {
+				try {
+					testStringCoercion(key);
+					var JSCompiler_inline_result = !1;
+				} catch (e) {
+					JSCompiler_inline_result = !0;
+				}
+				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
+				key = "" + key;
+			}
+			return {
+				$$typeof: REACT_PORTAL_TYPE,
+				key,
+				children,
+				containerInfo,
+				implementation
+			};
+		}
+		function getCrossOriginStringAs(as, input) {
+			if ("font" === as) return "";
+			if ("string" === typeof input) return "use-credentials" === input ? input : "";
+		}
+		function getValueDescriptorExpectingObjectForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
+		}
+		function getValueDescriptorExpectingEnumForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
+		}
+		function resolveDispatcher() {
+			var dispatcher = ReactSharedInternals.H;
+			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
+			return dispatcher;
+		}
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
+		var React = require_react(), Internals = {
+			d: {
+				f: noop,
+				r: function() {
+					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
+				},
+				D: noop,
+				C: noop,
+				L: noop,
+				m: noop,
+				X: noop,
+				S: noop,
+				M: noop
+			},
+			p: 0,
+			findDOMNode: null
+		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
+		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+		exports.browser = function(reason) {
+			return {
+				$$typeof: REACT_RECOVERABLE_TYPE,
+				_reason: reason
+			};
+		};
+		exports.createPortal = function(children, container) {
+			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
+			return createPortal$1(children, container, null, key);
+		};
+		exports.flushSync = function(fn) {
+			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+			try {
+				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+			} finally {
+				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
+			}
+		};
+		exports.preconnect = function(href, options) {
+			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+		};
+		exports.prefetchDNS = function(href) {
+			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			else if (1 < arguments.length) {
+				var options = arguments[1];
+				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
+			}
+			"string" === typeof href && Internals.d.D(href);
+		};
+		exports.preinit = function(href, options) {
+			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			if ("string" === typeof href && options && "string" === typeof options.as) {
+				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+					crossOrigin,
+					integrity,
+					fetchPriority
+				}) : "script" === as && Internals.d.X(href, {
+					crossOrigin,
+					integrity,
+					fetchPriority,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0
+				});
+			}
+		};
+		exports.preinitModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
+			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
+			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
+				case "script": break;
+				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
+			}
+			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
+					crossOrigin: encountered,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			} else options ?? Internals.d.M(href);
+		};
+		exports.preload = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
+			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+				encountered = options.as;
+				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
+				Internals.d.L(href, encountered, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					type: "string" === typeof options.type ? options.type : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+					media: "string" === typeof options.media ? options.media : void 0
+				});
+			}
+		};
+		exports.preloadModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
+			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin: encountered,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			})) : Internals.d.m(href));
+		};
+		exports.requestFormReset = function(form) {
+			Internals.d.r(form);
+		};
+		exports.unstable_batchedUpdates = function(fn, a) {
+			return fn(a);
+		};
+		exports.useFormState = function(action, initialState, permalink) {
+			return resolveDispatcher().useFormState(action, initialState, permalink);
+		};
+		exports.useFormStatus = function() {
+			return resolveDispatcher().useHostTransitionStatus();
+		};
+		exports.version = "19.3.1";
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
+	})();
+}));
+// client/components/committee-attendance.jsx
+var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	function checkDCE() {
+		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
+		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
+		try {
+			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
+		} catch (err) {
+			console.error(err);
+		}
+	}
+	if (process.env.NODE_ENV === "production") {
+		checkDCE();
+		module.exports = require_react_dom_production();
+	} else module.exports = require_react_dom_development();
+})))();
+var LABELS = {
+	pending_pr: "Waiting for PR",
+	pending_sso: "Waiting for SSO",
+	pending_dean: "Waiting for Dean",
+	approved: "Dean approved",
+	rejected: "Rejected"
+};
+var STAGES$1 = {
+	pr: "pending_pr",
+	sso: "pending_sso",
+	dean: "pending_dean"
+};
+var FRESH_MS$3 = 25e3;
+var whenReady = (start) => {
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+	else start();
+};
+var plural$2 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+var formatDateTime = (value) => {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-US", {
+		dateStyle: "short",
+		timeStyle: "short",
+		hour12: true
+	});
+};
+var cairoToday = () => {
+	const values = Object.fromEntries(new Intl.DateTimeFormat("en", {
+		timeZone: "Africa/Cairo",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit"
+	}).formatToParts(/* @__PURE__ */ new Date()).map((part) => [part.type, part.value]));
+	return `${values.year}-${values.month}-${values.day}`;
+};
+function activityEnded(value) {
+	const text = String(value || "").trim();
+	if (!text) return true;
+	const iso = text.match(/^(\d{4}-\d{2}-\d{2})/);
+	if (iso) return iso[1] < cairoToday();
+	const parsed = new Date(text);
+	if (Number.isNaN(parsed.getTime())) return false;
+	return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(parsed) < cairoToday();
+}
+var audienceOf = (record) => record.attendanceAudience === "all_students" ? "all_students" : "members";
+function makeGroups(records) {
+	const groups = /* @__PURE__ */ new Map();
+	records.forEach((record) => {
+		const key = `${record.clubId}:${record.itemType || "event"}:${record.eventRequestId}:${audienceOf(record)}`;
+		if (!groups.has(key)) groups.set(key, {
+			key,
+			clubId: record.clubId,
+			clubName: record.clubName || `Club ${record.clubId}`,
+			clubImage: record.clubImage || "",
+			itemType: record.itemType === "booth" ? "booth" : "event",
+			eventRequestId: record.eventRequestId,
+			attendanceAudience: audienceOf(record),
+			eventTitle: record.eventTitle || "Untitled activity",
+			eventDate: record.eventDate || "",
+			eventTime: record.eventTime || "",
+			attendanceEnded: false,
+			records: [],
+			notes: []
+		});
+		const group = groups.get(key);
+		group.attendanceEnded ||= record.attendanceEnded === true;
+		group.records.push(record);
+		(record.approvalHistory || []).filter((entry) => entry.note).forEach((entry) => {
+			const note = {
+				role: entry.role,
+				action: entry.action,
+				text: entry.note,
+				email: entry.email || "",
+				createdAt: entry.createdAt || record.attendedAt
+			};
+			const identity = (saved) => `${saved.role}:${saved.action}:${saved.email}:${new Date(saved.createdAt).getTime()}:${saved.text}`;
+			if (!group.notes.some((saved) => identity(saved) === identity(note))) group.notes.push(note);
+		});
+	});
+	return [...groups.values()].sort((left, right) => String(right.eventDate).localeCompare(String(left.eventDate)) || left.clubName.localeCompare(right.clubName) || left.eventTitle.localeCompare(right.eventTitle));
+}
+var statusFor = (group) => {
+	const statuses = [...new Set(group.records.map((record) => record.approvalStatus || "pending_pr"))];
+	return statuses.length === 1 ? statuses[0] : "mixed";
+};
+function ClubAvatar({ className, image, name, alt }) {
+	const [failed, setFailed] = (0, import_react.useState)(false);
+	const letter = name.trim().charAt(0).toUpperCase();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className,
+		children: image && !failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			src: image,
+			alt,
+			loading: "lazy",
+			decoding: "async",
+			onError: () => setFailed(true)
+		}) : letter
+	});
+}
+function openSheet$1(group) {
+	const people = document.createElement("div");
+	people.className = "attendance-review-people";
+	group.records.forEach((record) => {
+		const person = document.createElement("div");
+		person.className = "attendance-review-person";
+		const line = (tag, text) => {
+			const node = document.createElement(tag);
+			node.textContent = text;
+			return node;
+		};
+		const membership = record.membershipStatus === "member" ? `Member · ${(record.memberClubNames || []).join(", ") || "club membership"}` : record.membershipStatus === "non_member" ? "Non-member" : "Club member";
+		person.append(line("strong", record.name || "Student"), line("small", record.email || "No email"), ...group.attendanceAudience === "all_students" ? [line("small", membership)] : [], line("small", `Checked in ${formatDateTime(record.attendedAt)}`));
+		people.append(person);
+	});
+	window.MiuUI.openListDialog("Attendance sheet", group.eventTitle, people);
+}
+function ActivityCard({ group, role, decide }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const noteRef = (0, import_react.useRef)(null);
+	const status = statusFor(group);
+	const count = group.records.length;
+	const stage = STAGES$1[role];
+	const awaiting = stage && group.records.some((record) => (record.approvalStatus || "pending_pr") === stage);
+	const act = (action) => decide(group, action, noteRef.current, setBusy);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "attendance-activity-card",
+		"data-search": [
+			group.clubName,
+			group.eventTitle,
+			group.itemType,
+			...group.records.flatMap((record) => [record.name, record.email])
+		].join(" ").toLowerCase(),
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubAvatar, {
+				className: "attendance-activity-avatar",
+				image: group.clubImage,
+				name: group.clubName,
+				alt: `${group.clubName} logo`
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "attendance-activity-content",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: group.eventTitle }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "attendance-activity-meta",
+					children: [
+						group.clubName,
+						group.itemType === "booth" ? "Booth" : "Event",
+						group.eventDate,
+						group.attendanceAudience === "all_students" ? "Open student attendance" : "Club member attendance",
+						window.formatSiteTime(group.eventTime),
+						plural$2(count, "check-in")
+					].filter(Boolean).join(" · ")
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: `attendance-activity-status${status === "approved" ? " is-approved" : status === "rejected" ? " is-rejected" : " is-pending"}`,
+				children: status === "pending_pr" && group.attendanceEnded ? "Processing · PR review" : status === "mixed" ? "Mixed review stages" : LABELS[status] || "Waiting for PR"
+			}),
+			group.notes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "attendance-activity-notes",
+				children: group.notes.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${(window.MiuUI?.plainWords(entry.role || "Reviewer") || "Reviewer").toUpperCase()} note: ${entry.text}` }, index))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "attendance-activity-sheet attendance-review-sheet",
+				"aria-haspopup": "dialog",
+				onClick: () => openSheet$1(group),
+				children: `View attendance sheet · ${plural$2(count, "attendee")}`
+			}),
+			awaiting && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "attendance-activity-actions",
+				children: !group.attendanceEnded && !activityEnded(group.eventDate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "attendance-activity-waiting",
+					children: "Waiting for the club to end attendance."
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						ref: noteRef,
+						className: "attendance-activity-note-input",
+						rows: 2,
+						maxLength: 500,
+						placeholder: "Optional note or rejection reason",
+						"aria-label": `Note for ${group.eventTitle}`
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-activity-approve",
+						disabled: busy,
+						onClick: () => act("approve"),
+						children: "Approve all"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-activity-reject",
+						disabled: busy,
+						onClick: () => act("reject"),
+						children: "Reject"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-activity-note",
+						disabled: busy,
+						onClick: () => act("note"),
+						children: "Save note"
+					})
+				] })
+			})
+		]
+	});
+}
+function CommitteeAttendance() {
+	const list = document.getElementById("committeeAttendanceRecords");
+	const [records, setRecords] = (0, import_react.useState)(null);
+	const [loads, setLoads] = (0, import_react.useState)(0);
+	const [role, setRole] = (0, import_react.useState)("");
+	const [query, setQuery] = (0, import_react.useState)(() => document.getElementById("committeeAttendanceSearch")?.value || "");
+	const s = (0, import_react.useRef)({
+		request: null,
+		loadedAt: 0,
+		roleRequest: null,
+		role: "",
+		records: null
+	}).current;
+	const api = (0, import_react.useRef)(null);
+	if (!api.current) api.current = window.MiuUI.createJsonClient({
+		defaults: { cache: "no-store" },
+		fallbackMessage: "Could not load attendance records.",
+		tolerateInvalidJson: true,
+		includeStatus: false
+	});
+	const feedback = document.getElementById("committeeAttendanceFeedback");
+	const say = (text, error) => {
+		feedback.textContent = text;
+		if (error !== void 0) feedback.classList.toggle("is-error", error);
+	};
+	async function loadRecords(showLoading = false, force = false) {
+		if (s.request) return s.request;
+		if (!force && s.loadedAt && Date.now() - s.loadedAt < FRESH_MS$3) return;
+		if (showLoading) say("Loading event attendance…");
+		s.request = (async () => {
+			try {
+				const result = await api.current("/api/committee/attendance-records?clubId=all");
+				s.records = result;
+				s.loadedAt = Date.now();
+				window.dashboardUnread?.update("eventAttendance", result.map((record) => `${record.clubId}:${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`));
+				setRecords(result);
+				setLoads((count) => count + 1);
+				say("", false);
+			} catch (error) {
+				s.loadedAt = 0;
+				if (showLoading || s.records === null) say(error.message, true);
+				throw error;
+			}
+		})();
+		try {
+			await s.request;
+		} finally {
+			s.request = null;
+		}
+	}
+	async function loadRole() {
+		if (s.role) return s.role;
+		if (!s.roleRequest) s.roleRequest = api.current("/api/club-auth/session").then((session) => {
+			if (!session.authenticated || !session.club) throw new Error("Sign in with an authorized committee account to view attendance.");
+			s.role = session.club.role;
+			setRole(s.role);
+			return s.role;
+		}).finally(() => {
+			s.roleRequest = null;
+		});
+		return s.roleRequest;
+	}
+	const preload = (force = false) => Promise.all([loadRole(), loadRecords(false, force)]);
+	async function decide(group, action, noteField, setBusy) {
+		const note = noteField.value.trim();
+		if ((action === "note" || action === "reject") && !note) {
+			say(action === "reject" ? "Add a short reason before rejecting this attendance list." : "Write a note before saving it.", true);
+			noteField.focus();
+			return;
+		}
+		setBusy(true);
+		say(action === "approve" ? "Approving all check-ins…" : action === "reject" ? "Rejecting this attendance list…" : "Saving note…", false);
+		const url = `/api/committee/attendance-reviews/${encodeURIComponent(group.clubId)}/${encodeURIComponent(group.itemType)}/${encodeURIComponent(group.eventRequestId)}/approve?audience=${encodeURIComponent(group.attendanceAudience)}`;
+		try {
+			const result = await api.current(url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					action,
+					...note ? { note } : {}
+				})
+			});
+			await loadRecords(false, true);
+			const updated = plural$2(result.recordsUpdated, "check-in");
+			say(action === "approve" ? `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === "reject" ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
+		} catch (error) {
+			setBusy(false);
+			say(error.message, true);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		const open = async () => {
+			window.dashboardPanels?.show("committeeAttendanceDialog");
+			if (!s.loadedAt) say("Loading event attendance…");
+			feedback.classList.remove("is-error");
+			try {
+				await preload();
+			} catch (error) {
+				say(error.message, true);
+			}
+		};
+		const badge = async (force = false) => {
+			window.dashboardSync?.report("eventAttendance", "loading");
+			try {
+				await preload(force);
+				window.dashboardSync?.report("eventAttendance", "success");
+			} catch (error) {
+				window.dashboardSync?.report("eventAttendance", "error", error.message);
+			}
+		};
+		const refresh = document.getElementById("refreshCommitteeAttendanceBtn");
+		const onRefresh = async () => {
+			if (s.request) return;
+			refresh.disabled = true;
+			try {
+				await loadRecords(true, true);
+			} catch {} finally {
+				refresh.disabled = false;
+			}
+		};
+		const search = document.getElementById("committeeAttendanceSearch");
+		const onSearch = () => setQuery(search.value);
+		const onRefreshAll = () => badge(true);
+		const onVisible = () => {
+			if (document.visibilityState === "visible") badge();
+		};
+		const buttons = [document.getElementById("openCommitteeAttendanceBtn"), document.getElementById("overviewAttendanceBtn")].filter(Boolean);
+		buttons.forEach((button) => button.addEventListener("click", open));
+		refresh?.addEventListener("click", onRefresh);
+		search?.addEventListener("input", onSearch);
+		window.addEventListener("dashboard:refresh", onRefreshAll);
+		document.addEventListener("visibilitychange", onVisible);
+		whenReady(() => {
+			if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(() => badge());
+			else badge();
+		});
+		return () => {
+			buttons.forEach((button) => button.removeEventListener("click", open));
+			refresh?.removeEventListener("click", onRefresh);
+			search?.removeEventListener("input", onSearch);
+			window.removeEventListener("dashboard:refresh", onRefreshAll);
+			document.removeEventListener("visibilitychange", onVisible);
+		};
+	}, []);
+	if (!list || records === null) return null;
+	const text = query.trim().toLowerCase();
+	const groups = makeGroups(records).filter((group) => window.MiuSearch.matchesSearch(text, group.clubName, group.eventTitle, group.itemType, ...group.records.flatMap((record) => [record.name, record.email])));
+	return (0, import_react_dom.createPortal)(groups.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "attendance-activity-list",
+		children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityCard, {
+			group,
+			role,
+			decide
+		}, group.key))
+	}, loads) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "committee-attendance-empty",
+		children: records.length ? "No event or booth matches your search." : "No attendance has been recorded for an event or booth yet."
+	}), list);
+}
+// client/components/attendance-approvals.jsx
+var FRESH_MS$2 = 25e3;
+var $ = (selector) => document.querySelector(selector);
+var attendees = (count) => `${count} attendee${count === 1 ? "" : "s"}`;
+var longDate = (value) => {
+	if (!value) return "—";
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("en-US", {
+		dateStyle: "medium",
+		timeStyle: "short",
+		hour12: true
+	});
+};
+var reviewKeys = (data) => (Array.isArray(data.reviews) ? data.reviews : []).map((review) => {
+	const latest = review.records?.reduce((value, person) => Math.max(value, new Date(person.attendedAt || 0).getTime() || 0), 0) || 0;
+	return `${data.stage}:${review.clubId}:${review.itemType}:${review.eventRequestId}:${review.attendanceAudience || "members"}:${latest}`;
+});
+async function request$3(url, options = {}) {
+	const response = await fetch(url, {
+		cache: "no-store",
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(data.message || "Could not load attendance reviews.");
+	return data;
+}
+function people(records) {
+	const list = document.createElement("div");
+	list.className = "attendance-review-people";
+	if (!records.length) list.textContent = "No attendees recorded.";
+	records.forEach((person) => {
+		const row = document.createElement("div");
+		row.className = "attendance-review-person";
+		const line = (tag, text) => {
+			const node = document.createElement(tag);
+			node.textContent = text;
+			return node;
+		};
+		const membership = person.membershipStatus === "member" ? `Member · ${(person.memberClubNames || []).join(", ") || "club membership"}` : "Non-member";
+		row.append(line("strong", person.name || "Student"), line("small", person.email || "No email"), line("small", window.MiuUI.attendanceEventRoleLabel(person)), ...person.membershipStatus ? [line("small", membership)] : [], line("small", person.note ? `Note: ${person.note}` : "No note"), line("small", `Checked in: ${longDate(person.attendedAt)}`));
+		list.append(row);
+	});
+	return list;
+}
+function ReviewCard({ review, stage, decide }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const noteRef = (0, import_react.useRef)(null);
+	const title = review.eventTitle || "Untitled activity";
+	const act = (action) => decide(review, action, noteRef.current, setBusy);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "attendance-review-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "attendance-review-heading",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubAvatar, {
+					className: "attendance-review-club-avatar",
+					image: review.clubImage,
+					name: review.clubName || "C",
+					alt: `${review.clubName || "Club"} logo`
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "attendance-review-heading-copy",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: `${review.itemType === "booth" ? "Booth" : "Event"} · ${title}` }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "attendance-review-meta",
+							children: [
+								review.clubName,
+								review.attendanceAudience === "all_students" ? "Open student attendance" : "Club member attendance",
+								review.eventDate,
+								window.formatSiteTime(review.eventTime),
+								attendees(review.records.length)
+							].filter(Boolean).join(" · ")
+						}),
+						stage === "pending_pr" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "attendance-review-processing",
+							children: "Processing · PR review"
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "attendance-review-notes",
+				children: (review.notes || []).map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${(window.MiuUI?.plainWords(entry.role || "Reviewer") || "Reviewer").toUpperCase()} ${entry.action === "rejected" ? "rejected with note" : entry.action === "approved" ? "approval note" : "note"}: ${entry.text}` }, index))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "attendance-review-sheet",
+				"aria-haspopup": "dialog",
+				onClick: () => window.MiuUI.openListDialog("Attendance sheet", title, people(review.records)),
+				children: `View attendance sheet · ${attendees(review.records.length)}`
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "attendance-review-card-actions",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						ref: noteRef,
+						className: "attendance-review-note-field",
+						maxLength: 500,
+						rows: 2,
+						placeholder: "Add a note, or explain why you are rejecting this list",
+						"aria-label": `Note for ${review.eventTitle || "this activity"}`
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-review-approve",
+						disabled: busy,
+						onClick: () => act("approve"),
+						children: "Approve all and forward"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-review-reject",
+						disabled: busy,
+						onClick: () => act("reject"),
+						children: "Reject"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-review-note",
+						disabled: busy,
+						onClick: () => act("note"),
+						children: "Save note"
+					})
+				]
+			})
+		]
+	});
+}
+function AttendanceApprovals() {
+	const list = $("[data-attendance-review-list]");
+	const dialog = document.getElementById("attendanceReviewDialog");
+	const message = $("[data-attendance-review-message]");
+	const [shown, setShown] = (0, import_react.useState)(null);
+	const s = (0, import_react.useRef)({
+		loading: false,
+		authorized: false,
+		cached: null,
+		loadedAt: 0,
+		loads: 0
+	}).current;
+	const say = (text, error) => {
+		message.textContent = text;
+		if (error !== void 0) message.classList.toggle("is-error", error);
+	};
+	async function loadReviews() {
+		if (!dialog.open || s.loading) return;
+		s.loading = true;
+		window.dashboardSync?.report("attendanceApprovals", "loading");
+		try {
+			const data = s.cached && Date.now() - s.loadedAt < FRESH_MS$2 ? s.cached : await request$3("/api/committee/attendance-reviews");
+			s.cached = data;
+			s.loadedAt = Date.now();
+			if (!Array.isArray(data.reviews)) throw new Error("Unexpected attendance reviews response.");
+			setShown({
+				reviews: data.reviews,
+				stage: data.stage,
+				key: ++s.loads
+			});
+			window.dashboardUnread?.update("attendanceApprovals", reviewKeys(data));
+			window.dashboardSync?.report("attendanceApprovals", "success");
+			say("", false);
+		} catch (error) {
+			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
+			say(error.message, true);
+		} finally {
+			s.loading = false;
+		}
+	}
+	async function decide(review, action, noteField, setBusy) {
+		const note = noteField.value.trim();
+		if (["note", "reject"].includes(action) && !note) {
+			say(action === "reject" ? "Add a short reason before rejecting this attendance list." : "Write a note before saving it.", true);
+			noteField.focus();
+			return;
+		}
+		setBusy(true);
+		say(action === "approve" ? "Approving the full attendance list…" : action === "reject" ? "Rejecting the full attendance list…" : "Saving your note…", false);
+		const part = (value) => encodeURIComponent(String(value));
+		try {
+			const data = await request$3(`/api/committee/attendance-reviews/${part(review.clubId)}/${part(review.itemType)}/${part(review.eventRequestId)}/approve?audience=${part(review.attendanceAudience || "members")}`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					action,
+					...note ? { note } : {}
+				})
+			});
+			s.cached = null;
+			s.loadedAt = 0;
+			const confirmation = action === "note" ? `Note saved for all ${data.recordsUpdated} attendance record(s).` : action === "reject" ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.` : data.nextStage === "complete" ? `Final approval saved for ${data.recordsUpdated} attendance record(s).` : `Approved all ${data.recordsUpdated} attendance record(s). Sent to ${data.nextStage.toUpperCase()} for review.`;
+			if (note) noteField.value = "";
+			await loadReviews();
+			say(confirmation);
+		} catch (error) {
+			setBusy(false);
+			say(error.message, true);
+		}
+	}
+	async function refreshBadge() {
+		if (!s.authorized) {
+			window.dashboardSync?.report("attendanceApprovals", "error", "sign in required");
+			return;
+		}
+		window.dashboardSync?.report("attendanceApprovals", "loading");
+		try {
+			const data = await request$3("/api/committee/attendance-reviews");
+			if (!Array.isArray(data.reviews)) throw new Error("Unexpected attendance reviews response.");
+			s.cached = data;
+			s.loadedAt = Date.now();
+			window.dashboardUnread?.update("attendanceApprovals", reviewKeys(data));
+			window.dashboardSync?.report("attendanceApprovals", "success");
+		} catch (error) {
+			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		const openButton = document.getElementById("openAttendanceReviewBtn");
+		const refresh = $("[data-refresh-attendance-reviews]");
+		const close = $("[data-close-attendance-reviews]");
+		const overview = document.getElementById("overviewReviewsBtn");
+		const onOpen = () => {
+			window.dashboardUnread?.activate("attendanceApprovals");
+			window.dashboardPanels?.show("attendanceReviewDialog");
+			if (s.authorized) loadReviews();
+			else say("Sign in with an authorized PR, SSO, or Dean account to review attendance.", true);
+		};
+		const onRefresh = () => {
+			loadReviews();
+		};
+		const onOverview = () => openButton.click();
+		const onClose = () => window.dashboardPanels?.showOverview();
+		const onVisible = () => {
+			if (document.visibilityState === "visible" && s.authorized && !dialog.open) refreshBadge();
+		};
+		openButton.addEventListener("click", onOpen);
+		refresh?.addEventListener("click", onRefresh);
+		overview?.addEventListener("click", onOverview);
+		close?.addEventListener("click", onClose);
+		document.addEventListener("visibilitychange", onVisible);
+		window.addEventListener("dashboard:refresh", refreshBadge);
+		let timer = 0;
+		whenReady(() => request$3("/api/club-auth/session", { siteStartupNonBlocking: true }).then((session) => {
+			s.authorized = Boolean(session.authenticated && [
+				"pr",
+				"sso",
+				"dean"
+			].includes(session.club?.role));
+			if (s.authorized && window.siteStartup?.afterStartup) window.siteStartup.afterStartup(refreshBadge);
+			else refreshBadge();
+			timer = window.setInterval(() => {
+				if (document.visibilityState === "visible" && !dialog.open) refreshBadge();
+			}, 3e4);
+		}).catch((error) => {
+			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
+			say(error.message, true);
+		}));
+		return () => {
+			openButton.removeEventListener("click", onOpen);
+			refresh?.removeEventListener("click", onRefresh);
+			overview?.removeEventListener("click", onOverview);
+			close?.removeEventListener("click", onClose);
+			document.removeEventListener("visibilitychange", onVisible);
+			window.removeEventListener("dashboard:refresh", refreshBadge);
+			window.clearInterval(timer);
+		};
+	}, []);
+	if (!list || !shown) return null;
+	return (0, import_react_dom.createPortal)(shown.reviews.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: shown.reviews.map((review, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewCard, {
+		review,
+		stage: shown.stage,
+		decide
+	}, index)) }, shown.key) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "attendance-review-message",
+		children: "There are no attendance activities waiting for your approval."
+	}), list);
+}
+// client/components/committee-review.jsx
+var TYPE_LABELS$1 = {
+	event: "Event",
+	feed: "Feed",
+	sponsor: "Sponsor",
+	booth: "Booth",
+	entry_permit: "Entry Permit",
+	year_plan: "Year Plan"
+};
+var ITEM_LABELS = {
+	event: "event",
+	feed: "feed post",
+	sponsor: "sponsor request",
+	booth: "booth request",
+	entry_permit: "Entry Permit",
+	year_plan: "year plan"
+};
+var CLOSED = /* @__PURE__ */ new Set([
+	"draft",
+	"approved",
+	"rejected",
+	"published",
+	"deleted"
+]);
+var COMMITTEES = {
+	pr: "PR Department",
+	english: "English Department",
+	security: "Security Office",
+	dean: "Dean"
+};
+var STAGE_OF = {
+	pr: "pending_pr",
+	english: "pending_english",
+	security: "pending_security",
+	dean: "pending_dean"
+};
+var RESTART_NAME = {
+	pr: "PR ",
+	english: "English ",
+	security: "Security "
+};
+var FRESH_MS$1 = 25e3;
+var STATUS_LABELS = {
+	draft: "Draft",
+	pending_supervisor: "Waiting for Faculty Advisor",
+	pending_pr: "Waiting for PR",
+	pending_english: "Waiting for English",
+	pending_security: "Waiting for Security Office",
+	pending_dean: "Waiting for Dean",
+	changes_requested: "Changes requested",
+	rejected: "Rejected",
+	published: "Published · Dean approved",
+	approved: "Approved · Internal",
+	deleted: "Deleted"
+};
+var TIMELINE_STATUS = {
+	draft: "Draft",
+	pending_supervisor: "Under Faculty Advisor review",
+	pending_pr: "Under PR Review",
+	pending_english: "Under English Review",
+	pending_security: "Under Security Office Review",
+	pending_dean: "Under Dean Review",
+	changes_requested: "Edit Requested",
+	rejected: "Rejected",
+	published: "Approved / Published",
+	approved: "Approved · Internal only"
+};
+var ACTIONS = {
+	submitted: "Submitted the request",
+	resubmitted: "Resubmitted the request",
+	approve: "Approved the request",
+	reject: "Rejected the request",
+	request_edit: "Requested edits",
+	restarted_review: "Restarted review",
+	returned_to_pr: "Returned the request to PR review",
+	returned_to_english: "Returned the request to English review",
+	returned_to_security: "Returned the permit to the Security Office",
+	comment: "Added a comment",
+	comment_deleted: "Deleted a comment",
+	deleted: "Deleted the request"
+};
+var plain$1 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
+var el$1 = (id) => document.getElementById(id);
+var isActive = (item) => !CLOSED.has(item?.status);
+var isPending = (item) => /^pending_/.test(item?.status || "");
+var typeLabel = (type) => TYPE_LABELS$1[type] || type || "Content";
+var itemLabel = (item) => ITEM_LABELS[item?.type] || "request";
+var listDate = (item) => item?.type === "booth" ? item.boothOpenDate || item.date || "" : item?.date || "";
+var formatStatus = (status) => plain$1(status || "unknown");
+var keysOf = (items) => items.map((item) => `${item.id}:${item.updatedAt || item.status || ""}`);
+var imageOf = (item) => item.image || (item.type === "sponsor" ? item.sponsorLogo : "") || (["entry_permit", "booth"].includes(item.type) ? item.clubImage : "");
+var jsonResponse = (items) => new Response(JSON.stringify(items), {
+	status: 200,
+	headers: { "Content-Type": "application/json" }
+});
+var post = (body) => ({
+	method: "POST",
+	headers: { "Content-Type": "application/json" },
+	body: JSON.stringify(body)
+});
+function listMeta(item) {
+	if (item?.type === "sponsor") return [
+		item.clubName,
+		typeLabel(item.type),
+		item.sponsorCompany,
+		item.sponsorType,
+		item.sponsorAmount
+	].filter(Boolean).join(" · ");
+	if (item?.type === "booth") return [
+		item.clubName,
+		typeLabel(item.type),
+		listDate(item),
+		item.boothLocation
+	].filter(Boolean).join(" · ");
+	return [
+		item.clubName,
+		typeLabel(item.type),
+		listDate(item) || "no date",
+		item.location
+	].filter(Boolean).join(" · ");
+}
+function hasCurrentApproval(item, role) {
+	const history = Array.isArray(item.workflowHistory) ? [...item.workflowHistory].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)) : [];
+	const approvalIndex = history.reduce((latest, event, index) => event.role === role && event.action === "approve" ? index : latest, -1);
+	if (approvalIndex < 0) return false;
+	return !history.slice(approvalIndex + 1).some((event) => {
+		if (event.role === "dean" && event.action === "returned_to_pr") return true;
+		if (event.role === "dean" && event.action === "returned_to_english") return ["english", "dean"].includes(role);
+		if (event.role === "dean" && event.action === "returned_to_security") return ["security", "dean"].includes(role);
+		if (event.action === "restarted_review" || event.action === "request_edit") return event.role === role || role === "dean" && [
+			"pr",
+			"english",
+			"security"
+		].includes(event.role) || role === "english" && event.role === "pr" || role === "security" && event.role === "pr";
+		if (event.role === "club" && event.action === "resubmitted") {
+			if (event.toStatus === "pending_pr") return true;
+			if (event.toStatus === "pending_english") return ["english", "dean"].includes(role);
+			if (event.toStatus === "pending_security") return ["security", "dean"].includes(role);
+		}
+		return false;
+	});
+}
+function getActiveComment(item) {
+	if (item.status !== "changes_requested") return null;
+	const role = item.editRequestedBy || (item.type === "entry_permit" ? "security" : "english");
+	const history = Array.isArray(item.commentHistory) ? item.commentHistory.filter((entry) => entry.role === role) : [];
+	if (history.length) {
+		const latest = [...history].reverse().find((entry) => !entry.deletedAt);
+		return latest?.text ? {
+			role,
+			text: latest.text
+		} : null;
+	}
+	if (item.hiddenCommentRoles?.includes(role)) return null;
+	const legacy = String(item.comments?.[role] || "").split("\n").filter(Boolean).at(-1);
+	return legacy ? {
+		role,
+		text: legacy,
+		legacy: true
+	} : null;
+}
+var canRestartFor = (item, role) => [
+	"pr",
+	"english",
+	"security"
+].includes(role) && ![
+	"draft",
+	"changes_requested",
+	{
+		pr: "pending_pr",
+		english: "pending_english",
+		security: "pending_security"
+	}[role]
+].includes(item.status) && (role !== "security" || item.type === "entry_permit");
+var EYE = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+	viewBox: "0 0 24 24",
+	fill: "none",
+	stroke: "currentColor",
+	strokeWidth: "2",
+	"aria-hidden": "true",
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+		cx: "12",
+		cy: "12",
+		r: "3"
+	})]
+});
+function WorkflowActions({ item, source, busy, comment, r }) {
+	const allowed = new Set(item.workflowActions || []);
+	if (!allowed.size) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			ref: comment,
+			placeholder: allowed.has("reject") ? "Comment (required for rejection)" : "Comment (optional)",
+			"data-comment": item.id,
+			"data-workflow-comment": "true"
+		}),
+		[["approve", "Approve"], ["reject", "Reject"]].filter(([action]) => allowed.has(action)).map(([action, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: action,
+			disabled: busy,
+			onClick: () => r.act(item, action, {
+				source,
+				comment: comment.current.value
+			}),
+			children: label
+		}, action)),
+		allowed.has("request_changes") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "changes",
+			disabled: busy,
+			onClick: () => r.openDetails(item),
+			children: "Request Edit"
+		})
+	] });
+}
+function QueueCard({ item, r }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const comment = (0, import_react.useRef)(null);
+	const role = r.role();
+	const image = imageOf(item);
+	const run = (action) => r.act(item, action, {
+		comment: comment.current.value,
+		setBusy
+	});
+	const returned = Array.isArray(item.workflowHistory) ? [...item.workflowHistory].reverse().find((event) => event.role === "dean" && event.action === `returned_to_${role}`) : null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "req-card",
+		children: [
+			image && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				src: window.FeedMedia.poster(image),
+				alt: `${item.clubName || "Club"} ${item.image || item.sponsorLogo ? "request image" : "logo"}`,
+				loading: "lazy",
+				decoding: "async"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "req-summary",
+				style: { flex: "1" },
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title || "Untitled request" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "req-meta",
+						children: listMeta(item)
+					}),
+					returned?.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "status-overview-meta",
+						style: {
+							whiteSpace: "pre-wrap",
+							color: "#92400e"
+						},
+						children: `Dean's note for ${{
+							pr: "PR",
+							english: "English",
+							security: "Security Office"
+						}[role] || "committee"}: ${returned.comment}`
+					})
+				]
+			}),
+			item.clubNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+				className: "content-review-update",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", {
+					title: "Open the full review update",
+					children: "Review update"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: window.MiuUI.facultyAdvisorText(item.clubNotice) })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "req-actions",
+				children: [item.workflow ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkflowActions, {
+					item,
+					source: "queue",
+					busy,
+					comment,
+					r: {
+						...r,
+						act: (it, action, options) => r.act(it, action, {
+							...options,
+							setBusy
+						})
+					}
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						placeholder: "Comment (optional)",
+						"data-comment": item.id,
+						ref: comment
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "approve",
+						disabled: busy,
+						onClick: () => run("approve"),
+						children: "Approve"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "reject",
+						disabled: busy,
+						onClick: () => run("reject"),
+						children: "Reject"
+					}),
+					[
+						"pr",
+						"english",
+						"security"
+					].includes(role) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "changes",
+						disabled: busy,
+						onClick: () => run("request_edit"),
+						children: "Request Edit"
+					}),
+					(role === "dean" || role === "pr") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "delete",
+						disabled: busy,
+						onClick: () => {
+							if (confirm(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) run("delete");
+						},
+						children: "Delete"
+					})
+				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "view-details",
+					"aria-label": `View details for ${item.title || "request"}`,
+					disabled: busy,
+					onClick: () => r.openDetails(item),
+					children: [EYE, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View Details" })]
+				})]
+			})
+		]
+	});
+}
+function StatusCard({ item, r }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const comment = (0, import_react.useRef)(null);
+	const role = r.role();
+	const image = imageOf(item);
+	const active = getActiveComment(item);
+	const canReview = item.status === STAGE_OF[role];
+	const canRestart = canRestartFor(item, role);
+	const run = (action) => r.act(item, action, {
+		source: "status",
+		comment: comment.current.value,
+		setBusy
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "req-card" + (image ? "" : " no-image"),
+		children: [
+			image && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				src: window.FeedMedia.poster(image),
+				alt: "",
+				loading: "lazy",
+				decoding: "async"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				style: { flex: "1" },
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title || "Untitled request" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "status-overview-meta",
+						children: listMeta(item)
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: `status-overview-pill ${item.status || ""}`,
+						children: STATUS_LABELS[item.status] || formatStatus(item.status)
+					}),
+					active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "status-overview-meta",
+						style: {
+							margin: "7px 0 0",
+							whiteSpace: "pre-wrap"
+						},
+						children: `${COMMITTEES[active.role] || "Review team"}: ${active.text}`
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "req-actions",
+				children: [
+					item.workflow ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkflowActions, {
+						item,
+						source: "status",
+						busy,
+						comment,
+						r: {
+							...r,
+							act: (it, action, options) => r.act(it, action, {
+								...options,
+								setBusy
+							})
+						}
+					}) : (canReview || canRestart) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						placeholder: "Comment (optional)",
+						"data-comment": item.id,
+						ref: comment
+					}), canReview ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "approve",
+							disabled: busy,
+							onClick: () => run("approve"),
+							children: "Approve"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "reject",
+							disabled: busy,
+							onClick: () => run("reject"),
+							children: "Reject"
+						}),
+						[
+							"pr",
+							"english",
+							"security"
+						].includes(role) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "changes",
+							disabled: busy,
+							onClick: () => run("request_edit"),
+							children: "Request Edit"
+						})
+					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "reopen-review",
+						onClick: (event) => r.restartReview(item, comment.current.value, false, event.currentTarget),
+						children: `Restart ${RESTART_NAME[role] || ""}Review`
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: "view-details",
+						disabled: busy,
+						onClick: () => item.workflow ? r.openDetails(item, "status") : r.loadStatusDetails(item.id),
+						children: [EYE, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View Details" })]
+					}),
+					role === "dean" && !item.workflow && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "view-details",
+						disabled: busy,
+						onClick: () => r.loadReviewHistory(item.id),
+						children: "Review All Edits"
+					}),
+					!item.workflow && (role === "dean" || role === "pr") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "delete",
+						disabled: busy,
+						onClick: () => r.deleteFromStatus(item),
+						children: "Delete"
+					})
+				]
+			})
+		]
+	});
+}
+var Detail$2 = ({ label, value, wide = false }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+	className: `detail-item${wide ? " detail-wide" : ""}`,
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: value || "Not provided" })]
+});
+function RequestDetails$1({ open, r }) {
+	const { item, context, canReturn, canRestart } = open;
+	const role = r.role();
+	const statusContext = context === "status";
+	const rows = [["Club", item.clubName], ["Type", typeLabel(item.type)]];
+	if (item.type === "sponsor") rows.push(["Sponsor Name", item.sponsorName || item.title], ["Company Name", item.sponsorCompany], ["Contact Person", item.sponsorContact], ["Email", item.sponsorEmail], ["Phone Number", item.sponsorPhone], ["Sponsorship Type", item.sponsorType], ["Sponsorship Amount/Value", item.sponsorAmount], [
+		"Sponsorship Benefits",
+		item.sponsorBenefits,
+		true
+	], [
+		"Description",
+		item.sponsorDescription || item.description,
+		true
+	], [
+		"Additional Notes",
+		item.sponsorNotes,
+		true
+	]);
+	else if (item.type === "booth") rows.push(["Booth Name", item.boothName || item.title], [
+		"Booth Purpose",
+		item.boothPurpose,
+		true
+	], [
+		"Description",
+		item.boothDescription || item.description,
+		true
+	], ["Preferred Location", item.boothLocation], ["Booth Size", item.boothSize], [
+		"Required Equipment",
+		item.boothEquipment,
+		true
+	], ["Setup Date", item.boothSetupDate], ["Opening Date", item.boothOpenDate], ["Closing Date", item.boothCloseDate], ["Contact Person", item.boothContact], [
+		"Additional Notes",
+		item.boothNotes,
+		true
+	]);
+	else rows.push(["Date", item.date], ["Time", window.formatSiteTime(item.time)], ["Location", item.location], ["Budget", item.budget]);
+	const permits = item.type === "entry_permit" && Array.isArray(item.permitItems) && item.permitItems.length > 0;
+	const showDescription = item.type !== "sponsor" && item.type !== "booth" && (item.type !== "entry_permit" || !item.permitItems?.length);
+	const agreement = item.type === "sponsor" && item.sponsorAttachment && /^(?:https:\/\/|data:application\/(?:pdf|msword|vnd\.ms-powerpoint|vnd\.openxmlformats-officedocument\.(?:wordprocessingml\.document|presentationml\.presentation));base64,)/i.test(item.sponsorAttachment);
+	const sponsorLogo = item.type === "sponsor" && item.sponsorLogo;
+	const active = getActiveComment(item);
+	const deanReturn = role === "dean" && canReturn;
+	const preview = (src, alt) => (event) => {
+		event.preventDefault();
+		r.openAttachmentPreview(src, alt);
+	};
+	const timeline = Array.isArray(item.workflowHistory) ? [...item.workflowHistory].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) : [];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		rows.map(([label, value, wide], index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$2, {
+			label,
+			value,
+			wide
+		}, index)),
+		permits && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "detail-item detail-wide",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "People and items requested" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "entry-permit-table-wrap",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+					className: "entry-permit-table",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							scope: "col",
+							children: "Quantity"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							scope: "col",
+							children: "Number / ID"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+							scope: "col",
+							children: "Details"
+						})
+					] }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: item.permitItems.map((permit, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: [
+						["Quantity", permit.quantity],
+						["Number / ID", permit.number],
+						["Details", permit.details]
+					].map(([label, value]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+						"data-label": label,
+						children: value == null ? "" : String(value)
+					}, label)) }, index)) })]
+				})
+			})]
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$2, {
+			label: "Status",
+			value: formatStatus(item.status),
+			wide: true
+		}),
+		showDescription && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$2, {
+			label: "Description",
+			value: item.description,
+			wide: true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "detail-item detail-wide",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Attachments" }),
+				item.image && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: item.image,
+					onClick: preview(item.image, `${item.clubName || "Club"} request attachment`),
+					children: "Open attachment"
+				}),
+				sponsorLogo && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: item.sponsorLogo,
+					onClick: preview(item.sponsorLogo, "Company logo"),
+					children: "Open company logo"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					src: item.sponsorLogo,
+					alt: "Company logo",
+					className: "detail-attachment"
+				})] }),
+				agreement && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: item.sponsorAttachment,
+					target: "_blank",
+					rel: "noopener noreferrer",
+					children: "Open agreement / attachment"
+				}),
+				!item.image && !sponsorLogo && !agreement && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "No attachments" })
+			]
+		}),
+		active && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "detail-item detail-wide comment-history",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Active comment" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				style: {
+					display: "flex",
+					alignItems: "flex-start",
+					justifyContent: "space-between",
+					gap: "10px",
+					marginBottom: "8px",
+					whiteSpace: "pre-wrap"
+				},
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: `${COMMITTEES[active.role] || "Committee"}: ` }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						style: { flex: "1" },
+						children: active.text
+					}),
+					role === active.role && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "mini-btn",
+						style: {
+							flex: "0 0 auto",
+							padding: "5px 10px",
+							border: "1px solid #c9222a",
+							borderRadius: "999px",
+							background: "#fff",
+							color: "#a51c22",
+							fontWeight: 700,
+							cursor: "pointer"
+						},
+						onClick: () => r.deleteOwnComment(item),
+						children: "Delete"
+					})
+				]
+			})]
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "detail-item detail-wide add-comment",
+			hidden: statusContext && !canRestart && role !== "dean",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: deanReturn ? "Note for the committee receiving this request" : "Add your comment" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+					htmlFor: "dialogComment",
+					style: {
+						display: "block",
+						marginTop: "12px",
+						fontWeight: 700
+					},
+					children: deanReturn ? "Required note" : "Comment"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					id: "dialogComment",
+					rows: 3,
+					maxLength: 2e3,
+					style: {
+						width: "100%",
+						marginTop: "6px",
+						padding: "10px 12px",
+						border: "1px solid #ddd",
+						borderRadius: "12px",
+						resize: "vertical"
+					},
+					placeholder: role === "dean" ? "Explain what the review team needs to check. This note goes to that committee; the club only sees a return notification." : "Write a comment for the club",
+					onInput: (event) => {
+						if (canReturn) [
+							"returnToPrBtn",
+							"returnToEnglishBtn",
+							"returnToSecurityBtn"
+						].forEach((id) => {
+							if (el$1(id)) el$1(id).disabled = !event.currentTarget.value.trim();
+						});
+					}
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "sendCommentBtn",
+					type: "button",
+					className: "secondary-btn",
+					style: { marginTop: "8px" },
+					hidden: statusContext && role !== "dean",
+					onClick: () => r.act(item, "comment", { fromDialog: true }),
+					children: "Send Comment"
+				})
+			]
+		}),
+		role === "dean" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "detail-item detail-wide",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Committee approvals" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "committee-approval-list",
+					children: (item.type === "entry_permit" ? [
+						"pr",
+						"security",
+						"dean"
+					] : [
+						"pr",
+						"english",
+						"dean"
+					]).map((committee) => {
+						const approved = hasCurrentApproval(item, committee);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "committee-approval-row",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: COMMITTEES[committee] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								className: approved ? "is-approved" : "is-pending",
+								children: approved ? "Approved" : "Not approved yet"
+							})]
+						}, committee);
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "committee-timeline-heading",
+					children: "Timeline"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "committee-workflow-timeline",
+					children: [!timeline.length && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "committee-timeline-empty",
+						children: "No workflow history recorded yet."
+					}), timeline.map((event, index) => {
+						const actor = {
+							club: "Club",
+							...COMMITTEES
+						}[event.role] || event.role;
+						const stamp = event.createdAt ? new Date(event.createdAt) : null;
+						const valid = stamp && !Number.isNaN(stamp.getTime());
+						const action = plain$1(event.action || "");
+						const label = action ? `${action[0].toUpperCase()}${action.slice(1)}` : "";
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+							className: "committee-timeline-event",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", {
+								className: "committee-timeline-date",
+								dateTime: valid ? stamp.toISOString() : void 0,
+								children: valid ? stamp.toLocaleString("en-US", {
+									month: "short",
+									day: "numeric",
+									year: "numeric",
+									hour: "numeric",
+									minute: "2-digit",
+									hour12: true
+								}) : "Date unavailable"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "committee-timeline-description",
+								children: `${actor}${label ? ` ${label}` : ""}${event.comment ? `: ${event.comment}` : ""}`
+							})]
+						}, index);
+					})]
+				})
+			]
+		})
+	] });
+}
+var HISTORY_ROLES$2 = {
+	supervisor: "Faculty Advisor",
+	club: "Club",
+	pr: "PR Committee",
+	english: "English Committee",
+	security: "Security Office",
+	dean: "Religion Committee (Dean)",
+	system: "Workflow"
+};
+function ReviewHistory({ item, focus, r }) {
+	const events = Array.isArray(item.workflowHistory) ? [...item.workflowHistory] : [];
+	if (!events.length && item.submittedAt) {
+		events.push({
+			role: "club",
+			actorRole: "president",
+			action: "submitted",
+			fromStatus: "draft",
+			toStatus: "pending_pr",
+			createdAt: item.submittedAt
+		});
+		for (const comment of item.commentHistory || []) events.push({
+			role: comment.role,
+			action: item.status === "changes_requested" && comment.role === item.editRequestedBy ? "request_edit" : "comment",
+			comment: comment.text,
+			createdAt: comment.createdAt
+		});
+		events.push({
+			role: "system",
+			action: `Current status: ${timelineStatus(item.status)}`,
+			createdAt: item.updatedAt || item.submittedAt
+		});
+	}
+	events.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+	if (!events.length) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "No review history is recorded for this request yet." });
+	const returnable = [
+		"pending_dean",
+		"published",
+		"approved"
+	].includes(item.status);
+	return events.map((event, index) => {
+		const key = [
+			"request_edit",
+			"returned_to_pr",
+			"returned_to_english",
+			"returned_to_security"
+		].includes(event.action) ? "request_edit" : event.action === "reject" || event.action === "deleted" ? "reject" : event.action === "resubmitted" ? "resubmitted" : event.action === "approve" ? "approve" : "comment";
+		const role = HISTORY_ROLES$2[event.role] || event.role || "Workflow";
+		const moment = event.createdAt ? new Date(event.createdAt) : null;
+		const valid = moment && !Number.isNaN(moment.getTime());
+		const approve = event.action === "approve";
+		const badge = event.action === "request_edit" ? "Request Edit" : event.action === "returned_to_pr" ? "Returned to PR" : event.action === "returned_to_english" ? "Returned to English" : event.action === "returned_to_security" ? "Returned to Security Office" : event.action === "reject" ? "Rejected" : event.action === "deleted" ? "Deleted" : event.action === "resubmitted" ? "Resubmitted" : "Comment";
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			className: `review-history-entry ${key}${focus && event.role === focus ? " focused-review" : ""}`,
+			"data-role": event.role || "",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [`${role} ${displayAction(event.action)}`, approve ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "review-history-badge",
+					children: "Done"
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: `review-history-badge ${key}`,
+					children: badge
+				})] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `Status: ${timelineStatus(event.fromStatus)} → ${timelineStatus(event.toStatus)}` }),
+				event.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `Comment: ${event.comment}` }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `User: ${event.actorEmail || (event.role === "club" ? "Club account (legacy record)" : `${role} (legacy record)`)}` }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `Date: ${valid ? moment.toLocaleDateString("en-GB") : "Not recorded"}` }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `Time: ${valid ? window.formatSiteTime(moment) : "Not recorded"}` }),
+				approve && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "review-committee-links",
+					children: (item.type === "entry_permit" ? [] : [["pr", "Review PR"], ["english", "Review English"]]).map(([target, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						disabled: !returnable,
+						title: returnable ? `Return the request to ${label.replace("Review ", "")} with a comment` : "Available after the request reaches Dean review",
+						onClick: () => r.openHistoryReturn(target),
+						children: label
+					}, target))
+				})
+			]
+		}, index);
+	});
+}
+var timelineStatus = (status) => TIMELINE_STATUS[status] || (status ? plain$1(status) : "—");
+var displayAction = (action) => ACTIONS[action] || (action ? plain$1(action) : "Updated the request");
+function CommitteeReview() {
+	const [queue, setQueue] = (0, import_react.useState)(null);
+	const [status, setStatus] = (0, import_react.useState)(null);
+	const [sort, setSort] = (0, import_react.useState)("newest");
+	const [sortHost, setSortHost] = (0, import_react.useState)(null);
+	const [details, setDetails] = (0, import_react.useState)(null);
+	const [history, setHistory] = (0, import_react.useState)(null);
+	const s = (0, import_react.useRef)(null);
+	if (!s.current) s.current = {
+		role: "",
+		clubId: "",
+		active: null,
+		historyItem: null,
+		historyTarget: "",
+		context: "pending",
+		requests: [],
+		requestsSnapshot: null,
+		statusMode: "all",
+		statusCache: null,
+		statusLoadedAt: 0,
+		lastStatusItems: null,
+		sort: "newest",
+		unreadRefresh: null,
+		unreadAt: 0,
+		keys: 0
+	};
+	const st = s.current;
+	const statusDialog = () => el$1("statusOverviewDialog");
+	const statusKey = () => `miu:committee-status:${st.clubId}:${st.role}`;
+	const requestsKey = () => `miu:committee-requests:${st.clubId}:${st.role}`;
+	const showQueue = (value) => setQueue(value);
+	const showStatus = (value) => setStatus(value);
+	function restoreCache() {
+		try {
+			const requests = JSON.parse(sessionStorage.getItem(requestsKey()) || "null");
+			if (Array.isArray(requests?.items)) st.requestsSnapshot = requests.items;
+			const snapshot = JSON.parse(sessionStorage.getItem(statusKey()) || "null");
+			if (Array.isArray(snapshot?.items)) {
+				st.statusCache = snapshot.items;
+				st.statusLoadedAt = Number(snapshot.savedAt) || 0;
+			}
+		} catch {}
+	}
+	function clearStatusCache() {
+		st.statusCache = null;
+		st.statusLoadedAt = 0;
+		try {
+			sessionStorage.removeItem(statusKey());
+		} catch {}
+	}
+	function storeStatus(items) {
+		st.statusCache = items;
+		st.statusLoadedAt = Date.now();
+		try {
+			sessionStorage.setItem(statusKey(), JSON.stringify({
+				savedAt: st.statusLoadedAt,
+				items
+			}));
+		} catch {}
+	}
+	function storeRequests(items) {
+		st.requestsSnapshot = items;
+		try {
+			sessionStorage.setItem(requestsKey(), JSON.stringify({
+				savedAt: Date.now(),
+				items
+			}));
+		} catch {}
+	}
+	function clearRequests() {
+		st.requestsSnapshot = null;
+		try {
+			sessionStorage.removeItem(requestsKey());
+		} catch {}
+	}
+	const sync = (section, state, detail) => window.dashboardSync?.report(section, state, detail);
+	async function ensureSession() {
+		const session = el$1("sessionMessage");
+		const fail = (message, detail) => {
+			session.textContent = message;
+			sync("requests", "error", detail);
+			sync("allRequests", "error", detail);
+			return false;
+		};
+		try {
+			const data = await (await fetch("/api/club-auth/session")).json();
+			if (!data.authenticated || !data.club) return fail("Please sign in with a committee account.", "Sign in required");
+			if (![
+				"pr",
+				"english",
+				"security",
+				"dean"
+			].includes(data.club.role)) return fail("This dashboard is for PR, English Department, Security Office, or the Dean.", "Access denied");
+			st.role = data.club.role;
+			st.clubId = String(data.club.id || "");
+			restoreCache();
+			const directory = el$1("prMemberDirectoryBtn");
+			if (directory) directory.hidden = st.role !== "pr";
+			el$1("committeeTitle").textContent = {
+				pr: "PR Department — Approvals",
+				english: "English Department — Preview & Approve",
+				security: "Security Office — Entry Permits",
+				dean: "Dean — Final Approval"
+			}[st.role];
+			el$1("hintText").textContent = st.role === "pr" ? "Pending requests from clubs. Approve, reject, or comment." : st.role === "english" ? "Requests approved by PR. Preview, approve, reject, or request changes." : st.role === "security" ? "Entry Permits approved by PR. Approve or return them with requested edits." : "Requests approved by the previous review stage. Final approve or reject.";
+			el$1("requestChangesBtn").hidden = ![
+				"pr",
+				"english",
+				"security"
+			].includes(st.role);
+			return true;
+		} catch {
+			return fail("Could not check your session.", "Could not check session");
+		}
+	}
+	async function loadRequests(sharedResponse = null, invalidateStatus = true) {
+		if (invalidateStatus) {
+			clearStatusCache();
+			clearRequests();
+		}
+		sync("requests", "loading");
+		try {
+			let responsePromise = sharedResponse;
+			if (Array.isArray(st.requestsSnapshot)) {
+				const saved = st.requestsSnapshot;
+				const live = Promise.resolve(sharedResponse || fetch("/api/committee/requests", { cache: "no-store" }));
+				responsePromise = Promise.resolve(jsonResponse(saved));
+				live.then(async (liveResponse) => {
+					const latest = await liveResponse.clone().json();
+					if (liveResponse.ok && Array.isArray(latest) && JSON.stringify(latest) !== JSON.stringify(saved)) {
+						storeRequests(latest);
+						await loadRequests(liveResponse, false);
+					}
+				}).catch(() => {});
+			}
+			const response = await (responsePromise || fetch("/api/committee/requests", { cache: "no-store" }));
+			const items = await response.clone().json();
+			if (!response.ok) throw new Error(items.message || "Could not load requests.");
+			if (!Array.isArray(items)) throw new Error("Unexpected pending requests response.");
+			st.requests = items;
+			storeRequests(items);
+			sync("requests", "success");
+			window.dashboardUnread?.update("requests", keysOf(items));
+			window.dashboardUnread?.setOverview("requests", items.length);
+			showQueue(items.length ? {
+				items,
+				key: ++st.keys
+			} : { text: "No pending requests for your stage." });
+		} catch (error) {
+			sync("requests", "error", error.message);
+			showQueue({ text: error.message });
+		}
+	}
+	function refreshBadges(sharedPending = null) {
+		if (!st.unreadRefresh) st.unreadRefresh = syncBadges(sharedPending).finally(() => {
+			st.unreadRefresh = null;
+		});
+		return st.unreadRefresh;
+	}
+	async function syncBadges(sharedPending) {
+		sync("requests", "loading");
+		sync("allRequests", "loading");
+		try {
+			const [pendingResponse, statusResponse] = await Promise.all([sharedPending || fetch("/api/committee/requests", {
+				cache: "no-store",
+				siteStartupNonBlocking: true
+			}), fetch("/api/committee/status", {
+				cache: "no-store",
+				siteStartupNonBlocking: true
+			})]);
+			const [pending, statuses] = await Promise.all([pendingResponse.clone().json(), statusResponse.json()]);
+			if (!pendingResponse.ok) throw new Error(pending.message || "Could not sync pending requests.");
+			if (!statusResponse.ok) throw new Error(statuses.message || "Could not sync request status.");
+			if (!Array.isArray(pending)) throw new Error("Unexpected pending requests response.");
+			if (!Array.isArray(statuses)) throw new Error("Unexpected request status response.");
+			const requestsChanged = JSON.stringify(st.requestsSnapshot) !== JSON.stringify(pending);
+			storeRequests(pending);
+			if (requestsChanged) await loadRequests(Promise.resolve(jsonResponse(pending)), false);
+			const statusesChanged = JSON.stringify(st.statusCache) !== JSON.stringify(statuses);
+			storeStatus(statuses);
+			if (statusesChanged && statusDialog()?.open) await loadStatusOverview(statuses);
+			document.querySelectorAll("[data-entry-permit-count]").forEach((node) => {
+				node.textContent = String(statuses.filter((item) => item.type === "entry_permit" && (st.role !== "pr" || isPending(item))).length);
+			});
+			sync("requests", "success");
+			window.dashboardUnread?.update("requests", keysOf(pending));
+			window.dashboardUnread?.setOverview("requests", pending.length);
+			sync("allRequests", "success");
+			if (["pr", "security"].includes(st.role)) window.dashboardUnread?.update("entryPermits", keysOf(statuses.filter((item) => item.type === "entry_permit" && isPending(item))));
+			const relevant = ["pr", "security"].includes(st.role) ? statuses.filter(isActive) : st.role === "english" ? statuses.filter((item) => ![
+				"draft",
+				"changes_requested",
+				"pending_english"
+			].includes(item.status)) : statuses;
+			window.dashboardUnread?.update("allRequests", keysOf(relevant));
+			st.unreadAt = Date.now();
+		} catch (error) {
+			sync("requests", "error", error.message);
+			sync("allRequests", "error", error.message);
+		}
+	}
+	async function openOverview(mode, title, loadingText) {
+		st.statusMode = mode;
+		el$1("statusOverviewTitle").textContent = title;
+		window.dashboardPanels?.show("statusOverviewDialog");
+		if (Array.isArray(st.statusCache)) {
+			await loadStatusOverview(st.statusCache);
+			refreshStatusInBackground();
+		} else {
+			showStatus({ text: loadingText });
+			await loadStatusOverview();
+		}
+	}
+	async function fetchStatusItems(force = false) {
+		if (!force && Array.isArray(st.statusCache) && Date.now() - st.statusLoadedAt < FRESH_MS$1) return st.statusCache;
+		const response = await fetch("/api/committee/status", { cache: "no-store" });
+		const items = await response.json();
+		if (!response.ok) throw new Error(items.message || "Could not load request statuses.");
+		if (!Array.isArray(items)) throw new Error("Unexpected request status response.");
+		storeStatus(items);
+		return st.statusCache;
+	}
+	async function refreshStatusInBackground() {
+		if (Array.isArray(st.statusCache) && Date.now() - st.statusLoadedAt < FRESH_MS$1) return;
+		try {
+			const previous = JSON.stringify(st.statusCache);
+			const items = await fetchStatusItems(true);
+			if (previous !== JSON.stringify(items) && statusDialog()?.open) await loadStatusOverview(items);
+		} catch {}
+	}
+	async function loadStatusOverview(snapshot = null) {
+		const list = el$1("statusOverviewList");
+		if (!list) return;
+		try {
+			if (!sortHost && !document.getElementById("statusOverviewSort") && !st.sortLabel) {
+				st.sortLabel = document.createElement("label");
+				st.sortLabel.className = "miu-events-sort status-overview-sort";
+				list.before(st.sortLabel);
+				setSortHost(st.sortLabel);
+			}
+			const loaded = [...snapshot || await fetchStatusItems()];
+			st.lastStatusItems = loaded;
+			const time = (item) => Date.parse(item.updatedAt || item.createdAt || item.date || "") || 0;
+			const waiting = (item) => String(item.status || "").startsWith("pending_") ? 0 : 1;
+			let items = [...loaded].sort((a, b) => st.sort === "oldest" ? time(a) - time(b) : st.sort === "status" ? waiting(a) - waiting(b) || time(b) - time(a) : time(b) - time(a));
+			const mode = st.statusMode, role = st.role;
+			if (mode === "restartable") items = items.filter((item) => ![
+				"draft",
+				"changes_requested",
+				"pending_english",
+				"pending_security"
+			].includes(item.status) && (role !== "security" || item.type === "entry_permit"));
+			if (mode === "entry_permits") items = items.filter((item) => item.type === "entry_permit" && (!["pr", "security"].includes(role) || isPending(item)));
+			if (mode === "all") window.dashboardUnread?.update("allRequests", keysOf(["pr", "security"].includes(role) ? items.filter(isActive) : items));
+			if (mode === "entry_permits" || role === "security" && mode === "all") window.dashboardUnread?.update("entryPermits", keysOf(items.filter((item) => item.type === "entry_permit" && isPending(item))));
+			showStatus(items.length ? {
+				items,
+				key: ++st.keys
+			} : { text: mode === "restartable" ? "No requests are available to restart right now." : mode === "entry_permits" && ["pr", "security"].includes(role) ? "No new or pending entry permits right now." : "No requests yet." });
+		} catch (error) {
+			showStatus({ text: error.message });
+		}
+	}
+	function openAttachmentPreview(src, alt) {
+		const dialog = el$1("attachmentPreviewDialog"), picture = el$1("attachmentPreviewImage");
+		if (!dialog || !picture || !src) return;
+		dialog.querySelector("[data-video-attachment]")?.remove();
+		picture.hidden = window.FeedMedia.isVideo(src);
+		if (window.FeedMedia.isVideo(src)) {
+			const container = document.createElement("div");
+			container.dataset.videoAttachment = "true";
+			container.innerHTML = window.FeedMedia.render(src, alt, "feed-attachment-media");
+			picture.after(container);
+		} else {
+			picture.src = src;
+			picture.alt = alt || "Request attachment";
+		}
+		dialog.showModal();
+	}
+	function openDetails(item, context = "pending") {
+		if (!item) return;
+		if (item.workflow) {
+			window.location.assign(`/pages/workflow.html?kind=content&id=${Number(item.id)}`);
+			return;
+		}
+		const role = st.role, image = imageOf(item), statusContext = context === "status";
+		st.active = item;
+		st.context = context;
+		const canRestart = statusContext && canRestartFor(item, role);
+		const canReturn = role === "dean" && item.type !== "entry_permit" && ["pending_dean", "published"].includes(item.status);
+		const approve = el$1("dialogApproveBtn");
+		approve.hidden = statusContext;
+		if (item.type === "entry_permit" && role === "security") approve.textContent = "Approve & Send back to PR";
+		else if (item.type === "entry_permit" && role === "pr") approve.textContent = [...item.workflowHistory || []].reverse().find((event) => event.role === "security" && [
+			"approve",
+			"request_edit",
+			"reject",
+			"restarted_review"
+		].includes(event.action))?.action === "approve" ? "Final approve · Send to Dean view" : "Approve & Send to Security";
+		else approve.textContent = "Accept";
+		el$1("dialogRejectBtn").hidden = statusContext;
+		const changes = el$1("requestChangesBtn");
+		changes.hidden = statusContext || ![
+			"pr",
+			"english",
+			"security"
+		].includes(role);
+		changes.textContent = "Request Edit";
+		changes.dataset.dialogAction = "request_edit";
+		el$1("reopenRequestBtn").hidden = !canRestart;
+		el$1("reopenRequestBtn").textContent = `Restart ${RESTART_NAME[role] || ""}Review`;
+		const remove = el$1("deleteRequestBtn");
+		if (remove) {
+			remove.hidden = role !== "dean" || item.type === "entry_permit" || item.status === "deleted";
+			remove.textContent = `Delete ${typeLabel(item.type)}`;
+		}
+		const toPr = el$1("returnToPrBtn"), toEnglish = el$1("returnToEnglishBtn"), toSecurity = el$1("returnToSecurityBtn");
+		if (toPr) {
+			toPr.hidden = !canReturn;
+			toPr.disabled = canReturn;
+		}
+		if (toEnglish) {
+			toEnglish.hidden = !canReturn || item.type === "entry_permit";
+			toEnglish.disabled = canReturn;
+		}
+		if (toSecurity) {
+			toSecurity.hidden = role !== "dean" || !canReturn || item.type !== "entry_permit";
+			toSecurity.disabled = canReturn;
+		}
+		el$1("detailTitle").textContent = item.title || "Untitled request";
+		el$1("requestDialog").querySelector(".request-details-hero")?.classList.toggle("no-image", !image);
+		const wrap = el$1("requestDetailImageWrap"), picture = el$1("requestDetailImage");
+		if (wrap && picture) {
+			wrap.hidden = !image;
+			picture.alt = `${item.clubName || "Club"} ${item.image || item.sponsorLogo ? "request image" : "logo"}`;
+			if (image) picture.src = window.FeedMedia.poster(image);
+		}
+		(0, import_react_dom.flushSync)(() => setDetails({
+			item,
+			context,
+			canReturn,
+			canRestart,
+			key: ++st.keys
+		}));
+		el$1("requestDialog").showModal();
+	}
+	async function deleteOwnComment(item) {
+		if (!confirm("Delete your comment from this request?")) return;
+		try {
+			const response = await fetch(`/api/committee/requests/${item.id}/comment`, { method: "DELETE" });
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not delete comment.");
+			el$1("requestDialog").close();
+			if (st.context === "status") {
+				await loadStatusOverview();
+				await loadStatusDetails(item.id);
+				return;
+			}
+			await loadRequests();
+			const refreshed = st.requests.find((request) => Number(request.id) === Number(item.id));
+			if (refreshed) openDetails(refreshed);
+		} catch (error) {
+			alert(error.message);
+		}
+	}
+	async function loadStatusDetails(id) {
+		try {
+			const response = await fetch(`/api/committee/status/${id}`, { cache: "no-store" });
+			const item = await response.json();
+			if (!response.ok) throw new Error(item.message || "Could not load request details.");
+			openDetails(item, "status");
+		} catch (error) {
+			alert(error.message);
+		}
+	}
+	async function act(item, action, { fromDialog = false, source = "queue", comment: typed = "", setBusy } = {}) {
+		const comment = fromDialog ? el$1("dialogComment")?.value || "" : typed;
+		if (item.workflow && action === "request_edit") {
+			openDetails(item);
+			return;
+		}
+		if (action === "request_edit" && !comment.trim()) {
+			alert("Add a comment explaining the edits required.");
+			return;
+		}
+		if (item.workflow && !new Set(item.workflowActions || []).has(action)) {
+			alert("This action is not enabled for your current review stage.");
+			return;
+		}
+		if (item.workflow && action === "reject" && !comment.trim()) {
+			alert("Add a comment explaining why you are rejecting this request.");
+			return;
+		}
+		const dialogButtons = fromDialog ? [...el$1("requestDialog").querySelectorAll("[data-dialog-action], #sendCommentBtn")] : [];
+		const busy = (value) => {
+			setBusy?.(value);
+			dialogButtons.forEach((button) => {
+				button.disabled = value;
+			});
+		};
+		busy(true);
+		try {
+			const response = await fetch(item.workflow ? `/api/workflow/requests/content/${encodeURIComponent(item.id)}/decision` : `/api/committee/requests/${item.id}/action`, post(item.workflow ? {
+				action,
+				comment,
+				revision: item.workflowRevision
+			} : {
+				action,
+				comment
+			}));
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Action failed.");
+			if (fromDialog && action === "comment") {
+				el$1("requestDialog").close();
+				if (source === "status") {
+					await loadStatusDetails(item.id);
+					return;
+				}
+				await loadRequests();
+				const refreshed = st.requests.find((request) => Number(request.id) === Number(item.id));
+				if (refreshed) openDetails(refreshed);
+			} else if (fromDialog) {
+				el$1("requestDialog").close();
+				st.active = null;
+				await loadRequests();
+			} else {
+				await loadRequests();
+				if (source === "status") await loadStatusOverview();
+			}
+			await refreshBadges();
+		} catch (error) {
+			alert(error.message);
+		} finally {
+			busy(false);
+		}
+	}
+	async function restartReview(item = st.active, typed = "", fromDialog = true, button = el$1("reopenRequestBtn")) {
+		if (!item) return;
+		const comment = fromDialog ? el$1("dialogComment")?.value.trim() : typed.trim();
+		if (!comment) {
+			alert("Add a comment before restarting review.");
+			return;
+		}
+		button.disabled = true;
+		try {
+			const response = await fetch(`/api/committee/requests/${item.id}/reopen`, post({ comment }));
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not restart review.");
+			if (fromDialog) {
+				el$1("requestDialog").close();
+				st.active = null;
+			}
+			await loadRequests();
+			await loadStatusOverview();
+		} catch (error) {
+			alert(error.message);
+		} finally {
+			button.disabled = false;
+		}
+	}
+	function deleteFromStatus(item) {
+		if (!confirm(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) return;
+		fetch(`/api/committee/requests/${item.id}/action`, post({
+			action: "delete",
+			comment: ""
+		})).then(async (response) => {
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Action failed");
+			await loadRequests();
+			if (["all", "restartable"].includes(st.statusMode)) await loadStatusOverview();
+		}).catch((error) => alert(error.message));
+	}
+	async function returnToCommittee(target, button) {
+		if (!st.active) return;
+		const comment = el$1("dialogComment")?.value.trim() || "";
+		if (!comment) {
+			alert("Add a comment explaining why the request is being returned.");
+			return;
+		}
+		button.disabled = true;
+		try {
+			const response = await fetch(`/api/committee/requests/${st.active.id}/return-to-committee`, post({
+				target,
+				comment
+			}));
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not return the request.");
+			el$1("requestDialog").close();
+			st.active = null;
+			await loadRequests();
+			if (statusDialog()?.open) await loadStatusOverview();
+		} catch (error) {
+			alert(error.message);
+		} finally {
+			button.disabled = false;
+		}
+	}
+	async function deleteDeanContent() {
+		if (!st.active) return;
+		const item = st.active, label = itemLabel(item);
+		if (!confirm(item.type === "entry_permit" ? `Delete this ${label}? Its review history will be kept.` : `Delete this ${label}? It will be removed from the published content, and its review history will be kept.`)) return;
+		const button = el$1("deleteRequestBtn");
+		button.disabled = true;
+		try {
+			const response = await fetch(`/api/committee/requests/${item.id}`, { method: "DELETE" });
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not delete this content.");
+			el$1("requestDialog").close();
+			st.active = null;
+			await loadRequests();
+			if (statusDialog()?.open) await loadStatusOverview();
+		} catch (error) {
+			alert(error.message);
+		} finally {
+			button.disabled = false;
+		}
+	}
+	async function loadReviewHistory(id) {
+		const dialog = el$1("reviewHistoryDialog");
+		if (!dialog || !el$1("reviewHistoryList")) return;
+		setHistory({ text: "Loading review history…" });
+		el$1("reviewHistoryTitle").textContent = "Review All Edits";
+		dialog.showModal();
+		try {
+			const response = await fetch(`/api/committee/status/${id}`, { cache: "no-store" });
+			const item = await response.json();
+			if (!response.ok) throw new Error(item.message || "Could not load review history.");
+			st.historyItem = item;
+			el$1("historyReturnPanel").hidden = true;
+			el$1("reviewHistoryTitle").textContent = `Review All Edits · ${item.title || "Untitled request"}`;
+			setHistory({
+				item,
+				focus: ""
+			});
+		} catch (error) {
+			setHistory({ text: error.message });
+		}
+	}
+	function openHistoryReturn(target) {
+		st.historyTarget = target;
+		(0, import_react_dom.flushSync)(() => setHistory((current) => current?.item ? {
+			...current,
+			focus: target
+		} : current));
+		el$1("reviewHistoryList").querySelector(`.review-history-entry[data-role="${target}"]`)?.scrollIntoView({
+			behavior: "smooth",
+			block: "center"
+		});
+		const name = target === "pr" ? "PR" : target === "security" ? "Security Office" : "English";
+		const available = [
+			"pending_dean",
+			"published",
+			"approved"
+		].includes(st.historyItem?.status);
+		el$1("historyReturnTitle").textContent = `Return request to ${name}`;
+		el$1("historyReturnHelp").textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : "The request can be returned after it reaches Dean review.";
+		el$1("historyReturnComment").value = "";
+		el$1("submitHistoryReturnBtn").textContent = `Send back to ${name}`;
+		el$1("submitHistoryReturnBtn").disabled = true;
+		const panel = el$1("historyReturnPanel");
+		panel.hidden = false;
+		panel.scrollIntoView({
+			behavior: "smooth",
+			block: "nearest"
+		});
+	}
+	async function submitHistoryReturn() {
+		const item = st.historyItem, comment = el$1("historyReturnComment")?.value.trim() || "";
+		if (!item || !st.historyTarget) return;
+		if (!comment) {
+			alert("Write why the request is being returned to the department.");
+			return;
+		}
+		const button = el$1("submitHistoryReturnBtn");
+		button.disabled = true;
+		try {
+			const response = await fetch(`/api/committee/requests/${item.id}/return-to-committee`, post({
+				target: st.historyTarget,
+				comment
+			}));
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not return the request.");
+			el$1("reviewHistoryDialog").close();
+			st.historyItem = null;
+			st.historyTarget = "";
+			await loadRequests();
+			if (statusDialog()?.open) await loadStatusOverview();
+		} catch (error) {
+			alert(error.message);
+		} finally {
+			button.disabled = false;
+		}
+	}
+	const r = {
+		role: () => st.role,
+		act,
+		openDetails,
+		restartReview,
+		loadStatusDetails,
+		loadReviewHistory,
+		deleteFromStatus,
+		deleteOwnComment,
+		openAttachmentPreview,
+		openHistoryReturn
+	};
+	(0, import_react.useEffect)(() => {
+		const listeners = [];
+		const on = (target, type, handler) => {
+			if (!target) return;
+			target.addEventListener(type, handler);
+			listeners.push(() => target.removeEventListener(type, handler));
+		};
+		const dialog = el$1("requestDialog"), preview = el$1("attachmentPreviewDialog");
+		on(el$1("detailsCancelBtn"), "click", () => dialog.close());
+		on(preview, "click", (event) => {
+			if (event.target === preview) preview.close();
+		});
+		on(preview, "close", () => preview.querySelectorAll("video").forEach((video) => {
+			video.pause();
+			video.removeAttribute("src");
+			video.load();
+		}));
+		dialog.querySelectorAll("[data-dialog-action]").forEach((button) => on(button, "click", () => {
+			if (st.active) act(st.active, button.dataset.dialogAction, { fromDialog: true });
+		}));
+		on(el$1("reopenRequestBtn"), "click", () => restartReview(st.active));
+		on(el$1("returnToPrBtn"), "click", (event) => returnToCommittee("pr", event.currentTarget));
+		on(el$1("returnToEnglishBtn"), "click", (event) => returnToCommittee("english", event.currentTarget));
+		on(el$1("returnToSecurityBtn"), "click", (event) => returnToCommittee("security", event.currentTarget));
+		on(el$1("deleteRequestBtn"), "click", deleteDeanContent);
+		on(el$1("openStatusOverviewBtn"), "click", () => {
+			if (st.role === "security") window.dashboardUnread?.activate("entryPermits");
+			return openOverview("all", "All Requests", "Loading request statuses…");
+		});
+		on(el$1("openRestartOverviewBtn"), "click", () => openOverview("restartable", "Restart Review", "Loading requests…"));
+		document.querySelectorAll("[data-entry-permit-overview]").forEach((button) => on(button, "click", () => {
+			window.dashboardUnread?.activate("entryPermits");
+			const nav = document.querySelector(".committee-sidebar [data-entry-permit-overview]");
+			document.querySelectorAll(".committee-sidebar-link").forEach((link) => link.classList.toggle("is-active", link === nav));
+			return openOverview("entry_permits", "Entry Permits", "Loading Entry Permits…");
+		}));
+		on(el$1("overviewRestartsBtn"), "click", () => el$1("openRestartOverviewBtn")?.click());
+		on(el$1("closeStatusOverviewBtn"), "click", () => window.dashboardPanels?.showOverview());
+		on(el$1("closeReviewHistoryXBtn"), "click", () => el$1("reviewHistoryDialog")?.close());
+		on(el$1("cancelHistoryReturnBtn"), "click", () => {
+			el$1("historyReturnPanel").hidden = true;
+			st.historyTarget = "";
+		});
+		on(el$1("submitHistoryReturnBtn"), "click", submitHistoryReturn);
+		on(el$1("historyReturnComment"), "input", (event) => {
+			el$1("submitHistoryReturnBtn").disabled = ![
+				"pending_dean",
+				"published",
+				"approved"
+			].includes(st.historyItem?.status) || !event.currentTarget.value.trim();
+		});
+		on(document, "visibilitychange", () => {
+			if (document.visibilityState === "visible" && st.role && Date.now() - st.unreadAt >= FRESH_MS$1) refreshBadges();
+		});
+		on(window, "dashboard:refresh", () => {
+			if (st.role) refreshBadges();
+		});
+		let timer = 0, stopped = false;
+		whenReady(async () => {
+			if (stopped || !await ensureSession()) return;
+			const pending = fetch("/api/committee/requests", { cache: "no-store" });
+			await Promise.all([loadRequests(pending, false), refreshBadges(pending)]);
+			if (!stopped) timer = window.setInterval(() => {
+				if (document.visibilityState === "visible") refreshBadges();
+			}, 3e4);
+		});
+		return () => {
+			stopped = true;
+			window.clearInterval(timer);
+			listeners.forEach((off) => off());
+		};
+	}, []);
+	const changeSort = (event) => {
+		st.sort = event.target.value;
+		setSort(st.sort);
+		loadStatusOverview(st.lastStatusItems);
+	};
+	const target = (id) => el$1(id);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		queue && target("requestsList") && (0, import_react_dom.createPortal)(queue.items ? queue.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueueCard, {
+			item,
+			r
+		}, `${queue.key}:${item.id}`)) : queue.text, target("requestsList")),
+		sortHost && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sort by:" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+			id: "statusOverviewSort",
+			"aria-label": "Sort requests",
+			value: sort,
+			onChange: changeSort,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+					value: "newest",
+					children: "Newest first"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+					value: "oldest",
+					children: "Oldest first"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+					value: "status",
+					children: "Status"
+				})
+			]
+		})] }), sortHost),
+		status && target("statusOverviewList") && (0, import_react_dom.createPortal)(status.items ? status.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusCard, {
+			item,
+			r
+		}, `${status.key}:${item.id}`)) : status.text, target("statusOverviewList")),
+		details && target("requestDetails") && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDetails$1, {
+			open: details,
+			r
+		}, details.key), target("requestDetails")),
+		history && target("reviewHistoryList") && (0, import_react_dom.createPortal)(history.item ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewHistory, {
+			item: history.item,
+			focus: history.focus,
+			r
+		}) : history.text, target("reviewHistoryList"))
+	] });
+}
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$36,
 	Body: () => Body$42,
 	Head: () => Head$42,
 	bodyProps: () => bodyProps$10,
@@ -5479,6 +8011,10 @@ function Body$42() {
 				]
 			})
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -5487,18 +8023,6 @@ function Body$42() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/committee-sidebar.js?v=20261013lighter1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-dashboard.js?v=20261203advisor1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-attendance.js?v=20261203advisor1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/attendance-approval-workflow.js?v=20261203advisor1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -5519,8 +8043,16 @@ function Body$42() {
 		})
 	] });
 }
+function App$36() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})
+	] });
+}
 // client/views/dashboards/english-dashboard.jsx
 var english_dashboard_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$35,
 	Body: () => Body$41,
 	Head: () => Head$41,
 	bodyProps: () => bodyProps$9,
@@ -5926,10 +8458,13 @@ function Body$41() {
 				]
 			})
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-sidebar.js?v=20261013lighter1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-dashboard.js?v=20261203advisor1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -5944,362 +8479,9 @@ function Body$41() {
 		})
 	] });
 }
-// node_modules/react-dom/cjs/react-dom.production.js
-/**
-* @license React
-* react-dom.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var React = require_react();
-	function formatProdErrorMessage(code) {
-		var url = "https://react.dev/errors/" + code;
-		if (1 < arguments.length) {
-			url += "?args[]=" + encodeURIComponent(arguments[1]);
-			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
-		}
-		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
-	}
-	function noop() {}
-	var Internals = {
-		d: {
-			f: noop,
-			r: function() {
-				throw Error(formatProdErrorMessage(522));
-			},
-			D: noop,
-			C: noop,
-			L: noop,
-			m: noop,
-			X: noop,
-			S: noop,
-			M: noop
-		},
-		p: 0,
-		findDOMNode: null
-	};
-	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
-	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
-	function createPortal$1(children, containerInfo, implementation) {
-		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-		return {
-			$$typeof: REACT_PORTAL_TYPE,
-			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
-			children,
-			containerInfo,
-			implementation
-		};
-	}
-	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-	function getCrossOriginStringAs(as, input) {
-		if ("font" === as) return "";
-		if ("string" === typeof input) return "use-credentials" === input ? input : "";
-	}
-	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-	exports.browser = function(reason) {
-		return {
-			$$typeof: REACT_RECOVERABLE_TYPE,
-			_reason: reason
-		};
-	};
-	exports.createPortal = function(children, container) {
-		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
-		return createPortal$1(children, container, null, key);
-	};
-	exports.flushSync = function(fn) {
-		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-		try {
-			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-		} finally {
-			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
-		}
-	};
-	exports.preconnect = function(href, options) {
-		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-	};
-	exports.prefetchDNS = function(href) {
-		"string" === typeof href && Internals.d.D(href);
-	};
-	exports.preinit = function(href, options) {
-		if ("string" === typeof href && options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-				crossOrigin,
-				integrity,
-				fetchPriority
-			}) : "script" === as && Internals.d.X(href, {
-				crossOrigin,
-				integrity,
-				fetchPriority,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0
-			});
-		}
-	};
-	exports.preinitModule = function(href, options) {
-		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-			if (null == options.as || "script" === options.as) {
-				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-				Internals.d.M(href, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			}
-		} else options ?? Internals.d.M(href);
-	};
-	exports.preload = function(href, options) {
-		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
-			Internals.d.L(href, as, {
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				type: "string" === typeof options.type ? options.type : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-				media: "string" === typeof options.media ? options.media : void 0
-			});
-		}
-	};
-	exports.preloadModule = function(href, options) {
-		if ("string" === typeof href) if (options) {
-			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-			Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			});
-		} else Internals.d.m(href);
-	};
-	exports.requestFormReset = function(form) {
-		Internals.d.r(form);
-	};
-	exports.unstable_batchedUpdates = function(fn, a) {
-		return fn(a);
-	};
-	exports.useFormState = function(action, initialState, permalink) {
-		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
-	};
-	exports.useFormStatus = function() {
-		return ReactSharedInternals.H.useHostTransitionStatus();
-	};
-	exports.version = "19.3.1";
-}));
-// node_modules/react-dom/cjs/react-dom.development.js
-/**
-* @license React
-* react-dom.development.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
-	"production" !== process.env.NODE_ENV && (function() {
-		function noop() {}
-		function testStringCoercion(value) {
-			return "" + value;
-		}
-		function createPortal$1(children, containerInfo, implementation) {
-			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-			if (null == key) key = null;
-			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
-			else {
-				try {
-					testStringCoercion(key);
-					var JSCompiler_inline_result = !1;
-				} catch (e) {
-					JSCompiler_inline_result = !0;
-				}
-				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
-				key = "" + key;
-			}
-			return {
-				$$typeof: REACT_PORTAL_TYPE,
-				key,
-				children,
-				containerInfo,
-				implementation
-			};
-		}
-		function getCrossOriginStringAs(as, input) {
-			if ("font" === as) return "";
-			if ("string" === typeof input) return "use-credentials" === input ? input : "";
-		}
-		function getValueDescriptorExpectingObjectForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
-		}
-		function getValueDescriptorExpectingEnumForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
-		}
-		function resolveDispatcher() {
-			var dispatcher = ReactSharedInternals.H;
-			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
-			return dispatcher;
-		}
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-		var React = require_react(), Internals = {
-			d: {
-				f: noop,
-				r: function() {
-					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
-				},
-				D: noop,
-				C: noop,
-				L: noop,
-				m: noop,
-				X: noop,
-				S: noop,
-				M: noop
-			},
-			p: 0,
-			findDOMNode: null
-		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
-		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-		exports.browser = function(reason) {
-			return {
-				$$typeof: REACT_RECOVERABLE_TYPE,
-				_reason: reason
-			};
-		};
-		exports.createPortal = function(children, container) {
-			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
-			return createPortal$1(children, container, null, key);
-		};
-		exports.flushSync = function(fn) {
-			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-			try {
-				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-			} finally {
-				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
-			}
-		};
-		exports.preconnect = function(href, options) {
-			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-		};
-		exports.prefetchDNS = function(href) {
-			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			else if (1 < arguments.length) {
-				var options = arguments[1];
-				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
-			}
-			"string" === typeof href && Internals.d.D(href);
-		};
-		exports.preinit = function(href, options) {
-			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			if ("string" === typeof href && options && "string" === typeof options.as) {
-				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-					crossOrigin,
-					integrity,
-					fetchPriority
-				}) : "script" === as && Internals.d.X(href, {
-					crossOrigin,
-					integrity,
-					fetchPriority,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0
-				});
-			}
-		};
-		exports.preinitModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
-			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
-			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
-				case "script": break;
-				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
-			}
-			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
-					crossOrigin: encountered,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			} else options ?? Internals.d.M(href);
-		};
-		exports.preload = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
-			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-				encountered = options.as;
-				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
-				Internals.d.L(href, encountered, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					type: "string" === typeof options.type ? options.type : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-					media: "string" === typeof options.media ? options.media : void 0
-				});
-			}
-		};
-		exports.preloadModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
-			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin: encountered,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			})) : Internals.d.m(href));
-		};
-		exports.requestFormReset = function(form) {
-			Internals.d.r(form);
-		};
-		exports.unstable_batchedUpdates = function(fn, a) {
-			return fn(a);
-		};
-		exports.useFormState = function(action, initialState, permalink) {
-			return resolveDispatcher().useFormState(action, initialState, permalink);
-		};
-		exports.useFormStatus = function() {
-			return resolveDispatcher().useHostTransitionStatus();
-		};
-		exports.version = "19.3.1";
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
-	})();
-}));
-// client/components/public-content.jsx
-var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
-	function checkDCE() {
-		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
-		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
-		try {
-			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
-		} catch (err) {
-			console.error(err);
-		}
-	}
-	if (process.env.NODE_ENV === "production") {
-		checkDCE();
-		module.exports = require_react_dom_production();
-	} else module.exports = require_react_dom_development();
-})))();
+function App$35() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
+}
 var image$1 = (value, width) => (window.miuImage || String)(value, width);
 var siteTime = (value) => value ? window.formatSiteTime?.(value) || value : "";
 var selecting = () => Boolean(window.getSelection?.().toString());
@@ -6876,7 +9058,7 @@ var StudentFeedbackForm = ({ kind, item }) => window.studentFeedbackForm ? /* @_
 	dangerouslySetInnerHTML: { __html: window.studentFeedbackForm(kind, item.id, item.interaction, item.question, item.options) }
 }) : null;
 // client/components/story-share-panel.jsx
-async function request$3(url, options = {}) {
+async function request$2(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		cache: "no-store",
@@ -6891,7 +9073,7 @@ var ago$1 = (value) => {
 	const hours = Math.floor((Date.now() - Date.parse(value)) / 36e5);
 	return hours < 1 ? "Less than an hour ago" : `${hours} h ago`;
 };
-var plural$2 = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
+var plural$1 = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
 function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel story-share-panel" }) {
 	const base = mode === "miu" ? "/api/miu-events/stories" : "/api/club/stories";
 	const [data, setData] = (0, import_react.useState)(null);
@@ -6902,7 +9084,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 		try {
 			setData({
 				canPost: mode === "club",
-				...await request$3(base)
+				...await request$2(base)
 			});
 		} catch {
 			setData(null);
@@ -6927,7 +9109,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 			index: item?.index
 		};
 		window.MiuStoryLayoutEditor.open(item, data.author || "", async (layout) => {
-			await request$3(mode === "miu" ? base : `${base}/share`, {
+			await request$2(mode === "miu" ? base : `${base}/share`, {
 				method: "POST",
 				body: JSON.stringify({
 					...payload,
@@ -6944,7 +9126,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 			return;
 		}
 		setBusy("remove" + id);
-		await request$3(`${base}/${id}`, { method: "DELETE" });
+		await request$2(`${base}/${id}`, { method: "DELETE" });
 		await load();
 		setStatus("Story removed.");
 	});
@@ -6965,7 +9147,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 				publicId: uploaded.publicId
 			} : { url: uploaded.url });
 		}
-		await request$3(base, {
+		await request$2(base, {
 			method: "POST",
 			body: JSON.stringify({
 				media,
@@ -6995,7 +9177,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 					children: data.stories.length ? data.stories.map((story) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 						className: "story-share-live",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: story.share ? `${story.share.kind}: ${story.share.title}` : plural$2(story.mediaCount) }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: story.share ? `${story.share.kind}: ${story.share.title}` : plural$1(story.mediaCount) }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${ago$1(story.publishedAt)} · disappears after 24 h` }),
 							(mode === "miu" || story.removable) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -7088,7 +9270,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 }
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$32,
+	App: () => App$34,
 	Body: () => Body$40,
 	Head: () => Head$40,
 	bodyProps: () => bodyProps$8,
@@ -7383,8 +9565,8 @@ var FILL = {
 	universityQuestion: "question"
 };
 var isLogo = (source) => window.isMiuEventLogo(source);
-var plural$1 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-async function request$2(url, options = {}) {
+var plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+async function request$1(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		...options,
@@ -7432,7 +9614,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 	});
 	const element = (id) => formRef.current.elements[id] || document.getElementById(id);
 	(0, import_react.useEffect)(() => {
-		request$2("/api/miu-events/faculties", { cache: "no-store" }).then(setFaculties).catch(() => {});
+		request$1("/api/miu-events/faculties", { cache: "no-store" }).then(setFaculties).catch(() => {});
 		return () => {
 			if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl);
 		};
@@ -7513,7 +9695,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 		if (!await (window.miuConfirmAction || window.confirm)("Remove this MIU post from the public website?")) return;
 		button.disabled = true;
 		try {
-			await request$2(`/api/miu-events/content/${post.id}`, { method: "DELETE" });
+			await request$1(`/api/miu-events/content/${post.id}`, { method: "DELETE" });
 			window.miuLiveData?.invalidate(["universityContent"]);
 			await reload();
 		} catch (error) {
@@ -7582,7 +9764,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 				upload.current.key = crypto.randomUUID();
 				upload.current.signature = body;
 			}
-			await request$2(editing ? `/api/miu-events/content/${editing.id}` : "/api/miu-events/content", {
+			await request$1(editing ? `/api/miu-events/content/${editing.id}` : "/api/miu-events/content", {
 				method: editing ? "PUT" : "POST",
 				headers: { "Idempotency-Key": upload.current.key },
 				body
@@ -8025,11 +10207,11 @@ function RegistrationsPanel({ openRef }) {
 		const current = ++version.current;
 		setMessage({ text: "Loading event registrations…" });
 		try {
-			const rows = await request$2("/api/miu-events/registrations", { cache: "no-store" });
+			const rows = await request$1("/api/miu-events/registrations", { cache: "no-store" });
 			if (current !== version.current) return;
 			const list = Array.isArray(rows) ? rows : [];
 			const total = list.reduce((sum, event) => sum + (event.registrations?.length || 0), 0);
-			setMessage({ text: `${plural$1(list.length, "event")} · ${plural$1(total, "registration")}.` });
+			setMessage({ text: `${plural(list.length, "event")} · ${plural(total, "registration")}.` });
 			setEvents(list);
 		} catch (error) {
 			if (current !== version.current) return;
@@ -8102,7 +10284,7 @@ function RegistrationsPanel({ openRef }) {
 		})
 	] });
 }
-function App$32({ standalone = true }) {
+function App$34({ standalone = true }) {
 	const [posts, setPosts] = (0, import_react.useState)(null);
 	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
 	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
@@ -8125,7 +10307,7 @@ function App$32({ standalone = true }) {
 			setReadOnly(response.headers.get("X-Can-Publish") === "0");
 			setPosts(list);
 			setFailed(false);
-			setListMessage({ text: list.length ? `${plural$1(list.length, "update")} published by MIU.` : "No MIU posts published yet." });
+			setListMessage({ text: list.length ? `${plural(list.length, "update")} published by MIU.` : "No MIU posts published yet." });
 		} catch (error) {
 			if (current === version.current) {
 				setListMessage({
@@ -8174,6 +10356,7 @@ function App$32({ standalone = true }) {
 }
 // client/views/dashboards/pr-dashboard.jsx
 var pr_dashboard_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$33,
 	Body: () => Body$39,
 	Head: () => Head$39,
 	bodyProps: () => bodyProps$7,
@@ -8939,6 +11122,10 @@ function Body$39() {
 				]
 			})
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -8946,19 +11133,7 @@ function Body$39() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-dashboard.js?v=20261203advisor1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/member-directory.js?v=20261013stagedload3",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/committee-attendance.js?v=20261203advisor1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/attendance-approval-workflow.js?v=20261203advisor1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -8987,8 +11162,16 @@ function Body$39() {
 		})
 	] });
 }
+function App$33() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})
+	] });
+}
 // client/views/dashboards/security-dashboard.jsx
 var security_dashboard_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$32,
 	Body: () => Body$38,
 	Head: () => Head$38,
 	bodyProps: () => bodyProps$6,
@@ -9346,10 +11529,13 @@ function Body$38() {
 				})]
 			})
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-sidebar.js?v=20261013lighter1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-dashboard.js?v=20261203advisor1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -9364,643 +11550,8 @@ function Body$38() {
 		})
 	] });
 }
-// client/components/committee-attendance.jsx
-var LABELS = {
-	pending_pr: "Waiting for PR",
-	pending_sso: "Waiting for SSO",
-	pending_dean: "Waiting for Dean",
-	approved: "Dean approved",
-	rejected: "Rejected"
-};
-var STAGES$1 = {
-	pr: "pending_pr",
-	sso: "pending_sso",
-	dean: "pending_dean"
-};
-var FRESH_MS$2 = 25e3;
-var plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-var formatDateTime = (value) => {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-US", {
-		dateStyle: "short",
-		timeStyle: "short",
-		hour12: true
-	});
-};
-var cairoToday = () => {
-	const values = Object.fromEntries(new Intl.DateTimeFormat("en", {
-		timeZone: "Africa/Cairo",
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit"
-	}).formatToParts(/* @__PURE__ */ new Date()).map((part) => [part.type, part.value]));
-	return `${values.year}-${values.month}-${values.day}`;
-};
-function activityEnded(value) {
-	const text = String(value || "").trim();
-	if (!text) return true;
-	const iso = text.match(/^(\d{4}-\d{2}-\d{2})/);
-	if (iso) return iso[1] < cairoToday();
-	const parsed = new Date(text);
-	if (Number.isNaN(parsed.getTime())) return false;
-	return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(parsed) < cairoToday();
-}
-var audienceOf = (record) => record.attendanceAudience === "all_students" ? "all_students" : "members";
-function makeGroups(records) {
-	const groups = /* @__PURE__ */ new Map();
-	records.forEach((record) => {
-		const key = `${record.clubId}:${record.itemType || "event"}:${record.eventRequestId}:${audienceOf(record)}`;
-		if (!groups.has(key)) groups.set(key, {
-			key,
-			clubId: record.clubId,
-			clubName: record.clubName || `Club ${record.clubId}`,
-			clubImage: record.clubImage || "",
-			itemType: record.itemType === "booth" ? "booth" : "event",
-			eventRequestId: record.eventRequestId,
-			attendanceAudience: audienceOf(record),
-			eventTitle: record.eventTitle || "Untitled activity",
-			eventDate: record.eventDate || "",
-			eventTime: record.eventTime || "",
-			attendanceEnded: false,
-			records: [],
-			notes: []
-		});
-		const group = groups.get(key);
-		group.attendanceEnded ||= record.attendanceEnded === true;
-		group.records.push(record);
-		(record.approvalHistory || []).filter((entry) => entry.note).forEach((entry) => {
-			const note = {
-				role: entry.role,
-				action: entry.action,
-				text: entry.note,
-				email: entry.email || "",
-				createdAt: entry.createdAt || record.attendedAt
-			};
-			const identity = (saved) => `${saved.role}:${saved.action}:${saved.email}:${new Date(saved.createdAt).getTime()}:${saved.text}`;
-			if (!group.notes.some((saved) => identity(saved) === identity(note))) group.notes.push(note);
-		});
-	});
-	return [...groups.values()].sort((left, right) => String(right.eventDate).localeCompare(String(left.eventDate)) || left.clubName.localeCompare(right.clubName) || left.eventTitle.localeCompare(right.eventTitle));
-}
-var statusFor = (group) => {
-	const statuses = [...new Set(group.records.map((record) => record.approvalStatus || "pending_pr"))];
-	return statuses.length === 1 ? statuses[0] : "mixed";
-};
-function ClubAvatar({ className, image, name, alt }) {
-	const [failed, setFailed] = (0, import_react.useState)(false);
-	const letter = name.trim().charAt(0).toUpperCase();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className,
-		children: image && !failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-			src: image,
-			alt,
-			loading: "lazy",
-			decoding: "async",
-			onError: () => setFailed(true)
-		}) : letter
-	});
-}
-function openSheet$1(group) {
-	const people = document.createElement("div");
-	people.className = "attendance-review-people";
-	group.records.forEach((record) => {
-		const person = document.createElement("div");
-		person.className = "attendance-review-person";
-		const line = (tag, text) => {
-			const node = document.createElement(tag);
-			node.textContent = text;
-			return node;
-		};
-		const membership = record.membershipStatus === "member" ? `Member · ${(record.memberClubNames || []).join(", ") || "club membership"}` : record.membershipStatus === "non_member" ? "Non-member" : "Club member";
-		person.append(line("strong", record.name || "Student"), line("small", record.email || "No email"), ...group.attendanceAudience === "all_students" ? [line("small", membership)] : [], line("small", `Checked in ${formatDateTime(record.attendedAt)}`));
-		people.append(person);
-	});
-	window.MiuUI.openListDialog("Attendance sheet", group.eventTitle, people);
-}
-function ActivityCard({ group, role, decide }) {
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const noteRef = (0, import_react.useRef)(null);
-	const status = statusFor(group);
-	const count = group.records.length;
-	const stage = STAGES$1[role];
-	const awaiting = stage && group.records.some((record) => (record.approvalStatus || "pending_pr") === stage);
-	const act = (action) => decide(group, action, noteRef.current, setBusy);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: "attendance-activity-card",
-		"data-search": [
-			group.clubName,
-			group.eventTitle,
-			group.itemType,
-			...group.records.flatMap((record) => [record.name, record.email])
-		].join(" ").toLowerCase(),
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubAvatar, {
-				className: "attendance-activity-avatar",
-				image: group.clubImage,
-				name: group.clubName,
-				alt: `${group.clubName} logo`
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "attendance-activity-content",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: group.eventTitle }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "attendance-activity-meta",
-					children: [
-						group.clubName,
-						group.itemType === "booth" ? "Booth" : "Event",
-						group.eventDate,
-						group.attendanceAudience === "all_students" ? "Open student attendance" : "Club member attendance",
-						window.formatSiteTime(group.eventTime),
-						plural(count, "check-in")
-					].filter(Boolean).join(" · ")
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: `attendance-activity-status${status === "approved" ? " is-approved" : status === "rejected" ? " is-rejected" : " is-pending"}`,
-				children: status === "pending_pr" && group.attendanceEnded ? "Processing · PR review" : status === "mixed" ? "Mixed review stages" : LABELS[status] || "Waiting for PR"
-			}),
-			group.notes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "attendance-activity-notes",
-				children: group.notes.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${(window.MiuUI?.plainWords(entry.role || "Reviewer") || "Reviewer").toUpperCase()} note: ${entry.text}` }, index))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				className: "attendance-activity-sheet attendance-review-sheet",
-				"aria-haspopup": "dialog",
-				onClick: () => openSheet$1(group),
-				children: `View attendance sheet · ${plural(count, "attendee")}`
-			}),
-			awaiting && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "attendance-activity-actions",
-				children: !group.attendanceEnded && !activityEnded(group.eventDate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "attendance-activity-waiting",
-					children: "Waiting for the club to end attendance."
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-						ref: noteRef,
-						className: "attendance-activity-note-input",
-						rows: 2,
-						maxLength: 500,
-						placeholder: "Optional note or rejection reason",
-						"aria-label": `Note for ${group.eventTitle}`
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "attendance-activity-approve",
-						disabled: busy,
-						onClick: () => act("approve"),
-						children: "Approve all"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "attendance-activity-reject",
-						disabled: busy,
-						onClick: () => act("reject"),
-						children: "Reject"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "attendance-activity-note",
-						disabled: busy,
-						onClick: () => act("note"),
-						children: "Save note"
-					})
-				] })
-			})
-		]
-	});
-}
-function CommitteeAttendance() {
-	const list = document.getElementById("committeeAttendanceRecords");
-	const [records, setRecords] = (0, import_react.useState)(null);
-	const [loads, setLoads] = (0, import_react.useState)(0);
-	const [role, setRole] = (0, import_react.useState)("");
-	const [query, setQuery] = (0, import_react.useState)(() => document.getElementById("committeeAttendanceSearch")?.value || "");
-	const s = (0, import_react.useRef)({
-		request: null,
-		loadedAt: 0,
-		roleRequest: null,
-		role: "",
-		records: null
-	}).current;
-	const api = (0, import_react.useRef)(null);
-	if (!api.current) api.current = window.MiuUI.createJsonClient({
-		defaults: { cache: "no-store" },
-		fallbackMessage: "Could not load attendance records.",
-		tolerateInvalidJson: true,
-		includeStatus: false
-	});
-	const feedback = document.getElementById("committeeAttendanceFeedback");
-	const say = (text, error) => {
-		feedback.textContent = text;
-		if (error !== void 0) feedback.classList.toggle("is-error", error);
-	};
-	async function loadRecords(showLoading = false, force = false) {
-		if (s.request) return s.request;
-		if (!force && s.loadedAt && Date.now() - s.loadedAt < FRESH_MS$2) return;
-		if (showLoading) say("Loading event attendance…");
-		s.request = (async () => {
-			try {
-				const result = await api.current("/api/committee/attendance-records?clubId=all");
-				s.records = result;
-				s.loadedAt = Date.now();
-				window.dashboardUnread?.update("eventAttendance", result.map((record) => `${record.clubId}:${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`));
-				setRecords(result);
-				setLoads((count) => count + 1);
-				say("", false);
-			} catch (error) {
-				s.loadedAt = 0;
-				if (showLoading || s.records === null) say(error.message, true);
-				throw error;
-			}
-		})();
-		try {
-			await s.request;
-		} finally {
-			s.request = null;
-		}
-	}
-	async function loadRole() {
-		if (s.role) return s.role;
-		if (!s.roleRequest) s.roleRequest = api.current("/api/club-auth/session").then((session) => {
-			if (!session.authenticated || !session.club) throw new Error("Sign in with an authorized committee account to view attendance.");
-			s.role = session.club.role;
-			setRole(s.role);
-			return s.role;
-		}).finally(() => {
-			s.roleRequest = null;
-		});
-		return s.roleRequest;
-	}
-	const preload = (force = false) => Promise.all([loadRole(), loadRecords(false, force)]);
-	async function decide(group, action, noteField, setBusy) {
-		const note = noteField.value.trim();
-		if ((action === "note" || action === "reject") && !note) {
-			say(action === "reject" ? "Add a short reason before rejecting this attendance list." : "Write a note before saving it.", true);
-			noteField.focus();
-			return;
-		}
-		setBusy(true);
-		say(action === "approve" ? "Approving all check-ins…" : action === "reject" ? "Rejecting this attendance list…" : "Saving note…", false);
-		const url = `/api/committee/attendance-reviews/${encodeURIComponent(group.clubId)}/${encodeURIComponent(group.itemType)}/${encodeURIComponent(group.eventRequestId)}/approve?audience=${encodeURIComponent(group.attendanceAudience)}`;
-		try {
-			const result = await api.current(url, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					action,
-					...note ? { note } : {}
-				})
-			});
-			await loadRecords(false, true);
-			const updated = plural(result.recordsUpdated, "check-in");
-			say(action === "approve" ? `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === "reject" ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
-		} catch (error) {
-			setBusy(false);
-			say(error.message, true);
-		}
-	}
-	(0, import_react.useEffect)(() => {
-		const open = async () => {
-			window.dashboardPanels?.show("committeeAttendanceDialog");
-			if (!s.loadedAt) say("Loading event attendance…");
-			feedback.classList.remove("is-error");
-			try {
-				await preload();
-			} catch (error) {
-				say(error.message, true);
-			}
-		};
-		const badge = async (force = false) => {
-			window.dashboardSync?.report("eventAttendance", "loading");
-			try {
-				await preload(force);
-				window.dashboardSync?.report("eventAttendance", "success");
-			} catch (error) {
-				window.dashboardSync?.report("eventAttendance", "error", error.message);
-			}
-		};
-		const refresh = document.getElementById("refreshCommitteeAttendanceBtn");
-		const onRefresh = async () => {
-			if (s.request) return;
-			refresh.disabled = true;
-			try {
-				await loadRecords(true, true);
-			} catch {} finally {
-				refresh.disabled = false;
-			}
-		};
-		const search = document.getElementById("committeeAttendanceSearch");
-		const onSearch = () => setQuery(search.value);
-		const onRefreshAll = () => badge(true);
-		const onVisible = () => {
-			if (document.visibilityState === "visible") badge();
-		};
-		const buttons = [document.getElementById("openCommitteeAttendanceBtn"), document.getElementById("overviewAttendanceBtn")].filter(Boolean);
-		buttons.forEach((button) => button.addEventListener("click", open));
-		refresh?.addEventListener("click", onRefresh);
-		search?.addEventListener("input", onSearch);
-		window.addEventListener("dashboard:refresh", onRefreshAll);
-		document.addEventListener("visibilitychange", onVisible);
-		if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(() => badge());
-		else badge();
-		return () => {
-			buttons.forEach((button) => button.removeEventListener("click", open));
-			refresh?.removeEventListener("click", onRefresh);
-			search?.removeEventListener("input", onSearch);
-			window.removeEventListener("dashboard:refresh", onRefreshAll);
-			document.removeEventListener("visibilitychange", onVisible);
-		};
-	}, []);
-	if (!list || records === null) return null;
-	const text = query.trim().toLowerCase();
-	const groups = makeGroups(records).filter((group) => window.MiuSearch.matchesSearch(text, group.clubName, group.eventTitle, group.itemType, ...group.records.flatMap((record) => [record.name, record.email])));
-	return (0, import_react_dom.createPortal)(groups.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "attendance-activity-list",
-		children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityCard, {
-			group,
-			role,
-			decide
-		}, group.key))
-	}, loads) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-		className: "committee-attendance-empty",
-		children: records.length ? "No event or booth matches your search." : "No attendance has been recorded for an event or booth yet."
-	}), list);
-}
-// client/components/attendance-approvals.jsx
-var FRESH_MS$1 = 25e3;
-var $ = (selector) => document.querySelector(selector);
-var attendees = (count) => `${count} attendee${count === 1 ? "" : "s"}`;
-var longDate = (value) => {
-	if (!value) return "—";
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("en-US", {
-		dateStyle: "medium",
-		timeStyle: "short",
-		hour12: true
-	});
-};
-var reviewKeys = (data) => (Array.isArray(data.reviews) ? data.reviews : []).map((review) => {
-	const latest = review.records?.reduce((value, person) => Math.max(value, new Date(person.attendedAt || 0).getTime() || 0), 0) || 0;
-	return `${data.stage}:${review.clubId}:${review.itemType}:${review.eventRequestId}:${review.attendanceAudience || "members"}:${latest}`;
-});
-async function request$1(url, options = {}) {
-	const response = await fetch(url, {
-		cache: "no-store",
-		...options
-	});
-	const data = await response.json().catch(() => ({}));
-	if (!response.ok) throw new Error(data.message || "Could not load attendance reviews.");
-	return data;
-}
-function people(records) {
-	const list = document.createElement("div");
-	list.className = "attendance-review-people";
-	if (!records.length) list.textContent = "No attendees recorded.";
-	records.forEach((person) => {
-		const row = document.createElement("div");
-		row.className = "attendance-review-person";
-		const line = (tag, text) => {
-			const node = document.createElement(tag);
-			node.textContent = text;
-			return node;
-		};
-		const membership = person.membershipStatus === "member" ? `Member · ${(person.memberClubNames || []).join(", ") || "club membership"}` : "Non-member";
-		row.append(line("strong", person.name || "Student"), line("small", person.email || "No email"), line("small", window.MiuUI.attendanceEventRoleLabel(person)), ...person.membershipStatus ? [line("small", membership)] : [], line("small", person.note ? `Note: ${person.note}` : "No note"), line("small", `Checked in: ${longDate(person.attendedAt)}`));
-		list.append(row);
-	});
-	return list;
-}
-function ReviewCard({ review, stage, decide }) {
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const noteRef = (0, import_react.useRef)(null);
-	const title = review.eventTitle || "Untitled activity";
-	const act = (action) => decide(review, action, noteRef.current, setBusy);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: "attendance-review-card",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "attendance-review-heading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubAvatar, {
-					className: "attendance-review-club-avatar",
-					image: review.clubImage,
-					name: review.clubName || "C",
-					alt: `${review.clubName || "Club"} logo`
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "attendance-review-heading-copy",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: `${review.itemType === "booth" ? "Booth" : "Event"} · ${title}` }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "attendance-review-meta",
-							children: [
-								review.clubName,
-								review.attendanceAudience === "all_students" ? "Open student attendance" : "Club member attendance",
-								review.eventDate,
-								window.formatSiteTime(review.eventTime),
-								attendees(review.records.length)
-							].filter(Boolean).join(" · ")
-						}),
-						stage === "pending_pr" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "attendance-review-processing",
-							children: "Processing · PR review"
-						})
-					]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "attendance-review-notes",
-				children: (review.notes || []).map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${(window.MiuUI?.plainWords(entry.role || "Reviewer") || "Reviewer").toUpperCase()} ${entry.action === "rejected" ? "rejected with note" : entry.action === "approved" ? "approval note" : "note"}: ${entry.text}` }, index))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				className: "attendance-review-sheet",
-				"aria-haspopup": "dialog",
-				onClick: () => window.MiuUI.openListDialog("Attendance sheet", title, people(review.records)),
-				children: `View attendance sheet · ${attendees(review.records.length)}`
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "attendance-review-card-actions",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-						ref: noteRef,
-						className: "attendance-review-note-field",
-						maxLength: 500,
-						rows: 2,
-						placeholder: "Add a note, or explain why you are rejecting this list",
-						"aria-label": `Note for ${review.eventTitle || "this activity"}`
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "attendance-review-approve",
-						disabled: busy,
-						onClick: () => act("approve"),
-						children: "Approve all and forward"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "attendance-review-reject",
-						disabled: busy,
-						onClick: () => act("reject"),
-						children: "Reject"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "attendance-review-note",
-						disabled: busy,
-						onClick: () => act("note"),
-						children: "Save note"
-					})
-				]
-			})
-		]
-	});
-}
-function AttendanceApprovals() {
-	const list = $("[data-attendance-review-list]");
-	const dialog = document.getElementById("attendanceReviewDialog");
-	const message = $("[data-attendance-review-message]");
-	const [shown, setShown] = (0, import_react.useState)(null);
-	const s = (0, import_react.useRef)({
-		loading: false,
-		authorized: false,
-		cached: null,
-		loadedAt: 0,
-		loads: 0
-	}).current;
-	const say = (text, error) => {
-		message.textContent = text;
-		if (error !== void 0) message.classList.toggle("is-error", error);
-	};
-	async function loadReviews() {
-		if (!dialog.open || s.loading) return;
-		s.loading = true;
-		window.dashboardSync?.report("attendanceApprovals", "loading");
-		try {
-			const data = s.cached && Date.now() - s.loadedAt < FRESH_MS$1 ? s.cached : await request$1("/api/committee/attendance-reviews");
-			s.cached = data;
-			s.loadedAt = Date.now();
-			if (!Array.isArray(data.reviews)) throw new Error("Unexpected attendance reviews response.");
-			setShown({
-				reviews: data.reviews,
-				stage: data.stage,
-				key: ++s.loads
-			});
-			window.dashboardUnread?.update("attendanceApprovals", reviewKeys(data));
-			window.dashboardSync?.report("attendanceApprovals", "success");
-			say("", false);
-		} catch (error) {
-			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
-			say(error.message, true);
-		} finally {
-			s.loading = false;
-		}
-	}
-	async function decide(review, action, noteField, setBusy) {
-		const note = noteField.value.trim();
-		if (["note", "reject"].includes(action) && !note) {
-			say(action === "reject" ? "Add a short reason before rejecting this attendance list." : "Write a note before saving it.", true);
-			noteField.focus();
-			return;
-		}
-		setBusy(true);
-		say(action === "approve" ? "Approving the full attendance list…" : action === "reject" ? "Rejecting the full attendance list…" : "Saving your note…", false);
-		const part = (value) => encodeURIComponent(String(value));
-		try {
-			const data = await request$1(`/api/committee/attendance-reviews/${part(review.clubId)}/${part(review.itemType)}/${part(review.eventRequestId)}/approve?audience=${part(review.attendanceAudience || "members")}`, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					action,
-					...note ? { note } : {}
-				})
-			});
-			s.cached = null;
-			s.loadedAt = 0;
-			const confirmation = action === "note" ? `Note saved for all ${data.recordsUpdated} attendance record(s).` : action === "reject" ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.` : data.nextStage === "complete" ? `Final approval saved for ${data.recordsUpdated} attendance record(s).` : `Approved all ${data.recordsUpdated} attendance record(s). Sent to ${data.nextStage.toUpperCase()} for review.`;
-			if (note) noteField.value = "";
-			await loadReviews();
-			say(confirmation);
-		} catch (error) {
-			setBusy(false);
-			say(error.message, true);
-		}
-	}
-	async function refreshBadge() {
-		if (!s.authorized) {
-			window.dashboardSync?.report("attendanceApprovals", "error", "sign in required");
-			return;
-		}
-		window.dashboardSync?.report("attendanceApprovals", "loading");
-		try {
-			const data = await request$1("/api/committee/attendance-reviews");
-			if (!Array.isArray(data.reviews)) throw new Error("Unexpected attendance reviews response.");
-			s.cached = data;
-			s.loadedAt = Date.now();
-			window.dashboardUnread?.update("attendanceApprovals", reviewKeys(data));
-			window.dashboardSync?.report("attendanceApprovals", "success");
-		} catch (error) {
-			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
-		}
-	}
-	(0, import_react.useEffect)(() => {
-		const openButton = document.getElementById("openAttendanceReviewBtn");
-		const refresh = $("[data-refresh-attendance-reviews]");
-		const close = $("[data-close-attendance-reviews]");
-		const overview = document.getElementById("overviewReviewsBtn");
-		const onOpen = () => {
-			window.dashboardUnread?.activate("attendanceApprovals");
-			window.dashboardPanels?.show("attendanceReviewDialog");
-			if (s.authorized) loadReviews();
-			else say("Sign in with an authorized PR, SSO, or Dean account to review attendance.", true);
-		};
-		const onRefresh = () => {
-			loadReviews();
-		};
-		const onOverview = () => openButton.click();
-		const onClose = () => window.dashboardPanels?.showOverview();
-		const onVisible = () => {
-			if (document.visibilityState === "visible" && s.authorized && !dialog.open) refreshBadge();
-		};
-		openButton.addEventListener("click", onOpen);
-		refresh?.addEventListener("click", onRefresh);
-		overview?.addEventListener("click", onOverview);
-		close?.addEventListener("click", onClose);
-		document.addEventListener("visibilitychange", onVisible);
-		window.addEventListener("dashboard:refresh", refreshBadge);
-		let timer = 0;
-		request$1("/api/club-auth/session", { siteStartupNonBlocking: true }).then((session) => {
-			s.authorized = Boolean(session.authenticated && [
-				"pr",
-				"sso",
-				"dean"
-			].includes(session.club?.role));
-			if (s.authorized && window.siteStartup?.afterStartup) window.siteStartup.afterStartup(refreshBadge);
-			else refreshBadge();
-			timer = window.setInterval(() => {
-				if (document.visibilityState === "visible" && !dialog.open) refreshBadge();
-			}, 3e4);
-		}).catch((error) => {
-			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
-			say(error.message, true);
-		});
-		return () => {
-			openButton.removeEventListener("click", onOpen);
-			refresh?.removeEventListener("click", onRefresh);
-			overview?.removeEventListener("click", onOverview);
-			close?.removeEventListener("click", onClose);
-			document.removeEventListener("visibilitychange", onVisible);
-			window.removeEventListener("dashboard:refresh", refreshBadge);
-			window.clearInterval(timer);
-		};
-	}, []);
-	if (!list || !shown) return null;
-	return (0, import_react_dom.createPortal)(shown.reviews.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: shown.reviews.map((review, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewCard, {
-		review,
-		stage: shown.stage,
-		decide
-	}, index)) }, shown.key) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-		className: "attendance-review-message",
-		children: "There are no attendance activities waiting for your approval."
-	}), list);
+function App$32() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 // client/views/dashboards/sso-dashboard.jsx
 var sso_dashboard_exports = /* @__PURE__ */ __exportAll({
@@ -33381,7 +34932,7 @@ function App$2() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			id: "workflowWorkspace",
 			"aria-live": "polite",
-			children: error ? error : !context ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading your requests…" }) : showDetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$2, {
+			children: error ? error : !context ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading your requests…" }) : showDetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$3, {
 				kind: params.get("kind"),
 				id: params.get("id"),
 				onError: (failure) => setError(failure.message)
@@ -34958,13 +36509,13 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": null,
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=bf21e20a19",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": null,
+		"script": "/assets/react/dashboards/english-dashboard.js?v=1597826389",
 		"preloads": [],
 		"spa": false
 	},
@@ -34976,19 +36527,19 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": null,
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=2d4b6a270b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": null,
+		"script": "/assets/react/dashboards/security-dashboard.js?v=cf0faed427",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=0a310181e8",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=66b8751636",
 		"preloads": [],
 		"spa": false
 	},
@@ -35272,8 +36823,12 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=29faec5c8a",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=bf21e20a19",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=1597826389",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=a095c7658b",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=0a310181e8",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=2d4b6a270b",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=cf0faed427",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=66b8751636",
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=04f2530905",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=6422023cf8",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=807afcef7f",

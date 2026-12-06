@@ -4,7 +4,7 @@
 // committee-sidebar.js turns it into an inline panel; React draws the cards into [data-attendance-review-list].
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ClubAvatar } from './committee-attendance.jsx';
+import { ClubAvatar, whenReady } from './committee-attendance.jsx';
 
 const FRESH_MS = 25_000;
 const $ = selector => document.querySelector(selector);
@@ -155,14 +155,14 @@ export function AttendanceApprovals() {
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('dashboard:refresh', refreshBadge);
     let timer = 0;
-    request('/api/club-auth/session', { siteStartupNonBlocking: true }).then(session => {
+    whenReady(() => request('/api/club-auth/session', { siteStartupNonBlocking: true }).then(session => {
       s.authorized = Boolean(session.authenticated && ['pr', 'sso', 'dean'].includes(session.club?.role));
       if (s.authorized && window.siteStartup?.afterStartup) window.siteStartup.afterStartup(refreshBadge); else refreshBadge();
       timer = window.setInterval(() => { if (document.visibilityState === 'visible' && !dialog.open) refreshBadge(); }, 30000);
     }).catch(error => {
       window.dashboardSync?.report('attendanceApprovals', 'error', error.message);
       say(error.message, true);
-    });
+    }));
     return () => {
       openButton.removeEventListener('click', onOpen);
       refresh?.removeEventListener('click', onRefresh);

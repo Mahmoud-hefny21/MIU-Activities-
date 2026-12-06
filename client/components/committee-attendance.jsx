@@ -8,6 +8,8 @@ import { createPortal } from 'react-dom';
 const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean', approved: 'Dean approved', rejected: 'Rejected' };
 const STAGES = { pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' };
 const FRESH_MS = 25_000;
+// Run after the page's deferred scripts (committee-sidebar.js defines dashboardPanels / dashboardUnread / dashboardSync).
+export const whenReady = start => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start(); };
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 export const formatDateTime = value => {
   const date = new Date(value);
@@ -207,7 +209,7 @@ export function CommitteeAttendance() {
     search?.addEventListener('input', onSearch);
     window.addEventListener('dashboard:refresh', onRefreshAll);
     document.addEventListener('visibilitychange', onVisible);
-    if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(() => badge()); else badge();
+    whenReady(() => { if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(() => badge()); else badge(); });
     return () => {
       buttons.forEach(button => button.removeEventListener('click', open));
       refresh?.removeEventListener('click', onRefresh);

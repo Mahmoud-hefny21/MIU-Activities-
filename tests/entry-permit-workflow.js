@@ -64,8 +64,8 @@ assert.ok(serverSource.includes('function validEntryPermitItems(items)'), 'Entry
 assert.ok(modelsSource.includes('permitItems: [{') && modelsSource.includes('details: { type: String, trim: true, maxlength: 1000 }'), 'Structured permit quantities, numbers, and details are persisted.');
 const dashboardForm = fs.readFileSync(path.join(root, 'public/assets/js/entry-permit-dashboard.js'), 'utf8');
 assert.ok(dashboardForm.includes("fetch('/api/club/content/entry_permit'") && dashboardForm.includes('permitItems'), 'Club dashboard form submits structured Entry Permit requests.');
-const reviewDialog = fs.readFileSync(path.join(root, 'public/assets/js/committee-dashboard.js'), 'utf8');
-assert.ok(reviewDialog.includes("permitHeading.textContent = 'People and items requested'"), 'Reviewers see permit rows in the request details.');
+const reviewDialog = fs.readFileSync(path.join(root, 'client/components/committee-review.jsx'), 'utf8');
+assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewers see permit rows in the request details.');
 
 const securityPage = pageHtml('/dashboards/security-dashboard.html');
 assert.ok(securityPage.includes('Entry Permit Review'));
