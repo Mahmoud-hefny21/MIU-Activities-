@@ -1,8 +1,9 @@
 // npm run build:react — builds the site from client/ (views/ = pages, templates/ = server-only).
 // There are no .html files: Express renders every page from these React files (services/react-pages.js).
 //  1. Browser bundles: the React app (client/app, the pages in its routes.js) as
-//     public/assets/react/app.js, and each other page with React logic (App) or a panel that
-//     dashboards embed as public/assets/react/<path>.js.
+//     public/assets/react/app.js, each other page with React logic (App) or a panel that
+//     dashboards embed as public/assets/react/<path>.js, and each client/entries/<name>.jsx
+//     (shared React code for pages not converted yet) as public/assets/react/<name>.js.
 //  2. Server module: build/react-pages.mjs, the pages compiled for Node. On start it renders
 //     each page once (Head + Body, its bundle with a content-hash ?v=, preloads for app pages).
 // --check: build nothing, fail if build/react-pages.mjs is out of date (used by check:frontend).
@@ -22,6 +23,8 @@ const slash = file => file.split(path.sep).join('/');
 const MOUNT = slash(path.join(CLIENT_DIR, 'mount.jsx'));
 const APP_ENTRY = path.join(CLIENT_DIR, 'app/main.jsx');
 const MANIFEST = path.join(OUT_DIR, '.vite/manifest.json');
+const ENTRIES_DIR = path.join(CLIENT_DIR, 'entries');
+const ENTRIES = fs.existsSync(ENTRIES_DIR) ? fs.readdirSync(ENTRIES_DIR).filter(name => name.endsWith('.jsx')).sort().map(name => path.join(ENTRIES_DIR, name)) : [];
 const sources = allSources();
 
 const server = await createServer({ configFile: false, root: ROOT, logLevel: 'error', plugins: [react()], server: { middlewareMode: true, hmr: false }, appType: 'custom' });
@@ -47,6 +50,8 @@ const clientPages = pages.filter(page => page.module.App && (!page.spa || page.m
 fs.rmSync(ENTRY_DIR, { recursive: true, force: true });
 if (!check) {
   const input = { app: APP_ENTRY };
+  // Shared React code that pages not yet converted load as a module (client/entries/<name>.jsx).
+  for (const file of ENTRIES) input[path.basename(file, '.jsx')] = file;
   for (const page of clientPages) {
     const entry = path.join(ENTRY_DIR, page.name + '.jsx');
     fs.mkdirSync(path.dirname(entry), { recursive: true });
@@ -62,7 +67,7 @@ if (!check) {
   });
 }
 const versions = new Map();
-for (const name of [...clientPages.map(page => page.name), 'app']) {
+for (const name of [...clientPages.map(page => page.name), 'app', ...ENTRIES.map(file => path.basename(file, '.jsx'))]) {
   const bundle = path.join(OUT_DIR, name + '.js');
   if (!fs.existsSync(bundle)) throw new Error(`Missing bundle ${slash(path.relative(ROOT, bundle))}. Run npm run build:react.`);
   versions.set(name, crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex').slice(0, 10));
@@ -99,7 +104,7 @@ fs.writeFileSync(entry, `import { renderPage } from ${JSON.stringify(slash(path.
 ${pages.map((page, i) => `import * as p${i} from ${JSON.stringify(slash(page.file))};`).join('\n')}
 const info = ${JSON.stringify(pageInfo, null, 1)};
 // Each page bundle by page name (pages/miu-attendance), for the admin dashboard's embedded tools.
-export const bundles = ${JSON.stringify(Object.fromEntries(clientPages.map(page => [page.name, `/assets/react/${page.name}.js?v=${versions.get(page.name)}`])), null, 1)};
+export const bundles = ${JSON.stringify(Object.fromEntries([...clientPages.map(page => page.name), ...ENTRIES.map(file => path.basename(file, '.jsx'))].map(name => [name, `/assets/react/${name}.js?v=${versions.get(name)}`])), null, 1)};
 const modules = [${pages.map((_, i) => 'p' + i).join(', ')}];
 export const pages = Object.fromEntries(info.map((page, i) => [page.key, renderPage(modules[i], page)]));
 `);

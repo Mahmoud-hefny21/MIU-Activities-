@@ -1,8 +1,11 @@
 const P = require('./workflow-policy');
 const displayStageName = stage => stage?.id === 'supervisor' && /^(?:club )?supervisor$/i.test(stage.name)
   ? 'Faculty Advisor' : stage?.name;
-const displayDefinition = definition => ({ ...definition,
-  stages: definition.stages.map(stage => ({ ...stage, name: displayStageName(stage) })) });
+const displayStages = stages => stages.map(stage => ({ ...stage, name: displayStageName(stage) }));
+// A request's workflow carries the stages directly; a saved definition row keeps them in `config`.
+const displayDefinition = definition => definition.config
+  ? { ...definition, config: { ...definition.config, stages: displayStages(definition.config.stages) } }
+  : { ...definition, stages: displayStages(definition.stages) };
 function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sameOrigin, uploadAttachment, attachmentUrl }) {
   const attempts = new Map();
   const safe = fn => async (req, res) => {
@@ -200,4 +203,4 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     } catch { res.status(503).json({ message: 'Request access could not be verified.' }); }
   });
 }
-module.exports = { registerWorkflowRoutes };
+module.exports = { registerWorkflowRoutes, displayDefinition };
