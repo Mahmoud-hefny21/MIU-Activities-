@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "build:frontend": "node scripts/build-frontend.cjs",
-    "check:frontend": "node scripts/build-frontend.cjs --check && node tests/verify-structure.js",
+    "build:react": "node scripts/build-react.cjs",
+    "check:frontend": "node scripts/build-frontend.cjs --check && node scripts/build-react.cjs --check && node tests/verify-structure.js",
     "start": "node server.js",
     "dev": "node dev.js",
     "test:speaker-requests": "node tests/speaker-request-workflow.js",
@@ -46,5 +47,11 @@
     "exceljs": {
       "uuid": "11.1.1"
     }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vite": "5.4.21"
   }
 }
