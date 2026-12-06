@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$17,
+	App: () => App$18,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$17() {
+function App$18() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -6744,7 +6744,7 @@ function Body$37() {
 }
 // client/views/dashboards/staff-management.jsx
 var staff_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$16,
+	App: () => App$17,
 	Body: () => Body$36,
 	Head: () => Head$36,
 	htmlProps: () => htmlProps$36,
@@ -6946,7 +6946,7 @@ function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }
 		]
 	});
 }
-function App$16({ standalone = true, onReady }) {
+function App$17({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [rows, setRows] = (0, import_react.useState)([]);
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -7878,7 +7878,7 @@ function Body$35() {
 }
 // client/views/dashboards/supervisor-management.jsx
 var supervisor_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$15,
+	App: () => App$16,
 	Body: () => Body$34,
 	Head: () => Head$34,
 	htmlProps: () => htmlProps$34,
@@ -7987,7 +7987,7 @@ async function api$3(options) {
 	return result;
 }
 var confirmAction$1 = (message) => (window.miuConfirmAction || window.confirm)(message);
-function App$15({ standalone = true, onReady }) {
+function App$16({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading assignments…");
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -13940,7 +13940,7 @@ function adminDestination(search) {
 }
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$14,
+	App: () => App$15,
 	Body: () => Body$31,
 	Head: () => Head$31,
 	htmlProps: () => htmlProps$31
@@ -14161,7 +14161,7 @@ function GoogleSignIn({ start }) {
 		]
 	});
 }
-function App$14() {
+function App$15() {
 	const [mode, setMode] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(true);
 	const [blocked, setBlocked] = (0, import_react.useState)(false);
@@ -14370,7 +14370,7 @@ function App$14() {
 }
 // client/views/pages/applicant-login.jsx
 var applicant_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$13,
+	App: () => App$14,
 	Body: () => Body$30,
 	Head: () => Head$30,
 	htmlProps: () => htmlProps$30
@@ -14544,7 +14544,7 @@ function GoogleIcon() {
 		]
 	});
 }
-function App$13() {
+function App$14() {
 	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
@@ -14837,7 +14837,7 @@ function App$13() {
 }
 // client/views/pages/ask-ai.jsx
 var ask_ai_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$12,
+	App: () => App$13,
 	Body: () => Body$29,
 	Head: () => Head$29,
 	htmlProps: () => htmlProps$29
@@ -15038,7 +15038,7 @@ function Message({ message, onRetry }) {
 		})]
 	});
 }
-function App$12() {
+function App$13() {
 	const [mode, setMode] = (0, import_react.useState)("Checking answer mode…");
 	const [messages, setMessages] = (0, import_react.useState)(() => [greeting()]);
 	const [pending, setPending] = (0, import_react.useState)(false);
@@ -16370,7 +16370,7 @@ function Scanner() {
 }
 // client/views/pages/attendance-qr.jsx
 var attendance_qr_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$11,
+	App: () => App$12,
 	Body: () => Body$28,
 	Head: () => Head$28,
 	htmlProps: () => htmlProps$28
@@ -16437,12 +16437,12 @@ function Body$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-function App$11() {
+function App$12() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentQr, {});
 }
 // client/views/pages/attendance-scanner.jsx
 var attendance_scanner_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$10,
+	App: () => App$11,
 	Body: () => Body$27,
 	Head: () => Head$27,
 	htmlProps: () => htmlProps$27
@@ -16509,7 +16509,7 @@ function Body$27() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-function App$10() {
+function App$11() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
 // client/views/pages/booth-form.jsx
@@ -18387,9 +18387,387 @@ function Body$22() {
 		})
 	] });
 }
+// node_modules/react-dom/cjs/react-dom.production.js
+/**
+* @license React
+* react-dom.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var React = require_react();
+	function formatProdErrorMessage(code) {
+		var url = "https://react.dev/errors/" + code;
+		if (1 < arguments.length) {
+			url += "?args[]=" + encodeURIComponent(arguments[1]);
+			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
+		}
+		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+	}
+	function noop() {}
+	var Internals = {
+		d: {
+			f: noop,
+			r: function() {
+				throw Error(formatProdErrorMessage(522));
+			},
+			D: noop,
+			C: noop,
+			L: noop,
+			m: noop,
+			X: noop,
+			S: noop,
+			M: noop
+		},
+		p: 0,
+		findDOMNode: null
+	};
+	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
+	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
+	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
+	function createPortal$1(children, containerInfo, implementation) {
+		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+		return {
+			$$typeof: REACT_PORTAL_TYPE,
+			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
+			children,
+			containerInfo,
+			implementation
+		};
+	}
+	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+	function getCrossOriginStringAs(as, input) {
+		if ("font" === as) return "";
+		if ("string" === typeof input) return "use-credentials" === input ? input : "";
+	}
+	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+	exports.browser = function(reason) {
+		return {
+			$$typeof: REACT_RECOVERABLE_TYPE,
+			_reason: reason
+		};
+	};
+	exports.createPortal = function(children, container) {
+		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
+		return createPortal$1(children, container, null, key);
+	};
+	exports.flushSync = function(fn) {
+		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+		try {
+			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+		} finally {
+			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
+		}
+	};
+	exports.preconnect = function(href, options) {
+		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+	};
+	exports.prefetchDNS = function(href) {
+		"string" === typeof href && Internals.d.D(href);
+	};
+	exports.preinit = function(href, options) {
+		if ("string" === typeof href && options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+				crossOrigin,
+				integrity,
+				fetchPriority
+			}) : "script" === as && Internals.d.X(href, {
+				crossOrigin,
+				integrity,
+				fetchPriority,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0
+			});
+		}
+	};
+	exports.preinitModule = function(href, options) {
+		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+			if (null == options.as || "script" === options.as) {
+				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+				Internals.d.M(href, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			}
+		} else options ?? Internals.d.M(href);
+	};
+	exports.preload = function(href, options) {
+		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
+			Internals.d.L(href, as, {
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				type: "string" === typeof options.type ? options.type : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+				media: "string" === typeof options.media ? options.media : void 0
+			});
+		}
+	};
+	exports.preloadModule = function(href, options) {
+		if ("string" === typeof href) if (options) {
+			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+			Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			});
+		} else Internals.d.m(href);
+	};
+	exports.requestFormReset = function(form) {
+		Internals.d.r(form);
+	};
+	exports.unstable_batchedUpdates = function(fn, a) {
+		return fn(a);
+	};
+	exports.useFormState = function(action, initialState, permalink) {
+		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
+	};
+	exports.useFormStatus = function() {
+		return ReactSharedInternals.H.useHostTransitionStatus();
+	};
+	exports.version = "19.3.1";
+}));
+// node_modules/react-dom/cjs/react-dom.development.js
+/**
+* @license React
+* react-dom.development.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
+	"production" !== process.env.NODE_ENV && (function() {
+		function noop() {}
+		function testStringCoercion(value) {
+			return "" + value;
+		}
+		function createPortal$1(children, containerInfo, implementation) {
+			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+			if (null == key) key = null;
+			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
+			else {
+				try {
+					testStringCoercion(key);
+					var JSCompiler_inline_result = !1;
+				} catch (e) {
+					JSCompiler_inline_result = !0;
+				}
+				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
+				key = "" + key;
+			}
+			return {
+				$$typeof: REACT_PORTAL_TYPE,
+				key,
+				children,
+				containerInfo,
+				implementation
+			};
+		}
+		function getCrossOriginStringAs(as, input) {
+			if ("font" === as) return "";
+			if ("string" === typeof input) return "use-credentials" === input ? input : "";
+		}
+		function getValueDescriptorExpectingObjectForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
+		}
+		function getValueDescriptorExpectingEnumForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
+		}
+		function resolveDispatcher() {
+			var dispatcher = ReactSharedInternals.H;
+			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
+			return dispatcher;
+		}
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
+		var React = require_react(), Internals = {
+			d: {
+				f: noop,
+				r: function() {
+					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
+				},
+				D: noop,
+				C: noop,
+				L: noop,
+				m: noop,
+				X: noop,
+				S: noop,
+				M: noop
+			},
+			p: 0,
+			findDOMNode: null
+		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
+		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+		exports.browser = function(reason) {
+			return {
+				$$typeof: REACT_RECOVERABLE_TYPE,
+				_reason: reason
+			};
+		};
+		exports.createPortal = function(children, container) {
+			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
+			return createPortal$1(children, container, null, key);
+		};
+		exports.flushSync = function(fn) {
+			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+			try {
+				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+			} finally {
+				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
+			}
+		};
+		exports.preconnect = function(href, options) {
+			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+		};
+		exports.prefetchDNS = function(href) {
+			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			else if (1 < arguments.length) {
+				var options = arguments[1];
+				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
+			}
+			"string" === typeof href && Internals.d.D(href);
+		};
+		exports.preinit = function(href, options) {
+			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			if ("string" === typeof href && options && "string" === typeof options.as) {
+				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+					crossOrigin,
+					integrity,
+					fetchPriority
+				}) : "script" === as && Internals.d.X(href, {
+					crossOrigin,
+					integrity,
+					fetchPriority,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0
+				});
+			}
+		};
+		exports.preinitModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
+			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
+			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
+				case "script": break;
+				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
+			}
+			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
+					crossOrigin: encountered,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			} else options ?? Internals.d.M(href);
+		};
+		exports.preload = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
+			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+				encountered = options.as;
+				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
+				Internals.d.L(href, encountered, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					type: "string" === typeof options.type ? options.type : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+					media: "string" === typeof options.media ? options.media : void 0
+				});
+			}
+		};
+		exports.preloadModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
+			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin: encountered,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			})) : Internals.d.m(href));
+		};
+		exports.requestFormReset = function(form) {
+			Internals.d.r(form);
+		};
+		exports.unstable_batchedUpdates = function(fn, a) {
+			return fn(a);
+		};
+		exports.useFormState = function(action, initialState, permalink) {
+			return resolveDispatcher().useFormState(action, initialState, permalink);
+		};
+		exports.useFormStatus = function() {
+			return resolveDispatcher().useHostTransitionStatus();
+		};
+		exports.version = "19.3.1";
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
+	})();
+}));
+// client/components/floating-back.jsx
+var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	function checkDCE() {
+		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
+		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
+		try {
+			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
+		} catch (err) {
+			console.error(err);
+		}
+	}
+	if (process.env.NODE_ENV === "production") {
+		checkDCE();
+		module.exports = require_react_dom_production();
+	} else module.exports = require_react_dom_development();
+})))();
+function FloatingBack() {
+	const [top, setTop] = (0, import_react.useState)(null);
+	(0, import_react.useLayoutEffect)(() => {
+		const header = document.querySelector("header");
+		setTop((header?.getBoundingClientRect().bottom || 72) + 8);
+	}, []);
+	const back = () => {
+		if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) history.back();
+		else location.assign("/");
+	};
+	if (top === null) return null;
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		type: "button",
+		className: "floating-back-control",
+		style: { top: `${top}px` },
+		onClick: back,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			"aria-hidden": "true",
+			children: "←"
+		}), " Back"]
+	}), document.body);
+}
 // client/views/pages/event-reports.jsx
 var event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$9,
+	App: () => App$10,
 	Body: () => Body$21,
 	Head: () => Head$21,
 	htmlProps: () => htmlProps$21,
@@ -18432,10 +18810,6 @@ function Head$21() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/install-welcome.js?v=20261014promptqueue1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/page-back.js?v=20261119back3",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -18559,7 +18933,7 @@ function EventReport({ event, role, onSave }) {
 		]
 	});
 }
-function App$9({ standalone, onReady }) {
+function App$10({ standalone, onReady }) {
 	const [clubs, setClubs] = (0, import_react.useState)(null);
 	const [role, setRole] = (0, import_react.useState)("");
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading authorized clubs…");
@@ -18692,10 +19066,10 @@ function App$9({ standalone, onReady }) {
 			}, event.key + ":" + (event.report?.revision || 0)))]
 		})
 	] });
-	return standalone ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+	return standalone ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FloatingBack, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 		className: "committee-card",
 		children: content
-	}) : content;
+	})] }) : content;
 }
 // client/views/pages/event.jsx
 var event_exports = /* @__PURE__ */ __exportAll({
@@ -20245,7 +20619,7 @@ function Body$17() {
 }
 // client/views/pages/forgot-password.jsx
 var forgot_password_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$8,
+	App: () => App$9,
 	Body: () => Body$16,
 	Head: () => Head$16,
 	htmlProps: () => htmlProps$16
@@ -20351,7 +20725,7 @@ function Body$16() {
 		})
 	] });
 }
-function App$8() {
+function App$9() {
 	const formRef = (0, import_react.useRef)(null);
 	const emailRef = (0, import_react.useRef)(null);
 	const [busy, setBusy] = (0, import_react.useState)(false);
@@ -20838,7 +21212,7 @@ function Body$15() {
 }
 // client/views/pages/miu-attendance.jsx
 var miu_attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$7,
+	App: () => App$8,
 	Body: () => Body$14,
 	Head: () => Head$14,
 	bodyProps: () => bodyProps$1,
@@ -20920,7 +21294,7 @@ var newTeam = () => ({
 	supervisor: "",
 	usher: ""
 });
-function App$7({ standalone, onReady }) {
+function App$8({ standalone, onReady }) {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -21539,7 +21913,7 @@ function Body$13() {
 }
 // client/views/pages/my-attendance-task.jsx
 var my_attendance_task_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$6,
+	App: () => App$7,
 	Body: () => Body$12,
 	Head: () => Head$12,
 	htmlProps: () => htmlProps$12
@@ -21635,7 +22009,7 @@ var PROFILE_FIELDS = [
 		{ maxLength: 120 }
 	]
 ];
-function App$6() {
+function App$7() {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -21804,370 +22178,13 @@ function App$6() {
 		]
 	});
 }
-// node_modules/react-dom/cjs/react-dom.production.js
-/**
-* @license React
-* react-dom.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var React = require_react();
-	function formatProdErrorMessage(code) {
-		var url = "https://react.dev/errors/" + code;
-		if (1 < arguments.length) {
-			url += "?args[]=" + encodeURIComponent(arguments[1]);
-			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
-		}
-		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
-	}
-	function noop() {}
-	var Internals = {
-		d: {
-			f: noop,
-			r: function() {
-				throw Error(formatProdErrorMessage(522));
-			},
-			D: noop,
-			C: noop,
-			L: noop,
-			m: noop,
-			X: noop,
-			S: noop,
-			M: noop
-		},
-		p: 0,
-		findDOMNode: null
-	};
-	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
-	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
-	function createPortal$1(children, containerInfo, implementation) {
-		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-		return {
-			$$typeof: REACT_PORTAL_TYPE,
-			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
-			children,
-			containerInfo,
-			implementation
-		};
-	}
-	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-	function getCrossOriginStringAs(as, input) {
-		if ("font" === as) return "";
-		if ("string" === typeof input) return "use-credentials" === input ? input : "";
-	}
-	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-	exports.browser = function(reason) {
-		return {
-			$$typeof: REACT_RECOVERABLE_TYPE,
-			_reason: reason
-		};
-	};
-	exports.createPortal = function(children, container) {
-		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
-		return createPortal$1(children, container, null, key);
-	};
-	exports.flushSync = function(fn) {
-		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-		try {
-			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-		} finally {
-			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
-		}
-	};
-	exports.preconnect = function(href, options) {
-		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-	};
-	exports.prefetchDNS = function(href) {
-		"string" === typeof href && Internals.d.D(href);
-	};
-	exports.preinit = function(href, options) {
-		if ("string" === typeof href && options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-				crossOrigin,
-				integrity,
-				fetchPriority
-			}) : "script" === as && Internals.d.X(href, {
-				crossOrigin,
-				integrity,
-				fetchPriority,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0
-			});
-		}
-	};
-	exports.preinitModule = function(href, options) {
-		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-			if (null == options.as || "script" === options.as) {
-				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-				Internals.d.M(href, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			}
-		} else options ?? Internals.d.M(href);
-	};
-	exports.preload = function(href, options) {
-		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
-			Internals.d.L(href, as, {
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				type: "string" === typeof options.type ? options.type : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-				media: "string" === typeof options.media ? options.media : void 0
-			});
-		}
-	};
-	exports.preloadModule = function(href, options) {
-		if ("string" === typeof href) if (options) {
-			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-			Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			});
-		} else Internals.d.m(href);
-	};
-	exports.requestFormReset = function(form) {
-		Internals.d.r(form);
-	};
-	exports.unstable_batchedUpdates = function(fn, a) {
-		return fn(a);
-	};
-	exports.useFormState = function(action, initialState, permalink) {
-		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
-	};
-	exports.useFormStatus = function() {
-		return ReactSharedInternals.H.useHostTransitionStatus();
-	};
-	exports.version = "19.3.1";
-}));
-// node_modules/react-dom/cjs/react-dom.development.js
-/**
-* @license React
-* react-dom.development.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
-	"production" !== process.env.NODE_ENV && (function() {
-		function noop() {}
-		function testStringCoercion(value) {
-			return "" + value;
-		}
-		function createPortal$1(children, containerInfo, implementation) {
-			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-			if (null == key) key = null;
-			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
-			else {
-				try {
-					testStringCoercion(key);
-					var JSCompiler_inline_result = !1;
-				} catch (e) {
-					JSCompiler_inline_result = !0;
-				}
-				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
-				key = "" + key;
-			}
-			return {
-				$$typeof: REACT_PORTAL_TYPE,
-				key,
-				children,
-				containerInfo,
-				implementation
-			};
-		}
-		function getCrossOriginStringAs(as, input) {
-			if ("font" === as) return "";
-			if ("string" === typeof input) return "use-credentials" === input ? input : "";
-		}
-		function getValueDescriptorExpectingObjectForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
-		}
-		function getValueDescriptorExpectingEnumForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
-		}
-		function resolveDispatcher() {
-			var dispatcher = ReactSharedInternals.H;
-			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
-			return dispatcher;
-		}
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-		var React = require_react(), Internals = {
-			d: {
-				f: noop,
-				r: function() {
-					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
-				},
-				D: noop,
-				C: noop,
-				L: noop,
-				m: noop,
-				X: noop,
-				S: noop,
-				M: noop
-			},
-			p: 0,
-			findDOMNode: null
-		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
-		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-		exports.browser = function(reason) {
-			return {
-				$$typeof: REACT_RECOVERABLE_TYPE,
-				_reason: reason
-			};
-		};
-		exports.createPortal = function(children, container) {
-			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
-			return createPortal$1(children, container, null, key);
-		};
-		exports.flushSync = function(fn) {
-			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-			try {
-				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-			} finally {
-				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
-			}
-		};
-		exports.preconnect = function(href, options) {
-			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-		};
-		exports.prefetchDNS = function(href) {
-			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			else if (1 < arguments.length) {
-				var options = arguments[1];
-				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
-			}
-			"string" === typeof href && Internals.d.D(href);
-		};
-		exports.preinit = function(href, options) {
-			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			if ("string" === typeof href && options && "string" === typeof options.as) {
-				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-					crossOrigin,
-					integrity,
-					fetchPriority
-				}) : "script" === as && Internals.d.X(href, {
-					crossOrigin,
-					integrity,
-					fetchPriority,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0
-				});
-			}
-		};
-		exports.preinitModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
-			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
-			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
-				case "script": break;
-				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
-			}
-			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
-					crossOrigin: encountered,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			} else options ?? Internals.d.M(href);
-		};
-		exports.preload = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
-			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-				encountered = options.as;
-				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
-				Internals.d.L(href, encountered, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					type: "string" === typeof options.type ? options.type : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-					media: "string" === typeof options.media ? options.media : void 0
-				});
-			}
-		};
-		exports.preloadModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
-			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin: encountered,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			})) : Internals.d.m(href));
-		};
-		exports.requestFormReset = function(form) {
-			Internals.d.r(form);
-		};
-		exports.unstable_batchedUpdates = function(fn, a) {
-			return fn(a);
-		};
-		exports.useFormState = function(action, initialState, permalink) {
-			return resolveDispatcher().useFormState(action, initialState, permalink);
-		};
-		exports.useFormStatus = function() {
-			return resolveDispatcher().useHostTransitionStatus();
-		};
-		exports.version = "19.3.1";
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
-	})();
-}));
-// node_modules/react-dom/index.js
-var require_react_dom = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	function checkDCE() {
-		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
-		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
-		try {
-			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
-		} catch (err) {
-			console.error(err);
-		}
-	}
-	if (process.env.NODE_ENV === "production") {
-		checkDCE();
-		module.exports = require_react_dom_production();
-	} else module.exports = require_react_dom_development();
-}));
 // client/views/pages/post-event-reports.jsx
 var post_event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$5,
+	App: () => App$6,
 	Body: () => Body$11,
 	Head: () => Head$11,
 	htmlProps: () => htmlProps$11
 });
-var import_react_dom = require_react_dom();
 var htmlProps$11 = { "lang": "en" };
 function Head$11() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -22979,7 +22996,7 @@ function Detail$1({ data, version, onBack, onOpenPhoto, onSaved }) {
 		]
 	});
 }
-function App$5() {
+function App$6() {
 	const [status, setStatusState] = (0, import_react.useState)({
 		text: LOADING_REPORTS,
 		error: false
@@ -23533,7 +23550,7 @@ function Body$10() {
 }
 // client/views/pages/report-downloads.jsx
 var report_downloads_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$4,
+	App: () => App$5,
 	Body: () => Body$9,
 	Head: () => Head$9,
 	htmlProps: () => htmlProps$9,
@@ -23672,7 +23689,7 @@ function EventCard({ item, hidden, openAudience, params, setFeedback }) {
 		]
 	});
 }
-function App$4({ kind, audience, card = false, onReady }) {
+function App$5({ kind, audience, card = false, onReady }) {
 	const attendance = kind === "attendance";
 	const openAudience = attendance && (audience || new URLSearchParams(location.search).get("audience")) === "all_students";
 	const [clubs, setClubs] = (0, import_react.useState)(null);
@@ -23956,7 +23973,7 @@ function App$4({ kind, audience, card = false, onReady }) {
 }
 // client/views/pages/reset-password.jsx
 var reset_password_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$3,
+	App: () => App$4,
 	Body: () => Body$8,
 	Head: () => Head$8,
 	htmlProps: () => htmlProps$8
@@ -24070,7 +24087,7 @@ function takeResetToken() {
 	}
 	return resetToken;
 }
-function App$3() {
+function App$4() {
 	const [token] = (0, import_react.useState)(takeResetToken);
 	const newRef = (0, import_react.useRef)(null);
 	const confirmRef = (0, import_react.useRef)(null);
@@ -24230,7 +24247,7 @@ function App$3() {
 }
 // client/views/pages/saved.jsx
 var saved_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$2,
+	App: () => App$3,
 	Body: () => Body$7,
 	Head: () => Head$7,
 	htmlProps: () => htmlProps$7
@@ -24359,7 +24376,7 @@ function SavedGroup({ id, title, rows, emptyText, emptyLink, emptyHref, onError 
 		]
 	});
 }
-function App$2() {
+function App$3() {
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading saved items…");
 	const [groups, setGroups] = (0, import_react.useState)(null);
 	const [canImport, setCanImport] = (0, import_react.useState)(false);
@@ -26447,7 +26464,7 @@ function Detail({ kind, id, onReady, onError }) {
 }
 // client/views/pages/workflow.jsx
 var workflow_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$1,
+	App: () => App$2,
 	Body: () => Body$4,
 	Head: () => Head$4,
 	htmlProps: () => htmlProps$4
@@ -26512,7 +26529,7 @@ function Body$4() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-function App$1() {
+function App$2() {
 	const [context, setContext] = (0, import_react.useState)(null);
 	const [error, setError] = (0, import_react.useState)("");
 	(0, import_react.useEffect)(() => {
@@ -26542,9 +26559,11 @@ function App$1() {
 }
 // client/views/speaker-intake.jsx
 var speaker_intake_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$1,
 	Body: () => Body$3,
 	Head: () => Head$3,
-	htmlProps: () => htmlProps$3
+	htmlProps: () => htmlProps$3,
+	readAttachment: () => readAttachment
 });
 var htmlProps$3 = { "lang": "en" };
 function Head$3() {
@@ -26671,189 +26690,7 @@ function Body$3() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "app-container speaker-page speaker-intake-page",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "committee-card speaker-shell",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-						className: "committee-top",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "committee-label",
-								children: "MIU ACTIVITIES · SPEAKER INVITATION"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "University Speaker Request Form" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "speakerInviteClubName",
-								className: "speaker-request-meta"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "We would love to invite you to speak at our university event! Please fill out this short form to help us coordinate with you." })
-						] })
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "speakerInvitePageMessage",
-						className: "speaker-message",
-						role: "status",
-						"aria-live": "polite",
-						children: "Loading this speaker form…"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-						id: "speakerInviteFormPanel",
-						className: "speaker-panel",
-						hidden: true,
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-							id: "publicSpeakerForm",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "speaker-form-guidance",
-									children: "Please complete all fields unless they are marked optional."
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "fullName",
-									minLength: "2",
-									maxLength: "160",
-									autoComplete: "name",
-									required: true
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Job Title & Company", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "jobTitleCompany",
-									minLength: "2",
-									maxLength: "300",
-									autoComplete: "organization-title",
-									required: true
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Email Address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "email",
-									type: "email",
-									maxLength: "254",
-									autoComplete: "email",
-									required: true
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "speaker-label-text",
-									children: [
-										"LinkedIn Profile",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "speaker-optional",
-											children: "(optional)"
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "linkedinProfile",
-									type: "url",
-									maxLength: "500",
-									autoComplete: "url",
-									placeholder: "https://www.linkedin.com/in/..."
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Proposed Talk Topic", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "proposedTopic",
-									minLength: "3",
-									maxLength: "300",
-									required: true
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "speaker-label-text",
-									children: [
-										"Short Bio",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "speaker-optional",
-											children: "(optional)"
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-									name: "shortBio",
-									maxLength: "2000",
-									rows: "3"
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Preferred Session Format", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									name: "sessionFormat",
-									required: true,
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "",
-											children: "Choose a format"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "On-campus" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Online" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Either" })
-									]
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Availability", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									name: "availability",
-									minLength: "3",
-									maxLength: "500",
-									required: true,
-									placeholder: "Dates, days, or time ranges that work for you"
-								})] }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "speaker-field-wide",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "speaker-label-text",
-										children: [
-											"Special Requirements",
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "speaker-optional",
-												children: "(optional)"
-											})
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-										name: "specialRequirements",
-										maxLength: "1500",
-										rows: "3",
-										placeholder: "Accessibility, equipment, or other requirements"
-									})]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: "speaker-field-wide speaker-attachment-field",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "speaker-label-text",
-										children: [
-											"CV or other material to share",
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "speaker-optional",
-												children: "(optional; PDF, DOC, DOCX, PPT, or PPTX up to 5 MB)"
-											})
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										id: "publicSpeakerCv",
-										type: "file",
-										accept: ".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-									})]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "publicSpeakerFormMessage",
-									className: "speaker-message",
-									role: "status",
-									"aria-live": "polite"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									id: "publicSpeakerSubmit",
-									className: "primary-btn",
-									type: "submit",
-									children: "Send proposal"
-								})
-							]
-						})
-					})
-				]
-			})
+			"data-react-root": true
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
@@ -26917,16 +26754,260 @@ function Body$3() {
 				]
 			})
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/speaker-intake.js?v=2" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
 			src: "/assets/js/theme.js?v=20261202logo4"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			defer: true,
-			src: "/assets/js/page-back.js?v=20261119back3"
 		})
 	] });
+}
+var MIME = {
+	pdf: "application/pdf",
+	doc: "application/msword",
+	docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	ppt: "application/vnd.ms-powerpoint",
+	pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+};
+var ALLOWED_TYPES = /* @__PURE__ */ new Set([...Object.values(MIME), "application/octet-stream"]);
+async function requestJson(url, options = {}) {
+	const response = await fetch(url, {
+		cache: "no-store",
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(data.message || "Request failed. Please try again.");
+	return data;
+}
+function readAttachment(file) {
+	const extension = file.name.toLowerCase().match(/\.(pdf|doc|docx|ppt|pptx)$/)?.[1];
+	if (!extension) throw new Error("Choose a PDF, DOC, DOCX, PPT, or PPTX file.");
+	if (!file.size || file.size > 5242880) throw new Error("The attachment must be no larger than 5 MB.");
+	if (file.type && !ALLOWED_TYPES.has(file.type)) throw new Error("The selected file type does not match an accepted document format.");
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => resolve(String(reader.result).replace(/^data:[^;]+;/, `data:${MIME[extension]};`));
+		reader.onerror = () => reject(/* @__PURE__ */ new Error("Could not read this attachment. Try again."));
+		reader.readAsDataURL(file);
+	});
+}
+var messageClass = ({ text, error }) => "speaker-message" + (error ? " is-error" : text ? " is-success" : "");
+var Optional = ({ children, note = "(optional)" }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+	className: "speaker-label-text",
+	children: [
+		children,
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "speaker-optional",
+			children: note
+		})
+	]
+});
+function App$1() {
+	const token = new URLSearchParams(location.search).get("t") || "";
+	const formRef = (0, import_react.useRef)(null);
+	const fileRef = (0, import_react.useRef)(null);
+	const [invite, setInvite] = (0, import_react.useState)(null);
+	const [pageMessage, setPageMessage] = (0, import_react.useState)({
+		text: "Loading this speaker form…",
+		error: false
+	});
+	const [formMessage, setFormMessage] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [sent, setSent] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		if (!/^[a-f0-9]{64}$/i.test(token)) {
+			setPageMessage({
+				text: "This speaker invitation link is invalid. Ask the club for a new link.",
+				error: true
+			});
+			return;
+		}
+		requestJson(`/api/public/speaker-invites/${encodeURIComponent(token)}`).then(setInvite).catch((error) => setPageMessage({
+			text: error.message,
+			error: true
+		}));
+	}, [token]);
+	async function submit(event) {
+		event.preventDefault();
+		const form = formRef.current;
+		if (busy || sent || !form.reportValidity()) return;
+		setBusy(true);
+		setFormMessage({
+			text: "Submitting your response…",
+			error: false
+		});
+		try {
+			const payload = Object.fromEntries(new FormData(form).entries());
+			const file = fileRef.current.files[0];
+			if (file) {
+				payload.materialFileData = await readAttachment(file);
+				payload.materialName = file.name;
+			}
+			const result = await requestJson(`/api/public/speaker-invites/${encodeURIComponent(token)}/submit`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload)
+			});
+			form.reset();
+			setSent(true);
+			setFormMessage({
+				text: result.message || "Thank you for your interest! Your response has been submitted successfully.",
+				error: false
+			});
+		} catch (error) {
+			setFormMessage({
+				text: error.message,
+				error: true
+			});
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FloatingBack, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "committee-card speaker-shell",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+				className: "committee-top",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "committee-label",
+						children: "MIU ACTIVITIES · SPEAKER INVITATION"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "University Speaker Request Form" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "speakerInviteClubName",
+						className: "speaker-request-meta",
+						children: invite ? `Hosting club: ${invite.clubName}` : ""
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "We would love to invite you to speak at our university event! Please fill out this short form to help us coordinate with you." })
+				] })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "speakerInvitePageMessage",
+				className: messageClass(pageMessage),
+				role: "status",
+				"aria-live": "polite",
+				hidden: !!invite,
+				children: pageMessage.text
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+				id: "speakerInviteFormPanel",
+				className: "speaker-panel",
+				hidden: !invite,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					id: "publicSpeakerForm",
+					ref: formRef,
+					onSubmit: submit,
+					"aria-busy": busy || void 0,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "speaker-form-guidance",
+							children: "Please complete all fields unless they are marked optional."
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "fullName",
+							minLength: "2",
+							maxLength: "160",
+							autoComplete: "name",
+							required: true
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Job Title & Company", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "jobTitleCompany",
+							minLength: "2",
+							maxLength: "300",
+							autoComplete: "organization-title",
+							required: true
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Email Address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "email",
+							type: "email",
+							maxLength: "254",
+							autoComplete: "email",
+							required: true
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "LinkedIn Profile" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "linkedinProfile",
+							type: "url",
+							maxLength: "500",
+							autoComplete: "url",
+							placeholder: "https://www.linkedin.com/in/..."
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Proposed Talk Topic", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "proposedTopic",
+							minLength: "3",
+							maxLength: "300",
+							required: true
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "Short Bio" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							name: "shortBio",
+							maxLength: "2000",
+							rows: "3"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Preferred Session Format", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							name: "sessionFormat",
+							required: true,
+							defaultValue: "",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "",
+									children: "Choose a format"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "On-campus" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Online" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: "Either" })
+							]
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Availability", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "availability",
+							minLength: "3",
+							maxLength: "500",
+							required: true,
+							placeholder: "Dates, days, or time ranges that work for you"
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "speaker-field-wide",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "Special Requirements" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								name: "specialRequirements",
+								maxLength: "1500",
+								rows: "3",
+								placeholder: "Accessibility, equipment, or other requirements"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "speaker-field-wide speaker-attachment-field",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, {
+								note: "(optional; PDF, DOC, DOCX, PPT, or PPTX up to 5 MB)",
+								children: "CV or other material to share"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "publicSpeakerCv",
+								ref: fileRef,
+								type: "file",
+								disabled: sent,
+								accept: ".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "publicSpeakerFormMessage",
+							className: messageClass(formMessage),
+							role: "status",
+							"aria-live": "polite",
+							children: formMessage.text
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "publicSpeakerSubmit",
+							className: "primary-btn",
+							type: "submit",
+							disabled: busy,
+							hidden: sent,
+							children: busy ? "Submitting…" : "Send proposal"
+						})
+					]
+				})
+			})
+		]
+	})] });
 }
 // client/views/speaker-request.jsx
 var speaker_request_exports = /* @__PURE__ */ __exportAll({
@@ -28077,7 +28158,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=e3038e6968",
+		"script": "/assets/react/app.js?v=ebf8b9dd23",
 		"preloads": [],
 		"spa": true
 	},
@@ -28089,7 +28170,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=e3038e6968",
+		"script": "/assets/react/app.js?v=ebf8b9dd23",
 		"preloads": [],
 		"spa": true
 	},
@@ -28167,7 +28248,7 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=e3038e6968",
+		"script": "/assets/react/app.js?v=ebf8b9dd23",
 		"preloads": [],
 		"spa": true
 	},
@@ -28209,7 +28290,7 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=e3038e6968",
+		"script": "/assets/react/app.js?v=ebf8b9dd23",
 		"preloads": [],
 		"spa": true
 	},
@@ -28221,7 +28302,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=e3038e6968",
+		"script": "/assets/react/app.js?v=ebf8b9dd23",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/my-attendance-task-B6DwRmA1.js"],
 		"spa": true
 	},
@@ -28251,7 +28332,7 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=e3038e6968",
+		"script": "/assets/react/app.js?v=ebf8b9dd23",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/saved-Ck9bIRpI.js"],
 		"spa": true
 	},
@@ -28275,7 +28356,7 @@ var info = [
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": null,
+		"script": "/assets/react/speaker-intake.js?v=00b8c4c09a",
 		"preloads": [],
 		"spa": false
 	},
@@ -28307,13 +28388,14 @@ var bundles = {
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f3228a4b74",
 	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=7ae41d5b62",
 	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=b1c3e44cf6",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=fc2607d8a1",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=62963386db",
 	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=14a7cb4623",
 	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=03b19ef1d0",
 	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=98cb501e50",
 	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=9ee3eab3c1",
 	"pages/reset-password": "/assets/react/pages/reset-password.js?v=2fb5f0a185",
 	"pages/workflow": "/assets/react/pages/workflow.js?v=7e254057c5",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=00b8c4c09a",
 	"speaker-request": "/assets/react/speaker-request.js?v=8968b908b6",
 	"workflow": "/assets/react/workflow.js?v=cfa1350493"
 };

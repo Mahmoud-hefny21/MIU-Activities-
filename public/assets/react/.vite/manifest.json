@@ -89,7 +89,7 @@
     "src": ".tmp-react-entries/pages/event-reports.jsx",
     "isEntry": true,
     "imports": [
-      "_event-reports-BsrgOjJ7.js",
+      "_event-reports-t1M78L4Q.js",
       "_mount-CvyP2Ce2.js"
     ]
   },
@@ -154,6 +154,17 @@
       "_mount-CvyP2Ce2.js"
     ]
   },
+  ".tmp-react-entries/speaker-intake.jsx": {
+    "file": "speaker-intake.js",
+    "name": "speaker-intake",
+    "src": ".tmp-react-entries/speaker-intake.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_floating-back-z9dvHJNV.js",
+      "_mount-CvyP2Ce2.js"
+    ]
+  },
   ".tmp-react-entries/speaker-request.jsx": {
     "file": "speaker-request.js",
     "name": "speaker-request",
@@ -164,9 +175,17 @@
       "_mount-CvyP2Ce2.js"
     ]
   },
-  "_event-reports-BsrgOjJ7.js": {
-    "file": "chunks/event-reports-BsrgOjJ7.js",
+  "_event-reports-t1M78L4Q.js": {
+    "file": "chunks/event-reports-t1M78L4Q.js",
     "name": "event-reports",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_floating-back-z9dvHJNV.js"
+    ]
+  },
+  "_floating-back-z9dvHJNV.js": {
+    "file": "chunks/floating-back-z9dvHJNV.js",
+    "name": "floating-back",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
     ]
@@ -231,7 +250,7 @@
     ],
     "dynamicImports": [
       "client/views/pages/saved.jsx",
-      "_event-reports-BsrgOjJ7.js",
+      "_event-reports-t1M78L4Q.js",
       "_miu-attendance-BuDvRG7b.js",
       "client/views/pages/my-attendance-task.jsx",
       "_supervisor-management-Zuo3TlEE.js",

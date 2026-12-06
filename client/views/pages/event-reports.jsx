@@ -1,5 +1,6 @@
 // The page at /pages/event-reports.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
+import { FloatingBack } from '../../components/floating-back.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -17,7 +18,6 @@ export function Head() {
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
-      <script src="/assets/js/page-back.js?v=20261119back3" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
@@ -168,5 +168,5 @@ export function App({ standalone, onReady }) {
       </div>
     </>
   );
-  return standalone ? <section className="committee-card">{content}</section> : content;
+  return standalone ? <><FloatingBack /><section className="committee-card">{content}</section></> : content;
 }
