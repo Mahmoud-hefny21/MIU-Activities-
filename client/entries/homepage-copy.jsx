@@ -1,3 +1,4 @@
+import { initializeHomeCalendar } from '../components/home-calendar.jsx';
 import { updateEventsSlideshow } from '../components/events-slideshow.jsx';
 import { loadMyForms, rememberMyForm } from '../components/my-forms.jsx';
 import { updateTodayEvents } from '../components/today-events.jsx';
@@ -18,3 +19,4 @@ window.updateTodayEvents = updateTodayEvents;
 window.loadStudentForms = loadMyForms;
 window.rememberStudentForm = rememberMyForm;
 window.updateEventsSlideshow = updateEventsSlideshow;
+document.addEventListener('DOMContentLoaded', initializeHomeCalendar, { once: true });
