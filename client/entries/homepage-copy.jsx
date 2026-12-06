@@ -1,3 +1,4 @@
+import { initializeInterviewReview, openReviewModal } from '../components/interview-review-controls.jsx';
 import { initializeDashboardApplicants, renderHeadDashboard } from '../components/dashboard-applicant-controls.jsx';
 import { initializeQuestionBuilders } from '../components/question-builder-controls.jsx';
 import { loadMyAttendance } from '../components/my-attendance.jsx';
@@ -61,3 +62,5 @@ if (document.getElementById('presidentFormEditor')) {
 }
 window.renderHeadDashboard = renderHeadDashboard;
 initializeDashboardApplicants();
+window.openReviewModal = openReviewModal;
+initializeInterviewReview();

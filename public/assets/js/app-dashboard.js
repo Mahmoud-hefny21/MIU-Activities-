@@ -8,121 +8,6 @@ async function deleteApplication(appId) {
   await loadApplications();
 }
 
-async function openReviewModal(appId) {
-  const app = state.applications.find((item) => item.id === appId);
-  if (!app) return;
-
-  state.selectedApplication = app;
-  reviewModal.dataset.reviewMode = app.interviewed ? 'preview' : 'interview';
-  reviewModal.querySelector('.modal-header h3').textContent = app.interviewed ? 'Interview Preview' : 'Applicant Interview';
-  if (state.pendingInterviewPhotoPreview) URL.revokeObjectURL(state.pendingInterviewPhotoPreview);
-  state.pendingInterviewPhotoPreview = '';
-  state.pendingInterviewPhoto = '';
-  document.getElementById('modalPhoto').value = '';
-  modalName.textContent = app.studentName;
-  modalEmail.textContent = app.email;
-  modalAge.value = (window.MiuStudentFields?.displayAge(app.age) ?? app.age) || '';
-  modalMotivation.value = app.motivation || '';
-  modalNotes.value = app.notes || '';
-  modalRating.value = String(app.rating || 4);
-  document.getElementById('modalInterviewFeedback').textContent = '';
-  photoName.textContent = app.photo ? 'Uploaded' : 'No file chosen';
-  modalApplicantPhoto.classList.toggle('hidden', !app.photo);
-  modalApplicantAvatar.classList.toggle('hidden', Boolean(app.photo));
-  if (app.photo) modalApplicantPhoto.src = app.photo;
-  const answers = Array.isArray(app.answers) ? app.answers.filter((answer) => answer.value) : [];
-  modalCustomAnswers.innerHTML = answers.map((answer) => `
-    <div class="review-answer">
-      <strong>${escapeHtml(answer.label)}</strong>
-      <p>${escapeHtml(answer.value)}</p>
-    </div>
-  `).join('');
-  modalCustomAnswers.classList.toggle('hidden', answers.length === 0);
-
-  const reviewButton = document.getElementById('saveReviewBtn');
-  reviewButton.disabled = true;
-  state.reviewInterviewSections = [];
-  document.getElementById('modalInterviewQuestions').replaceChildren();
-  document.getElementById('modalInterviewFeedback').textContent = 'Loading interview questions...';
-  reviewModal.classList.remove('hidden');
-  try {
-    const response = await fetch('/api/club/interview-form', { cache: 'no-store' });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.message || 'Could not load interview questions.');
-    if (state.selectedApplication?.id !== appId) return;
-    state.reviewInterviewSections = result.sections || [];
-    renderInterviewReviewQuestions(app);
-    document.getElementById('modalInterviewFeedback').textContent = '';
-    reviewButton.disabled = false;
-  } catch (error) {
-    document.getElementById('modalInterviewFeedback').textContent = error.message + ' Close and reopen this interview to retry.';
-    return;
-  }
-
-  reviewModal.querySelector('.modal-card').scrollTop = 0;
-  reviewModal.classList.remove('hidden');
-}
-
-function getInterviewScope() {
-  return state.clubAccount?.role === 'head' ? state.clubAccount.committee : '__president__';
-}
-
-function renderInterviewReviewQuestions(app) {
-  const container = document.getElementById('modalInterviewQuestions');
-  const evaluation = (app.interviewEvaluations || []).find((item) => item.scope === getInterviewScope());
-  const previousAnswers = new Map((evaluation?.answers || []).map((answer) => [answer.key, answer.value]));
-
-  container.innerHTML = (state.reviewInterviewSections || []).map((section) => `
-    <section class="modal-interview-section">
-      <h4>${escapeHtml(section.title)}</h4>
-      <div class="form-row modal-interview-question-grid">
-      ${section.questions.map((question) => {
-        const value = previousAnswers.get(question.key) || '';
-        const required = question.required ? 'required' : '';
-        let control;
-        if (question.type === 'select') {
-          control = `<select data-interview-answer="${escapeHtml(question.key)}" ${required}>
-            <option value="">Choose an answer</option>
-            ${question.options.map((option) => `<option value="${escapeHtml(option)}" ${value === option ? 'selected' : ''}>${escapeHtml(option)}</option>`).join('')}
-          </select>`;
-        } else if (question.type === 'textarea') {
-          control = `<textarea data-interview-answer="${escapeHtml(question.key)}" rows="3" ${required}>${escapeHtml(value)}</textarea>`;
-        } else {
-          control = `<input type="text" data-interview-answer="${escapeHtml(question.key)}" value="${escapeHtml(value)}" ${required} />`;
-        }
-        return `<div class="modal-field"><label>${escapeHtml(question.label)}${question.required ? ' *' : ''}</label>${control}</div>`;
-      }).join('')}
-      </div>
-    </section>
-  `).join('');
-  const saved = evaluation?.answers || [];
-  const history = evaluation?.history || [];
-  if (saved.length || history.length) {
-    const answersHtml = answers => answers.map(answer => '<div class="review-answer"><strong>' + escapeHtml(answer.label) + '</strong><p>' + escapeHtml(answer.value || 'No answer') + '</p></div>').join('');
-    container.innerHTML += '<details class="modal-interview-section"><summary>Previously saved interview answers</summary>' + answersHtml(saved)
-      + history.map((entry, index) => '<details><summary>Earlier save ' + (index + 1) + '</summary>' + answersHtml(entry.answers || []) + '</details>').join('') + '</details>';
-  }
-  container.classList.toggle('hidden', !container.innerHTML.trim());
-}
-
-function collectInterviewReviewAnswers() {
-  const answers = [];
-  for (const section of (state.reviewInterviewSections || [])) {
-    for (const question of section.questions) {
-      const input = document.querySelector(`#modalInterviewQuestions [data-interview-answer="${CSS.escape(question.key)}"]`);
-      const value = input?.value.trim() || '';
-      if (question.required && !value) {
-        document.getElementById('modalInterviewFeedback').textContent = `Answer “${question.label}” before saving.`;
-        input?.focus();
-        return null;
-      }
-      answers.push({ key: question.key, label: question.label, value });
-    }
-  }
-  document.getElementById('modalInterviewFeedback').textContent = '';
-  return answers;
-}
-
 async function loadCommitteeHeads() {
   const [response] = await Promise.all([
     fetch('/api/club/heads'),
@@ -842,14 +727,6 @@ async function loadApplicationCommittees(clubId) {
   }
 }
 
-closeModalBtn.addEventListener('click', () => {
-  reviewModal.classList.add('hidden');
-});
-
-document.getElementById('saveReviewBtn').addEventListener('click', async () => {
-  await saveInterviewReview();
-});
-
 document.getElementById('myFormsButton')?.addEventListener('click', () => {});
 document.getElementById('myFormsBackHomeBtn').addEventListener('click', returnToPreviousAppView);
 function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
@@ -896,57 +773,6 @@ window.addEventListener('pageshow', (event) => {
     document.getElementById('applicationBackHomeBtn')?.click();
   }
 });
-document.getElementById('acceptReviewBtn').addEventListener('click', async () => {
-  await saveInterviewReview('accepted');
-});
-
-document.getElementById('rejectReviewBtn').addEventListener('click', async () => {
-
-  clubStatusInput.addEventListener('change', syncPinnedControl);
-  await saveInterviewReview('rejected');
-});
-
-async function saveInterviewReview(status) {
-  if (!state.selectedApplication) return;
-  const interviewAnswers = collectInterviewReviewAnswers();
-  if (!interviewAnswers) return;
-  const modalPhotoInput = document.getElementById('modalPhoto');
-  if (modalPhotoInput.files[0] && !state.pendingInterviewPhoto) {
-    try {
-      const uploadedPhoto = await window.uploadImageToCloudinary(modalPhotoInput.files[0], 'applicant');
-      state.pendingInterviewPhoto = uploadedPhoto;
-    } catch (error) {
-      document.getElementById('modalInterviewFeedback').textContent = error.message;
-      return;
-    }
-  }
-  const response = await fetch(`/api/applications/${state.selectedApplication.id}/status`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...(status ? { status } : {}),
-      notes: modalNotes.value,
-      rating: Number(modalRating.value),
-      interviewAnswers,
-      ...(state.pendingInterviewPhoto ? {
-        photo: state.pendingInterviewPhoto.url,
-        photoPublicId: state.pendingInterviewPhoto.publicId
-      } : {})
-    })
-  });
-  if (!response.ok) {
-    const result = await response.json().catch(() => ({}));
-    document.getElementById('modalInterviewFeedback').textContent = result.message || 'Could not save this interview.';
-    return;
-  }
-  if (state.pendingInterviewPhoto) state.selectedApplication.photo = state.pendingInterviewPhoto.url;
-  if (state.pendingInterviewPhotoPreview) URL.revokeObjectURL(state.pendingInterviewPhotoPreview);
-  state.pendingInterviewPhotoPreview = '';
-  state.pendingInterviewPhoto = '';
-  reviewModal.classList.add('hidden');
-  await loadApplications();
-}
-
 document.getElementById('logoutBtn')?.addEventListener('click', async () => {
   try { localStorage.removeItem('miu:header-session'); } catch (_) {}
   await fetch('/api/club-auth/logout', { method: 'POST' });
@@ -1020,25 +846,6 @@ document.getElementById('createCommitteeHeadForm').addEventListener('submit', as
     committeeHeadFeedback.textContent = error.message;
     committeeHeadFeedback.classList.add('is-error');
   }
-});
-
-document.getElementById('modalPhoto').addEventListener('change', (event) => {
-  const input = event.currentTarget;
-  const file = input.files[0];
-  if (!file) return;
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-    input.value = '';
-    document.getElementById('modalInterviewFeedback').textContent = 'Choose a PNG, JPG, or WebP photo up to 10 MB.';
-    return;
-  }
-  if (state.pendingInterviewPhotoPreview) URL.revokeObjectURL(state.pendingInterviewPhotoPreview);
-  state.pendingInterviewPhoto = '';
-  state.pendingInterviewPhotoPreview = URL.createObjectURL(file);
-  modalApplicantPhoto.src = state.pendingInterviewPhotoPreview;
-  modalApplicantPhoto.classList.remove('hidden');
-  modalApplicantAvatar.classList.add('hidden');
-  photoName.textContent = file.name;
-  document.getElementById('modalInterviewFeedback').textContent = 'New photo selected. Save the interview to upload and apply it.';
 });
 
 const lastAppViewStorageKey = 'miu-last-app-view';
