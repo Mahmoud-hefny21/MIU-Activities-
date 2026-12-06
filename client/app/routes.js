@@ -7,7 +7,8 @@ export const spaPages = {
   'pages/event-reports': () => import('../views/pages/event-reports.jsx'),
   'pages/miu-attendance': () => import('../views/pages/miu-attendance.jsx'),
   'pages/my-attendance-task': () => import('../views/pages/my-attendance-task.jsx'),
-  'dashboards/supervisor-management': () => import('../views/dashboards/supervisor-management.jsx')
+  'dashboards/supervisor-management': () => import('../views/dashboards/supervisor-management.jsx'),
+  'dashboards/staff-management': () => import('../views/dashboards/staff-management.jsx')
 };
 
 export const pathFor = name => `/${name}.html`;

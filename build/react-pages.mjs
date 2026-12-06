@@ -1319,6 +1319,7 @@ function renderStatic(node, context = {}) {
 	if (Array.isArray(node)) return node.map((child) => renderStatic(child, context)).join("");
 	const { type, props } = node;
 	if (type === FRAGMENT) return renderStatic(props.children, context);
+	if (typeof type === "function" && type.htmlComment) return `<!-- ${props.name} -->`;
 	if (typeof type === "function") return renderStatic(type(props), context);
 	if (typeof type !== "string") throw new Error("Unsupported element in static markup.");
 	const open = `<${type}${attributes(type, props, context)}>`;
@@ -1867,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$9,
+	App: () => App$11,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1961,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$9() {
+function App$11() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -6759,9 +6760,11 @@ function Body$37() {
 }
 // client/views/dashboards/staff-management.jsx
 var staff_management_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$10,
 	Body: () => Body$36,
 	Head: () => Head$36,
-	htmlProps: () => htmlProps$36
+	htmlProps: () => htmlProps$36,
+	panel: () => panel$3
 });
 var htmlProps$36 = { "lang": "en" };
 function Head$36() {
@@ -6807,10 +6810,6 @@ function Head$36() {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/staff-management.js?v=20261202save1",
-			defer: true
-		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/modal-controls.css?v=20261202undo1"
@@ -6853,153 +6852,610 @@ function Body$36() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "app-container supervisor-main supervisor-management",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "committee-card supervisor-management-shell",
+			"data-react-root": true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
+	] });
+}
+var panel$3 = "mountStaffManagement";
+var MIU_EMAIL = /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i;
+var ONE_CLUB = [
+	"president",
+	"vice_president",
+	"head"
+];
+var SCOPED = [...ONE_CLUB, "supervisor"];
+async function api$2(options = {}, query = "") {
+	const response = await fetch(`/api/admin/staff-accounts${query}`, {
+		credentials: "same-origin",
+		cache: "no-store",
+		...options
+	});
+	const result = await response.json();
+	if (!response.ok) throw new Error(result.message || "Staff account management is unavailable.");
+	return result;
+}
+function currentAssignments(account) {
+	if (Array.isArray(account.assignments) && account.assignments.length) return account.assignments;
+	return [{
+		role: account.role,
+		clubId: account.clubId,
+		assignedClubIds: account.assignedClubIds || [],
+		committee: account.committee || ""
+	}];
+}
+function formatLastUpdated(value) {
+	const date = value ? new Date(value) : null;
+	return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat(void 0, {
+		dateStyle: "medium",
+		timeStyle: "short"
+	}).format(date) : "Not available";
+}
+var rowKey = 1;
+function newRow(assignment = {}) {
+	const clubIds = assignment.role === "supervisor" ? assignment.assignedClubIds || [] : ONE_CLUB.includes(assignment.role) && assignment.clubId ? [assignment.clubId] : [];
+	return {
+		key: rowKey++,
+		role: assignment.role || "",
+		clubIds: clubIds.map(Number),
+		committee: assignment.committee || ""
+	};
+}
+function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }) {
+	const scoped = SCOPED.includes(row.role);
+	const toggleClub = (id, checked) => {
+		if (checked) onChange({ clubIds: ONE_CLUB.includes(row.role) ? [id] : [...row.clubIds, id] });
+		else onChange({ clubIds: row.clubIds.filter((item) => item !== id) });
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "staff-role-assignment",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "staff-role-assignment-heading",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: `Dashboard ${index + 1}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "text-button",
+					disabled: count === 1,
+					onClick: onRemove,
+					children: "Remove"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "supervisor-account-fields",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Dashboard role", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					required: true,
+					value: row.role,
+					onChange: (event) => onChange({ role: event.target.value }),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: "",
+						children: "Choose a role"
+					}), Object.entries(data.roles).filter(([value]) => !occupied.has(value) || value === row.role).map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value,
+						children: label
+					}, value))]
+				})] })
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+				className: "staff-role-clubs",
+				hidden: !scoped,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Assigned clubs" }), data.clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "supervisor-assignment",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "checkbox",
+						value: club.id,
+						checked: row.clubIds.includes(Number(club.id)),
+						onChange: (event) => toggleClub(Number(club.id), event.target.checked)
+					}), club.name]
+				}, club.id))]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+				className: "staff-role-committee",
+				hidden: row.role !== "head",
+				children: ["Committee name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					maxLength: 100,
+					placeholder: "For example: IT",
+					required: row.role === "head",
+					value: row.committee,
+					onChange: (event) => onChange({ committee: event.target.value })
+				})]
+			})
+		]
+	});
+}
+function App$10({ standalone = true, onReady }) {
+	const [data, setData] = (0, import_react.useState)(null);
+	const [rows, setRows] = (0, import_react.useState)([]);
+	const [email, setEmail] = (0, import_react.useState)("");
+	const [emailNote, setEmailNote] = (0, import_react.useState)(null);
+	const [feedback, setFeedback] = (0, import_react.useState)({
+		text: "Loading staff accounts…",
+		error: false
+	});
+	const [search, setSearch] = (0, import_react.useState)("");
+	const [searchStatus, setSearchStatus] = (0, import_react.useState)("");
+	const [roleFilter, setRoleFilter] = (0, import_react.useState)("");
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [deleting, setDeleting] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+	const formRef = (0, import_react.useRef)(null);
+	const emailRef = (0, import_react.useRef)(null);
+	const rowsRef = (0, import_react.useRef)(null);
+	const accountsRef = (0, import_react.useRef)(null);
+	const focusLastRow = (0, import_react.useRef)(false);
+	const lookups = (0, import_react.useRef)({
+		email: 0,
+		emailTimer: 0,
+		directory: 0,
+		directoryTimer: 0
+	});
+	(0, import_react.useEffect)(() => {
+		const startup = api$2().then((result) => {
+			setData(result);
+			setRows([newRow()]);
+			setFeedback({
+				text: "",
+				error: false
+			});
+		}).catch((error) => setFeedback({
+			text: error.message,
+			error: false
+		}));
+		window.siteStartup?.track(startup.finally(() => onReady?.()));
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (focusLastRow.current) {
+			focusLastRow.current = false;
+			rowsRef.current?.lastElementChild?.querySelector("select")?.focus();
+		}
+	}, [rows]);
+	const summary = (item) => {
+		const clubNames = (item.role === "supervisor" ? item.assignedClubIds || [] : ONE_CLUB.includes(item.role) && item.clubId ? [item.clubId] : []).map((id) => data.clubs.find((club) => club.id === Number(id))?.name || `Club #${id}`);
+		return [
+			data.roles[item.role] || item.role,
+			item.committee,
+			...clubNames
+		].filter(Boolean).join(" · ");
+	};
+	const replaceAccount = (accounts, account, term) => {
+		const rest = accounts.filter((item) => item.email.toLowerCase() !== term);
+		return account ? [...rest, account] : rest;
+	};
+	function emailStatus() {
+		if (emailNote !== null) return emailNote;
+		const term = email.trim().toLowerCase();
+		if (!data || !term) return "";
+		const exact = data.accounts.find((account) => account.email.toLowerCase() === term);
+		if (exact) {
+			const assignments = currentAssignments(exact);
+			return `Saved dashboard role${assignments.length === 1 ? "" : "s"}: ${assignments.map(summary).join(" · ")}`;
+		}
+		const matches = data.accounts.filter((account) => account.email.toLowerCase().includes(term)).slice(0, 3);
+		return matches.length ? `Matching staff: ${matches.map((account) => `${account.email} — ${currentAssignments(account).map(summary).join(", ")}`).join(" | ")}` : "No saved staff role matches this email yet.";
+	}
+	function changeEmail(value) {
+		setEmail(value);
+		setEmailNote(null);
+		const term = value.trim().toLowerCase();
+		const revision = ++lookups.current.email;
+		if (!MIU_EMAIL.test(term)) return;
+		setRoleFilter("");
+		setEmailNote("Checking saved staff roles…");
+		clearTimeout(lookups.current.emailTimer);
+		lookups.current.emailTimer = setTimeout(async () => {
+			try {
+				const result = await api$2({}, `?email=${encodeURIComponent(term)}`);
+				if (revision !== lookups.current.email || emailRef.current?.value.trim().toLowerCase() !== term) return;
+				setData((current) => ({
+					...current,
+					accounts: replaceAccount(current.accounts, result.account, term)
+				}));
+				setEmailNote(null);
+			} catch {
+				if (revision === lookups.current.email) setEmailNote("Could not check saved staff roles. Try again in a moment.");
+			}
+		}, 300);
+	}
+	function changeSearch(value) {
+		setSearch(value);
+		const term = value.trim().toLowerCase();
+		const revision = ++lookups.current.directory;
+		clearTimeout(lookups.current.directoryTimer);
+		setSearchStatus("");
+		if (!data || !MIU_EMAIL.test(term)) return;
+		setRoleFilter("");
+		setSearchStatus("Checking this email in the database…");
+		lookups.current.directoryTimer = setTimeout(async () => {
+			try {
+				const result = await api$2({}, `?email=${encodeURIComponent(term)}`);
+				if (revision !== lookups.current.directory) return;
+				setData((current) => ({
+					...current,
+					accounts: replaceAccount(current.accounts, result.account, term)
+				}));
+				setSearchStatus(result.account ? "Dashboard roles loaded from the database." : "No saved dashboard roles were found for this email in the database.");
+			} catch (error) {
+				if (revision === lookups.current.directory) setSearchStatus(error.message || "Could not check this email in the database.");
+			}
+		}, 250);
+	}
+	function edit(account) {
+		setEmail(account.email);
+		setEmailNote(null);
+		const editable = currentAssignments(account).filter((item) => Object.hasOwn(data.roles, item.role));
+		setRows(editable.length ? editable.map(newRow) : [newRow()]);
+		formRef.current?.scrollIntoView({
+			block: "start",
+			behavior: "auto"
+		});
+		emailRef.current?.focus({ preventScroll: true });
+		setFeedback({
+			text: `Editing ${account.email}`,
+			error: false
+		});
+	}
+	async function remove(account) {
+		if (!await (window.miuConfirmAction || window.confirm)(`Delete all dashboard roles for ${account.email}? This removes this account's staff dashboard access.`)) return;
+		setDeleting((current) => new Set(current).add(account.email));
+		try {
+			const result = await api$2({
+				method: "DELETE",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email: account.email })
+			});
+			if (result.deletedFromDatabase !== true) throw new Error("The database did not confirm the deletion.");
+			setData((current) => ({
+				...current,
+				accounts: current.accounts.filter((item) => item.email.toLowerCase() !== account.email.toLowerCase())
+			}));
+			if (emailRef.current?.value.trim().toLowerCase() === account.email.toLowerCase()) {
+				setEmail("");
+				setRows([newRow()]);
+			}
+			setEmailNote(null);
+			setFeedback({
+				text: result.message,
+				error: false
+			});
+		} catch (error) {
+			setFeedback({
+				text: error.message,
+				error: true
+			});
+		} finally {
+			setDeleting((current) => {
+				const next = new Set(current);
+				next.delete(account.email);
+				return next;
+			});
+		}
+	}
+	async function save(event) {
+		event.preventDefault();
+		const fail = (text, focus) => {
+			setFeedback({
+				text,
+				error: true
+			});
+			focus?.focus();
+		};
+		setFeedback({
+			text: "",
+			error: false
+		});
+		const form = formRef.current;
+		const invalid = form.querySelector(":invalid");
+		if (invalid) {
+			fail(invalid === emailRef.current ? "Enter a valid MIU Google email." : invalid.matches("select") ? "Choose a dashboard role for every assignment." : "Complete the highlighted field.", invalid);
+			return;
+		}
+		const sections = [...rowsRef.current.querySelectorAll(".staff-role-assignment")];
+		const assignments = rows.map((row) => ({
+			role: row.role,
+			assignedClubIds: row.clubIds,
+			committee: row.committee.trim()
+		}));
+		for (const [index, item] of assignments.entries()) {
+			if (!item.role) return fail("Choose a dashboard role for every assignment.", rowsRef.current.querySelector("select:invalid"));
+			if (SCOPED.includes(item.role) && !item.assignedClubIds.length) return fail(`Select at least one club for ${data.roles[item.role]}.`, sections[index]?.querySelector(".staff-role-clubs input"));
+			if (ONE_CLUB.includes(item.role) && item.assignedClubIds.length !== 1) return fail(`Select exactly one club for ${data.roles[item.role]}.`);
+			if (item.role === "head" && !item.committee) return fail("Enter the committee for the committee head role.", sections[index]?.querySelector(".staff-role-committee input"));
+		}
+		setSaving(true);
+		setFeedback({
+			text: "Saving dashboard roles…",
+			error: false
+		});
+		lookups.current.email++;
+		clearTimeout(lookups.current.emailTimer);
+		lookups.current.directory++;
+		clearTimeout(lookups.current.directoryTimer);
+		setRoleFilter("");
+		let saved;
+		try {
+			saved = await api$2({
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					email,
+					assignments
+				})
+			});
+			if (saved.savedToDatabase !== true) throw new Error("The database did not confirm this save. Your changes were not reported as saved.");
+		} catch (error) {
+			setFeedback({
+				text: error.message,
+				error: true
+			});
+			setSaving(false);
+			return;
+		}
+		const account = {
+			...saved,
+			email: saved.email || email.trim().toLowerCase()
+		};
+		const message = saved.message || "Dashboard roles were saved and verified in the database.";
+		form.dataset.miuDirty = "false";
+		setData((current) => ({
+			...current,
+			accounts: replaceAccount(current.accounts, account, account.email.toLowerCase()).sort((a, b) => a.email.localeCompare(b.email))
+		}));
+		setSearch(account.email);
+		setSearchStatus(`Saved roles confirmed in the database for ${account.email}.`);
+		setEmail(account.email);
+		setEmailNote(null);
+		setFeedback({
+			text: message,
+			error: false
+		});
+		setSaving(false);
+		requestAnimationFrame(() => accountsRef.current?.scrollIntoView({
+			block: "nearest",
+			behavior: "smooth"
+		}));
+		try {
+			const latest = await api$2();
+			let confirmed = latest.accounts.find((item) => item.email.toLowerCase() === account.email.toLowerCase());
+			if (!confirmed) {
+				confirmed = (await api$2({}, `?email=${encodeURIComponent(account.email)}`)).account;
+				if (confirmed) latest.accounts.push(confirmed);
+			}
+			if (!confirmed) throw new Error("The role was verified during save, but the refreshed account list did not return it.");
+			latest.accounts.sort((a, b) => a.email.localeCompare(b.email));
+			setData(latest);
+			setSearchStatus(`Saved roles confirmed in the database for ${account.email}.`);
+			setFeedback({
+				text: message,
+				error: false
+			});
+		} catch {
+			setFeedback({
+				text: "Dashboard roles were saved and verified in the database. The account list could not refresh; the saved roles are still shown above.",
+				error: false
+			});
+		}
+	}
+	const feedbackLine = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		id: "staffFeedback",
+		className: feedback.error ? "is-error" : void 0,
+		role: "status",
+		"aria-live": "polite",
+		children: feedback.text
+	});
+	const term = search.trim().toLowerCase();
+	const visible = data ? data.accounts.filter((account) => window.MiuSearch.matchesSearch(term, account.email, currentAssignments(account).map(summary)) && (!roleFilter || currentAssignments(account).some((item) => item.role === roleFilter))).sort((left, right) => (Date.parse(right.updatedAt || "") || 0) - (Date.parse(left.updatedAt || "") || 0) || left.email.localeCompare(right.email)) : [];
+	const note = emailStatus();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "committee-card supervisor-management-shell",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+				className: "supervisor-management-heading",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "committee-label",
+						children: "ADMINISTRATION"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Staff accounts & roles" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Assign an MIU Google email to its dashboard and club responsibilities." })
+				] }), standalone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "secondary-btn",
+					href: "/admin",
+					children: "Back to dashboard"
+				})]
+			}),
+			" ",
+			!data && feedbackLine,
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "staff-access-note",
+				children: "Administrator access uses the Software Development team dashboard role. Assign or change it below."
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "staffForm",
+				className: "supervisor-admin-form",
+				hidden: !data,
+				noValidate: true,
+				ref: formRef,
+				onSubmit: save,
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-						className: "supervisor-management-heading",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "committee-label",
-								children: "ADMINISTRATION"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Staff accounts & roles" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Assign an MIU Google email to its dashboard and club responsibilities." })
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							className: "secondary-btn",
-							href: "/admin",
-							children: "Back to dashboard"
-						})]
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "supervisor-form-heading",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assign dashboard roles" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One MIU Google account can have several dashboards. Saving changes signs out its current sessions." })]
 					}),
 					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "staffFeedback",
-						role: "status",
-						"aria-live": "polite",
-						children: "Loading staff accounts…"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "staff-access-note",
-						children: "Administrator access uses the Software Development team dashboard role. Assign or change it below."
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-						id: "staffForm",
-						className: "supervisor-admin-form",
-						hidden: true,
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "supervisor-form-heading",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assign dashboard roles" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One MIU Google account can have several dashboards. Saving changes signs out its current sessions." })]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "supervisor-account-fields",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									htmlFor: "staffEmail",
-									children: [
-										"MIU Google email",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											id: "staffEmail",
-											type: "email",
-											required: true,
-											maxLength: "254",
-											placeholder: "staff@miuegypt.edu.eg",
-											autoComplete: "off"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-											id: "staffEmailRoleStatus",
-											className: "staff-email-role-status",
-											role: "status",
-											"aria-live": "polite",
-											hidden: true
-										})
-									]
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "supervisor-account-fields",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							htmlFor: "staffEmail",
+							children: [
+								"MIU Google email",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									id: "staffEmail",
+									type: "email",
+									required: true,
+									maxLength: "254",
+									placeholder: "staff@miuegypt.edu.eg",
+									autoComplete: "off",
+									ref: emailRef,
+									value: email,
+									onChange: (event) => changeEmail(event.target.value)
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
+									id: "staffEmailRoleStatus",
+									className: "staff-email-role-status",
+									role: "status",
+									"aria-live": "polite",
+									hidden: !note,
+									children: note
 								})
+							]
+						})
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "staffRoleAssignments",
+						className: "staff-role-assignments",
+						ref: rowsRef,
+						children: data && rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AssignmentRow, {
+							row,
+							index,
+							count: rows.length,
+							data,
+							occupied: new Set(rows.filter((other) => other !== row).map((other) => other.role).filter(Boolean)),
+							onChange: (patch) => setRows((current) => current.map((item) => item === row ? {
+								...item,
+								...patch
+							} : item)),
+							onRemove: () => setRows((current) => current.filter((item) => item !== row))
+						}, row.key))
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "staffAddRoleBtn",
+						className: "secondary-btn",
+						type: "button",
+						hidden: !data || rows.length >= Object.keys(data.roles).length,
+						onClick: () => {
+							focusLastRow.current = true;
+							setRows((current) => [...current, newRow()]);
+						},
+						children: "Add another dashboard"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "supervisor-form-footer",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							id: "staffSaveMessages",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Each dashboard checks its role and club scope on the server." }), data && feedbackLine]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							disabled: saving,
+							children: "Save dashboard roles"
+						})]
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "supervisor-management-section",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "supervisor-section-heading",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assigned staff" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Find an account and edit its role or club assignments." })]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "staff-directory-filters",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								htmlFor: "staffSearch",
+								children: [
+									"Search staff",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "staffSearch",
+										type: "search",
+										placeholder: "Email, role, or club",
+										value: search,
+										onChange: (event) => changeSearch(event.target.value)
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Searching a full MIU email shows the account across all roles." })
+								]
 							}),
 							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								id: "staffRoleAssignments",
-								className: "staff-role-assignments"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								id: "staffAddRoleBtn",
-								className: "secondary-btn",
-								type: "button",
-								children: "Add another dashboard"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "supervisor-form-footer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "staffSaveMessages",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Each dashboard checks its role and club scope on the server." })
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									className: "primary-btn",
-									type: "submit",
-									children: "Save dashboard roles"
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								htmlFor: "staffRoleFilter",
+								children: ["Dashboard role", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+									id: "staffRoleFilter",
+									value: roleFilter,
+									onChange: (event) => setRoleFilter(event.target.value),
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value: "",
+										children: "All dashboard roles"
+									}), data && Object.entries(data.roles).map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+										value,
+										children: label
+									}, value))]
 								})]
 							})
 						]
 					}),
 					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "supervisor-management-section",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "supervisor-section-heading",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assigned staff" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Find an account and edit its role or club assignments." })]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "staff-directory-filters",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										htmlFor: "staffSearch",
-										children: [
-											"Search staff",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "staffSearch",
-												type: "search",
-												placeholder: "Email, role, or club"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Searching a full MIU email shows the account across all roles." })
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-										htmlFor: "staffRoleFilter",
-										children: ["Dashboard role", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-											id: "staffRoleFilter",
-											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-												value: "",
-												children: "All dashboard roles"
-											})
-										})]
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "staffSearchStatus",
-								className: "staff-search-status",
-								role: "status",
-								"aria-live": "polite"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								id: "staffAccounts",
-								className: "staff-account-grid"
-							})
-						]
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "staffSearchStatus",
+						className: "staff-search-status",
+						role: "status",
+						"aria-live": "polite",
+						children: searchStatus
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						id: "staffAccounts",
+						className: "staff-account-grid",
+						ref: accountsRef,
+						children: [data && visible.map((account) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+							className: "supervisor-record",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: account.email }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "staff-role-badges",
+									children: currentAssignments(account).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "supervisor-status",
+										children: data.roles[item.role] || item.role
+									}, index))
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: currentAssignments(account).map(summary).join(" | ") }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "staff-account-updated",
+									children: `Last updated: ${formatLastUpdated(account.updatedAt)}`
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "staff-account-actions",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										className: "secondary-btn",
+										onClick: () => edit(account),
+										children: "Edit dashboards"
+									}), account.isGlobalAdmin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Administrator access comes from the Software Development role." }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										className: "text-button staff-delete-account",
+										"aria-label": `Delete staff roles for ${account.email}`,
+										disabled: deleting.has(account.email),
+										onClick: () => remove(account),
+										children: "Delete account"
+									})]
+								})
+							]
+						}, account.email)), data && !visible.length && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: roleFilter ? `No accounts match “${data.roles[roleFilter] || "this role"}” and the current search.` : "No matching staff accounts." }), roleFilter && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "secondary-btn",
+							onClick: () => setRoleFilter(""),
+							children: "Clear role filter"
+						})] })]
 					})
 				]
 			})
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
-	] });
+		]
+	});
 }
 // client/views/dashboards/supervisor-dashboard.jsx
 var supervisor_dashboard_exports = /* @__PURE__ */ __exportAll({
@@ -7442,10 +7898,11 @@ function Body$35() {
 }
 // client/views/dashboards/supervisor-management.jsx
 var supervisor_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$8,
+	App: () => App$9,
 	Body: () => Body$34,
 	Head: () => Head$34,
-	htmlProps: () => htmlProps$34
+	htmlProps: () => htmlProps$34,
+	panel: () => panel$2
 });
 var htmlProps$34 = { "lang": "en" };
 function Head$34() {
@@ -7538,6 +7995,7 @@ function Body$34() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
+var panel$2 = "mountSupervisorManagement";
 async function api$1(options) {
 	const response = await fetch("/api/admin/supervisors", {
 		credentials: "same-origin",
@@ -7549,7 +8007,7 @@ async function api$1(options) {
 	return result;
 }
 var confirmAction$1 = (message) => (window.miuConfirmAction || window.confirm)(message);
-function App$8() {
+function App$9({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading assignments…");
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -7570,7 +8028,7 @@ function App$8() {
 		}
 	}
 	(0, import_react.useEffect)(() => {
-		window.siteStartup?.track(load());
+		window.siteStartup?.track(load().finally(() => onReady?.()));
 	}, []);
 	function resetForm() {
 		setEmail("");
@@ -7660,10 +8118,10 @@ function App$8() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Manage Faculty Advisors" }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Create Faculty Advisor accounts and assign the clubs they review." }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-						href: "/dashboards/staff-management.html",
+						href: standalone ? "/dashboards/staff-management.html" : "/admin/staff",
 						children: "Manage all staff roles"
 					})
-				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				] }), standalone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 					className: "secondary-btn",
 					href: "/admin",
 					children: "Back to dashboard"
@@ -13506,7 +13964,7 @@ function adminDestination(search) {
 }
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$7,
+	App: () => App$8,
 	Body: () => Body$31,
 	Head: () => Head$31,
 	htmlProps: () => htmlProps$31
@@ -13727,7 +14185,7 @@ function GoogleSignIn({ start }) {
 		]
 	});
 }
-function App$7() {
+function App$8() {
 	const [mode, setMode] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(true);
 	const [blocked, setBlocked] = (0, import_react.useState)(false);
@@ -13936,7 +14394,7 @@ function App$7() {
 }
 // client/views/pages/applicant-login.jsx
 var applicant_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$6,
+	App: () => App$7,
 	Body: () => Body$30,
 	Head: () => Head$30,
 	htmlProps: () => htmlProps$30
@@ -14110,7 +14568,7 @@ function GoogleIcon() {
 		]
 	});
 }
-function App$6() {
+function App$7() {
 	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
@@ -14403,6 +14861,7 @@ function App$6() {
 }
 // client/views/pages/ask-ai.jsx
 var ask_ai_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$6,
 	Body: () => Body$29,
 	Head: () => Head$29,
 	htmlProps: () => htmlProps$29
@@ -14509,175 +14968,14 @@ function Body$29() {
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 					className: "app-container ask-ai-page",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-							className: "ask-ai-heading",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "ask-ai-mark",
-									"aria-hidden": "true",
-									children: "✦"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "ask-ai-eyebrow",
-										children: "YOUR CLUBS, MADE EASIER"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Ask AI" }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Ask about clubs, events, announcements, and how to use the website." })
-								] })
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "ask-ai-card",
-							"aria-label": "Ask AI chat",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "ask-ai-card-head",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "ask-ai-assistant-id",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "ask-ai-avatar",
-												"aria-hidden": "true",
-												children: "✦"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club assistant" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-												id: "askAiMode",
-												children: "Checking answer mode…"
-											})] })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											id: "clearChatButton",
-											className: "ask-ai-clear",
-											type: "button",
-											disabled: true,
-											children: "New chat"
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "askAiMessages",
-									className: "ask-ai-messages",
-									role: "log",
-									"aria-live": "polite",
-									"aria-relevant": "additions text",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-										className: "ask-message assistant-message",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												className: "message-avatar",
-												"aria-hidden": "true",
-												children: "✦"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												className: "message-body",
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Hi! I can help you explore the clubs website. Ask me about joining a club, upcoming events, recent announcements, or finding an application." })
-											})
-										]
-									})
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									id: "askAiSuggestions",
-									className: "ask-ai-suggestions",
-									"aria-label": "Suggested questions",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											"data-question": "Which clubs are open to join?",
-											children: "Which clubs can I join?"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											"data-question": "What events are happening this week?",
-											children: "Events this week"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											"data-question": "How do I find my submitted application?",
-											children: "Find my application"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											"data-question": "What announcements were published recently?",
-											children: "Recent announcements"
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-									id: "askAiForm",
-									className: "ask-ai-form",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "visually-hidden",
-											htmlFor: "askAiInput",
-											children: "Your question"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-											id: "askAiInput",
-											name: "message",
-											rows: "1",
-											maxLength: "1000",
-											placeholder: "Ask a question about clubs, events, or applications…",
-											required: true
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-											id: "askAiSend",
-											className: "primary-btn ask-ai-send",
-											type: "submit",
-											"aria-label": "Send question",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-												viewBox: "0 0 24 24",
-												fill: "none",
-												stroke: "currentColor",
-												strokeWidth: "2",
-												strokeLinecap: "round",
-												strokeLinejoin: "round",
-												"aria-hidden": "true",
-												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m22 2-7 20-4-9-9-4Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M22 2 11 13" })]
-											})]
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "ask-ai-disclaimer",
-									children: [
-										"Answers use published club information. When AI mode is enabled, your question and selected public snippets are sent to OpenAI. Chat history is not saved by this site. Don’t share passwords or private application details.",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-											href: "/pages/privacy-policy.html",
-											children: "Privacy Policy"
-										})
-									]
-								})
-							]
-						})
-					]
+					"data-react-root": true
 				})
 			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/ask-ai.js?v=1",
-			defer: true
-		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -14685,6 +14983,333 @@ function Body$29() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
+		})
+	] });
+}
+var GREETING = "Hi! I can help you explore the clubs website. Ask me about joining a club, upcoming events, recent announcements, or finding an application.";
+var SUGGESTIONS = [
+	["Which clubs are open to join?", "Which clubs can I join?"],
+	["What events are happening this week?", "Events this week"],
+	["How do I find my submitted application?", "Find my application"],
+	["What announcements were published recently?", "Recent announcements"]
+];
+var safePath = (value) => typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : "/pages/help.html";
+var nextId = 1;
+var greeting = () => ({
+	id: nextId++,
+	role: "assistant",
+	text: GREETING
+});
+function Message({ message, onRetry }) {
+	const { role, text, meta, notice, sources, retry, typing } = message;
+	if (typing) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "ask-message assistant-message",
+		"aria-label": "Assistant is responding",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "message-avatar",
+			"aria-hidden": "true",
+			children: "✦"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "message-body",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "message-meta",
+				children: "Thinking"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "ask-ai-typing",
+				"aria-hidden": "true",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {})
+				]
+			})]
+		})]
+	});
+	const user = role === "user";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "ask-message " + (user ? "user-message" : "assistant-message"),
+		children: [!user && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "message-avatar",
+			"aria-hidden": "true",
+			children: "✦"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "message-body",
+			children: [
+				!user && meta && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "message-meta",
+					children: meta
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: text }),
+				notice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "message-notice",
+					children: notice
+				}),
+				Array.isArray(sources) && sources.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+					className: "message-sources",
+					"aria-label": "Related pages",
+					children: sources.slice(0, 5).map((source, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+						href: safePath(source.url),
+						children: source.label || "Related page"
+					}, index))
+				}),
+				retry && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "message-retry",
+					onClick: onRetry,
+					children: "Try again"
+				})
+			]
+		})]
+	});
+}
+function App$6() {
+	const [mode, setMode] = (0, import_react.useState)("Checking answer mode…");
+	const [messages, setMessages] = (0, import_react.useState)(() => [greeting()]);
+	const [pending, setPending] = (0, import_react.useState)(false);
+	const [hasConversation, setHasConversation] = (0, import_react.useState)(false);
+	const [showSuggestions, setShowSuggestions] = (0, import_react.useState)(true);
+	const [question, setQuestion] = (0, import_react.useState)("");
+	const state = (0, import_react.useRef)({
+		previous: [],
+		lastFailed: "",
+		pending: false
+	});
+	const logRef = (0, import_react.useRef)(null);
+	const inputRef = (0, import_react.useRef)(null);
+	const formRef = (0, import_react.useRef)(null);
+	const focusAfter = (0, import_react.useRef)(false);
+	(0, import_react.useEffect)(() => {
+		fetch("/api/ask-ai/status", { cache: "no-store" }).then((response) => response.ok ? response.json() : null).then((status) => setMode(status?.aiConfigured ? "AI assisted · published site data" : "Website data mode · no API key needed")).catch(() => setMode("Website data mode"));
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+	}, [messages]);
+	(0, import_react.useEffect)(() => {
+		if (focusAfter.current && !pending) {
+			focusAfter.current = false;
+			inputRef.current?.focus();
+		}
+	});
+	const add = (...items) => setMessages((list) => [...list.filter((item) => !item.typing), ...items.map((item) => ({
+		id: nextId++,
+		...item
+	}))]);
+	async function sendQuestion(value, addToChat = true) {
+		value = String(value || "").trim();
+		if (!value || state.current.pending) return;
+		const context = state.current.previous.slice(-6);
+		if (addToChat) {
+			setHasConversation(true);
+			add({
+				role: "user",
+				text: value
+			});
+			state.current.previous = [...state.current.previous, value].slice(-6);
+		}
+		state.current.lastFailed = value;
+		state.current.pending = true;
+		setPending(true);
+		setShowSuggestions(false);
+		add({ typing: true });
+		try {
+			const response = await fetch("/api/ask-ai", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					message: value,
+					context
+				})
+			});
+			const result = await response.json().catch(() => ({}));
+			if (!response.ok) add({
+				role: "assistant",
+				text: result.message || "I could not send that question right now. Please try again.",
+				retry: true
+			});
+			else {
+				setMode(result.mode === "ai" ? "AI assisted · published site data" : "Website data mode");
+				add({
+					role: "assistant",
+					text: result.answer || "I could not find a verified answer in the published website information.",
+					meta: result.mode === "ai" ? "AI answer" : "Website data answer",
+					notice: result.notice,
+					sources: result.sources
+				});
+			}
+		} catch {
+			add({
+				role: "assistant",
+				text: "I could not connect just now. Check your connection and try again.",
+				retry: true
+			});
+		} finally {
+			state.current.pending = false;
+			focusAfter.current = true;
+			setPending(false);
+		}
+	}
+	function submit(event) {
+		event.preventDefault();
+		const value = question;
+		setQuestion("");
+		if (inputRef.current) inputRef.current.style.height = "auto";
+		sendQuestion(value);
+	}
+	function clearChat() {
+		if (state.current.pending) return;
+		state.current.previous = [];
+		state.current.lastFailed = "";
+		setHasConversation(false);
+		setMessages([greeting()]);
+		setShowSuggestions(true);
+		inputRef.current?.focus();
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+			className: "ask-ai-heading",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "ask-ai-mark",
+					"aria-hidden": "true",
+					children: "✦"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "ask-ai-eyebrow",
+						children: "YOUR CLUBS, MADE EASIER"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Ask AI" }),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Ask about clubs, events, announcements, and how to use the website." })
+				] })
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "ask-ai-card",
+			"aria-label": "Ask AI chat",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "ask-ai-card-head",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "ask-ai-assistant-id",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "ask-ai-avatar",
+								"aria-hidden": "true",
+								children: "✦"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club assistant" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
+								id: "askAiMode",
+								children: mode
+							})] })]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "clearChatButton",
+							className: "ask-ai-clear",
+							type: "button",
+							disabled: pending || !hasConversation,
+							onClick: clearChat,
+							children: "New chat"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "askAiMessages",
+					className: "ask-ai-messages",
+					role: "log",
+					"aria-live": "polite",
+					"aria-relevant": "additions text",
+					ref: logRef,
+					children: messages.map((message) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message, {
+						message,
+						onRetry: () => sendQuestion(state.current.lastFailed, false)
+					}, message.id))
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "askAiSuggestions",
+					className: "ask-ai-suggestions",
+					"aria-label": "Suggested questions",
+					hidden: !showSuggestions,
+					children: SUGGESTIONS.map(([ask, label], index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [index > 0 && " ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						"data-question": ask,
+						onClick: () => sendQuestion(ask),
+						children: label
+					})] }, ask))
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					id: "askAiForm",
+					className: "ask-ai-form",
+					ref: formRef,
+					onSubmit: submit,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+							className: "visually-hidden",
+							htmlFor: "askAiInput",
+							children: "Your question"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							id: "askAiInput",
+							name: "message",
+							rows: "1",
+							maxLength: "1000",
+							placeholder: "Ask a question about clubs, events, or applications…",
+							required: true,
+							ref: inputRef,
+							value: question,
+							disabled: pending,
+							onChange: (event) => {
+								setQuestion(event.target.value);
+								event.target.style.height = "auto";
+								event.target.style.height = `${Math.min(event.target.scrollHeight, 132)}px`;
+							},
+							onKeyDown: (event) => {
+								if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+									event.preventDefault();
+									formRef.current.requestSubmit();
+								}
+							}
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							id: "askAiSend",
+							className: "primary-btn ask-ai-send",
+							type: "submit",
+							"aria-label": "Send question",
+							disabled: pending,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Send" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+								viewBox: "0 0 24 24",
+								fill: "none",
+								stroke: "currentColor",
+								strokeWidth: "2",
+								strokeLinecap: "round",
+								strokeLinejoin: "round",
+								"aria-hidden": "true",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m22 2-7 20-4-9-9-4Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M22 2 11 13" })]
+							})]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "ask-ai-disclaimer",
+					children: [
+						"Answers use published club information. When AI mode is enabled, your question and selected public snippets are sent to OpenAI. Chat history is not saved by this site. Don’t share passwords or private application details.",
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							href: "/pages/privacy-policy.html",
+							children: "Privacy Policy"
+						})
+					]
+				})
+			]
 		})
 	] });
 }
@@ -22898,6 +23523,11 @@ function Body$2() {
 		})
 	] });
 }
+// client/lib/slot.js
+function Slot() {
+	return null;
+}
+Slot.htmlComment = true;
 // client/templates/admin-dashboard-v2.jsx
 var admin_dashboard_v2_exports = /* @__PURE__ */ __exportAll({
 	Body: () => Body$1,
@@ -22949,6 +23579,7 @@ function Head$1() {
 			rel: "stylesheet",
 			href: "/assets/css/features.css?v=20261202hero5"
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot, { name: "TOOL_STYLES" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/pages/admin-dashboard-v2.css?v=20261202undo1"
@@ -22988,6 +23619,7 @@ function Head$1() {
 			src: "/assets/js/admin-dashboard-layout.js?v=20261202nodup1",
 			defer: true
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot, { name: "TOOL_SCRIPTS" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/pages/admin-dashboard-v2.js?v=20261203advisor1",
 			defer: true
@@ -23765,7 +24397,10 @@ function Body$1() {
 									hidden: true
 								}),
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "toolContent" })
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									id: "toolContent",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot, { name: "TOOL_CONTENT" })
+								})
 							]
 						})
 					]
@@ -23900,7 +24535,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=fee1ddb254",
+		"script": "/assets/react/attendance.js?v=23cd865808",
 		"preloads": [],
 		"spa": false
 	},
@@ -23966,9 +24601,9 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": null,
+		"script": "/assets/react/app.js?v=e3038e6968",
 		"preloads": [],
-		"spa": false
+		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
@@ -23978,8 +24613,8 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=9caf3b569e",
-		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/supervisor-management-B-twg3XH.js"],
+		"script": "/assets/react/app.js?v=e3038e6968",
+		"preloads": [],
 		"spa": true
 	},
 	{
@@ -23996,19 +24631,19 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=56ea1cd83d",
+		"script": "/assets/react/pages/admin-login.js?v=58d01515f3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=ea52e3ad2f",
+		"script": "/assets/react/pages/applicant-login.js?v=c0b82d6529",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": null,
+		"script": "/assets/react/pages/ask-ai.js?v=c1101c95a3",
 		"preloads": [],
 		"spa": false
 	},
@@ -24056,7 +24691,7 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=9caf3b569e",
+		"script": "/assets/react/app.js?v=e3038e6968",
 		"preloads": [],
 		"spa": true
 	},
@@ -24086,7 +24721,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=5c5b466a4e",
+		"script": "/assets/react/pages/forgot-password.js?v=327c323233",
 		"preloads": [],
 		"spa": false
 	},
@@ -24098,7 +24733,7 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=9caf3b569e",
+		"script": "/assets/react/app.js?v=e3038e6968",
 		"preloads": [],
 		"spa": true
 	},
@@ -24110,7 +24745,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=9caf3b569e",
+		"script": "/assets/react/app.js?v=e3038e6968",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/my-attendance-task-B6DwRmA1.js"],
 		"spa": true
 	},
@@ -24134,13 +24769,13 @@ var info = [
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=601a07834d",
+		"script": "/assets/react/pages/reset-password.js?v=21864e6ba3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=9caf3b569e",
+		"script": "/assets/react/app.js?v=e3038e6968",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/saved-Ck9bIRpI.js"],
 		"spa": true
 	},
@@ -24187,6 +24822,18 @@ var info = [
 		"spa": false
 	}
 ];
+var bundles = {
+	"attendance": "/assets/react/attendance.js?v=23cd865808",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=f4722026bc",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=cff14c3c7d",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=58d01515f3",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=c0b82d6529",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=c1101c95a3",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=afdc74e2c6",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=327c323233",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=247f8e9ee9",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=21864e6ba3"
+};
 var modules = [
 	_404_exports,
 	_500_exports,
@@ -24240,4 +24887,4 @@ var modules = [
 	error_page_exports
 ];
 var pages = Object.fromEntries(info.map((page, i) => [page.key, renderPage(modules[i], page)]));
-export { pages };
+export { bundles, pages };

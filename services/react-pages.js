@@ -1,7 +1,7 @@
 // Every page of the site is a React file in client/views; there are no .html files.
 // build/react-pages.mjs (npm run build:react) is those pages compiled for Node: loading it
 // renders each one once, so requests are answered from memory.
-const { pages } = require('../build/react-pages.mjs');
+const { pages, bundles } = require('../build/react-pages.mjs');
 
 const routes = new Map(Object.entries(pages).filter(([key]) => key.startsWith('/')));
 routes.set('/', pages['/index.html']);
@@ -33,4 +33,10 @@ function servePages(req, res, next) {
   return sendPage(res, req.path);
 }
 
-module.exports = { publicPage, privatePage, sendPage, servePages, pagePaths: () => [...routes.keys()] };
+// The browser bundle of a page with React logic (pages/miu-attendance), with its ?v= hash.
+function bundleUrl(name) {
+  if (!bundles[name]) throw new Error(`No React bundle for ${name}`);
+  return bundles[name];
+}
+
+module.exports = { publicPage, privatePage, sendPage, servePages, bundleUrl, pagePaths: () => [...routes.keys()] };

@@ -42,7 +42,10 @@ export function Body() {
   );
 }
 
-// React logic: renders into <main data-react-root>.
+// React logic: renders into <main data-react-root>, and into the admin dashboard's Faculty
+// Advisors tool (/admin/supervisors) as window.mountSupervisorManagement, embedded (standalone = false).
+export const panel = 'mountSupervisorManagement';
+
 async function api(options) {
   const response = await fetch('/api/admin/supervisors', { credentials: 'same-origin', cache: 'no-store', ...options });
   const result = await response.json();
@@ -52,7 +55,7 @@ async function api(options) {
 
 const confirmAction = message => (window.miuConfirmAction || window.confirm)(message);
 
-export function App() {
+export function App({ standalone = true, onReady }) {
   const [data, setData] = useState(null);
   const [feedback, setFeedback] = useState('Loading assignments…');
   const [email, setEmail] = useState('');
@@ -71,7 +74,7 @@ export function App() {
     } catch (error) { setFeedback(error.message); return false; }
   }
 
-  useEffect(() => { window.siteStartup?.track(load()); }, []);
+  useEffect(() => { window.siteStartup?.track(load().finally(() => onReady?.())); }, []);
 
   function resetForm() {
     setEmail('');
@@ -142,9 +145,9 @@ export function App() {
           <span className="committee-label">ADMINISTRATION</span>
           <h1>Manage Faculty Advisors</h1>
           <p>Create Faculty Advisor accounts and assign the clubs they review.</p>
-          <a href="/dashboards/staff-management.html">Manage all staff roles</a>
+          <a href={standalone ? '/dashboards/staff-management.html' : '/admin/staff'}>Manage all staff roles</a>
         </div>
-        <a className="secondary-btn" href="/admin">Back to dashboard</a>
+        {standalone && <a className="secondary-btn" href="/admin">Back to dashboard</a>}
       </header>
       <p id="supervisorAdminFeedback" role="status" aria-live="polite">{feedback}</p>
       <form id="supervisorAdminForm" className="supervisor-admin-form" hidden={!data} ref={formRef} onSubmit={save}>

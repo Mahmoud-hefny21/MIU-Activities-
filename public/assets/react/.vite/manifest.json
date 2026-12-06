@@ -6,7 +6,27 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-Bh-9QLld.js"
+      "_mount-wyXLA9qo.js"
+    ]
+  },
+  ".tmp-react-entries/dashboards/staff-management.jsx": {
+    "file": "dashboards/staff-management.js",
+    "name": "dashboards/staff-management",
+    "src": ".tmp-react-entries/dashboards/staff-management.jsx",
+    "isEntry": true,
+    "imports": [
+      "_staff-management-CpGSIfWw.js",
+      "_mount-wyXLA9qo.js"
+    ]
+  },
+  ".tmp-react-entries/dashboards/supervisor-management.jsx": {
+    "file": "dashboards/supervisor-management.js",
+    "name": "dashboards/supervisor-management",
+    "src": ".tmp-react-entries/dashboards/supervisor-management.jsx",
+    "isEntry": true,
+    "imports": [
+      "_supervisor-management-Zuo3TlEE.js",
+      "_mount-wyXLA9qo.js"
     ]
   },
   ".tmp-react-entries/pages/admin-login.jsx": {
@@ -17,7 +37,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_return-target-CIi0QBWS.js",
-      "_mount-Bh-9QLld.js"
+      "_mount-wyXLA9qo.js"
     ]
   },
   ".tmp-react-entries/pages/applicant-login.jsx": {
@@ -28,7 +48,17 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_return-target-CIi0QBWS.js",
-      "_mount-Bh-9QLld.js"
+      "_mount-wyXLA9qo.js"
+    ]
+  },
+  ".tmp-react-entries/pages/ask-ai.jsx": {
+    "file": "pages/ask-ai.js",
+    "name": "pages/ask-ai",
+    "src": ".tmp-react-entries/pages/ask-ai.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-wyXLA9qo.js"
     ]
   },
   ".tmp-react-entries/pages/event-reports.jsx": {
@@ -38,7 +68,7 @@
     "isEntry": true,
     "imports": [
       "_event-reports-BsrgOjJ7.js",
-      "_mount-Bh-9QLld.js"
+      "_mount-wyXLA9qo.js"
     ]
   },
   ".tmp-react-entries/pages/forgot-password.jsx": {
@@ -48,7 +78,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-Bh-9QLld.js"
+      "_mount-wyXLA9qo.js"
     ]
   },
   ".tmp-react-entries/pages/miu-attendance.jsx": {
@@ -58,7 +88,7 @@
     "isEntry": true,
     "imports": [
       "_miu-attendance-BuDvRG7b.js",
-      "_mount-Bh-9QLld.js"
+      "_mount-wyXLA9qo.js"
     ]
   },
   ".tmp-react-entries/pages/reset-password.jsx": {
@@ -68,7 +98,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-Bh-9QLld.js"
+      "_mount-wyXLA9qo.js"
     ]
   },
   "_event-reports-BsrgOjJ7.js": {
@@ -89,8 +119,8 @@
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "_mount-Bh-9QLld.js": {
-    "file": "chunks/mount-Bh-9QLld.js",
+  "_mount-wyXLA9qo.js": {
+    "file": "chunks/mount-wyXLA9qo.js",
     "name": "mount",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
@@ -99,6 +129,20 @@
   "_return-target-CIi0QBWS.js": {
     "file": "chunks/return-target-CIi0QBWS.js",
     "name": "return-target"
+  },
+  "_staff-management-CpGSIfWw.js": {
+    "file": "chunks/staff-management-CpGSIfWw.js",
+    "name": "staff-management",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
+  },
+  "_supervisor-management-Zuo3TlEE.js": {
+    "file": "chunks/supervisor-management-Zuo3TlEE.js",
+    "name": "supervisor-management",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
   },
   "client/app/main.jsx": {
     "file": "app.js",
@@ -113,16 +157,8 @@
       "_event-reports-BsrgOjJ7.js",
       "_miu-attendance-BuDvRG7b.js",
       "client/views/pages/my-attendance-task.jsx",
-      "client/views/dashboards/supervisor-management.jsx"
-    ]
-  },
-  "client/views/dashboards/supervisor-management.jsx": {
-    "file": "chunks/supervisor-management-B-twg3XH.js",
-    "name": "supervisor-management",
-    "src": "client/views/dashboards/supervisor-management.jsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "_jsx-runtime-DOrUsTKM.js"
+      "_supervisor-management-Zuo3TlEE.js",
+      "_staff-management-CpGSIfWw.js"
     ]
   },
   "client/views/pages/my-attendance-task.jsx": {

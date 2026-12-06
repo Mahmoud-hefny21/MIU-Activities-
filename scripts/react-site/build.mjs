@@ -98,6 +98,8 @@ fs.mkdirSync(ENTRY_DIR, { recursive: true });
 fs.writeFileSync(entry, `import { renderPage } from ${JSON.stringify(slash(path.join(ROOT, 'scripts/react-site/render-page.mjs')))};
 ${pages.map((page, i) => `import * as p${i} from ${JSON.stringify(slash(page.file))};`).join('\n')}
 const info = ${JSON.stringify(pageInfo, null, 1)};
+// Each page bundle by page name (pages/miu-attendance), for the admin dashboard's embedded tools.
+export const bundles = ${JSON.stringify(Object.fromEntries(clientPages.map(page => [page.name, `/assets/react/${page.name}.js?v=${versions.get(page.name)}`])), null, 1)};
 const modules = [${pages.map((_, i) => 'p' + i).join(', ')}];
 export const pages = Object.fromEntries(info.map((page, i) => [page.key, renderPage(modules[i], page)]));
 `);

@@ -1,7 +1,7 @@
 // Renders a React element tree to HTML exactly as written: same order, nothing added.
 // (react-dom/server reorders <head> and inserts preload links, which would change how
 // pages load.) Supports what static page markup uses: host elements, fragments, function
-// components without hooks, text, and dangerouslySetInnerHTML.
+// components without hooks, text, dangerouslySetInnerHTML, and Slot comments (client/lib/slot.js).
 import { BOOLEAN, HTML_NAME, VOID } from './attributes.mjs';
 
 const FRAGMENT = Symbol.for('react.fragment');
@@ -41,6 +41,7 @@ export function renderStatic(node, context = {}) {
   if (Array.isArray(node)) return node.map(child => renderStatic(child, context)).join('');
   const { type, props } = node;
   if (type === FRAGMENT) return renderStatic(props.children, context);
+  if (typeof type === 'function' && type.htmlComment) return `<!-- ${props.name} -->`;
   if (typeof type === 'function') return renderStatic(type(props), context);
   if (typeof type !== 'string') throw new Error('Unsupported element in static markup.');
   const open = `<${type}${attributes(type, props, context)}>`;

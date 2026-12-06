@@ -1,4 +1,5 @@
 // Server-only template private:admin-dashboard-v2 (services/react-pages.js), filled in by the server.
+import { Slot } from '../lib/slot.js';
 export const htmlProps = { "lang": "en", "className": "admin-v2-shell" };
 export const bodyProps = { "className": "admin-v2", "data-tool": "" };
 
@@ -18,7 +19,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/responsive.css" />
       <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
       <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      {/* TOOL_STYLES */}
+      <Slot name="TOOL_STYLES" />
       <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-v2.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
       <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-ref.css?v=20261202undo1" />
@@ -31,7 +32,7 @@ export function Head() {
       <script src="/assets/js/admin-dashboard-editors.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/admin-dashboard-features.js?v=20261202save1" defer></script>
       <script src="/assets/js/admin-dashboard-layout.js?v=20261202nodup1" defer></script>
-      {/* TOOL_SCRIPTS */}
+      <Slot name="TOOL_SCRIPTS" />
       <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261203advisor1" defer></script>
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
@@ -397,7 +398,7 @@ export function Body() {
             {' '}
             <div id="inlineConfirmation" className="v2-confirmation" hidden></div>
             {' '}
-            <div id="toolContent">{/* TOOL_CONTENT */}</div>
+            <div id="toolContent"><Slot name="TOOL_CONTENT" /></div>
           </section>
         </main>
       </div>
