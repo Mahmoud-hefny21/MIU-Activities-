@@ -162,7 +162,7 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207gesture1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207drawer1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <Slot name="BUNDLE:staff-overview-card" />
     </>

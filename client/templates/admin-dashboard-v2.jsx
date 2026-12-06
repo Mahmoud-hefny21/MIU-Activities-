@@ -28,7 +28,7 @@ export function Head() {
       <script src="/assets/js/admin-dashboard-data.js?v=20261018quizpoints1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/pwa-register.js?v=20261122reset1" defer></script>
-      <script src="/assets/js/layout.js?v=20261207gesture1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207drawer1" defer></script>
       <script src="/assets/js/admin-dashboard-editors.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/admin-dashboard-features.js?v=20261202save1" defer></script>
       <script src="/assets/js/admin-dashboard-layout.js?v=20261202nodup1" defer></script>

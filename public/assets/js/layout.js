@@ -199,7 +199,7 @@ const initFloatingBack = () => {
 
 document.addEventListener('DOMContentLoaded', () => {
   // Only one menu open at a time: an opening menu announces itself and every other menu closes.
-  // bottom-bar.js and mobile-sidebars.js listen for the same 'miu:menu-open' event.
+  // The bottom bar and dashboard drawer listen for the same 'miu:menu-open' event.
   const announceMenuOpen = (name) => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: name }));
   const onOtherMenuOpen = (name, close) => window.addEventListener('miu:menu-open', (event) => { if (event.detail !== name) close(); });
   window.MiuUI.initModalControls();
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261119swipe1'; document.head.append(navigationScript);
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261202drawer3';
-  const drawerScript = document.createElement('script'); drawerScript.src = '/assets/js/mobile-sidebars.js?v=20261202drawer3';
+  const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.src = '/assets/js/bottom-bar.js?v=20261202nodup1';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.

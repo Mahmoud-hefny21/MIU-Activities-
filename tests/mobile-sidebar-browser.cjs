@@ -14,7 +14,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'miu-sidebar-check-'));
   const styles = ''; // Reports use shared styles, independently of administration.
   const names = ['Overview', 'Club Heads', 'Clubs', 'Analysis', 'MIU Posts', 'Student feedback', 'MIU polls & evaluations', 'Applications', 'Event reports', 'Attendance sheets per event'];
-  let fixture = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/css/base.css"><style>${styles}</style><link rel="stylesheet" href="/assets/css/pages/event-reports.css"><link rel="stylesheet" href="/assets/css/mobile-sidebars.css"><main class="app-container"><div class="report-admin-layout"><div id="reportNavigation" class="tab-bar report-admin-sidebar">${names.map((n, i) => `<button class="tab-btn ${i ? '' : 'active'}">${n}</button>`).join('')}</div><section>Dashboard content</section></div></main><script src="/assets/js/mobile-sidebars.js"></script>`;
+  let fixture = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/css/base.css"><style>${styles}</style><link rel="stylesheet" href="/assets/css/pages/event-reports.css"><link rel="stylesheet" href="/assets/css/mobile-sidebars.css"><main class="app-container"><div class="report-admin-layout"><div id="reportNavigation" class="tab-bar report-admin-sidebar">${names.map((n, i) => `<button class="tab-btn ${i ? '' : 'active'}">${n}</button>`).join('')}</div><section>Dashboard content</section></div></main><button class="dashboard-drawer-toggle" aria-expanded="false" type="button">Menu</button><script type="module" src="/assets/react/mobile-drawers.js"></script><script>document.querySelector(".dashboard-drawer-toggle").onclick = event => document.getElementById("reportNavigation").dispatchEvent(new CustomEvent("miu:toggle-drawer", {detail:event.currentTarget}));</script>`;
   if (process.argv.includes('--events')) fixture = pageHtml('public/pages/report-downloads.html').replace(/<script[\s\S]*?<\/script>/g, '').replace('</body>', '<script>history.replaceState(null,"","?type=attendance")</script><script src="/assets/js/pages/report-downloads.js"></script></body>');
   if (process.argv.includes('--registration')) fixture = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/css/base.css"><form id="regForm"><div class="field-group"><input required></div><button type="submit">Register</button></form><p id="regFeedback"></p><script type="module">import "/assets/js/student-event-registration.js";window.mountStudentEventRegistration(document.getElementById("regForm"),document.getElementById("regFeedback"),"/api/events/1/0/registrations");</script>';
   if (process.argv.includes('--audience')) {
@@ -90,14 +90,14 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
       }
       console.log('PASS: Club and MIU audience controls fit 320px–1024px layouts without horizontal overflow.'); return;
     }
-    for (let i = 0; i < 50 && !await evaluate('!!document.querySelector(".dashboard-drawer-toggle")'); i++) await sleep(100);
+    for (let i = 0; i < 50 && !await evaluate('!!document.querySelector(".dashboard-drawer-heading")'); i++) await sleep(100);
     await evaluate('document.querySelector(".dashboard-drawer-toggle").click()'); await sleep(300);
     const dimensions = await evaluate(`(() => { const d=document.getElementById('reportNavigation'), b=d.querySelector('.dashboard-drawer-close'), r=d.getBoundingClientRect(); return {left:r.left,width:r.width,height:r.height,visible:getComputedStyle(d).visibility,close:b.textContent,closeWidth:b.getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth}; })()`);
-    assert.equal(dimensions.left, 0); assert.ok(dimensions.width <= 288); assert.equal(dimensions.visible, 'visible'); assert.equal(dimensions.close, '×'); assert.equal(dimensions.closeWidth, 40); assert.equal(dimensions.overflow, false);
+    assert.equal(dimensions.left, 0); assert.equal(dimensions.width, 300); assert.equal(dimensions.visible, 'visible'); assert.equal(dimensions.close, '×'); assert.equal(dimensions.closeWidth, 48); assert.equal(dimensions.overflow, false);
     await evaluate('document.querySelector(".dashboard-drawer-overlay").click()');
     assert.equal(await evaluate('document.querySelector(".dashboard-drawer-toggle").getAttribute("aria-expanded")'), 'false');
     await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }); await sleep(100);
     assert.equal(await evaluate('document.getElementById("reportNavigation").inert'), false);
-    console.log('PASS: 390px drawer fits, opens, closes, has a 40px close control, and restores desktop navigation.');
+    console.log('PASS: 390px drawer fits, opens, closes, has a 48px close control, and restores desktop navigation.');
   } finally { socket?.close(); child.kill(); server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

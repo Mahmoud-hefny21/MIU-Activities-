@@ -20,7 +20,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/pages/pr-dashboard.css" />
       <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261202media1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207gesture1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207drawer1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
       <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />

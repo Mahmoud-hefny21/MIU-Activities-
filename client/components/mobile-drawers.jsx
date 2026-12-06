@@ -1,11 +1,14 @@
-(() => {
+import { useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+function connectMobileDrawers(overlay, setHeadings) {
+  const controller = new AbortController();
+  const signal = controller.signal;
   // Phones and tablets use the slide-out menu; the full sidebar is for laptops and up.
   const mobile = window.matchMedia('(max-width: 1024px)');
   const initialized = new WeakSet();
   const drawers = [];
   let active = null;
-  const overlay = document.createElement('div'); overlay.className = 'dashboard-drawer-overlay'; overlay.hidden = true;
-  document.body.append(overlay);
   function close() {
     if (!active) return;
     const previous = active; active = null;
@@ -15,9 +18,9 @@
     overlay.hidden = true; document.body.classList.remove('dashboard-drawer-open');
     if (previous.sidebar.contains(document.activeElement)) previous.trigger.focus({ preventScroll: true });
   }
-  overlay.addEventListener('click', close);
+  overlay.addEventListener('click', close, { signal });
   // Only one menu open at a time (see layout.js): another menu opening closes the drawer.
-  window.addEventListener('miu:menu-open', event => { if (event.detail !== 'drawer') close(); });
+  window.addEventListener('miu:menu-open', event => { if (event.detail !== 'drawer') close(); }, { signal });
   document.addEventListener('keydown', event => {
     if (!active) return;
     if (event.key === 'Escape') { close(); return; }
@@ -26,33 +29,34 @@
     if (!items.length) return;
     if (event.shiftKey && document.activeElement === items[0]) { event.preventDefault(); items.at(-1).focus(); }
     else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); items[0].focus(); }
-  });
+  }, { signal });
   function scan() {
+    const additions = [];
     document.querySelectorAll('.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar').forEach(sidebar => {
       if (initialized.has(sidebar)) return;
       initialized.add(sidebar);
+      const previous = { id: sidebar.id, inert: sidebar.inert };
       sidebar.classList.add('mobile-dashboard-drawer');
       sidebar.id ||= `dashboardDrawer${drawers.length + 1}`;
-      const heading = document.createElement('div'); heading.className = 'dashboard-drawer-heading';
-      const title = document.createElement('strong'); title.textContent = 'Dashboard'; heading.append(title);
-      const closeButton = document.createElement('button'); closeButton.type = 'button'; closeButton.className = 'dashboard-drawer-close';
-      closeButton.textContent = '×'; closeButton.setAttribute('aria-label', 'Close dashboard menu'); closeButton.title = 'Close menu';
-      closeButton.addEventListener('click', close);
-      heading.append(closeButton);
+      const heading = document.createElement('div');
+      heading.className = 'dashboard-drawer-heading';
       sidebar.prepend(heading);
-      const entry = { sidebar, trigger: null }; drawers.push(entry); sidebar.inert = mobile.matches;
+      additions.push({ heading, close });
+      const entry = { sidebar, heading, previous, trigger: null };
+      drawers.push(entry);
+      sidebar.inert = mobile.matches;
       let touchStartY = null;
       let suppressTapUntil = 0;
       sidebar.addEventListener('touchstart', event => {
         touchStartY = event.touches[0]?.clientY ?? null;
         suppressTapUntil = 0;
-      }, { passive: true });
+      }, { passive: true, signal });
       sidebar.addEventListener('touchmove', event => {
         const currentY = event.touches[0]?.clientY;
         if (touchStartY !== null && currentY !== undefined && Math.abs(currentY - touchStartY) > 8) {
           suppressTapUntil = performance.now() + 450;
         }
-      }, { passive: true });
+      }, { passive: true, signal });
       sidebar.addEventListener('miu:toggle-drawer', ({ detail: trigger }) => {
         if (active === entry) { close(); return; }
         close(); entry.trigger = trigger; active = entry; sidebar.inert = false;
@@ -61,7 +65,7 @@
         window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'drawer' }));
         // Tap outside, Escape or choosing an item closes the drawer.
         sidebar.querySelector('a[href], button:not(:disabled)')?.focus();
-      });
+      }, { signal });
       sidebar.addEventListener('click', event => {
         if (mobile.matches && performance.now() < suppressTapUntil) {
           event.preventDefault();
@@ -72,9 +76,38 @@
           // Let existing dashboard selection handlers finish before closing.
           window.setTimeout(close, 0);
         }
-      });
+      }, { signal });
     });
+    if (additions.length) setHeadings(headings => [...headings, ...additions]);
   }
-  mobile.addEventListener('change', () => { close(); drawers.forEach(({ sidebar }) => sidebar.inert = mobile.matches); });
-  scan(); new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
-})();
+  mobile.addEventListener('change', () => { close(); drawers.forEach(({ sidebar }) => sidebar.inert = mobile.matches); }, { signal });
+  scan();
+  const observer = new MutationObserver(scan);
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  return () => {
+    controller.abort();
+    observer.disconnect();
+    close();
+    for (const { sidebar, heading, previous } of drawers) {
+      heading.remove();
+      sidebar.inert = previous.inert;
+      sidebar.id = previous.id;
+      sidebar.classList.remove('mobile-dashboard-drawer');
+    }
+  };
+}
+
+export function MobileDrawers() {
+  const overlay = useRef(null);
+  const [headings, setHeadings] = useState([]);
+  useLayoutEffect(() => connectMobileDrawers(overlay.current, setHeadings), []);
+
+  return <>
+    {createPortal(<div ref={overlay} className="dashboard-drawer-overlay" hidden />, document.body)}
+    {headings.map(({ heading, close }) => createPortal(<>
+      <strong>Dashboard</strong>
+      <button type="button" className="dashboard-drawer-close" aria-label="Close dashboard menu" title="Close menu" onClick={close}>{'\u00d7'}</button>
+    </>, heading, heading.parentElement?.id))}
+  </>;
+}
