@@ -7,6 +7,7 @@ import { EntryPermitDialog } from '../components/entry-permit-dialog.jsx';
 import { InterviewSlots } from '../components/interview-slots.jsx';
 import { MemberAssignments } from '../components/member-assignments.jsx';
 import { PresidentOverview } from '../components/president-overview.jsx';
+import { StudentProfile } from '../components/student-profile.jsx';
 import { StudentCheckinAuto } from '../components/student-checkin-auto.jsx';
 
 export const htmlProps = { "lang": "en" };
@@ -2255,7 +2256,6 @@ export function Body() {
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
       <script src="/assets/js/app-forms.js?v=20261203faculty1" defer></script>
-      <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
       <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
@@ -2284,5 +2284,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /></>;
+  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
 }

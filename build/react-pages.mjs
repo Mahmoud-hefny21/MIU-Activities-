@@ -17276,10 +17276,10 @@ var apiJson = (...args) => {
 	});
 	return client(...args);
 };
-var loader = null;
-var waiting = [];
-if (typeof window !== "undefined") window.loadMemberAttendanceAssignments = (force) => loader ? loader(force) : new Promise((resolve) => {
-	waiting.push([force, resolve]);
+var loader$1 = null;
+var waiting$1 = [];
+if (typeof window !== "undefined") window.loadMemberAttendanceAssignments = (force) => loader$1 ? loader$1(force) : new Promise((resolve) => {
+	waiting$1.push([force, resolve]);
 });
 var toScanner = () => {
 	location.href = "/pages/attendance-scanner.html";
@@ -17680,8 +17680,8 @@ function MemberAssignments() {
 	}, [view]);
 	(0, import_react.useEffect)(() => {
 		if (!document.getElementById("memberAssignmentsList")) return void 0;
-		loader = load;
-		waiting.splice(0).forEach(([force, resolve]) => resolve(load(force)));
+		loader$1 = load;
+		waiting$1.splice(0).forEach(([force, resolve]) => resolve(load(force)));
 		const refresh = document.getElementById("refreshMemberAssignmentsBtn");
 		const onRefresh = () => load(true);
 		let timer = 0, live = true;
@@ -17694,7 +17694,7 @@ function MemberAssignments() {
 		});
 		return () => {
 			live = false;
-			loader = null;
+			loader$1 = null;
 			refresh?.removeEventListener("click", onRefresh);
 			window.clearInterval(timer);
 		};
@@ -17883,6 +17883,158 @@ function PresidentOverview() {
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "You’re all caught up" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Nothing needs your attention right now." })] })
 	}, "done"));
 	return (0, import_react_dom.createPortal)(items, list);
+}
+// client/components/student-profile.jsx
+var loader = null;
+var waiting = [];
+if (typeof window !== "undefined") window.loadStudentProfileView = () => loader ? loader() : new Promise((resolve) => {
+	waiting.push(resolve);
+});
+function StudentProfile() {
+	(0, import_react.useEffect)(() => {
+		const byId = (id) => document.getElementById(id);
+		const details = byId("studentProfileDetails");
+		if (!details) return void 0;
+		const status = byId("studentProfileStatus"), signIn = byId("studentProfileSignIn"), photo = byId("studentProfilePhoto");
+		const initial = byId("studentProfileInitial"), photoStatus = byId("studentProfilePhotoStatus"), editor = byId("studentProfileEditor");
+		const form = byId("studentProfileForm"), editStatus = byId("studentProfileEditStatus"), saveButton = form.querySelector("[type=\"submit\"]");
+		let profile, loading, photoRevision = 0, photoStatusObserver;
+		function renderProfile(account) {
+			profile = account;
+			byId("studentProfileName").textContent = profile.name || "Student";
+			byId("studentProfileMajor").textContent = profile.major || "MIU Student";
+			initial.textContent = Array.from(profile.name || profile.email || "S")[0].toUpperCase();
+			details.hidden = false;
+		}
+		function renderPhoto(accountPhoto) {
+			photo.hidden = !accountPhoto?.url;
+			if (accountPhoto?.url) photo.src = accountPhoto.url;
+			else photo.removeAttribute("src");
+		}
+		function load() {
+			if (loading) return loading;
+			status.classList.remove("is-error");
+			status.textContent = profile ? "" : "Loading your profile…";
+			signIn.hidden = true;
+			loading = (async () => {
+				try {
+					const response = await fetch("/api/student-auth/profile?optional=1", { cache: "no-store" });
+					if (response.status === 204 || response.status === 401) {
+						profile = null;
+						details.hidden = true;
+						signIn.hidden = false;
+						status.textContent = "Sign in to view your profile.";
+						return;
+					}
+					if (!response.ok) throw new Error("Your profile could not be loaded.");
+					renderProfile(await response.json());
+					status.textContent = "";
+					const revision = photoRevision;
+					const accountPhoto = await window.loadAccountPhoto?.().catch(() => null);
+					if (revision === photoRevision) renderPhoto(accountPhoto);
+				} catch {
+					status.classList.add("is-error");
+					status.textContent = "Your profile could not be loaded. Try again shortly.";
+				} finally {
+					loading = null;
+				}
+			})();
+			return loading;
+		}
+		const onPhotoError = () => renderPhoto(null);
+		const onPhotoChanged = (event) => {
+			photoRevision++;
+			renderPhoto(event.detail);
+		};
+		const onPhotoButton = () => {
+			const upload = byId("headerAccountPhotoButton"), uploadStatus = byId("headerAccountPhotoStatus");
+			if (!upload || !uploadStatus) {
+				photoStatus.textContent = "The photo picker is still loading. Try again shortly.";
+				return;
+			}
+			photoStatus.textContent = "";
+			photoStatusObserver?.disconnect();
+			photoStatusObserver = new MutationObserver(() => {
+				photoStatus.textContent = uploadStatus.hidden ? "" : uploadStatus.textContent;
+			});
+			photoStatusObserver.observe(uploadStatus, {
+				childList: true,
+				characterData: true,
+				subtree: true,
+				attributeFilter: ["hidden"]
+			});
+			upload.click();
+		};
+		const onEdit = () => {
+			if (!profile) return;
+			for (const input of form.querySelectorAll("input[name]")) input.value = profile[input.name] || "";
+			editStatus.textContent = "";
+			editor.showModal();
+		};
+		const onCancel = () => editor.close();
+		const onSubmit = async (event) => {
+			event.preventDefault();
+			if (!profile || saveButton.disabled) return;
+			const changes = Object.fromEntries(new FormData(form).entries());
+			saveButton.disabled = true;
+			editStatus.textContent = "Saving…";
+			editStatus.classList.remove("is-error");
+			try {
+				renderProfile(await window.saveStudentProfile({
+					...profile,
+					...changes
+				}));
+				editor.close();
+				status.textContent = "Profile updated.";
+			} catch (error) {
+				editStatus.classList.add("is-error");
+				editStatus.textContent = error.message;
+			} finally {
+				saveButton.disabled = false;
+			}
+		};
+		const listeners = [
+			[
+				photo,
+				"error",
+				onPhotoError
+			],
+			[
+				window,
+				"miu:account-photo-changed",
+				onPhotoChanged
+			],
+			[
+				byId("studentProfilePhotoButton"),
+				"click",
+				onPhotoButton
+			],
+			[
+				byId("studentProfileEditButton"),
+				"click",
+				onEdit
+			],
+			[
+				byId("studentProfileCancelButton"),
+				"click",
+				onCancel
+			],
+			[
+				form,
+				"submit",
+				onSubmit
+			]
+		];
+		listeners.forEach(([target, type, listener]) => target.addEventListener(type, listener));
+		loader = load;
+		whenReady(() => waiting.splice(0).forEach((resolve) => resolve(load())));
+		return () => {
+			loader = null;
+			photoStatusObserver?.disconnect();
+			listeners.forEach(([target, type, listener]) => target.removeEventListener(type, listener));
+		};
+	}, []);
+	return null;
 }
 // client/components/student-checkin-auto.jsx
 var seenKey = (item) => `miu-checkin-opened:${item.source}:${item.clubId}:${item.eventRequestId || item.eventIndex}`;
@@ -23327,10 +23479,6 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/student-profile.js?v=20261130portal1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/app-dashboard.js?v=20261202save1",
 			defer: true
 		}),
@@ -23415,7 +23563,8 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventModal, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventInfoPopup, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberAssignments, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceManager, {})
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceManager, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentProfile, {})
 	] });
 }
 // client/views/offline.jsx
@@ -39408,7 +39557,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=e03a741bfe",
+		"script": "/assets/react/index.js?v=2d841bf41f",
 		"preloads": [],
 		"spa": false
 	},
@@ -39678,7 +39827,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=e9330b4570",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=14d4d3b3f4",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=f56a5077cb",
-	"index": "/assets/react/index.js?v=e03a741bfe",
+	"index": "/assets/react/index.js?v=2d841bf41f",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=0a48e71f36",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5718997442",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=295a6e7fe0",

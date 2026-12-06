@@ -209,3 +209,30 @@ test('event attendance dialog: options, activities, records filter and ending at
   expect(filter.value).toBe('4:event:3');
   $('#attendanceQrDialog').close();
 });
+
+test('student profile: a call before mount waits, then fills the panel; editing saves through saveStudentProfile', async () => {
+  const { StudentProfile } = await import('../../client/components/student-profile.jsx');
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; };
+  window.fetch = async () => reply({ name: 'ada lovelace', major: 'CS', email: 'ada@x' });
+  window.loadAccountPhoto = async () => ({ url: 'https://x.test/me.jpg' });
+  let saved = null;
+  window.saveStudentProfile = async profile => { saved = profile; return profile; };
+  render(<Body />);
+  const early = window.loadStudentProfileView();
+  render(<StudentProfile />);
+  await act(async () => { await early; });
+  expect($('#studentProfileName').textContent).toBe('ada lovelace');
+  expect($('#studentProfileInitial').textContent).toBe('A');
+  expect($('#studentProfileDetails').hidden).toBe(false);
+  expect($('#studentProfilePhoto').getAttribute('src')).toBe('https://x.test/me.jpg');
+  $('#studentProfileEditButton').click();
+  expect($('#studentProfileEditor').open).toBe(true);
+  const nameInput = $('#studentProfileForm input[name="name"]');
+  expect(nameInput.value).toBe('ada lovelace');
+  nameInput.value = 'Ada L';
+  await act(async () => { $('#studentProfileForm').requestSubmit(); });
+  expect(saved.name).toBe('Ada L');
+  expect($('#studentProfileStatus').textContent).toBe('Profile updated.');
+  expect($('#studentProfileEditor').open).toBe(false);
+});
