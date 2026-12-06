@@ -11,7 +11,7 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// node_modules/react/cjs/react.production.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -397,7 +397,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react/cjs/react.development.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -1176,7 +1176,7 @@ var require_react_development = /* @__PURE__ */ __commonJSMin(((exports, module)
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// node_modules/react/index.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_production();
 	else module.exports = require_react_development();
@@ -1350,7 +1350,7 @@ function renderPage(module, { script, preloads, spa }) {
 	} : htmlProps;
 	return "<!DOCTYPE html>\n" + renderStatic((0, import_react.createElement)("html", rootProps, head, (0, import_react.createElement)("body", bodyProps, (0, import_react.createElement)(Body)))) + "\n";
 }
-// node_modules/react/cjs/react-jsx-runtime.production.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
 * react-jsx-runtime.production.js
@@ -1384,7 +1384,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// node_modules/react/cjs/react-jsx-runtime.development.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react-jsx-runtime.development.js
 /**
 * @license React
 * react-jsx-runtime.development.js
@@ -1595,7 +1595,7 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// node_modules/react/jsx-runtime.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/jsx-runtime.js
 var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
@@ -4452,7 +4452,7 @@ function App$38() {
 		})
 	] });
 }
-// node_modules/react-dom/cjs/react-dom.production.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react-dom/cjs/react-dom.production.js
 /**
 * @license React
 * react-dom.production.js
@@ -4604,7 +4604,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react-dom/cjs/react-dom.development.js
+// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react-dom/cjs/react-dom.development.js
 /**
 * @license React
 * react-dom.development.js
@@ -16192,10 +16192,10 @@ function DefaultHomepageTitle() {
 	] });
 }
 var copy = {};
-var listeners$5 = /* @__PURE__ */ new Set();
-function subscribe$5(listener) {
-	listeners$5.add(listener);
-	return () => listeners$5.delete(listener);
+var listeners$6 = /* @__PURE__ */ new Set();
+function subscribe$6(listener) {
+	listeners$6.add(listener);
+	return () => listeners$6.delete(listener);
 }
 var getCopy = () => copy;
 var clearedHosts = /* @__PURE__ */ new WeakSet();
@@ -16209,20 +16209,20 @@ function portal(id, value) {
 	return (0, import_react_dom.createPortal)(value, host);
 }
 function HomepageCopy() {
-	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$5, getCopy, getCopy);
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$6, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
 }
 // client/components/homepage-club-stats.jsx
 var counts = null;
-var listeners$4 = /* @__PURE__ */ new Set();
+var listeners$5 = /* @__PURE__ */ new Set();
 var cleared = /* @__PURE__ */ new WeakSet();
 var getCounts = () => counts;
-function subscribe$4(listener) {
-	listeners$4.add(listener);
-	return () => listeners$4.delete(listener);
+function subscribe$5(listener) {
+	listeners$5.add(listener);
+	return () => listeners$5.delete(listener);
 }
 function HomepageClubStats() {
-	const stats = (0, import_react.useSyncExternalStore)(subscribe$4, getCounts, getCounts);
+	const stats = (0, import_react.useSyncExternalStore)(subscribe$5, getCounts, getCounts);
 	if (!stats) return null;
 	return Object.entries(stats).map(([id, count]) => {
 		const host = document.getElementById(id);
@@ -16238,11 +16238,11 @@ function HomepageClubStats() {
 var widthQuery = "(min-width: 741px)";
 var motionQuery = "(prefers-reduced-motion: reduce)";
 var clubs = null;
-var listeners$3 = /* @__PURE__ */ new Set();
+var listeners$4 = /* @__PURE__ */ new Set();
 var getClubs = () => clubs;
-function subscribe$3(listener) {
-	listeners$3.add(listener);
-	return () => listeners$3.delete(listener);
+function subscribe$4(listener) {
+	listeners$4.add(listener);
+	return () => listeners$4.delete(listener);
 }
 function FeaturedClubCard({ club }) {
 	const [imageFailed, setImageFailed] = (0, import_react.useState)(false);
@@ -16316,7 +16316,7 @@ function FeaturedClubCard({ club }) {
 	});
 }
 function FeaturedClubs() {
-	const list = (0, import_react.useSyncExternalStore)(subscribe$3, getClubs, getClubs);
+	const list = (0, import_react.useSyncExternalStore)(subscribe$4, getClubs, getClubs);
 	const [wide] = (0, import_react.useState)(() => window.matchMedia(widthQuery));
 	const [reduce] = (0, import_react.useState)(() => window.matchMedia(motionQuery));
 	const [isWide, setIsWide] = (0, import_react.useState)(wide.matches);
@@ -16452,15 +16452,15 @@ function FeaturedClubs() {
 	}, dot)) }, lastDraw.id), dots)] });
 }
 // client/components/club-filters.jsx
-var snapshot$2 = null;
-var listeners$2 = /* @__PURE__ */ new Set();
-var getSnapshot$2 = () => snapshot$2;
-function subscribe$2(listener) {
-	listeners$2.add(listener);
-	return () => listeners$2.delete(listener);
+var snapshot$3 = null;
+var listeners$3 = /* @__PURE__ */ new Set();
+var getSnapshot$3 = () => snapshot$3;
+function subscribe$3(listener) {
+	listeners$3.add(listener);
+	return () => listeners$3.delete(listener);
 }
 function ClubFilters() {
-	const filters = (0, import_react.useSyncExternalStore)(subscribe$2, getSnapshot$2, getSnapshot$2);
+	const filters = (0, import_react.useSyncExternalStore)(subscribe$3, getSnapshot$3, getSnapshot$3);
 	const category = filters?.state.activeCategory;
 	const state = filters?.state;
 	const redraw = filters?.redraw;
@@ -16591,12 +16591,12 @@ function ClubFilters() {
 	}), container, String(filters.revision));
 }
 // client/components/club-grid.jsx
-var snapshot$1 = null;
-var listeners$1 = /* @__PURE__ */ new Set();
-var getSnapshot$1 = () => snapshot$1;
-function subscribe$1(listener) {
-	listeners$1.add(listener);
-	return () => listeners$1.delete(listener);
+var snapshot$2 = null;
+var listeners$2 = /* @__PURE__ */ new Set();
+var getSnapshot$2 = () => snapshot$2;
+function subscribe$2(listener) {
+	listeners$2.add(listener);
+	return () => listeners$2.delete(listener);
 }
 function getCrossOrigin(src) {
 	try {
@@ -16768,7 +16768,7 @@ function ClubCard({ club }) {
 	});
 }
 function ClubGrid() {
-	const grid = (0, import_react.useSyncExternalStore)(subscribe$1, getSnapshot$1, getSnapshot$1);
+	const grid = (0, import_react.useSyncExternalStore)(subscribe$2, getSnapshot$2, getSnapshot$2);
 	const host = document.getElementById("clubGrid");
 	const empty = document.getElementById("emptyClubsState");
 	(0, import_react.useLayoutEffect)(() => {
@@ -16776,6 +16776,354 @@ function ClubGrid() {
 	}, [grid, empty]);
 	if (!grid || !host) return null;
 	return (0, import_react_dom.createPortal)(grid.clubs.map((club, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubCard, { club }, index)), host, String(grid.revision));
+}
+// client/components/today-events.jsx
+var snapshot$1 = null;
+var listeners$1 = /* @__PURE__ */ new Set();
+var getSnapshot$1 = () => snapshot$1;
+function subscribe$1(listener) {
+	listeners$1.add(listener);
+	return () => listeners$1.delete(listener);
+}
+function TodayEvents() {
+	const data = (0, import_react.useSyncExternalStore)(subscribe$1, getSnapshot$1, getSnapshot$1);
+	const strip = document.getElementById("todayEvents");
+	(0, import_react.useLayoutEffect)(() => {
+		if (strip && data && !data.events.length) strip.classList.add("hidden");
+	}, [strip, data]);
+	if (!strip || !data?.events.length) return null;
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Timeline, {
+		data,
+		strip
+	}), strip, String(data.revision));
+}
+var EventChip = (0, import_react.memo)(function EventChip({ event, events }) {
+	const picture = window.miuEventPictures(event, 160)[0];
+	const time = event.time ? formatHomeTime(event.time) : "Today";
+	const href = event.university ? "/pages/event.html?university=" + event.id : "/pages/event.html?club=" + event.clubId + "&event=" + event.eventIndex;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+		className: "today-event-chip",
+		href,
+		"data-club": String(event.clubId),
+		"data-idx": String(event.eventIndex),
+		onClick: (click) => {
+			const chip = click.currentTarget;
+			const selected = events.find((item) => Number(item.clubId) === Number(chip.dataset.club) && item.eventIndex === Number(chip.dataset.idx));
+			if (selected && typeof window.openEventModal === "function") {
+				click.preventDefault();
+				window.openEventModal(selected);
+			}
+		},
+		children: [
+			picture ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				className: picture.isLogo ? "university-brand-image" : "",
+				src: picture.src,
+				alt: "",
+				loading: "lazy",
+				decoding: "async"
+			}) : null,
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "today-event-title",
+				children: String(event.title || "Event")
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "today-event-time",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2",
+					"aria-hidden": "true",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+						cx: "12",
+						cy: "12",
+						r: "9"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
+				}), time]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "today-event-go",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2.2",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m10 6 6 6-6 6" })
+				})
+			})
+		]
+	});
+});
+function Timeline({ data, strip }) {
+	const { events, previousScroll } = data;
+	const viewportRef = (0, import_react.useRef)(null);
+	const controls = (0, import_react.useRef)(null);
+	const [paused, setPaused] = (0, import_react.useState)(() => strip.dataset.autoplayPaused === "true");
+	const [reducedMotion] = (0, import_react.useState)(() => window.matchMedia("(prefers-reduced-motion: reduce)"));
+	const [reduce, setReduce] = (0, import_react.useState)(reducedMotion.matches);
+	const [dots, setDots] = (0, import_react.useState)({
+		count: 0,
+		active: 0
+	});
+	const scrollToDot = (0, import_react.useRef)(null);
+	(0, import_react.useLayoutEffect)(() => {
+		strip.classList.remove("hidden");
+		const viewport = viewportRef.current;
+		const arrows = controls.current.querySelectorAll("[data-today-direction]");
+		const chips = [...viewport.querySelectorAll(".today-event-chip")];
+		viewport.scrollLeft = previousScroll;
+		const controller = new AbortController();
+		const { signal } = controller;
+		let interacting = false;
+		const stops = () => {
+			const end = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+			const left = viewport.getBoundingClientRect().left;
+			return [.../* @__PURE__ */ new Set([
+				0,
+				...chips.map((chip) => Math.round(Math.min(end, Math.max(0, chip.getBoundingClientRect().left - left + viewport.scrollLeft - 2)))),
+				end
+			])].sort((a, b) => a - b);
+		};
+		const syncArrows = () => {
+			const end = viewport.scrollWidth - viewport.clientWidth;
+			arrows[0].disabled = viewport.scrollLeft <= 2;
+			arrows[1].disabled = viewport.scrollLeft >= end - 2;
+			const left = viewport.getBoundingClientRect().left;
+			const current = chips.find((chip) => chip.getBoundingClientRect().left >= left - 3) || chips[chips.length - 1];
+			chips.forEach((chip) => chip.classList.toggle("is-current", chip === current));
+			const pages = stops();
+			const active = pages.reduce((found, position, index) => position <= viewport.scrollLeft + 3 ? index : found, 0);
+			setDots((current) => current.count === pages.length && current.active === active ? current : {
+				count: pages.length,
+				active
+			});
+		};
+		scrollToDot.current = (index) => viewport.scrollTo({
+			left: stops()[index] ?? 0,
+			behavior: reducedMotion.matches ? "instant" : "smooth"
+		});
+		const move = (direction, loop = false) => {
+			const positions = stops();
+			const next = direction > 0 ? positions.find((left) => left > viewport.scrollLeft + 3) : positions.findLast((left) => left < viewport.scrollLeft - 3);
+			viewport.scrollTo({
+				left: next ?? (loop ? 0 : viewport.scrollLeft),
+				behavior: reducedMotion.matches ? "instant" : "smooth"
+			});
+		};
+		strip.addEventListener("pointerenter", () => {
+			interacting = true;
+		}, { signal });
+		strip.addEventListener("pointerleave", () => {
+			interacting = false;
+		}, { signal });
+		strip.addEventListener("pointerdown", () => {
+			interacting = true;
+		}, { signal });
+		strip.addEventListener("pointerup", (event) => {
+			if (event.pointerType !== "mouse") interacting = false;
+		}, { signal });
+		strip.addEventListener("pointercancel", () => {
+			interacting = false;
+		}, { signal });
+		const timer = setInterval(() => {
+			if (!document.hidden && strip.dataset.autoplayPaused !== "true" && !interacting && !reducedMotion.matches && !strip.contains(document.activeElement) && viewport.scrollWidth > viewport.clientWidth + 2) move(1, true);
+		}, 2500);
+		arrows.forEach((button) => button.addEventListener("click", () => move(Number(button.dataset.todayDirection)), { signal }));
+		viewport.addEventListener("scroll", syncArrows, {
+			passive: true,
+			signal
+		});
+		viewport.addEventListener("keydown", (event) => {
+			if (event.target !== viewport || ![
+				"ArrowLeft",
+				"ArrowRight",
+				"Home",
+				"End"
+			].includes(event.key)) return;
+			event.preventDefault();
+			if (event.key === "Home" || event.key === "End") viewport.scrollTo({
+				left: event.key === "Home" ? 0 : viewport.scrollWidth,
+				behavior: "instant"
+			});
+			else move(event.key === "ArrowLeft" ? -1 : 1);
+		}, { signal });
+		let drag = null, suppressClickUntil = 0;
+		viewport.addEventListener("pointerdown", (event) => {
+			if (event.pointerType !== "mouse" || event.button !== 0) return;
+			drag = {
+				id: event.pointerId,
+				x: event.clientX,
+				left: viewport.scrollLeft,
+				active: false
+			};
+		}, { signal });
+		viewport.addEventListener("pointermove", (event) => {
+			if (!drag || drag.id !== event.pointerId) return;
+			const delta = event.clientX - drag.x;
+			if (!drag.active && Math.abs(delta) < 8) return;
+			drag.active = true;
+			viewport.classList.add("is-dragging");
+			if (!viewport.hasPointerCapture(event.pointerId)) viewport.setPointerCapture(event.pointerId);
+			event.preventDefault();
+			viewport.scrollLeft = drag.left - delta;
+		}, { signal });
+		const stopDrag = () => {
+			if (drag?.active) suppressClickUntil = Date.now() + 400;
+			drag = null;
+			viewport.classList.remove("is-dragging");
+		};
+		viewport.addEventListener("pointerup", stopDrag, { signal });
+		viewport.addEventListener("pointercancel", stopDrag, { signal });
+		viewport.addEventListener("lostpointercapture", stopDrag, { signal });
+		viewport.addEventListener("pointerleave", () => {
+			if (!drag?.active) drag = null;
+		}, { signal });
+		viewport.addEventListener("dragstart", (event) => event.preventDefault(), { signal });
+		viewport.addEventListener("click", (event) => {
+			if (Date.now() < suppressClickUntil) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+		}, {
+			capture: true,
+			signal
+		});
+		reducedMotion.addEventListener("change", () => setReduce(reducedMotion.matches), { signal });
+		const observer = typeof ResizeObserver === "function" ? new ResizeObserver(syncArrows) : null;
+		observer?.observe(viewport);
+		syncArrows();
+		return () => {
+			clearInterval(timer);
+			controller.abort();
+			observer?.disconnect();
+		};
+	}, [
+		previousScroll,
+		reducedMotion,
+		strip
+	]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "today-events-head",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "today-events-icon",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+						viewBox: "0 0 24 24",
+						fill: "none",
+						stroke: "currentColor",
+						strokeWidth: "1.8",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+							x: "3",
+							y: "5",
+							width: "18",
+							height: "16",
+							rx: "2"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v5m8-5v5M3 10h18m-12 5h2m4 0h2m-8 3h2" })]
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "today-events-heading",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "today-events-label",
+						id: "todayEventsLabel",
+						children: "Happening Today"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "today-events-sub",
+						children: "Don’t miss today’s events and activities at MIU."
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+					className: "today-events-all",
+					href: "/pages/events.html",
+					children: ["View All ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						"aria-hidden": "true",
+						children: "→"
+					})]
+				})
+			]
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			ref: viewportRef,
+			className: "today-events-viewport",
+			id: "todayEventsTrack",
+			tabIndex: 0,
+			role: "region",
+			"aria-labelledby": "todayEventsLabel",
+			"aria-roledescription": "carousel",
+			children: events.map((event, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventChip, {
+				event,
+				events
+			}, index))
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "today-events-dots",
+			role: "group",
+			"aria-label": "Today’s events pages",
+			children: Array.from({ length: dots.count > 1 ? dots.count : 0 }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				"aria-label": `Show page ${index + 1} of ${dots.count}`,
+				"aria-current": index === dots.active,
+				onClick: () => scrollToDot.current(index)
+			}, index))
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			ref: controls,
+			className: "today-events-controls",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "today-events-arrow today-events-pause",
+					type: "button",
+					"aria-controls": "todayEventsTrack",
+					"aria-label": paused ? "Play event timeline" : "Pause event timeline",
+					"aria-pressed": paused,
+					hidden: events.length < 2 || reduce,
+					onClick: () => {
+						strip.dataset.autoplayPaused = String(!paused);
+						setPaused(!paused);
+					},
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+						viewBox: "0 0 24 24",
+						fill: "currentColor",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: paused ? "m9 5 11 7-11 7z" : "M7 5h4v14H7zm6 0h4v14h-4z" })
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "today-events-arrow",
+					type: "button",
+					"data-today-direction": "-1",
+					"aria-label": "Previous events",
+					"aria-controls": "todayEventsTrack",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+						viewBox: "0 0 24 24",
+						fill: "none",
+						stroke: "currentColor",
+						strokeWidth: "2",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m14 6-6 6 6 6" })
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "today-events-arrow",
+					type: "button",
+					"data-today-direction": "1",
+					"aria-label": "Next events",
+					"aria-controls": "todayEventsTrack",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+						viewBox: "0 0 24 24",
+						fill: "none",
+						stroke: "currentColor",
+						strokeWidth: "2",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m10 6 6 6-6 6" })
+					})
+				})
+			]
+		})
+	] });
 }
 // client/components/club-qr.jsx
 var SIZE = 1e3;
@@ -24484,7 +24832,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-home.js?v=20261206grid1",
+			src: "/assets/js/app-home.js?v=20261206today1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -24579,6 +24927,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeaturedClubs, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubFilters, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubGrid, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TodayEvents, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentNextEvent, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
@@ -40577,7 +40926,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=87932ba79f",
+		"script": "/assets/react/index.js?v=4771c80454",
 		"preloads": [],
 		"spa": false
 	},
@@ -40859,7 +41208,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=81708ec0ea",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0c3754f591",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=2ca1ed6aaf",
-	"index": "/assets/react/index.js?v=87932ba79f",
+	"index": "/assets/react/index.js?v=4771c80454",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -40875,7 +41224,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=c7ec17b51b",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=100e856182",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"
