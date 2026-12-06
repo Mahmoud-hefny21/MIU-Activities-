@@ -21,7 +21,7 @@ test('all-activity and developer-activity logs are separate first-class dashboar
     assert.ok(toolIds.includes(id));
     assert.match(renderDashboardPage(root, id), new RegExp(`data-tool="${id}"`));
   }
-  const tools = fs.readFileSync(path.join(root, 'public/assets/js/admin-dashboard-tools.js'), 'utf8');
+  const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
   const dashboard = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-dashboard-v2.js'), 'utf8');
   assert.match(tools, /\['all-activity-log', 'All Activity Log'/);
   assert.match(tools, /\['developer-activity-log', 'Developer Activity Log'/);
@@ -36,14 +36,16 @@ test('all-activity and developer-activity logs are separate first-class dashboar
   assert.match(dashboard, /Edited club information/);
   assert.doesNotMatch(dashboard, /<strong>Request:<\/strong> \$\{escape\(entry\.action/);
   const html = renderDashboardPage(root);
+  const toolsModule = html.indexOf('/assets/react/admin-dashboard-tools.js?v=');
   const dataModule = html.indexOf('/assets/react/admin-dashboard-data.js?v=');
-  assert.ok(dataModule > html.indexOf('/assets/js/site-loading.js'));
+  assert.ok(toolsModule > html.indexOf('/assets/js/site-loading.js'));
+  assert.ok(dataModule > toolsModule);
   assert.ok(dataModule < html.indexOf('/assets/react/admin-card-layout.js?v='));
   assert.doesNotMatch(html, /\/assets\/js\/admin-dashboard-data\.js/);
 });
 test('Excel club import is an admin-only, full-workbook review with an explicit confirmation step', () => {
   assert.ok(toolIds.includes('excel-review'));
-  const tools = fs.readFileSync(path.join(root, 'public/assets/js/admin-dashboard-tools.js'), 'utf8');
+  const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
   const dashboard = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-dashboard-v2.js'), 'utf8');
   const importer = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-excel-import.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');

@@ -510,6 +510,12 @@
     "src": "client/entries/admin-dashboard-data.jsx",
     "isEntry": true
   },
+  "client/entries/admin-dashboard-tools.jsx": {
+    "file": "admin-dashboard-tools.js",
+    "name": "admin-dashboard-tools",
+    "src": "client/entries/admin-dashboard-tools.jsx",
+    "isEntry": true
+  },
   "client/entries/calendar-popup.jsx": {
     "file": "calendar-popup.js",
     "name": "calendar-popup",
