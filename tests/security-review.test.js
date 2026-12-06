@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
+const { pageHtml } = require('./page-html');
 
 const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
 const slice = (from, to) => { const a = server.indexOf(from), b = server.indexOf(to, a); assert.ok(a >= 0 && b > a, from); return server.slice(a, b); };
@@ -205,7 +206,7 @@ test('F7 / AUTH-04: password recovery replies take at least 1.5 s whether or not
 test('Publishing: attendance can be turned on without registration (any student in the audience checks in)', () => {
   assert.match(staticRoute('function buildPublishedItem'), /item\.attendanceEnabled = record\.attendanceEnabled === true;/);
   assert.match(fs.readFileSync(require.resolve('../services/university-content-admin'), 'utf8'), /attendanceEnabled: type === 'event' && body\.attendanceEnabled === true,/);
-  assert.doesNotMatch(fs.readFileSync(require.resolve('../public/pages/event-form.html'), 'utf8'), /id="attendanceEnabledField" hidden/);
+  assert.doesNotMatch(pageHtml('/pages/event-form.html'), /id="attendanceEnabledField" hidden/);
   assert.match(fs.readFileSync(require.resolve('../public/assets/js/miu-events-dashboard.js'), 'utf8'), /attendanceEnabled: isEvent && \$\('universityPostAttendance'\)\.value === 'true'/);
 });
 

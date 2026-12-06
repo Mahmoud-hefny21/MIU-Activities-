@@ -1,4 +1,4 @@
-// Source of public/pages/forgot-password.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// The page at /pages/forgot-password.html, served by Express (services/react-pages.js) from this file.
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

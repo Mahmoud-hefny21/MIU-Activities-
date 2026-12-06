@@ -3,8 +3,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { pageHtml } = require('./page-html');
 
-const markup = fs.readFileSync(require.resolve('../public/index.html'), 'utf8');
+const markup = pageHtml('/index.html');
 const homeScript = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'), 'utf8');
 const foundationCss = fs.readFileSync(require.resolve('../frontend/styles/foundation.css'), 'utf8');
 const contentFormCss = fs.readFileSync(require.resolve('../public/assets/css/pages/content-form.css'), 'utf8');
@@ -40,7 +41,7 @@ test('unauthenticated content studios keep their hidden management forms hidden'
     '../public/pages/sponsor-form.html', '../public/pages/booth-form.html',
     '../public/pages/entry-permit-form.html', '../public/pages/club-content.html'
   ]) {
-    const markup = fs.readFileSync(require.resolve(path), 'utf8');
+    const markup = pageHtml(path);
     assert.match(markup, /id="contentLayout"\s+hidden/, `${path} must hide content until a valid club session is confirmed`);
   }
 });

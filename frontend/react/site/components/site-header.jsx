@@ -1,4 +1,4 @@
-// Source of public/components/site-header.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// The page at /components/site-header.html, served by Express (services/react-pages.js) from this file.
 export const fragment = true;
 
 export function Body() {

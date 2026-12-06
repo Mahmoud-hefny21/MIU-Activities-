@@ -1,4 +1,4 @@
-// Source of public/pages/event-reports.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// The page at /pages/event-reports.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 export const htmlProps = { "lang": "en" };
 

@@ -161,6 +161,7 @@ test('compressed public pages and shared assets preserve bytes while reducing tr
     res.setHeader('Cache-Control', 'private, no-store');
     res.json({ records: Array.from({ length: 100 }, (_, id) => ({ id, title: `Example ${id}`, status: 'pending' })) });
   });
+  app.use(require('../services/react-pages').servePages);
   app.use(express.static(path.join(__dirname, '../public'), {
     setHeaders: require('../services/static-assets').staticAssetHeaders
   }));

@@ -1,4 +1,4 @@
-// Source of private/error-page.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// Server-only template private:error-page (services/react-pages.js), filled in by the server.
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

@@ -1,4 +1,4 @@
-const path = require('node:path');
+const { sendPage } = require('./react-pages');
 const P = require('./workflow-policy');
 const { customDashboardUrl, isCustomRole } = require('./staff-role-keys');
 function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine, actorFor, ready, sameOrigin, requireAdmin, root }) {
@@ -29,7 +29,7 @@ function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine
     return role;
   }
   app.get('/dashboards/custom-role.html', safe(async (req, res, actor) => {
-    assigned(actor, req.query.role); res.sendFile(path.join(root, 'public/dashboards/custom-role.html'));
+    assigned(actor, req.query.role); sendPage(res, '/dashboards/custom-role.html');
   }));
   app.get('/api/custom-dashboard/:key', safe(async (req, res, actor) => {
     const role = assigned(actor, req.params.key);

@@ -1,0 +1,36 @@
+// Every page of the site is a React file in frontend/react/site; there are no .html files.
+// build/react-pages.mjs (npm run build:react) is those pages compiled for Node: loading it
+// renders each one once, so requests are answered from memory.
+const { pages } = require('../build/react-pages.mjs');
+
+const routes = new Map(Object.entries(pages).filter(([key]) => key.startsWith('/')));
+routes.set('/', pages['/index.html']);
+
+// A public page by URL path (/pages/saved.html), or undefined.
+const publicPage = urlPath => routes.get(urlPath);
+
+// A template only the server uses (private:error-page, private:admin-dashboard-v2).
+function privatePage(name) {
+  const html = pages['private:' + name];
+  if (!html) throw new Error(`Unknown private page ${name}`);
+  return html;
+}
+
+// Answer with a page; res.send adds the ETag and answers 304 when the browser's copy is current.
+function sendPage(res, urlPath) {
+  const html = publicPage(urlPath);
+  if (!html) throw new Error(`Unknown page ${urlPath}`);
+  res.type('html');
+  if (['localhost', '127.0.0.1', '::1'].includes(String(res.req.hostname || '').toLowerCase())) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  }
+  return res.send(html);
+}
+
+// Serves the public pages at their URLs (GET/HEAD), where express.static used to serve files.
+function servePages(req, res, next) {
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || !routes.has(req.path)) return next();
+  return sendPage(res, req.path);
+}
+
+module.exports = { publicPage, privatePage, sendPage, servePages, pagePaths: () => [...routes.keys()] };

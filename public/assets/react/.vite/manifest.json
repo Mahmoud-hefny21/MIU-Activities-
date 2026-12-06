@@ -5,8 +5,8 @@
     "src": ".tmp-react-entries/pages/event-reports.jsx",
     "isEntry": true,
     "imports": [
-      "_event-reports-DqCcT4OP.js",
-      "_mount-Dc0uUtfi.js"
+      "_event-reports-BsrgOjJ7.js",
+      "_mount-Bh-9QLld.js"
     ]
   },
   ".tmp-react-entries/pages/miu-attendance.jsx": {
@@ -15,33 +15,33 @@
     "src": ".tmp-react-entries/pages/miu-attendance.jsx",
     "isEntry": true,
     "imports": [
-      "_miu-attendance-qe2YivCd.js",
-      "_mount-Dc0uUtfi.js"
+      "_miu-attendance-BuDvRG7b.js",
+      "_mount-Bh-9QLld.js"
     ]
   },
-  "_client-Dr2zFLd6.js": {
-    "file": "chunks/client-Dr2zFLd6.js",
-    "name": "client"
-  },
-  "_event-reports-DqCcT4OP.js": {
-    "file": "chunks/event-reports-DqCcT4OP.js",
+  "_event-reports-BsrgOjJ7.js": {
+    "file": "chunks/event-reports-BsrgOjJ7.js",
     "name": "event-reports",
     "imports": [
-      "_client-Dr2zFLd6.js"
+      "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "_miu-attendance-qe2YivCd.js": {
-    "file": "chunks/miu-attendance-qe2YivCd.js",
+  "_jsx-runtime-DOrUsTKM.js": {
+    "file": "chunks/jsx-runtime-DOrUsTKM.js",
+    "name": "jsx-runtime"
+  },
+  "_miu-attendance-BuDvRG7b.js": {
+    "file": "chunks/miu-attendance-BuDvRG7b.js",
     "name": "miu-attendance",
     "imports": [
-      "_client-Dr2zFLd6.js"
+      "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "_mount-Dc0uUtfi.js": {
-    "file": "chunks/mount-Dc0uUtfi.js",
+  "_mount-Bh-9QLld.js": {
+    "file": "chunks/mount-Bh-9QLld.js",
     "name": "mount",
     "imports": [
-      "_client-Dr2zFLd6.js"
+      "_jsx-runtime-DOrUsTKM.js"
     ]
   },
   "frontend/react/app/main.jsx": {
@@ -50,41 +50,41 @@
     "src": "frontend/react/app/main.jsx",
     "isEntry": true,
     "imports": [
-      "_client-Dr2zFLd6.js"
+      "_jsx-runtime-DOrUsTKM.js"
     ],
     "dynamicImports": [
       "frontend/react/site/pages/saved.jsx",
-      "_event-reports-DqCcT4OP.js",
-      "_miu-attendance-qe2YivCd.js",
+      "_event-reports-BsrgOjJ7.js",
+      "_miu-attendance-BuDvRG7b.js",
       "frontend/react/site/pages/my-attendance-task.jsx",
       "frontend/react/site/dashboards/supervisor-management.jsx"
     ]
   },
   "frontend/react/site/dashboards/supervisor-management.jsx": {
-    "file": "chunks/supervisor-management-CGXm-1qL.js",
+    "file": "chunks/supervisor-management-B-twg3XH.js",
     "name": "supervisor-management",
     "src": "frontend/react/site/dashboards/supervisor-management.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_client-Dr2zFLd6.js"
+      "_jsx-runtime-DOrUsTKM.js"
     ]
   },
   "frontend/react/site/pages/my-attendance-task.jsx": {
-    "file": "chunks/my-attendance-task-cq5-hde9.js",
+    "file": "chunks/my-attendance-task-B6DwRmA1.js",
     "name": "my-attendance-task",
     "src": "frontend/react/site/pages/my-attendance-task.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_client-Dr2zFLd6.js"
+      "_jsx-runtime-DOrUsTKM.js"
     ]
   },
   "frontend/react/site/pages/saved.jsx": {
-    "file": "chunks/saved-D3ipBqz_.js",
+    "file": "chunks/saved-Ck9bIRpI.js",
     "name": "saved",
     "src": "frontend/react/site/pages/saved.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_client-Dr2zFLd6.js"
+      "_jsx-runtime-DOrUsTKM.js"
     ]
   }
 }

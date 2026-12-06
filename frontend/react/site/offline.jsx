@@ -1,4 +1,4 @@
-// Source of public/offline.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// The page at /offline.html, served by Express (services/react-pages.js) from this file.
 export const htmlProps = { "lang": "en", "data-theme": "light" };
 
 export function Head() {

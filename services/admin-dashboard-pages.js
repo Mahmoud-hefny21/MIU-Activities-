@@ -1,9 +1,6 @@
-const fs = require('node:fs');
-const path = require('node:path');
+const { privatePage, publicPage, sendPage } = require('./react-pages');
 const toolIds = require('../public/assets/js/admin-dashboard-tools').map(tool => tool.id);
-// Keep this path static so Vercel's file tracer bundles the protected dashboard template.
-const dashboardTemplatePath = path.join(__dirname, '..', 'private', 'admin-dashboard-v2.html');
-// Reuse trusted repository templates; never fetch HTML or execute user-supplied markup.
+// Reuse trusted repository templates (the site's React pages); never fetch HTML or execute user-supplied markup.
 function element(source, tag, id) {
   const start = source.search(new RegExp(`<${tag}\\b[^>]*\\bid="${id}"[^>]*>`));
   if (start < 0) throw new Error(`Missing dashboard template: ${id}`);
@@ -16,8 +13,8 @@ function element(source, tag, id) {
   throw new Error('Unclosed dashboard template element');
 }
 function renderDashboardPage(root, tool = '') {
-  let html = fs.readFileSync(dashboardTemplatePath, 'utf8');
-  const source = relative => fs.readFileSync(path.join(root, 'public', relative), 'utf8');
+  let html = privatePage('admin-dashboard-v2');
+  const source = relative => publicPage('/' + relative);
   const assets = [], scripts = [];
   let content = '';
   if (tool === 'clubs') scripts.push('cloudinary-upload');
@@ -56,7 +53,8 @@ function renderDashboardPage(root, tool = '') {
 }
 function registerAdminDashboardPages(app, { root, requireAdmin, Club }) {
   app.get('/admin/login', (req, res) => {
-    res.set('Cache-Control', 'no-store').sendFile(path.join(root, 'public/pages/admin-login.html'));
+    res.set('Cache-Control', 'no-store');
+    sendPage(res, '/pages/admin-login.html');
   });
   // Bookmarks lead to the one dashboard; retired templates are never served.
   app.get(['/admin/club-accounts', '/admin/club-credentials', '/admin/dashboard-v2/club-accounts'], (req, res) => {

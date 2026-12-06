@@ -10,6 +10,7 @@ const modelsSource = fs.readFileSync(path.join(root, 'models.js'), 'utf8');
 const transitionMatch = serverSource.match(/function committeeNextStage\(role, action, record\) \{[\s\S]*?\n\}/);
 const prSkipMatch = serverSource.match(/function shouldSendPrApprovalToDean\(record\) \{[\s\S]*?\n\}/);
 const { canCommitteeAccess: canAccess } = require('../services/committee-workflow');
+const { pageHtml } = require('./page-html');
 assert.ok(transitionMatch, 'Committee transition policy exists.');
 assert.ok(prSkipMatch, 'PR resubmission routing policy exists.');
 const policy = `${prSkipMatch[0]}\n${transitionMatch[0]}`;
@@ -66,7 +67,7 @@ assert.ok(dashboardForm.includes("fetch('/api/club/content/entry_permit'") && da
 const reviewDialog = fs.readFileSync(path.join(root, 'public/assets/js/committee-dashboard.js'), 'utf8');
 assert.ok(reviewDialog.includes("permitHeading.textContent = 'People and items requested'"), 'Reviewers see permit rows in the request details.');
 
-const securityPage = fs.readFileSync(path.join(root, 'public/dashboards/security-dashboard.html'), 'utf8');
+const securityPage = pageHtml('/dashboards/security-dashboard.html');
 assert.ok(securityPage.includes('Entry Permit Review'));
 assert.ok(securityPage.includes('Approve &amp; Send back to PR'));
 const attendanceDashboard = fs.readFileSync(path.join(root, 'public/assets/js/attendance-dashboard.js'), 'utf8');

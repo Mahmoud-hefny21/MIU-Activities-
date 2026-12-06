@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { securityHeaders, CONTENT_SECURITY_POLICY } = require('../services/http-security');
+const { pages } = require('./page-html');
 
 const root = path.join(__dirname, '..');
 function* files(directory) {
@@ -29,14 +30,15 @@ test('the full policy is enforced, not report-only', () => {
 
 test('pages carry no inline scripts or inline event handlers', () => {
   const offenders = [];
-  for (const file of [...files(path.join(root, 'public')), ...files(path.join(root, 'private'))]) {
-    if (!/\.(html|js)$/.test(file)) continue;
-    const source = fs.readFileSync(file, 'utf8');
+  // The pages (rendered from frontend/react/site) and every public file.
+  const sources = [...Object.entries(pages).map(([page, html]) => ['page ' + page + '.html', html]),
+    ...[...files(path.join(root, 'public'))].filter(file => /\.js$/.test(file)).map(file => [path.relative(root, file), fs.readFileSync(file, 'utf8')])];
+  for (const [file, source] of sources) {
     if (file.endsWith('.html')) for (const match of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
-      if (!/\bsrc=/.test(match[1]) && match[2].trim() && !/type=["']application\/(?:ld\+)?json/.test(match[1])) offenders.push(`${path.relative(root, file)}: inline <script>`);
+      if (!/\bsrc=/.test(match[1]) && match[2].trim() && !/type=["']application\/(?:ld\+)?json/.test(match[1])) offenders.push(`${file}: inline <script>`);
     }
     for (const match of source.matchAll(/[\s"'`]on(?:click|load|error|change|submit|input|key\w+|mouse\w+|focus|blur|pointer\w+|touch\w+|dblclick)\s*=\s*["'\\]/g)) {
-      offenders.push(`${path.relative(root, file)}: ${match[0].trim()}`);
+      offenders.push(`${file}: ${match[0].trim()}`);
     }
   }
   const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');

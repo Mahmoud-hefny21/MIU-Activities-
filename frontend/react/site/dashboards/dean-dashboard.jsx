@@ -1,4 +1,4 @@
-// Source of public/dashboards/dean-dashboard.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// The page at /dashboards/dean-dashboard.html, served by Express (services/react-pages.js) from this file.
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 

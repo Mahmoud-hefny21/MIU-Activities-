@@ -1,4 +1,4 @@
-// Source of public/pages/my-attendance-task.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// The page at /pages/my-attendance-task.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 export const htmlProps = { "lang": "en" };
 

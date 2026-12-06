@@ -1,4 +1,4 @@
-// Source of public/pages/saved.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// The page at /pages/saved.html, served by Express (services/react-pages.js) from this file.
 import { useCallback, useEffect, useRef, useState } from 'react';
 export const htmlProps = { "lang": "en" };
 

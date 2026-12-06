@@ -4,6 +4,7 @@ const { publicClubProjection, registerPublicClubMedia, publicFields, sanitizePub
 const cors = require('cors');
 const httpSecurity = require('./services/http-security');
 const { validSponsorAttachment } = require('./services/attachment-validation');
+const { privatePage, sendPage, servePages } = require('./services/react-pages');
 const studentFields = require('./public/assets/js/student-fields');
 const { personNameCase } = require('./services/excel-autofix');
 const persistence = require('./database');
@@ -165,8 +166,8 @@ app.get('/api/pwa/version', (req, res) => {
   let localVersion = '';
   if (!process.env.VERCEL_DEPLOYMENT_ID && !process.env.VERCEL_GIT_COMMIT_SHA && !process.env.VERCEL_URL) {
     const hash = crypto.createHash('sha256');
-    const roots = ['public', 'services', 'api', 'server.js', 'models.js'];
-    const extensions = new Set(['.css', '.html', '.js', '.json', '.webmanifest']);
+    const roots = ['public', 'build', 'services', 'api', 'server.js', 'models.js'];
+    const extensions = new Set(['.css', '.js', '.mjs', '.json', '.webmanifest']);
     const visit = (relativePath) => {
       const absolutePath = path.join(__dirname, relativePath);
       let info;
@@ -3564,7 +3565,7 @@ app.get('/pages/my-attendance-task.html', requireAttendanceTaskAuth, async (req,
     if (!assignedTask) return sendHttpErrorPage(res, 404, 'Attendance task not found', 'No active attendance task is assigned to this account.');
     // Students accept and work their tasks in the student dashboard; this page stays for staff accounts.
     if (req.attendanceTaskIsStudent) return res.redirect(302, '/?myForms=1&section=attendance');
-    return res.sendFile(path.join(__dirname, 'public/pages/my-attendance-task.html'));
+    return sendPage(res, '/pages/my-attendance-task.html');
   } catch {
     return sendHttpErrorPage(res, 503, 'Attendance task is temporarily unavailable', 'Please try again in a moment.');
   }
@@ -7858,7 +7859,7 @@ require('./services/admin-dashboard-live').registerAdminDashboardLive(app, {
 
 app.get('/dashboards/miu-events-dashboard.html', requireMiuEventsDashboard, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.sendFile(path.join(__dirname, 'public', 'dashboards', 'miu-events-dashboard.html'));
+  sendPage(res, '/dashboards/miu-events-dashboard.html');
 });
 
 app.get('/api/admin/homepage', async (req, res) => {
@@ -8628,18 +8629,20 @@ app.get('/apply.html', (req, res) => res.redirect(301, '/club-application.html')
 app.get('/committee.html', (req, res) => res.redirect(301, '/committee-dashboard.html'));
 app.get('/home', (req, res) => res.redirect(301, '/'));
 // Club directory: the same SPA shell as Home, shown in clubs-only mode by /assets/js/clubs-page.js.
-app.get('/clubs', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/clubs', (req, res) => sendPage(res, '/index.html'));
 app.get('/club-login', (req, res) => res.set('Cache-Control', 'no-store').redirect(303, '/pages/applicant-login.html?redirect=%2Fclub-dashboard'));
-app.get('/club-dashboard', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/club-dashboard', (req, res) => sendPage(res, '/index.html'));
 app.get('/club-application.html', (req, res) => {
   const clubId = Number(req.query.id);
   res.redirect(302, Number.isInteger(clubId) && clubId > 0 ? `/?apply=${clubId}` : '/');
 });
 app.get('/committee-dashboard.html', (req, res) => res.redirect(302, '/club-login'));
-app.get('/attendance', (req, res) => res.sendFile(path.join(__dirname, 'public', 'attendance.html')));
+app.get('/attendance', (req, res) => sendPage(res, '/attendance.html'));
 
 app.get('/assets/vendor/jsQR.js', (req, res) => res.sendFile(require.resolve('jsqr/dist/jsQR.js')));
 app.get('/assets/vendor/exceljs.min.js', (req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'exceljs', 'dist', 'exceljs.min.js')));
+// Pages are React (frontend/react/site), rendered by services/react-pages.js; public/ holds assets only.
+app.use(servePages);
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: require('./services/static-assets').staticAssetHeaders
 }));
@@ -8655,7 +8658,7 @@ function sendHttpErrorPage(res, status, title, detail) {
   const retryButton = status >= 500
     ? '<button class="retry-action" type="button" data-action="reload">Try again</button>'
     : '';
-  httpErrorPageTemplate ??= fs.readFileSync(path.join(__dirname, 'private', 'error-page.html'), 'utf8');
+  httpErrorPageTemplate ??= privatePage('error-page');
   const html = httpErrorPageTemplate
     .replaceAll('{{STATUS}}', escapeHtml(status))
     .replaceAll('{{TITLE}}', escapeHtml(title))

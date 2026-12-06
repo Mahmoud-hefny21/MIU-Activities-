@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const express = require('express');
 const root = path.resolve(__dirname, '..');
 const { registerAdminDashboardPages, toolIds } = require('../services/admin-dashboard-pages');
+const { pageHtml } = require('./page-html');
 test('one protected administrator dashboard replaces retired pages and preserves bookmarked tool queries', async t => {
   const app = express();
   registerAdminDashboardPages(app, { root, requireAdmin(req, res, next) {
@@ -37,7 +38,7 @@ test('one protected administrator dashboard replaces retired pages and preserves
     assert.ok(html.includes(`data-tool="${tool}"`)); assert.doesNotMatch(html, /Administration preview|v2-preview|id="adminView"|\/admin\/global/);
   }
   for (const file of ['private/global-admin.html', 'private/admin-club-credentials.html', 'public/assets/js/app-admin.js', 'public/assets/js/admin-data-status.js', 'public/assets/js/university-content-admin.js']) assert.equal(fs.existsSync(path.join(root, file)), false, file);
-  const homepage = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
+  const homepage = pageHtml('/index.html');
   assert.doesNotMatch(homepage, /id="(?:adminView|adminLoginView|archivedClubsModal|adminDataStatusDialog)"|app-admin\.js/);
   assert.match(homepage, /app-forms\.js/);
 });

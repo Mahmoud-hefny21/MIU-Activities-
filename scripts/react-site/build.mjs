@@ -1,22 +1,25 @@
-// npm run build:react — builds the site from frontend/react/site/**/*.jsx:
-//  1. bundles the React app (frontend/react/app, the pages listed in its routes.js) into
-//     public/assets/react/app.js, and each other page with React logic (App), or a panel that
-//     dashboards embed, into public/assets/react/<path>.js
-//  2. renders each page's Head and Body into its .html (public/ or private/), adding its
-//     bundle as <script type="module"> with a content-hash ?v= so browsers pick up changes.
-//     App pages also get <html data-spa> and preloads of their own code.
-// --check: build nothing, fail if any generated file is out of date (used by check:frontend).
+// npm run build:react — builds the site from frontend/react/site/**/*.jsx. There are no .html
+// files: Express renders every page from these React files (services/react-pages.js).
+//  1. Browser bundles: the React app (frontend/react/app, the pages in its routes.js) as
+//     public/assets/react/app.js, and each other page with React logic (App) or a panel that
+//     dashboards embed as public/assets/react/<path>.js.
+//  2. Server module: build/react-pages.mjs, the pages compiled for Node. On start it renders
+//     each page once (Head + Body, its bundle with a content-hash ?v=, preloads for app pages).
+// --check: build nothing, fail if build/react-pages.mjs is out of date (used by check:frontend).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { build, createServer } from 'vite';
 import react from '@vitejs/plugin-react';
-import { ROOT, SITE_DIR, allSources, entryName, targetFor } from './site-paths.mjs';
+import { ROOT, SITE_DIR, allSources, entryName } from './site-paths.mjs';
 
 const check = process.argv.includes('--check');
 const OUT_DIR = path.join(ROOT, 'public/assets/react');
+const SERVER_FILE = path.join(ROOT, 'build/react-pages.mjs');
 const ENTRY_DIR = path.join(ROOT, '.tmp-react-entries');
-const MOUNT = path.join(ROOT, 'frontend/react/mount.jsx').replace(/\\/g, '/');
+const slash = file => file.split(path.sep).join('/');
+const MOUNT = slash(path.join(ROOT, 'frontend/react/mount.jsx'));
 const APP_ENTRY = path.join(ROOT, 'frontend/react/app/main.jsx');
 const MANIFEST = path.join(OUT_DIR, '.vite/manifest.json');
 const sources = allSources();
@@ -33,37 +36,38 @@ for (const name of spaNames) {
   if (!page?.module.App) throw new Error(`frontend/react/app/routes.js lists ${name}, which has no App.`);
   page.spa = true;
 }
+for (const page of pages) if (!page.module.Body) throw new Error(`${slash(path.relative(ROOT, page.file))} must export Body.`);
 
-// 1. Client bundles
+// createServer above set NODE_ENV=development; bundles must use React's production build.
+process.env.NODE_ENV = 'production';
+const viteBase = { configFile: false, mode: 'production', root: ROOT, logLevel: 'warn', plugins: [react()], publicDir: false };
+
+// 1. Browser bundles
 const clientPages = pages.filter(page => page.module.App && (!page.spa || page.module.panel));
-const versions = new Map();
+fs.rmSync(ENTRY_DIR, { recursive: true, force: true });
 if (!check) {
-  fs.rmSync(ENTRY_DIR, { recursive: true, force: true });
-  const input = {};
+  const input = { app: APP_ENTRY };
   for (const page of clientPages) {
     const entry = path.join(ENTRY_DIR, page.name + '.jsx');
     fs.mkdirSync(path.dirname(entry), { recursive: true });
-    fs.writeFileSync(entry, `import * as page from ${JSON.stringify(page.file.replace(/\\/g, '/'))};\nimport { startPage } from ${JSON.stringify(MOUNT)};\nstartPage(page);\n`);
+    fs.writeFileSync(entry, `import * as page from ${JSON.stringify(slash(page.file))};\nimport { startPage } from ${JSON.stringify(MOUNT)};\nstartPage(page);\n`);
     input[page.name] = entry;
   }
-  input.app = APP_ENTRY;
-  // createServer above set NODE_ENV=development; the bundles must use React's production build.
-  process.env.NODE_ENV = 'production';
   await build({
-    configFile: false, mode: 'production', root: ROOT, logLevel: 'warn', plugins: [react()], publicDir: false,
+    ...viteBase,
     build: {
       outDir: OUT_DIR, emptyOutDir: true, target: 'es2020', manifest: true,
       rolldownOptions: { input, output: { entryFileNames: '[name].js', chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: 'chunks/[name]-[hash][extname]' } }
     }
   });
-  fs.rmSync(ENTRY_DIR, { recursive: true, force: true });
 }
+const versions = new Map();
 for (const name of [...clientPages.map(page => page.name), 'app']) {
   const bundle = path.join(OUT_DIR, name + '.js');
-  if (!fs.existsSync(bundle)) throw new Error(`Missing bundle ${path.relative(ROOT, bundle)}. Run npm run build:react.`);
+  if (!fs.existsSync(bundle)) throw new Error(`Missing bundle ${slash(path.relative(ROOT, bundle))}. Run npm run build:react.`);
   versions.set(name, crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex').slice(0, 10));
 }
-// The chunks an app page needs, so its HTML can start loading them alongside app.js.
+// The chunks an app page needs, so its document can start loading them alongside app.js.
 const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const preloadsFor = file => {
   const files = new Set();
@@ -73,35 +77,50 @@ const preloadsFor = file => {
     if (!chunk.isEntry) files.add(chunk.file);
     (chunk.imports || []).forEach(visit);
   };
-  visit(path.relative(ROOT, file).split(path.sep).join('/'));
-  return [...files].sort();
+  visit(slash(path.relative(ROOT, file)));
+  return [...files].sort().map(chunk => `/assets/react/${chunk}`);
 };
 
-// 2. HTML
-const { createElement: h } = await import('react');
-const { renderStatic: renderToStaticMarkup } = await import('./render-static.mjs');
-let stale = 0;
-for (const page of pages) {
-  const { Head, Body, App, fragment, htmlProps = {}, bodyProps = {} } = page.module;
-  if (!Body) throw new Error(`${path.relative(ROOT, page.file)} must export Body.`);
-  const note = `<!-- Generated from ${path.relative(ROOT, page.file).split(path.sep).join('/')} by npm run build:react. Edit that file, not this one. -->\n`;
-  let html;
-  if (fragment) {
-    html = note + renderToStaticMarkup(h(Body)) + '\n';
-  } else {
-    const bundle = page.spa ? 'app' : App && page.name;
-    const script = bundle && h('script', { type: 'module', src: `/assets/react/${bundle}.js?v=${versions.get(bundle)}` });
-    const preloads = page.spa && preloadsFor(page.file).map(file => h('link', { key: file, rel: 'modulepreload', href: `/assets/react/${file}` }));
-    const rootProps = page.spa ? { ...htmlProps, 'data-spa': true } : htmlProps;
-    html = '<!DOCTYPE html>\n' + note + renderToStaticMarkup(h('html', rootProps, h('head', null, Head && h(Head), script, preloads), h('body', bodyProps, h(Body)))) + '\n';
+// 2. Server module. Page keys: the URL path of a public page (/pages/saved.html), or
+// "private:<name>" for templates the server fills in itself (error page, admin dashboard).
+const pageInfo = pages.map(page => {
+  const isPrivate = page.name.startsWith('_private/');
+  const bundle = page.spa ? 'app' : page.module.App ? page.name : null;
+  return {
+    key: isPrivate ? 'private:' + page.name.slice('_private/'.length) : `/${page.name}.html`,
+    script: bundle ? `/assets/react/${bundle}.js?v=${versions.get(bundle)}` : null,
+    preloads: page.spa ? preloadsFor(page.file) : [],
+    spa: Boolean(page.spa)
+  };
+});
+const entry = path.join(ENTRY_DIR, 'server-pages.jsx');
+fs.mkdirSync(ENTRY_DIR, { recursive: true });
+fs.writeFileSync(entry, `import { renderPage } from ${JSON.stringify(slash(path.join(ROOT, 'scripts/react-site/render-page.mjs')))};
+${pages.map((page, i) => `import * as p${i} from ${JSON.stringify(slash(page.file))};`).join('\n')}
+const info = ${JSON.stringify(pageInfo, null, 1)};
+const modules = [${pages.map((_, i) => 'p' + i).join(', ')}];
+export const pages = Object.fromEntries(info.map((page, i) => [page.key, renderPage(modules[i], page)]));
+`);
+const outDir = check ? fs.mkdtempSync(path.join(os.tmpdir(), 'react-pages-')) : path.dirname(SERVER_FILE);
+try {
+  await build({
+    ...viteBase,
+    ssr: { noExternal: true },
+    build: {
+      ssr: entry, outDir, emptyOutDir: false, target: 'node22', minify: false,
+      rolldownOptions: { output: { entryFileNames: path.basename(SERVER_FILE), format: 'es', banner: '// Generated by npm run build:react from frontend/react/site. Do not edit.' } }
+    }
+  });
+  if (check) {
+    const fresh = fs.readFileSync(path.join(outDir, path.basename(SERVER_FILE)), 'utf8').replace(/\r\n/g, '\n');
+    const current = fs.existsSync(SERVER_FILE) ? fs.readFileSync(SERVER_FILE, 'utf8').replace(/\r\n/g, '\n') : null;
+    if (fresh !== current) {
+      console.error(`${slash(path.relative(ROOT, SERVER_FILE))} is out of date. Run npm run build:react.`);
+      process.exitCode = 1;
+    }
   }
-  const target = targetFor(page.file);
-  // Git on Windows may check files out with CRLF line endings; those count as up to date.
-  const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null;
-  if (current === html) continue;
-  if (check) { console.error(`${path.relative(ROOT, target)} is out of date. Run npm run build:react.`); stale++; continue; }
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, html);
+} finally {
+  if (check) fs.rmSync(outDir, { recursive: true, force: true });
+  fs.rmSync(ENTRY_DIR, { recursive: true, force: true });
 }
-if (stale) process.exit(1);
-console.log(`React site ${check ? 'verified' : 'built'}: ${pages.length} pages from ${path.relative(ROOT, SITE_DIR)}, ${clientPages.length} with React logic.`);
+if (!process.exitCode) console.log(`React site ${check ? 'verified' : 'built'}: ${pages.length} pages from ${slash(path.relative(ROOT, SITE_DIR))}, ${pages.filter(page => page.spa).length} in the React app.`);

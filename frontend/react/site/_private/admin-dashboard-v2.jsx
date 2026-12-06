@@ -1,4 +1,4 @@
-// Source of private/admin-dashboard-v2.html. `npm run build:react` renders this file into it; edit here, not the .html.
+// Server-only template private:admin-dashboard-v2 (services/react-pages.js), filled in by the server.
 export const htmlProps = { "lang": "en", "className": "admin-v2-shell" };
 export const bodyProps = { "className": "admin-v2", "data-tool": "" };
 

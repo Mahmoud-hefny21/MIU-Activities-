@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { pageHtml } = require('./page-html');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const loginScript = read('public/assets/js/pages/applicant-login.js');
@@ -59,7 +60,7 @@ test('header says Sign In the first time and Login after a previous sign-in', ()
   assert.match(layoutScript, /let label = 'Sign In';/);
   assert.match(layoutScript, /getItem\('miu:signed-in-before'\) === '1'\) label = 'Login'/);
   assert.match(layoutScript, /setItem\('miu:signed-in-before', '1'\)/);
-  assert.match(read('public/components/site-header.html'), /<span>Sign In<\/span>/);
+  assert.match(pageHtml('/components/site-header.html'), /<span>Sign In<\/span>/);
 });
 
 test('login page uses the same Sign In / Login wording', () => {
