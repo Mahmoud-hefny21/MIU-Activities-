@@ -64,7 +64,9 @@ export function connectAdminDashboardData(environment = globalThis) {
     }
     await ensureReady();
     const group = rule[1], saved = memory.get(key);
-    if (saved?.revision === state.revisions[group]) return responseFor(saved);
+    const revision = state.revisions[group];
+    if (revision === undefined) return nativeFetch(input, { ...options, cache: 'no-store' });
+    if (saved?.revision === revision) return responseFor(saved);
     if (pending.has(key)) { const item = await pending.get(key); return item.response ? item.response.clone() : responseFor(item); }
     const generation = version;
     const work = (async () => {

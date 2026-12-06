@@ -59,3 +59,13 @@ test('staff directory data is kept out of persistent tab snapshots', async () =>
   await h.window.fetch('/api/admin/staff-accounts');
   assert.equal(JSON.stringify(h.storage).includes('staff@example.test'), false);
 });
+
+test('a route without a revision keeps working without caching its unversioned response', async () => {
+  let loads = 0;
+  const h = harness(async url => url === '/api/admin/dashboard-state'
+    ? json({ ...state, revisions: {} }) : json({ value: ++loads }));
+  await h.window.adminDashboardData.ready;
+  assert.deepEqual(await (await h.window.fetch('/api/admin/homepage')).json(), { value: 1 });
+  assert.deepEqual(await (await h.window.fetch('/api/admin/homepage')).json(), { value: 2 });
+  assert.equal(JSON.parse(h.storage['miu:admin-dashboard:v3:fixture'] || '[]').length, 0);
+});
