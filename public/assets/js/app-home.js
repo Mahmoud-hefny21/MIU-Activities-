@@ -87,8 +87,6 @@ const applicationCustomFields = document.getElementById('applicationCustomFields
 const applicationFeedback = document.getElementById('applicationFeedback');
 const applicationClubLogo = document.getElementById('applicationClubLogo');
 const applicantPhotoInput = document.getElementById('applicantPhotoInput');
-const applicantPhotoPreview = document.getElementById('applicantPhotoPreview');
-const applicantPhotoPlaceholder = document.getElementById('applicantPhotoPlaceholder');
 
 const reviewModal = document.getElementById('reviewModal');
 const closeModalBtn = document.getElementById('closeModalBtn');
@@ -152,9 +150,7 @@ async function startEditingMyForm(item) {
   }
   applicantPhotoInput.required = false;
   if (app.photo) {
-    applicantPhotoPreview.src = app.photo;
-    applicantPhotoPreview.classList.remove('hidden');
-    applicantPhotoPlaceholder.classList.add('hidden');
+    window.showApplicantPhoto(app.photo);
   }
   applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo is kept. Upload a new photo only if you want to replace it.';
   applicationForm.querySelector('[type="submit"]').textContent = 'Save changes';

@@ -707,9 +707,7 @@ async function openApplicationForm(clubId, allowClosedClub = false) {
   if (accountPhoto?.url && !applicantPhotoInput.files[0]) {
     state.defaultApplicantPhoto = accountPhoto;
     applicantPhotoInput.required = false;
-    applicantPhotoPreview.src = accountPhoto.url;
-    applicantPhotoPreview.classList.remove('hidden');
-    applicantPhotoPlaceholder.classList.add('hidden');
+    window.showApplicantPhoto(accountPhoto.url);
     applicationForm.querySelector('.applicant-photo-field small').textContent = 'Your account photo is selected. Choose a file to use a different photo.';
   }
   state.studentProfile = profile;
@@ -805,43 +803,8 @@ for (const fieldName of ['firstName', 'lastName', 'universityId', 'major', 'phon
 }
 
 function clearApplicantPhotoPreview() {
-  if (applicantPhotoPreview.dataset.objectUrl) {
-    URL.revokeObjectURL(applicantPhotoPreview.dataset.objectUrl);
-    delete applicantPhotoPreview.dataset.objectUrl;
-  }
-  applicantPhotoPreview.removeAttribute('src');
-  applicantPhotoPreview.classList.add('hidden');
-  applicantPhotoPlaceholder.classList.remove('hidden');
-  if (!state.editingMyForm && state.defaultApplicantPhoto?.url) {
-    applicantPhotoPreview.src = state.defaultApplicantPhoto.url;
-    applicantPhotoPreview.classList.remove('hidden');
-    applicantPhotoPlaceholder.classList.add('hidden');
-  }
+  window.showApplicantPhoto(!state.editingMyForm ? state.defaultApplicantPhoto?.url : undefined);
 }
-
-applicantPhotoInput.addEventListener('change', () => {
-  const file = applicantPhotoInput.files[0];
-  if (!file) {
-    clearApplicantPhotoPreview();
-    return;
-  }
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-    applicantPhotoInput.value = '';
-    clearApplicantPhotoPreview();
-    applicationFeedback.textContent = 'Choose a PNG, JPG, or WebP photo up to 10 MB.';
-    applicationFeedback.classList.add('is-error');
-    return;
-  }
-
-  if (applicantPhotoPreview.dataset.objectUrl) URL.revokeObjectURL(applicantPhotoPreview.dataset.objectUrl);
-  const imageUrl = URL.createObjectURL(file);
-  applicantPhotoPreview.dataset.objectUrl = imageUrl;
-  applicantPhotoPreview.src = imageUrl;
-  applicantPhotoPreview.classList.remove('hidden');
-  applicantPhotoPlaceholder.classList.add('hidden');
-  applicationFeedback.textContent = '';
-  applicationFeedback.classList.remove('is-error');
-});
 
 let publicQuestionRequest = 0;
 async function loadPublicApplicationQuestions(clubId) {
@@ -976,9 +939,7 @@ applicationForm.addEventListener('submit', async (event) => {
       applicationFeedback.textContent = 'Your changes were saved.';
       if (applicantPhoto) {
         clearApplicantPhotoPreview();
-        applicantPhotoPreview.src = result.photo;
-        applicantPhotoPreview.classList.remove('hidden');
-        applicantPhotoPlaceholder.classList.add('hidden');
+        window.showApplicantPhoto(result.photo);
         applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo is kept. Upload a new photo only if you want to replace it.';
       }
       await loadMyForms();

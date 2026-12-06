@@ -122,7 +122,7 @@
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_when-ready-BJ12tVp0.js",
-      "_homepage-copy-CtH13-_M.js",
+      "_homepage-copy-BSRykSzE.js",
       "_event-modal-B-iAsQzz.js",
       "_mount-Bs13u76v.js"
     ]
@@ -337,8 +337,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_homepage-copy-CtH13-_M.js": {
-    "file": "chunks/homepage-copy-CtH13-_M.js",
+  "_homepage-copy-BSRykSzE.js": {
+    "file": "chunks/homepage-copy-BSRykSzE.js",
     "name": "homepage-copy",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -491,11 +491,11 @@
     "src": "client/entries/homepage-copy.jsx",
     "isEntry": true,
     "imports": [
+      "_homepage-copy-BSRykSzE.js",
       "_mount-Bs13u76v.js",
       "_jsx-runtime-DU-12f7g.js",
       "_public-content-S-YBN-w6.js",
-      "_student-feedback--9nOBDhg.js",
-      "_homepage-copy-CtH13-_M.js"
+      "_student-feedback--9nOBDhg.js"
     ]
   },
   "client/entries/student-attendance.jsx": {

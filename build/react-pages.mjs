@@ -16185,10 +16185,10 @@ function DefaultHomepageTitle() {
 	] });
 }
 var copy = {};
-var listeners$9 = /* @__PURE__ */ new Set();
-function subscribe$9(listener) {
-	listeners$9.add(listener);
-	return () => listeners$9.delete(listener);
+var listeners$10 = /* @__PURE__ */ new Set();
+function subscribe$10(listener) {
+	listeners$10.add(listener);
+	return () => listeners$10.delete(listener);
 }
 var getCopy = () => copy;
 var clearedHosts = /* @__PURE__ */ new WeakSet();
@@ -16202,20 +16202,20 @@ function portal(id, value) {
 	return (0, import_react_dom.createPortal)(value, host);
 }
 function HomepageCopy() {
-	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$9, getCopy, getCopy);
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$10, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
 }
 // client/components/homepage-club-stats.jsx
 var counts = null;
-var listeners$8 = /* @__PURE__ */ new Set();
+var listeners$9 = /* @__PURE__ */ new Set();
 var cleared$1 = /* @__PURE__ */ new WeakSet();
 var getCounts = () => counts;
-function subscribe$8(listener) {
-	listeners$8.add(listener);
-	return () => listeners$8.delete(listener);
+function subscribe$9(listener) {
+	listeners$9.add(listener);
+	return () => listeners$9.delete(listener);
 }
 function HomepageClubStats() {
-	const stats = (0, import_react.useSyncExternalStore)(subscribe$8, getCounts, getCounts);
+	const stats = (0, import_react.useSyncExternalStore)(subscribe$9, getCounts, getCounts);
 	if (!stats) return null;
 	return Object.entries(stats).map(([id, count]) => {
 		const host = document.getElementById(id);
@@ -16231,11 +16231,11 @@ function HomepageClubStats() {
 var widthQuery = "(min-width: 741px)";
 var motionQuery = "(prefers-reduced-motion: reduce)";
 var clubs = null;
-var listeners$7 = /* @__PURE__ */ new Set();
+var listeners$8 = /* @__PURE__ */ new Set();
 var getClubs = () => clubs;
-function subscribe$7(listener) {
-	listeners$7.add(listener);
-	return () => listeners$7.delete(listener);
+function subscribe$8(listener) {
+	listeners$8.add(listener);
+	return () => listeners$8.delete(listener);
 }
 function FeaturedClubCard({ club }) {
 	const [imageFailed, setImageFailed] = (0, import_react.useState)(false);
@@ -16309,7 +16309,7 @@ function FeaturedClubCard({ club }) {
 	});
 }
 function FeaturedClubs() {
-	const list = (0, import_react.useSyncExternalStore)(subscribe$7, getClubs, getClubs);
+	const list = (0, import_react.useSyncExternalStore)(subscribe$8, getClubs, getClubs);
 	const [wide] = (0, import_react.useState)(() => window.matchMedia(widthQuery));
 	const [reduce] = (0, import_react.useState)(() => window.matchMedia(motionQuery));
 	const [isWide, setIsWide] = (0, import_react.useState)(wide.matches);
@@ -16446,14 +16446,14 @@ function FeaturedClubs() {
 }
 // client/components/club-filters.jsx
 var snapshot$6 = null;
-var listeners$6 = /* @__PURE__ */ new Set();
+var listeners$7 = /* @__PURE__ */ new Set();
 var getSnapshot$6 = () => snapshot$6;
-function subscribe$6(listener) {
-	listeners$6.add(listener);
-	return () => listeners$6.delete(listener);
+function subscribe$7(listener) {
+	listeners$7.add(listener);
+	return () => listeners$7.delete(listener);
 }
 function ClubFilters() {
-	const filters = (0, import_react.useSyncExternalStore)(subscribe$6, getSnapshot$6, getSnapshot$6);
+	const filters = (0, import_react.useSyncExternalStore)(subscribe$7, getSnapshot$6, getSnapshot$6);
 	const category = filters?.state.activeCategory;
 	const state = filters?.state;
 	const redraw = filters?.redraw;
@@ -16585,11 +16585,11 @@ function ClubFilters() {
 }
 // client/components/club-grid.jsx
 var snapshot$5 = null;
-var listeners$5 = /* @__PURE__ */ new Set();
+var listeners$6 = /* @__PURE__ */ new Set();
 var getSnapshot$5 = () => snapshot$5;
-function subscribe$5(listener) {
-	listeners$5.add(listener);
-	return () => listeners$5.delete(listener);
+function subscribe$6(listener) {
+	listeners$6.add(listener);
+	return () => listeners$6.delete(listener);
 }
 function getCrossOrigin(src) {
 	try {
@@ -16761,7 +16761,7 @@ function ClubCard({ club }) {
 	});
 }
 function ClubGrid() {
-	const grid = (0, import_react.useSyncExternalStore)(subscribe$5, getSnapshot$5, getSnapshot$5);
+	const grid = (0, import_react.useSyncExternalStore)(subscribe$6, getSnapshot$5, getSnapshot$5);
 	const host = document.getElementById("clubGrid");
 	const empty = document.getElementById("emptyClubsState");
 	(0, import_react.useLayoutEffect)(() => {
@@ -16772,14 +16772,14 @@ function ClubGrid() {
 }
 // client/components/today-events.jsx
 var snapshot$4 = null;
-var listeners$4 = /* @__PURE__ */ new Set();
+var listeners$5 = /* @__PURE__ */ new Set();
 var getSnapshot$4 = () => snapshot$4;
-function subscribe$4(listener) {
-	listeners$4.add(listener);
-	return () => listeners$4.delete(listener);
+function subscribe$5(listener) {
+	listeners$5.add(listener);
+	return () => listeners$5.delete(listener);
 }
 function TodayEvents() {
-	const data = (0, import_react.useSyncExternalStore)(subscribe$4, getSnapshot$4, getSnapshot$4);
+	const data = (0, import_react.useSyncExternalStore)(subscribe$5, getSnapshot$4, getSnapshot$4);
 	const strip = document.getElementById("todayEvents");
 	(0, import_react.useLayoutEffect)(() => {
 		if (strip && data && !data.events.length) strip.classList.add("hidden");
@@ -17133,18 +17133,18 @@ var snapshot$3 = {
 	forms: null,
 	feedback: null
 };
-var listeners$3 = /* @__PURE__ */ new Set();
+var listeners$4 = /* @__PURE__ */ new Set();
 var getSnapshot$3 = () => snapshot$3;
-function subscribe$3(listener) {
-	listeners$3.add(listener);
-	return () => listeners$3.delete(listener);
+function subscribe$4(listener) {
+	listeners$4.add(listener);
+	return () => listeners$4.delete(listener);
 }
 function publish(change) {
 	snapshot$3 = {
 		...snapshot$3,
 		...change
 	};
-	listeners$3.forEach((listener) => listener());
+	listeners$4.forEach((listener) => listener());
 }
 function getStoredMyForms() {
 	try {
@@ -17282,7 +17282,7 @@ function countPortal$1(id, count) {
 	return (0, import_react_dom.createPortal)(String(count), host, id);
 }
 function MyForms() {
-	const { forms, state, feedback } = (0, import_react.useSyncExternalStore)(subscribe$3, getSnapshot$3, getSnapshot$3);
+	const { forms, state, feedback } = (0, import_react.useSyncExternalStore)(subscribe$4, getSnapshot$3, getSnapshot$3);
 	const list = document.getElementById("myFormsList");
 	const message = document.getElementById("myFormsFeedback");
 	(0, import_react.useLayoutEffect)(() => {
@@ -17303,11 +17303,11 @@ function MyForms() {
 // client/components/events-slideshow.jsx
 var snapshot$2 = null;
 var index = 0;
-var listeners$2 = /* @__PURE__ */ new Set();
+var listeners$3 = /* @__PURE__ */ new Set();
 var getSnapshot$2 = () => snapshot$2;
-function subscribe$2(listener) {
-	listeners$2.add(listener);
-	return () => listeners$2.delete(listener);
+function subscribe$3(listener) {
+	listeners$3.add(listener);
+	return () => listeners$3.delete(listener);
 }
 function UpcomingSlide({ item, active, onClick }) {
 	const isEvent = item.contentType === "event";
@@ -17428,7 +17428,7 @@ function countPortal(host, count) {
 	return (0, import_react_dom.createPortal)(String(count), host);
 }
 function EventsSlideshow() {
-	const view = (0, import_react.useSyncExternalStore)(subscribe$2, getSnapshot$2, getSnapshot$2);
+	const view = (0, import_react.useSyncExternalStore)(subscribe$3, getSnapshot$2, getSnapshot$2);
 	const track = document.getElementById("eventsSlideshowTrack");
 	const dots = document.getElementById("eventsSlideshowDots");
 	const prev = document.getElementById("slidePrev");
@@ -17576,11 +17576,11 @@ var snapshot$1 = {
 	month: null,
 	day: null
 };
-var listeners$1 = /* @__PURE__ */ new Set();
+var listeners$2 = /* @__PURE__ */ new Set();
 var getSnapshot$1 = () => snapshot$1;
-function subscribe$1(listener) {
-	listeners$1.add(listener);
-	return () => listeners$1.delete(listener);
+function subscribe$2(listener) {
+	listeners$2.add(listener);
+	return () => listeners$2.delete(listener);
 }
 var weekdays = [
 	"Sun",
@@ -17686,7 +17686,7 @@ function DayEvent({ row, onOpen }) {
 	});
 }
 function HomeCalendar() {
-	const { month, day } = (0, import_react.useSyncExternalStore)(subscribe$1, getSnapshot$1, getSnapshot$1);
+	const { month, day } = (0, import_react.useSyncExternalStore)(subscribe$2, getSnapshot$1, getSnapshot$1);
 	const grid = document.getElementById("calendarGrid");
 	const list = document.getElementById("calendarDayEventsList");
 	(0, import_react.useLayoutEffect)(() => {
@@ -17696,6 +17696,81 @@ function HomeCalendar() {
 		row,
 		onOpen: day.onOpen
 	}, index)), list, "day-" + day.revision)] });
+}
+// client/components/applicant-photo.jsx
+var preview = null;
+var listeners$1 = /* @__PURE__ */ new Set();
+var getPreview = () => preview;
+function subscribe$1(listener) {
+	listeners$1.add(listener);
+	return () => listeners$1.delete(listener);
+}
+function showApplicantPhoto(src, objectUrl) {
+	if (preview?.objectUrl) URL.revokeObjectURL(preview.objectUrl);
+	preview = {
+		src,
+		objectUrl
+	};
+	listeners$1.forEach((listener) => listener());
+}
+function ApplicantPhotoPreview({ image } = {}) {
+	const visible = Boolean(image?.src);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			id: "applicantPhotoPreview",
+			className: "applicant-photo-preview" + (visible ? "" : " hidden"),
+			alt: "Applicant photo preview",
+			src: image?.src,
+			"data-object-url": image?.objectUrl
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			id: "applicantPhotoPlaceholder",
+			className: visible ? "hidden" : void 0,
+			children: "Photo preview"
+		})
+	] });
+}
+var claimedFrames = /* @__PURE__ */ new WeakSet();
+function ApplicantPhoto() {
+	const image = (0, import_react.useSyncExternalStore)(subscribe$1, getPreview, getPreview);
+	const input = document.getElementById("applicantPhotoInput");
+	const frame = input?.parentElement.querySelector(".applicant-photo-preview-frame");
+	const feedback = document.getElementById("applicationFeedback");
+	(0, import_react.useLayoutEffect)(() => {
+		if (!input || !feedback) return;
+		const clear = () => showApplicantPhoto(!state.editingMyForm ? state.defaultApplicantPhoto?.url : void 0);
+		const onChange = () => {
+			const file = input.files[0];
+			if (!file) {
+				clear();
+				return;
+			}
+			if (![
+				"image/png",
+				"image/jpeg",
+				"image/webp"
+			].includes(file.type) || file.size > 0xa00000) {
+				input.value = "";
+				clear();
+				feedback.textContent = "Choose a PNG, JPG, or WebP photo up to 10 MB.";
+				feedback.classList.add("is-error");
+				return;
+			}
+			const url = URL.createObjectURL(file);
+			showApplicantPhoto(url, url);
+			feedback.textContent = "";
+			feedback.classList.remove("is-error");
+		};
+		input.addEventListener("change", onChange);
+		return () => input.removeEventListener("change", onChange);
+	}, [input, feedback]);
+	if (!image || !frame) return null;
+	if (!claimedFrames.has(frame)) {
+		frame.replaceChildren();
+		claimedFrames.add(frame);
+	}
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhotoPreview, { image }), frame);
 }
 // client/components/club-qr.jsx
 var SIZE = 1e3;
@@ -21952,20 +22027,9 @@ function Body$33() {
 																required: true
 															}),
 															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 																className: "applicant-photo-preview-frame",
-																children: [
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-																		id: "applicantPhotoPreview",
-																		className: "applicant-photo-preview hidden",
-																		alt: "Applicant photo preview"
-																	}),
-																	" ",
-																	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-																		id: "applicantPhotoPlaceholder",
-																		children: "Photo preview"
-																	})
-																]
+																children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhotoPreview, {})
 															})
 														]
 													}),
@@ -25404,7 +25468,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-home.js?v=20261206calendar1",
+			src: "/assets/js/app-home.js?v=20261207photo1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -25413,7 +25477,7 @@ function Body$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:student-feedback" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-forms.js?v=20261207slots1",
+			src: "/assets/js/app-forms.js?v=20261207photo1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:homepage-copy" }),
@@ -25503,6 +25567,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventsSlideshow, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomeCalendar, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MyForms, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhoto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentNextEvent, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
@@ -41501,7 +41566,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=93331e461f",
+		"script": "/assets/react/index.js?v=d4fad303ed",
 		"preloads": [],
 		"spa": false
 	},
@@ -41783,7 +41848,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=c7f14f0f6c",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=ad4f5a216a",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=ed5513a0ff",
-	"index": "/assets/react/index.js?v=93331e461f",
+	"index": "/assets/react/index.js?v=d4fad303ed",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -41799,7 +41864,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=492545e08b",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=d32349cd39",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"
