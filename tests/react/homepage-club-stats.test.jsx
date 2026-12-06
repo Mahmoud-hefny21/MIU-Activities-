@@ -7,7 +7,7 @@ import { Body } from '../../client/views/index.jsx';
 import { HomepageClubStats } from '../../client/components/homepage-club-stats.jsx';
 import '../../client/entries/homepage-copy.jsx';
 
-const source = readFileSync('public/assets/js/app-home.js', 'utf8').replaceAll('\r', '');
+const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
 const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
 const gridStart = source.indexOf('function renderClubGrid()');
 const grid = source.slice(gridStart, source.indexOf('  window.updateFeaturedClubs?.(state.clubs);', gridStart));

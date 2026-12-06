@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'), 'utf8');
+const source = fs.readFileSync(require.resolve('../client/lib/home-data.js'), 'utf8');
 const start = source.indexOf('function getClubCardImageUrl(');
 const end = source.indexOf('\nasync function loadApplications()', start);
 const sandbox = {

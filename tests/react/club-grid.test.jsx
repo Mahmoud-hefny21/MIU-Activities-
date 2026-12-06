@@ -29,7 +29,7 @@ test('the club loader renders the club grid, card actions and empty state', asyn
     .mockResolvedValueOnce({ ok: false, status: 404 })
     .mockResolvedValueOnce({ ok: true, status: 200, json: async () => clubs })
     .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] });
-  const source = readFileSync('public/assets/js/app-home.js', 'utf8').replaceAll('\r', '');
+  const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
   const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
   const gridCode = source.slice(source.indexOf('function renderClubGrid()'), source.indexOf('function getAllEvents()'));
   const { loadClubs } = runInNewContext(loader + gridCode + '\n;({ loadClubs })', {

@@ -16,7 +16,7 @@ const apiJson = (...args) => {
   client ||= window.MiuUI.createJsonClient({ defaults: { cache: 'no-store' }, fallbackMessage: 'Could not complete this request.', tolerateInvalidJson: true, includeStatus: false });
   return client(...args);
 };
-// app-home.js may ask for the tasks before React has mounted: calls wait for the component.
+// the home data module may ask for the tasks before React has mounted: calls wait for the component.
 let loader = null;
 const waiting = [];
 if (typeof window !== 'undefined') {

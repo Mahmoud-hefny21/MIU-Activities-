@@ -12,7 +12,7 @@ const getSnapshot = () => snapshot;
 export function updateStudentNextEvent(clubs) {
   if (!document.getElementById('studentNextEvent') || !document.getElementById('studentNextEventButton')) return;
 
-  // These helpers remain in app-home.js while it owns the directory's events.
+  // These helpers remain in the home data module while it owns the directory's events.
   const membership = new Set(clubs.map(club => Number(club.id)));
   const today = startOfLocalDay(new Date());
   const next = getAllEvents()

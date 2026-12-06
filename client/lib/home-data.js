@@ -50,56 +50,7 @@ function samePublicData(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-const views = {
-  authLoading: document.getElementById('authLoadingView'),
-  home: document.getElementById('homeView'),
-  signIn: document.getElementById('signInView'),
-  myForms: document.getElementById('myFormsView'),
-  club: document.getElementById('clubView'),
-  application: document.getElementById('applicationView'),
-  head: document.getElementById('headDashboardView'),
-};
-
-const clubGrid = document.getElementById('clubGrid');
-const clubDetail = document.getElementById('clubDetail');
-const applicationForm = document.getElementById('applicationForm');
-const applicationTitle = document.getElementById('applicationTitle');
-const applicationsList = document.getElementById('applicationsList');
-const clubDashboardName = document.getElementById('clubDashboardName');
-const clubDashboardLogo = document.getElementById('clubDashboardLogo');
-const applicationCommitteeInput = document.getElementById('applicationCommitteeInput');
-const presidentHeadManager = document.getElementById('presidentHeadManager');
-const presidentFormManager = document.getElementById('presidentFormManager');
-const presidentOverviewPanel = document.getElementById('presidentOverviewPanel');
-const presidentApplicantsPanel = document.getElementById('presidentApplicantsPanel');
-const interviewFormManager = document.getElementById('interviewFormManager');
-const presidentSidebar = document.getElementById('presidentSidebar');
-const presidentDashboardLayout = document.getElementById('presidentDashboardLayout');
-const toggleInterviewFormBtn = document.getElementById('toggleInterviewFormBtn');
-const committeeHeadList = document.getElementById('committeeHeadList');
-const committeeHeadFeedback = document.getElementById('committeeHeadFeedback');
-
-const statTotal = document.getElementById('statTotal');
-const statAccepted = document.getElementById('statAccepted');
-const statRejected = document.getElementById('statRejected');
-const applicationFormIntro = document.getElementById('applicationFormIntro');
-const applicationCustomFields = document.getElementById('applicationCustomFields');
-const applicationFeedback = document.getElementById('applicationFeedback');
-const applicationClubLogo = document.getElementById('applicationClubLogo');
-const applicantPhotoInput = document.getElementById('applicantPhotoInput');
-
-const reviewModal = document.getElementById('reviewModal');
-const closeModalBtn = document.getElementById('closeModalBtn');
-const modalName = document.getElementById('modalName');
-const modalEmail = document.getElementById('modalEmail');
-const modalAge = document.getElementById('modalAge');
-const modalMotivation = document.getElementById('modalMotivation');
-const modalNotes = document.getElementById('modalNotes');
-const modalRating = document.getElementById('modalRating');
-const photoName = document.getElementById('photoName');
-const modalCustomAnswers = document.getElementById('modalCustomAnswers');
-const modalApplicantPhoto = document.getElementById('modalApplicantPhoto');
-const modalApplicantAvatar = document.getElementById('modalApplicantAvatar');
+let clubGrid;
 
 function rememberMyForm(id, token) {
   window.rememberStudentForm(id, token);
@@ -278,7 +229,7 @@ function startOfLocalDay(value) {
   return day;
 }
 
-// layout.js (which defines window.formatSiteTime) loads after this file, so the first
+// layout.js (which defines window.formatSiteTime) loads after the home entry, so the first
 // render formats 24-hour times itself.
 function formatHomeTime(value) {
   if (!value) return '';
@@ -380,3 +331,73 @@ function getOrderedClubs(clubs) {
   });
 }
 
+// The home page's remaining integrations share these synchronous startup bindings.
+export function initializeHomeData() {
+  const views = {
+    authLoading: document.getElementById('authLoadingView'),
+    home: document.getElementById('homeView'),
+    signIn: document.getElementById('signInView'),
+    myForms: document.getElementById('myFormsView'),
+    club: document.getElementById('clubView'),
+    application: document.getElementById('applicationView'),
+    head: document.getElementById('headDashboardView'),
+  };
+
+  const clubDetail = document.getElementById('clubDetail');
+  const applicationForm = document.getElementById('applicationForm');
+  const applicationTitle = document.getElementById('applicationTitle');
+  const applicationsList = document.getElementById('applicationsList');
+  const clubDashboardName = document.getElementById('clubDashboardName');
+  const clubDashboardLogo = document.getElementById('clubDashboardLogo');
+  const applicationCommitteeInput = document.getElementById('applicationCommitteeInput');
+  const presidentHeadManager = document.getElementById('presidentHeadManager');
+  const presidentFormManager = document.getElementById('presidentFormManager');
+  const interviewFormManager = document.getElementById('interviewFormManager');
+  const presidentSidebar = document.getElementById('presidentSidebar');
+  const presidentDashboardLayout = document.getElementById('presidentDashboardLayout');
+  const toggleInterviewFormBtn = document.getElementById('toggleInterviewFormBtn');
+  const committeeHeadList = document.getElementById('committeeHeadList');
+  const committeeHeadFeedback = document.getElementById('committeeHeadFeedback');
+
+  const statTotal = document.getElementById('statTotal');
+  const statAccepted = document.getElementById('statAccepted');
+  const statRejected = document.getElementById('statRejected');
+  const applicationFormIntro = document.getElementById('applicationFormIntro');
+  const applicationCustomFields = document.getElementById('applicationCustomFields');
+  const applicationFeedback = document.getElementById('applicationFeedback');
+  const applicationClubLogo = document.getElementById('applicationClubLogo');
+  const applicantPhotoInput = document.getElementById('applicantPhotoInput');
+
+  const reviewModal = document.getElementById('reviewModal');
+  const modalName = document.getElementById('modalName');
+  const modalEmail = document.getElementById('modalEmail');
+  const modalAge = document.getElementById('modalAge');
+  const modalMotivation = document.getElementById('modalMotivation');
+  const modalNotes = document.getElementById('modalNotes');
+  const modalRating = document.getElementById('modalRating');
+  const photoName = document.getElementById('photoName');
+  const modalCustomAnswers = document.getElementById('modalCustomAnswers');
+  const modalApplicantPhoto = document.getElementById('modalApplicantPhoto');
+  const modalApplicantAvatar = document.getElementById('modalApplicantAvatar');
+  clubGrid = document.getElementById('clubGrid');
+  Object.assign(window, {
+    state, views, clubDetail, applicationForm,
+    applicationTitle, applicationsList, clubDashboardName, clubDashboardLogo,
+    applicationCommitteeInput, presidentHeadManager, presidentFormManager, interviewFormManager,
+    presidentSidebar, presidentDashboardLayout, toggleInterviewFormBtn, committeeHeadList,
+    committeeHeadFeedback, statTotal, statAccepted, statRejected,
+    applicationFormIntro, applicationCustomFields, applicationFeedback, applicationClubLogo,
+    applicantPhotoInput, reviewModal, modalName, modalEmail,
+    modalAge, modalMotivation, modalNotes, modalRating,
+    photoName, modalCustomAnswers, modalApplicantPhoto, modalApplicantAvatar,
+    rememberMyForm, loadMyForms, startEditingMyForm, loadClubs,
+    loadUniversityContentInBackground, getClubCardImageUrl, loadApplications, renderClubGrid,
+    getAllEvents, parseEventDate, startOfLocalDay, formatHomeTime,
+    eventIsOver, escapeHtml, getClubStatusLabel, getClubActionLabel,
+    getOrderedClubs,
+  });
+  Object.defineProperties(window, {
+    clubsLoaded: { configurable: true, get: () => clubsLoaded },
+    clubsLoadPromise: { configurable: true, get: () => clubsLoadPromise }
+  });
+}

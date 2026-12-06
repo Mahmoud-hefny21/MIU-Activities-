@@ -176,7 +176,7 @@ test('compressed public pages and shared assets preserve bytes while reducing tr
       res.on('error', reject);
     }).on('error', reject);
   });
-  for (const url of ['/index.html', '/pages/feed.html', '/dashboards/dean-dashboard.html', '/assets/css/base.css', '/assets/js/app-home.js', '/api/fixture']) {
+  for (const url of ['/index.html', '/pages/feed.html', '/dashboards/dean-dashboard.html', '/assets/css/base.css', '/assets/js/shared.js', '/api/fixture']) {
     const plain = await get(url, 'identity');
     const packed = await get(url, 'gzip');
     assert.equal(packed.status, 200);

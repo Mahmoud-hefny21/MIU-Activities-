@@ -27,7 +27,7 @@ test('club filters preserve category selection, search, reset and scroll behavio
   const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => clubs });
   const state = { clubs: [], activeCategory: 'All', searchQuery: '' };
   const draw = vi.fn();
-  const source = readFileSync('public/assets/js/app-home.js', 'utf8').replaceAll('\r', '');
+  const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
   const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
   const gridStart = source.indexOf('function renderClubGrid()');
   const grid = source.slice(gridStart, source.indexOf('  window.updateClubGrid?.(filteredClubs);', gridStart));

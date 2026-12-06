@@ -2262,7 +2262,6 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
-      <script src="/assets/js/app-home.js?v=20261207portal1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <Slot name="BUNDLE:student-feedback" />
       <Slot name="BUNDLE:homepage-copy" />
@@ -2291,7 +2290,6 @@ export function Body() {
   );
 }
 
-// The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
   return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
 }

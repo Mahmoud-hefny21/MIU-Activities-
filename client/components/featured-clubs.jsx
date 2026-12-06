@@ -15,7 +15,7 @@ function subscribe(listener) {
 export function updateFeaturedClubs(records) {
   if (source === records || !document.getElementById('featuredClubs')) return;
   source = records;
-  // app-home.js shares these helpers with the club grid and club details.
+  // the home data module shares these helpers with the club grid and club details.
   const ordered = getOrderedClubs(records);
   const open = ordered.filter(club => club.status === 'open');
   clubs = open.length ? open : ordered.slice(0, 3);

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'), 'utf8');
+const source = fs.readFileSync(require.resolve('../client/lib/home-data.js'), 'utf8');
 const extract = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
 const settle = () => new Promise(resolve => setImmediate(resolve));
 function fixture(clubs) {

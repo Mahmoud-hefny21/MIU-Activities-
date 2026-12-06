@@ -48,7 +48,7 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
   const closed = { id: 5, name: 'Closed', status: 'closed', rank: 0, applicants: 0 };
   expect(section.hidden).toBe(true);
   const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [closed, ...open] });
-  const source = readFileSync('public/assets/js/app-home.js', 'utf8').replaceAll('\r', '');
+  const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
   const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
   const state = { clubs: [] };
   const { loadClubs } = runInNewContext(loader + '\n;({ loadClubs })', {

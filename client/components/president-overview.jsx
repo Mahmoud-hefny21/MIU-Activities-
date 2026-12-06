@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../when-ready.js';
 
-// app-home.js keeps the signed-in club in its top-level `state` (a global binding of the classic scripts).
+// the home data module keeps the signed-in club in its top-level `state` (exposed by the home entry).
 /* global state */
 const clubAccount = () => (typeof state !== 'undefined' ? state.clubAccount : null);
 const openSection = id => {
