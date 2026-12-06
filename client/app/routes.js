@@ -13,7 +13,8 @@ export const spaPages = {
   'pages/event': () => import('../views/pages/event.jsx'),
   'pages/sponsors': () => import('../views/pages/sponsors.jsx'),
   'pages/booths': () => import('../views/pages/booths.jsx'),
-  'pages/miu-hub': () => import('../views/pages/miu-hub.jsx')
+  'pages/miu-hub': () => import('../views/pages/miu-hub.jsx'),
+  'pages/feed': () => import('../views/pages/feed.jsx')
 };
 
 export const pathFor = name => `/${name}.html`;

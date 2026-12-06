@@ -266,7 +266,8 @@
       "client/views/pages/event.jsx",
       "client/views/pages/sponsors.jsx",
       "client/views/pages/booths.jsx",
-      "client/views/pages/miu-hub.jsx"
+      "client/views/pages/miu-hub.jsx",
+      "client/views/pages/feed.jsx"
     ]
   },
   "client/entries/workflow.jsx": {
@@ -303,6 +304,16 @@
     "file": "chunks/events-CffMSxql.js",
     "name": "events",
     "src": "client/views/pages/events.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_public-content-mVIygRLo.js"
+    ]
+  },
+  "client/views/pages/feed.jsx": {
+    "file": "chunks/feed-uuUxDyfO.js",
+    "name": "feed",
+    "src": "client/views/pages/feed.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",

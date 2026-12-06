@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$23,
+	App: () => App$24,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$23() {
+function App$24() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -6744,7 +6744,7 @@ function Body$37() {
 }
 // client/views/dashboards/staff-management.jsx
 var staff_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$22,
+	App: () => App$23,
 	Body: () => Body$36,
 	Head: () => Head$36,
 	htmlProps: () => htmlProps$36,
@@ -6946,7 +6946,7 @@ function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }
 		]
 	});
 }
-function App$22({ standalone = true, onReady }) {
+function App$23({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [rows, setRows] = (0, import_react.useState)([]);
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -7878,7 +7878,7 @@ function Body$35() {
 }
 // client/views/dashboards/supervisor-management.jsx
 var supervisor_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$21,
+	App: () => App$22,
 	Body: () => Body$34,
 	Head: () => Head$34,
 	htmlProps: () => htmlProps$34,
@@ -7987,7 +7987,7 @@ async function api$3(options) {
 	return result;
 }
 var confirmAction$1 = (message) => (window.miuConfirmAction || window.confirm)(message);
-function App$21({ standalone = true, onReady }) {
+function App$22({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading assignments…");
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -13940,7 +13940,7 @@ function adminDestination(search) {
 }
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$20,
+	App: () => App$21,
 	Body: () => Body$31,
 	Head: () => Head$31,
 	htmlProps: () => htmlProps$31
@@ -14161,7 +14161,7 @@ function GoogleSignIn({ start }) {
 		]
 	});
 }
-function App$20() {
+function App$21() {
 	const [mode, setMode] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(true);
 	const [blocked, setBlocked] = (0, import_react.useState)(false);
@@ -14370,7 +14370,7 @@ function App$20() {
 }
 // client/views/pages/applicant-login.jsx
 var applicant_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$19,
+	App: () => App$20,
 	Body: () => Body$30,
 	Head: () => Head$30,
 	htmlProps: () => htmlProps$30
@@ -14544,7 +14544,7 @@ function GoogleIcon() {
 		]
 	});
 }
-function App$19() {
+function App$20() {
 	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
@@ -14837,7 +14837,7 @@ function App$19() {
 }
 // client/views/pages/ask-ai.jsx
 var ask_ai_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$18,
+	App: () => App$19,
 	Body: () => Body$29,
 	Head: () => Head$29,
 	htmlProps: () => htmlProps$29
@@ -15038,7 +15038,7 @@ function Message({ message, onRetry }) {
 		})]
 	});
 }
-function App$18() {
+function App$19() {
 	const [mode, setMode] = (0, import_react.useState)("Checking answer mode…");
 	const [messages, setMessages] = (0, import_react.useState)(() => [greeting()]);
 	const [pending, setPending] = (0, import_react.useState)(false);
@@ -16370,7 +16370,7 @@ function Scanner() {
 }
 // client/views/pages/attendance-qr.jsx
 var attendance_qr_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$17,
+	App: () => App$18,
 	Body: () => Body$28,
 	Head: () => Head$28,
 	htmlProps: () => htmlProps$28
@@ -16437,12 +16437,12 @@ function Body$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-function App$17() {
+function App$18() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentQr, {});
 }
 // client/views/pages/attendance-scanner.jsx
 var attendance_scanner_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$16,
+	App: () => App$17,
 	Body: () => Body$27,
 	Head: () => Head$27,
 	htmlProps: () => htmlProps$27
@@ -16509,7 +16509,7 @@ function Body$27() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-function App$16() {
+function App$17() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
 // client/views/pages/booth-form.jsx
@@ -16837,7 +16837,7 @@ function Body$26() {
 		})
 	] });
 }
-var image = (value, width) => (window.miuImage || String)(value, width);
+var image$1 = (value, width) => (window.miuImage || String)(value, width);
 var siteTime = (value) => value ? window.formatSiteTime?.(value) || value : "";
 var selecting = () => Boolean(window.getSelection?.().toString());
 var svg = (children, extra = {}) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
@@ -16849,7 +16849,7 @@ var svg = (children, extra = {}) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
 	...extra,
 	children
 });
-var icons = {
+var icons$1 = {
 	calendar: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
 		x: "3",
 		y: "5",
@@ -16896,7 +16896,7 @@ var icons = {
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 3h12v18l-6-4-6 4V3Z" })
 	})
 };
-var sheetIcon = (name) => icons[name]({
+var sheetIcon = (name) => icons$1[name]({
 	strokeLinecap: "round",
 	strokeLinejoin: "round"
 });
@@ -16946,7 +16946,7 @@ function pageNumbers(page, total, compact = false) {
 	});
 	return result;
 }
-var FILTERS$3 = [
+var FILTERS$4 = [
 	"all",
 	"events",
 	"announcements",
@@ -16960,7 +16960,7 @@ function usePagedContent(section, { search: withSearch = false, filter: initialF
 		const params = new URLSearchParams(location.search);
 		start.current = {
 			page: Number(params.get(`${section}Page`)) || 1,
-			filter: FILTERS$3.includes(params.get(`${section}Filter`)) ? params.get(`${section}Filter`) : initialFilter,
+			filter: FILTERS$4.includes(params.get(`${section}Filter`)) ? params.get(`${section}Filter`) : initialFilter,
 			search: withSearch ? (params.get(`${section}Search`) || "").trim().slice(0, 200) : ""
 		};
 	}
@@ -17087,7 +17087,7 @@ function usePagedContent(section, { search: withSearch = false, filter: initialF
 		filter,
 		setFilter: (0, import_react.useCallback)((value) => {
 			const s = state.current;
-			s.filter = FILTERS$3.includes(value) ? value : "all";
+			s.filter = FILTERS$4.includes(value) ? value : "all";
 			s.signature = null;
 			s.post = 0;
 			s.clearPost = true;
@@ -17258,7 +17258,7 @@ function HubCard({ className = "", cover, pill, badge, title, meta, description,
 }
 var Meta = ({ icon, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 	className: "miu-hub-meta",
-	children: [icons[icon](), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children })]
+	children: [icons$1[icon](), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children })]
 });
 function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title, status, statusClass, facts, aboutTitle, about, clubId }) {
 	const panelRef = (0, import_react.useRef)(null);
@@ -17374,7 +17374,7 @@ function FeedMedia({ source, title = "", className = "", onPhoto }) {
 	const media = window.FeedMedia;
 	if (!media?.isVideo(source)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 		className,
-		src: image(source, 900),
+		src: image$1(source, 900),
 		alt: title,
 		loading: "lazy",
 		decoding: "async",
@@ -17410,7 +17410,7 @@ var StudentFeedbackForm = ({ kind, item }) => window.studentFeedbackForm ? /* @_
 }) : null;
 // client/views/pages/booths.jsx
 var booths_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$15,
+	App: () => App$16,
 	Body: () => Body$25,
 	Head: () => Head$25,
 	htmlProps: () => htmlProps$25
@@ -17555,7 +17555,7 @@ function Body$25() {
 		})
 	] });
 }
-var FILTERS$2 = [
+var FILTERS$3 = [
 	["all", "All Booths"],
 	["open", "Open Now"],
 	["upcoming", "Upcoming"]
@@ -17608,7 +17608,7 @@ function BoothCard({ booth, onOpen }) {
 		onOpen,
 		cover: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 			className: "miu-hub-media" + (hasPhoto ? "" : " university-brand-image"),
-			src: image(hasPhoto ? booth.image : booth.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 900),
+			src: image$1(hasPhoto ? booth.image : booth.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 900),
 			alt: "",
 			loading: "lazy",
 			decoding: "async"
@@ -17625,13 +17625,13 @@ function BoothCard({ booth, onOpen }) {
 		})] }),
 		description: booth.boothDescription || booth.description || "",
 		publisher: {
-			image: image(booth.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 160),
+			image: image$1(booth.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 160),
 			name: booth.clubName || "MIU Club",
 			role: "Club Booth"
 		}
 	});
 }
-function App$15() {
+function App$16() {
 	const pager = usePagedContent("booths", { search: true });
 	const [activeFilter, setActiveFilter] = (0, import_react.useState)("all");
 	const [open, setOpen] = (0, import_react.useState)(null);
@@ -17687,7 +17687,7 @@ function App$15() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FilterPills, {
 						id: "boothFilterPills",
 						label: "Filter booths",
-						options: FILTERS$2,
+						options: FILTERS$3,
 						value: activeFilter,
 						onChange: setActiveFilter,
 						attr: "data-booth-filter"
@@ -19342,7 +19342,7 @@ function FloatingBack() {
 }
 // client/views/pages/event-reports.jsx
 var event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$14,
+	App: () => App$15,
 	Body: () => Body$21,
 	Head: () => Head$21,
 	htmlProps: () => htmlProps$21,
@@ -19422,7 +19422,7 @@ var FIELDS = {
 	lessonsLearned: "Lessons learned"
 };
 var count = (value) => value === null ? "Unavailable" : String(value);
-var when$1 = (value) => new Date(value).toLocaleString();
+var when$2 = (value) => new Date(value).toLocaleString();
 async function api$1(path, options) {
 	const response = await fetch("/api/event-reports" + path, {
 		credentials: "same-origin",
@@ -19467,13 +19467,13 @@ function EventReport({ event, role, onSave }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Verified attendance counts recorded check-ins; it does not imply final administrative approval. Figures are calculated from existing records and cannot be entered manually." }),
 			report && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
 				"Submitted: ",
-				report.submittedAt ? when$1(report.submittedAt) : "Not submitted",
+				report.submittedAt ? when$2(report.submittedAt) : "Not submitted",
 				" · Updated: ",
-				when$1(report.updatedAt)
+				when$2(report.updatedAt)
 			] }),
 			!editable && Object.entries(FIELDS).map(([key, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: report?.[key] || "No report supplied" })] }, key)),
 			report?.history?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Report history" }), report.history.map((h, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-				when$1(h.at),
+				when$2(h.at),
 				" · ",
 				h.action,
 				" · ",
@@ -19508,7 +19508,7 @@ function EventReport({ event, role, onSave }) {
 		]
 	});
 }
-function App$14({ standalone, onReady }) {
+function App$15({ standalone, onReady }) {
 	const [clubs, setClubs] = (0, import_react.useState)(null);
 	const [role, setRole] = (0, import_react.useState)("");
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading authorized clubs…");
@@ -20280,7 +20280,7 @@ function EventCompletion({ clubId, eventIndex }) {
 }
 // client/views/pages/event.jsx
 var event_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$13,
+	App: () => App$14,
 	Body: () => Body$20,
 	Head: () => Head$20,
 	bodyProps: () => bodyProps$2,
@@ -20475,7 +20475,7 @@ function EventImage({ event }) {
 		]
 	});
 }
-function App$13() {
+function App$14() {
 	const [{ clubId, eventIndex, universityId, back }] = (0, import_react.useState)(readParams);
 	const university = Number.isInteger(universityId) && universityId > 0;
 	const [status, setStatus] = (0, import_react.useState)("Loading event…");
@@ -20715,7 +20715,7 @@ function App$13() {
 }
 // client/views/pages/events.jsx
 var events_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$12,
+	App: () => App$13,
 	Body: () => Body$19,
 	Head: () => Head$19,
 	htmlProps: () => htmlProps$19
@@ -20868,7 +20868,7 @@ function Body$19() {
 		})
 	] });
 }
-var parseDate = (value) => {
+var parseDate$1 = (value) => {
 	if (!value) return null;
 	const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value || "") ? `${value}T12:00:00` : value);
 	return Number.isNaN(d.getTime()) ? null : d;
@@ -20891,14 +20891,14 @@ var organizerLogo = (event) => {
 var campusDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" });
 var eventDay = (event, date) => /^\d{4}-\d{2}-\d{2}$/.test(event.date) ? event.date : campusDate.format(date);
 var isUpcoming = (event) => {
-	const date = parseDate(event.date);
+	const date = parseDate$1(event.date);
 	return Boolean(date) && eventDay(event, date) >= campusDate.format(/* @__PURE__ */ new Date());
 };
 function sortAll(events, mode) {
 	const today = campusDate.format(/* @__PURE__ */ new Date());
 	return [...events].sort((a, b) => {
 		if (mode === "title") return String(a.title || "").localeCompare(String(b.title || ""));
-		const ta = parseDate(a.date), tb = parseDate(b.date);
+		const ta = parseDate$1(a.date), tb = parseDate$1(b.date);
 		if (ta == null && tb == null) return 0;
 		if (ta == null) return 1;
 		if (tb == null) return -1;
@@ -20909,7 +20909,7 @@ function sortAll(events, mode) {
 	});
 }
 var legacyKey = (event) => `event:${event.clubId}-${event.eventIndex}`;
-var saveKey$1 = (event) => event.university ? `event:u${event.universityContentId || event.id}` : event.feedKey ? "event:" + event.feedKey : legacyKey(event);
+var saveKey$2 = (event) => event.university ? `event:u${event.universityContentId || event.id}` : event.feedKey ? "event:" + event.feedKey : legacyKey(event);
 var aliases = (event) => event.university ? [] : [legacyKey(event)];
 var openEvent = (event) => {
 	window.openEventModal?.(event);
@@ -20935,7 +20935,7 @@ function EventCover({ event }) {
 }
 function SaveButton$1({ event, title, onError }) {
 	const [busy, setBusy] = (0, import_react.useState)(false);
-	const id = saveKey$1(event);
+	const id = saveKey$2(event);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 		type: "button",
 		className: "miu-save-btn",
@@ -20955,12 +20955,12 @@ function SaveButton$1({ event, title, onError }) {
 				setBusy(false);
 			}
 		},
-		children: icons.save()
+		children: icons$1.save()
 	});
 }
 function EventCard$3({ event, index, onError }) {
 	const time = event.time && siteTime(event.time);
-	const date = parseDate(event.date);
+	const date = parseDate$1(event.date);
 	const kind = event.university ? event.organization?.type === "faculty" || event.publisherType === "faculty" ? "Faculty Event" : "MIU Event" : "Club Event";
 	const dateText = date ? date.toLocaleDateString("en-US", {
 		weekday: "short",
@@ -21002,13 +21002,13 @@ function EventCard$3({ event, index, onError }) {
 		] }),
 		description: event.description || "",
 		publisher: {
-			image: logo ? image(logo, 160) : "",
+			image: logo ? image$1(logo, 160) : "",
 			name: event.clubName || (event.university ? "Misr International University" : "Club"),
 			role: kind
 		}
 	});
 }
-function App$12() {
+function App$13() {
 	const pager = usePagedContent("events", { search: true });
 	const [sort, setSort] = (0, import_react.useState)("upcoming");
 	const [saveError, setSaveError] = (0, import_react.useState)("");
@@ -21029,7 +21029,7 @@ function App$12() {
 		event,
 		index: event._index,
 		onError: setSaveError
-	}, saveKey$1(event)));
+	}, saveKey$2(event)));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		className: "events-page miu-events-listing miu-events-ref",
 		children: [
@@ -21546,8 +21546,1449 @@ function Body$18() {
 		})
 	] });
 }
+// client/components/feed-engagement.jsx
+var endpoint = "/api/feed-interactions";
+async function request$1(url, options) {
+	const response = await fetch(url, {
+		cache: "no-store",
+		credentials: "same-origin",
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) {
+		const error = new Error(data.message || "Feed interactions are temporarily unavailable.");
+		error.status = response.status;
+		throw error;
+	}
+	return data;
+}
+var here = () => location.pathname + location.search + location.hash;
+var loginUrl = () => "/pages/applicant-login.html?redirect=" + encodeURIComponent(here());
+var goToLogin = () => {
+	location.href = loginUrl();
+};
+var accountSession = () => window.__miuAccountSessionRequest?.() || fetch("/api/site/account-session", { cache: "no-store" }).then((r) => r.json());
+async function signedIn() {
+	try {
+		return (await accountSession())?.authenticated === true;
+	} catch {
+		return true;
+	}
+}
+var Notice = ({ value }) => value ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [value.text, value.signIn && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+	href: loginUrl(),
+	children: "Sign in"
+})] })] }) : null;
+function useFeedSummaries(keys) {
+	const [summaries, setSummaries] = (0, import_react.useState)(() => /* @__PURE__ */ new Map());
+	const refreshId = (0, import_react.useRef)(0);
+	const keyList = [...new Set(keys.filter(Boolean))].join(",");
+	const refresh = (0, import_react.useCallback)(async () => {
+		const generation = ++refreshId.current;
+		if (!keyList) return;
+		try {
+			const data = await request$1(`${endpoint}?entries=${encodeURIComponent(keyList)}`);
+			if (generation === refreshId.current) setSummaries((map) => {
+				const next = new Map(map);
+				Object.entries(data.entries).forEach(([key, value]) => next.set(key, value));
+				return next;
+			});
+		} catch {}
+	}, [keyList]);
+	const update = (0, import_react.useCallback)((key, summary) => {
+		refreshId.current += 1;
+		setSummaries((map) => new Map(map).set(key, summary));
+	}, []);
+	(0, import_react.useEffect)(() => {
+		refresh();
+	}, [refresh]);
+	(0, import_react.useEffect)(() => {
+		const reset = () => {
+			setSummaries(/* @__PURE__ */ new Map());
+			refresh();
+		};
+		window.addEventListener("miu:account-session-changed", reset);
+		return () => window.removeEventListener("miu:account-session-changed", reset);
+	}, [refresh]);
+	return {
+		summaries,
+		refresh,
+		update
+	};
+}
+function postUrl(post) {
+	if (post.universityId) return new URL(`/pages/miu-hub.html#post-${post.universityId}`, location.origin);
+	const url = new URL("/pages/feed.html", location.origin);
+	url.searchParams.set("entry", post.feedKey);
+	return url;
+}
+async function sharePost(post, copyOnly) {
+	const url = postUrl(post);
+	if (!copyOnly && navigator.share) try {
+		await navigator.share({
+			title: post.title || "MIU Activities",
+			url: url.href
+		});
+		return null;
+	} catch (error) {
+		if (error.name === "AbortError") return null;
+	}
+	try {
+		await navigator.clipboard.writeText(url.href);
+		return { text: "Post link copied." };
+	} catch {
+		return { link: url.href };
+	}
+}
+function FeedShare({ post, onClose, onStatus, onStoryPublished }) {
+	const ref = (0, import_react.useRef)(null);
+	const [target, setTarget] = (0, import_react.useState)(null);
+	(0, import_react.useEffect)(() => {
+		ref.current.showModal();
+		if (!window.MiuStoryLayoutEditor) return void 0;
+		let live = true;
+		request$1("/api/story-share-target?" + new URLSearchParams(post.universityId ? { universityId: post.universityId } : { entry: post.feedKey })).then((result) => {
+			if (live && result.item) setTarget(result);
+		}).catch(() => {});
+		return () => {
+			live = false;
+		};
+	}, [post]);
+	const close = () => ref.current?.close();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
+		ref,
+		className: "feed-share-dialog",
+		"aria-labelledby": "feedShareTitle",
+		onClose,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			id: "feedShareTitle",
+			tabIndex: "-1",
+			autoFocus: true,
+			children: "Share post"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			"data-share-title": "",
+			children: post.title || "MIU Activities"
+		})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", {
+			method: "dialog",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "submit",
+				"aria-label": "Close share options",
+				children: "×"
+			})
+		})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "feed-share-options",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					"data-share-story": "",
+					hidden: !target,
+					onClick: () => {
+						close();
+						window.MiuStoryLayoutEditor.open(target.item, target.author, async (layout) => {
+							const payload = post.universityId ? {
+								shareId: Number(post.universityId),
+								layout
+							} : {
+								entry: post.feedKey,
+								layout
+							};
+							await request$1(post.universityId ? "/api/miu-events/stories" : "/api/club/stories/share", {
+								method: "POST",
+								headers: { "Content-Type": "application/json" },
+								body: JSON.stringify(payload)
+							});
+							onStatus({ text: "Published to your story." });
+							onStoryPublished?.();
+						});
+					},
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Share to story" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Edit the layout before publishing" })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "button",
+					"data-share-device": "",
+					hidden: typeof navigator.share !== "function",
+					onClick: async () => {
+						close();
+						const status = await sharePost(post, false);
+						if (status) onStatus(status);
+					},
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Share via device" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Choose an app" })]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					"data-share-copy": "",
+					onClick: async () => {
+						close();
+						onStatus(await sharePost(post, true));
+					},
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Copy link" })
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					"data-share-email": "",
+					href: `mailto:?subject=${encodeURIComponent(post.title || "MIU Activities")}&body=${encodeURIComponent(postUrl(post).href)}`,
+					onClick: close,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Email" })
+				})
+			]
+		})]
+	});
+}
+var initials = (name) => String(name || "MIU").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "M";
+function when$1(value) {
+	const time = new Date(value);
+	if (Number.isNaN(time.getTime())) return "";
+	const seconds = Math.round((Date.now() - time) / 1e3);
+	if (seconds < 60) return "Just now";
+	if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+	if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
+	if (seconds < 604800) return `${Math.floor(seconds / 86400)} d ago`;
+	return time.toLocaleDateString("en-GB", {
+		day: "numeric",
+		month: "short",
+		year: time.getFullYear() === (/* @__PURE__ */ new Date()).getFullYear() ? void 0 : "numeric"
+	});
+}
+var heartIcon = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+	viewBox: "0 0 24 24",
+	"aria-hidden": "true",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z" })
+});
+var EMOJI = [
+	"❤️",
+	"🙌",
+	"🔥",
+	"👏",
+	"😢",
+	"😍",
+	"😮",
+	"😂"
+];
+function Comment({ comment, parentId, api }) {
+	const [state, setState] = (0, import_react.useState)({
+		body: comment.body,
+		edited: Boolean(comment.editedAt),
+		liked: Boolean(comment.liked),
+		likes: Number(comment.likes) || 0
+	});
+	const [mode, setMode] = (0, import_react.useState)("");
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [draft, setDraft] = (0, import_react.useState)("");
+	const name = comment.displayName || "MIU student";
+	const created = comment.createdAt ? new Date(comment.createdAt) : null;
+	async function heart() {
+		if (!await signedIn()) {
+			goToLogin();
+			return;
+		}
+		setBusy(true);
+		try {
+			const result = await api.call(`/comments/${comment.id}/like`, {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ liked: !state.liked })
+			});
+			setState((value) => ({
+				...value,
+				liked: result.liked,
+				likes: result.likes
+			}));
+		} catch (error) {
+			api.fail(error);
+		} finally {
+			setBusy(false);
+		}
+	}
+	async function saveEdit(event) {
+		event.preventDefault();
+		const text = draft.trim();
+		if (!text) {
+			api.status({ text: "A comment cannot be empty." });
+			return;
+		}
+		setBusy(true);
+		try {
+			const result = await api.call(`/comments/${comment.id}`, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ body: text })
+			});
+			setState((value) => ({
+				...value,
+				body: result.comment?.body || text,
+				edited: true
+			}));
+			setMode("");
+			api.status(null);
+		} catch (error) {
+			api.fail(error);
+		} finally {
+			setBusy(false);
+		}
+	}
+	async function remove() {
+		setBusy(true);
+		try {
+			await api.remove(comment.id, parentId);
+		} catch (error) {
+			api.fail(error);
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "feed-comment" + (parentId ? " is-reply" : ""),
+		"data-comment-id": comment.id,
+		children: [
+			comment.photo && /^https:\/\//.test(comment.photo) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				className: "feed-comment-avatar",
+				src: comment.photo,
+				alt: "",
+				loading: "lazy"
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "feed-comment-avatar",
+				"aria-hidden": "true",
+				children: initials(name)
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "feed-comment-main",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "feed-comment-text",
+						hidden: mode === "edit",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }),
+							comment.own && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "feed-comment-you",
+								children: "You"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "feed-comment-body",
+								children: state.body
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "feed-comment-actions",
+						hidden: mode === "edit",
+						children: [
+							created && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", {
+								dateTime: created.toISOString(),
+								title: created.toLocaleString(),
+								children: when$1(comment.createdAt)
+							}),
+							state.edited && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "feed-comment-edited",
+								children: "edited"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "feed-comment-likes",
+								"data-comment-likes": "",
+								hidden: !state.likes,
+								children: [
+									state.likes,
+									" ",
+									state.likes === 1 ? "like" : "likes"
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"data-reply-comment": parentId || comment.id,
+								onClick: async () => {
+									if (!await signedIn()) {
+										goToLogin();
+										return;
+									}
+									api.reply({
+										id: parentId || comment.id,
+										name: name.split(/\s+/)[0]
+									});
+								},
+								children: "Reply"
+							}),
+							comment.canEdit && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"data-edit-comment": comment.id,
+								onClick: () => {
+									setDraft(state.body);
+									setMode("edit");
+								},
+								children: "Edit"
+							}),
+							comment.canDelete && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "is-danger",
+								"data-delete-comment": comment.id,
+								onClick: () => setMode("confirm"),
+								children: comment.own ? "Delete" : "Remove"
+							})
+						]
+					}),
+					mode === "edit" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+						className: "feed-comment-editor",
+						"data-no-unsaved": "",
+						onSubmit: saveEdit,
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								className: "visually-hidden",
+								htmlFor: `feedEdit-${comment.id}`,
+								children: "Edit comment"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								id: `feedEdit-${comment.id}`,
+								rows: "2",
+								maxLength: "1000",
+								required: true,
+								autoFocus: true,
+								value: draft,
+								onChange: (event) => setDraft(event.target.value)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "feed-comment-actions",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									className: "is-primary",
+									disabled: busy,
+									children: "Save"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									"data-cancel-edit": "",
+									onClick: () => setMode(""),
+									children: "Cancel"
+								})]
+							})
+						]
+					}),
+					mode === "confirm" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "feed-comment-confirm",
+						role: "alertdialog",
+						"aria-label": "Confirm deletion",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Delete this comment? This cannot be undone." }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "is-danger",
+								"data-confirm-delete": "",
+								disabled: busy,
+								onClick: remove,
+								children: "Delete"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"data-cancel-delete": "",
+								autoFocus: true,
+								onClick: () => setMode(""),
+								children: "Cancel"
+							})
+						]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "feed-comment-heart",
+				"data-heart-comment": comment.id,
+				"aria-pressed": String(state.liked),
+				"aria-label": "Like comment",
+				disabled: busy && mode === "",
+				onClick: heart,
+				children: heartIcon
+			})
+		]
+	});
+}
+function Thread({ comment, open, onToggle, api }) {
+	const replies = comment.replies || [];
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "feed-comment-thread",
+		"data-thread-id": comment.id,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Comment, {
+				comment,
+				api
+			}),
+			replies.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "feed-replies-toggle",
+				"data-toggle-replies": "",
+				"aria-expanded": String(open),
+				onClick: onToggle,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { "aria-hidden": "true" }), open ? "Hide replies" : `View replies (${replies.length})`]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "feed-comment-replies",
+				hidden: !open,
+				children: replies.map((reply) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Comment, {
+					comment: reply,
+					parentId: comment.id,
+					api
+				}, reply.id))
+			})
+		]
+	});
+}
+function FeedComments({ feedKey, onClose, onSummary }) {
+	const ref = (0, import_react.useRef)(null);
+	const inputRef = (0, import_react.useRef)(null);
+	const [comments, setComments] = (0, import_react.useState)([]);
+	const [page, setPage] = (0, import_react.useState)(1);
+	const [hasMore, setHasMore] = (0, import_react.useState)(false);
+	const [loadingMore, setLoadingMore] = (0, import_react.useState)(false);
+	const [status, setStatus] = (0, import_react.useState)({ text: "Loading comments…" });
+	const [formHidden, setFormHidden] = (0, import_react.useState)(true);
+	const [sort, setSort] = (0, import_react.useState)("newest");
+	const [open, setOpen] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+	const [replyTarget, setReplyTarget] = (0, import_react.useState)(null);
+	const [text, setText] = (0, import_react.useState)("");
+	const [posting, setPosting] = (0, import_react.useState)(false);
+	const [me, setMe] = (0, import_react.useState)(null);
+	const draft = (0, import_react.useRef)(null);
+	const alive = (0, import_react.useRef)(true);
+	const load = (0, import_react.useCallback)(async (target = 1) => {
+		setLoadingMore(true);
+		try {
+			const data = await request$1(`${endpoint}/${feedKey}/comments?page=${target}`);
+			if (!alive.current) return;
+			setComments((list) => {
+				const next = target === 1 ? data.comments : [...list, ...data.comments];
+				setStatus(next.length ? null : { text: "Be the first to comment." });
+				return next;
+			});
+			setPage(target);
+			setHasMore(Boolean(data.hasMore));
+			setFormHidden(false);
+		} catch (error) {
+			if (!alive.current) return;
+			if (error.status === 401) {
+				ref.current?.close();
+				goToLogin();
+				return;
+			}
+			setStatus({ text: error.message });
+		} finally {
+			setLoadingMore(false);
+		}
+	}, [feedKey]);
+	(0, import_react.useEffect)(() => {
+		alive.current = true;
+		ref.current.showModal();
+		load(1);
+		(async () => {
+			try {
+				const person = await accountSession() || {};
+				const photo = (await window.loadAccountPhoto?.().catch(() => null))?.url || "";
+				setMe(/^https:\/\//.test(photo) ? { photo } : { text: initials(person.name || person.displayName || "You") });
+			} catch {
+				setMe({ text: "Y" });
+			}
+		})();
+		return () => {
+			alive.current = false;
+		};
+	}, [load]);
+	const fail = (error) => {
+		if (alive.current) setStatus({
+			text: error.message,
+			signIn: error.status === 401
+		});
+	};
+	const api = {
+		call: (path, options) => request$1(`${endpoint}/${feedKey}${path}`, options),
+		fail,
+		status: setStatus,
+		reply(target) {
+			setReplyTarget(target);
+			setText((value) => value.trim() ? value : `@${target.name} `);
+			requestAnimationFrame(() => {
+				const input = inputRef.current;
+				if (input) {
+					input.focus();
+					input.setSelectionRange(input.value.length, input.value.length);
+				}
+			});
+		},
+		async remove(id, parentId) {
+			onSummary(feedKey, await request$1(`${endpoint}/${feedKey}/comments/${id}`, { method: "DELETE" }));
+			if (!alive.current) return;
+			setComments((list) => {
+				const next = parentId ? list.map((item) => item.id === parentId ? {
+					...item,
+					replies: (item.replies || []).filter((reply) => reply.id !== id)
+				} : item) : list.filter((item) => item.id !== id);
+				setStatus(next.length ? null : { text: "Be the first to comment." });
+				return next;
+			});
+		}
+	};
+	async function submit(event) {
+		event.preventDefault();
+		const body = text.trim();
+		if (!body) return;
+		const parentId = replyTarget?.id;
+		if (!draft.current || draft.current.body !== body || draft.current.parentId !== parentId) {
+			const requestId = crypto.randomUUID?.() || Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(18)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+			draft.current = {
+				body,
+				requestId,
+				...parentId ? { parentId } : {}
+			};
+		}
+		setPosting(true);
+		setStatus(null);
+		try {
+			onSummary(feedKey, await request$1(`${endpoint}/${feedKey}/comments`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(draft.current)
+			}));
+			if (!alive.current) return;
+			setText("");
+			draft.current = null;
+			if (parentId) setOpen((set) => new Set(set).add(parentId));
+			setReplyTarget(null);
+			await load(1);
+		} catch (error) {
+			fail(error);
+		} finally {
+			setPosting(false);
+		}
+	}
+	const shown = sort === "top" ? [...comments].sort((a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0) || (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)) : comments;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
+		ref,
+		className: "feed-discussion",
+		id: "feedComments",
+		"aria-labelledby": "feedCommentsTitle",
+		onClose,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+				className: "feed-dialog-heading",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						id: "feedCommentsTitle",
+						tabIndex: "-1",
+						autoFocus: true,
+						children: "Comments"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						className: "feed-comment-sort",
+						"aria-label": "Sort comments",
+						value: sort,
+						onChange: (event) => setSort(event.target.value),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "newest",
+							children: "Newest"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "top",
+							children: "Most liked"
+						})]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", {
+						method: "dialog",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "feed-dialog-close",
+							type: "submit",
+							"aria-label": "Close comments",
+							children: "×"
+						})
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				id: "feedCommentList",
+				className: "feed-comment-list",
+				"aria-live": "polite",
+				children: shown.map((comment) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Thread, {
+					comment,
+					open: open.has(comment.id),
+					api,
+					onToggle: () => setOpen((set) => {
+						const next = new Set(set);
+						if (next.has(comment.id)) next.delete(comment.id);
+						else next.add(comment.id);
+						return next;
+					})
+				}, comment.id))
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				id: "feedMoreComments",
+				className: "secondary-btn",
+				type: "button",
+				hidden: !hasMore,
+				disabled: loadingMore,
+				onClick: () => void load(page + 1),
+				children: "Older comments"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "feedCommentStatus",
+				className: "feed-interaction-status",
+				role: "status",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, { value: status })
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "feed-reply-bar",
+				hidden: formHidden || !replyTarget,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: replyTarget ? `Replying to ${replyTarget.name}` : "" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					"aria-label": "Cancel reply",
+					onClick: () => {
+						if (replyTarget && text.trim() === `@${replyTarget.name}`) setText("");
+						setReplyTarget(null);
+						inputRef.current?.focus();
+					},
+					children: "×"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "feed-emoji-row",
+				"aria-label": "Add an emoji",
+				hidden: formHidden,
+				children: EMOJI.map((emoji) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					"aria-label": `Add ${emoji}`,
+					onClick: () => {
+						const input = inputRef.current;
+						const start = input.selectionStart ?? input.value.length, finish = input.selectionEnd ?? start;
+						input.setRangeText(emoji, start, finish, "end");
+						setText(input.value);
+						input.focus();
+					},
+					children: emoji
+				}, emoji))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "feedCommentForm",
+				className: "feed-comment-form",
+				"data-no-unsaved": "",
+				hidden: formHidden,
+				onSubmit: submit,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "feed-comment-avatar feed-comment-me",
+						"aria-hidden": "true",
+						children: me?.photo ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: me.photo,
+							alt: ""
+						}) : me?.text
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+						htmlFor: "feedCommentText",
+						className: "visually-hidden",
+						children: "Write a comment"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						ref: inputRef,
+						id: "feedCommentText",
+						name: "body",
+						rows: "1",
+						maxLength: "1000",
+						placeholder: replyTarget ? `Reply to ${replyTarget.name}…` : "Add a comment…",
+						required: true,
+						value: text,
+						onChange: (event) => setText(event.target.value),
+						onKeyDown: (event) => {
+							if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+								event.preventDefault();
+								event.currentTarget.form.requestSubmit();
+							}
+						}
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "primary-btn",
+						type: "submit",
+						disabled: posting,
+						children: "Post"
+					})
+				]
+			})
+		]
+	});
+}
+// client/components/feed-stories.jsx
+var image = (src, width) => (window.miuImage || String)(src, width);
+var isVideo = (src) => window.FeedMedia?.isVideo ? window.FeedMedia.isVideo(src) : /\/video\/upload\//.test(src);
+var SEEN_KEY = "miu-seen-stories";
+var PHOTO_MS = 5e3;
+var seen = () => {
+	try {
+		return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"));
+	} catch {
+		return /* @__PURE__ */ new Set();
+	}
+};
+var markSeen = (key) => {
+	const set = seen();
+	set.add(key);
+	try {
+		localStorage.setItem(SEEN_KEY, JSON.stringify([...set].slice(-400)));
+	} catch {}
+};
+var frameKey = (club, story, index) => `${club.id}:${story.id}:${index}`;
+var framesOf = (club) => club.stories.flatMap((story) => story.share ? [{
+	club,
+	story,
+	share: story.share,
+	key: frameKey(club, story, 0)
+}] : story.media.map((src, index) => ({
+	club,
+	story,
+	src,
+	key: frameKey(club, story, index)
+})));
+var ago = (value) => {
+	const minutes = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 6e4));
+	return minutes < 1 ? "now" : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
+};
+var storyApi = (frame) => `/api/club-stories/${frame.club.id}/${frame.story.id}`;
+var StoryLogo = ({ club }) => club.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+	src: image(club.image, 192),
+	alt: ""
+}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: club.name.charAt(0) || "M" });
+function ordered(clubs) {
+	const watched = seen();
+	return clubs.map((club) => ({
+		club,
+		latestNew: Math.max(...framesOf(club).filter((frame) => !watched.has(frame.key)).map((frame) => Date.parse(frame.story.publishedAt)))
+	})).sort((a, b) => a.latestNew === b.latestNew ? 0 : b.latestNew - a.latestNew);
+}
+var palettes = /* @__PURE__ */ new Map();
+function palette(src) {
+	if (!palettes.has(src)) palettes.set(src, new Promise((resolve) => {
+		const probe = new Image();
+		probe.crossOrigin = "anonymous";
+		probe.onload = () => {
+			try {
+				const canvas = document.createElement("canvas");
+				canvas.width = 12;
+				canvas.height = 12;
+				const ctx = canvas.getContext("2d", { willReadFrequently: true });
+				ctx.drawImage(probe, 0, 0, 12, 12);
+				const row = (y) => {
+					const d = ctx.getImageData(0, y, 12, 1).data;
+					const c = [
+						0,
+						0,
+						0
+					];
+					for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) c[k] += d[i + k];
+					return c.map((v) => Math.round(v / 12 * .82));
+				};
+				resolve([row(0), row(11)].map((c) => `rgb(${c.join(",")})`));
+			} catch {
+				resolve(null);
+			}
+		};
+		probe.onerror = () => resolve(null);
+		probe.src = image(src, 200);
+	}));
+	return palettes.get(src);
+}
+async function storyRequest(frame, path, options) {
+	const response = await fetch(`${storyApi(frame)}${path}`, {
+		credentials: "same-origin",
+		cache: "no-store",
+		headers: { "Content-Type": "application/json" },
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (response.status === 401) {
+		location.href = "/pages/applicant-login.html?redirect=" + encodeURIComponent(location.pathname + location.search);
+		throw new Error("");
+	}
+	if (!response.ok) throw new Error(data.message || "Please try again.");
+	return data;
+}
+function ShareFrame({ frame, background }) {
+	const share = frame.share;
+	const ref = (0, import_react.useRef)(null);
+	const card = window.MiuStoryShareCard.markup(share, frame.club.name);
+	const content = share.layout ? `<div class="story-card-canvas"><div class="story-card-position">${card}</div></div>` : card;
+	const backdrop = share.layout?.background ? "" : window.MiuStoryShareCard.backdrop(share);
+	(0, import_react.useLayoutEffect)(() => {
+		if (share.layout) window.MiuStoryShareCard.position(ref.current.querySelector(".story-card-position"), share.layout);
+	}, [share]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		ref,
+		className: "feed-story-share",
+		style: { background: share.layout?.background || background || void 0 },
+		dangerouslySetInnerHTML: { __html: `<div class="story-ambient" aria-hidden="true">${backdrop}</div>${content}` }
+	});
+}
+function Viewer({ viewing, start, onClose }) {
+	const dialogRef = (0, import_react.useRef)(null);
+	const barsRef = (0, import_react.useRef)(null);
+	const videoRef = (0, import_react.useRef)(null);
+	const inputRef = (0, import_react.useRef)(null);
+	const [pos, setPos] = (0, import_react.useState)(start);
+	const [paused, setPausedState] = (0, import_react.useState)(false);
+	const [summaries, setSummaries] = (0, import_react.useState)(() => /* @__PURE__ */ new Map());
+	const [pendingLikes, setPendingLikes] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+	const [comments, setComments] = (0, import_react.useState)(null);
+	const [reply, setReply] = (0, import_react.useState)({
+		value: "",
+		placeholder: "Send a comment…",
+		disabled: false
+	});
+	const [background, setBackground] = (0, import_react.useState)("");
+	const timing = (0, import_react.useRef)({
+		startedAt: 0,
+		elapsed: 0,
+		paused: false,
+		raf: 0
+	});
+	const summaryRequests = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const list = viewing[pos.club] || [];
+	const frame = list[pos.frame];
+	const current = (0, import_react.useRef)(frame);
+	current.current = frame;
+	const close = (0, import_react.useCallback)(() => {
+		cancelAnimationFrame(timing.current.raf);
+		videoRef.current?.pause();
+		if (dialogRef.current?.open) dialogRef.current.close();
+	}, []);
+	const next = (0, import_react.useCallback)(() => setPos(({ club, frame: index }) => {
+		if (index < (viewing[club] || []).length - 1) return {
+			club,
+			frame: index + 1
+		};
+		if (club < viewing.length - 1) return {
+			club: club + 1,
+			frame: 0
+		};
+		queueMicrotask(close);
+		return {
+			club,
+			frame: index
+		};
+	}), [viewing, close]);
+	const previous = (0, import_react.useCallback)(() => setPos(({ club, frame: index }) => {
+		if (index > 0) return {
+			club,
+			frame: index - 1
+		};
+		if (club > 0) return {
+			club: club - 1,
+			frame: 0
+		};
+		return {
+			club,
+			frame: index,
+			again: Date.now()
+		};
+	}), []);
+	const setPaused = (0, import_react.useCallback)((value) => {
+		const t = timing.current;
+		if (t.paused === value) return;
+		if (value) {
+			t.elapsed += performance.now() - t.startedAt;
+			videoRef.current?.pause();
+		} else {
+			t.startedAt = performance.now();
+			videoRef.current?.play().catch(() => {});
+		}
+		t.paused = value;
+		setPausedState(value);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		dialogRef.current.showModal();
+	}, []);
+	const loadSummary = (0, import_react.useCallback)(async (target) => {
+		const key = storyApi(target);
+		const request = Symbol();
+		summaryRequests.current.set(key, request);
+		try {
+			const response = await fetch(`${key}/summary`, {
+				cache: "no-store",
+				credentials: "same-origin"
+			});
+			if (!response.ok) return;
+			const data = await response.json();
+			if (summaryRequests.current.get(key) !== request) return;
+			setSummaries((map) => new Map(map).set(key, data));
+		} catch {} finally {
+			if (summaryRequests.current.get(key) === request) summaryRequests.current.delete(key);
+		}
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (!frame) {
+			close();
+			return;
+		}
+		markSeen(frame.key);
+		const t = timing.current;
+		t.elapsed = 0;
+		t.startedAt = performance.now();
+		t.paused = false;
+		setPausedState(false);
+		setComments(null);
+		setReply({
+			value: "",
+			placeholder: "Send a comment…",
+			disabled: false
+		});
+		setBackground("");
+		if (!frame.share?.layout?.background && !frame.share?.image) {
+			const src = frame.share ? frame.share.image : isVideo(frame.src) ? "" : frame.src;
+			if (src) palette(src).then((colours) => {
+				if (current.current?.key === frame.key && colours) setBackground(`linear-gradient(180deg, ${colours[0]}, ${colours[1]})`);
+			});
+		}
+		if (!pendingLikes.has(storyApi(frame))) loadSummary(frame);
+		const tick = () => {
+			const bar = barsRef.current?.children[pos.frame]?.firstElementChild;
+			const video = videoRef.current;
+			const duration = video && Number.isFinite(video.duration) && video.duration > 0 ? video.duration * 1e3 : PHOTO_MS;
+			const spent = video ? video.currentTime * 1e3 : t.elapsed + (t.paused ? 0 : performance.now() - t.startedAt);
+			const share = Math.min(1, spent / duration);
+			if (bar) bar.style.width = `${share * 100}%`;
+			if (!video && share >= 1) {
+				next();
+				return;
+			}
+			t.raf = requestAnimationFrame(tick);
+		};
+		tick();
+		const video = videoRef.current;
+		if (video) {
+			video.muted = false;
+			video.play().catch(() => {
+				video.muted = true;
+				video.play().catch(() => {});
+			});
+		}
+		return () => cancelAnimationFrame(t.raf);
+	}, [frame, pos]);
+	const key = frame && storyApi(frame);
+	const summary = key && summaries.get(key);
+	async function like(event) {
+		event.stopPropagation();
+		if (!frame || pendingLikes.has(key)) return;
+		setPendingLikes((set) => new Set(set).add(key));
+		summaryRequests.current.delete(key);
+		let saved = false;
+		try {
+			const before = summaries.get(key) || await storyRequest(frame, "/summary");
+			const data = await storyRequest(frame, "/like", {
+				method: "PUT",
+				body: JSON.stringify({ liked: !before.liked })
+			});
+			setSummaries((map) => new Map(map).set(key, {
+				...data,
+				comments: map.get(key)?.comments ?? data.comments
+			}));
+			saved = true;
+		} catch {} finally {
+			setPendingLikes((set) => {
+				const copy = new Set(set);
+				copy.delete(key);
+				return copy;
+			});
+			if (!saved) loadSummary(frame);
+		}
+	}
+	async function openComments() {
+		const target = frame;
+		if (!target) return;
+		setPaused(true);
+		setComments({ loading: true });
+		try {
+			const data = await storyRequest(target, "/comments");
+			if (current.current?.key === target.key) setComments({ items: data.comments });
+		} catch (error) {
+			if (current.current?.key === target.key) setComments({ error: error.message || "" });
+		}
+	}
+	async function sendComment(event) {
+		event.preventDefault();
+		const body = reply.value.trim();
+		const target = frame;
+		if (!body || !target) return;
+		const requestId = crypto.randomUUID?.() || "00000000-0000-4000-8000-" + String(Date.now()).padStart(12, "0").slice(-12);
+		setReply((value) => ({
+			...value,
+			disabled: true
+		}));
+		try {
+			const data = await storyRequest(target, "/comments", {
+				method: "POST",
+				body: JSON.stringify({
+					body,
+					requestId
+				})
+			});
+			const targetKey = storyApi(target);
+			summaryRequests.current.delete(targetKey);
+			setSummaries((map) => new Map(map).set(targetKey, {
+				...data,
+				...map.get(targetKey),
+				comments: data.comments
+			}));
+			if (current.current?.key !== target.key) return;
+			setReply({
+				value: "",
+				placeholder: "Comment sent",
+				disabled: false
+			});
+			if (comments) await openComments();
+		} catch (error) {
+			if (error.message && current.current?.key === target.key) setReply((value) => ({
+				...value,
+				placeholder: error.message
+			}));
+		} finally {
+			setReply((value) => ({
+				...value,
+				disabled: false
+			}));
+		}
+	}
+	async function shareStory(event) {
+		event.stopPropagation();
+		const url = new URL("/pages/feed.html", location.origin);
+		url.searchParams.set("story", `${frame.club.id}-${frame.story.id}`);
+		setPaused(true);
+		try {
+			if (navigator.share) await navigator.share({
+				title: `${frame.club.name} story`,
+				url: url.href
+			});
+			else {
+				await navigator.clipboard.writeText(url.href);
+				setReply((value) => ({
+					...value,
+					placeholder: "Story link copied"
+				}));
+			}
+		} catch {}
+		setPaused(false);
+	}
+	const gesture = (0, import_react.useRef)({
+		downY: null,
+		holdTimer: 0,
+		held: false
+	});
+	const caption = frame && frame.story.title && frame.story.title !== "Story" ? frame.story.title : "";
+	const stop = (event) => event.stopPropagation();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
+		ref: dialogRef,
+		className: "feed-story-viewer",
+		"aria-label": "Club story",
+		onClose: () => {
+			cancelAnimationFrame(timing.current.raf);
+			onClose();
+		},
+		onKeyDown: (event) => {
+			if (event.target.closest("input")) return;
+			if (event.key === "ArrowRight") next();
+			else if (event.key === "ArrowLeft") previous();
+			else if (event.key === " " && !event.target.closest("button, a")) {
+				event.preventDefault();
+				setPaused(!timing.current.paused);
+			}
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "feed-story-stage",
+			tabIndex: "-1",
+			autoFocus: true,
+			style: { background: frame?.share ? void 0 : background || void 0 },
+			onPointerDown: (event) => {
+				const g = gesture.current;
+				g.downY = event.clientY;
+				g.held = false;
+				g.holdTimer = setTimeout(() => {
+					g.held = true;
+					setPaused(true);
+				}, 220);
+			},
+			onPointerUp: (event) => {
+				const g = gesture.current;
+				clearTimeout(g.holdTimer);
+				if (g.downY !== null && event.clientY - g.downY > 90) close();
+				else if (g.held) setPaused(false);
+				g.downY = null;
+			},
+			onClickCapture: (event) => {
+				if (gesture.current.held) {
+					event.stopPropagation();
+					event.preventDefault();
+					gesture.current.held = false;
+				}
+			},
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "feed-story-bars",
+					"aria-hidden": "true",
+					ref: barsRef,
+					children: list.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+						className: index < pos.frame ? "is-done" : "",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {})
+					}, item.key))
+				}),
+				frame && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "feed-story-head",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "feed-story-avatar feed-story-logo",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StoryLogo, { club: frame.club })
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "feed-story-who",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: frame.club.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", { children: ago(frame.story.publishedAt) })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "feed-story-pause",
+							"aria-label": paused ? "Play story" : "Pause story",
+							onClick: () => setPaused(!timing.current.paused),
+							children: paused ? "▶" : "❚❚"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "feed-story-close",
+							"aria-label": "Close story",
+							onClick: close,
+							children: "×"
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "feed-story-media",
+					children: frame && (frame.share ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ShareFrame, {
+						frame,
+						background
+					}, frame.key) : isVideo(frame.src) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+						ref: videoRef,
+						src: frame.src,
+						playsInline: true,
+						autoPlay: true,
+						preload: "auto",
+						onEnded: next
+					}, frame.key) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: image(frame.src, 1080),
+						alt: caption || frame.club.name + " story"
+					}, frame.key))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "feed-story-nav is-prev",
+					"aria-label": "Previous",
+					onClick: previous
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "feed-story-nav is-next",
+					"aria-label": "Next",
+					onClick: next
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "feed-story-footer",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "feed-story-comments",
+							hidden: !comments,
+							"aria-label": "Story comments",
+							onPointerDown: stop,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Comments" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"data-story-comments-close": "",
+								"aria-label": "Close comments",
+								onClick: () => {
+									setComments(null);
+									setPaused(false);
+								},
+								children: "×"
+							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", { children: [
+								comments?.loading && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+									className: "is-empty",
+									children: "Loading…"
+								}),
+								comments?.error !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+									className: "is-empty",
+									children: comments.error
+								}),
+								comments?.items && (comments.items.length ? comments.items.map((comment, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: comment.name }),
+									" ",
+									comment.body,
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: ago(comment.createdAt) })
+								] }, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+									className: "is-empty",
+									children: "No comments yet. Be the first."
+								}))
+							] })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "feed-story-caption",
+							hidden: !caption,
+							children: caption
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+							className: "feed-story-reply",
+							"data-no-unsaved": "",
+							onSubmit: sendComment,
+							onPointerDown: stop,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									ref: inputRef,
+									type: "text",
+									maxLength: "500",
+									enterKeyHint: "send",
+									placeholder: reply.placeholder,
+									"aria-label": "Comment on this story",
+									value: reply.value,
+									disabled: reply.disabled,
+									onChange: (event) => setReply((value) => ({
+										...value,
+										value: event.target.value
+									})),
+									onFocus: () => setPaused(true),
+									onBlur: () => {
+										if (!comments && !reply.value) setPaused(false);
+									}
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									className: "feed-story-icon",
+									"data-story-like": "",
+									disabled: Boolean(key && pendingLikes.has(key)),
+									"aria-pressed": String(summary?.liked ?? false),
+									"aria-label": "Like story",
+									onClick: like,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+										viewBox: "0 0 24 24",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-story-likes": "",
+										children: summary?.likes || ""
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									className: "feed-story-icon",
+									"data-story-comments": "",
+									"aria-label": "Comments",
+									onClick: (event) => {
+										event.stopPropagation();
+										openComments();
+									},
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+										viewBox: "0 0 24 24",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12Z" })
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										"data-story-comment-count": "",
+										children: summary?.comments || ""
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									className: "feed-story-icon",
+									"data-story-share": "",
+									"aria-label": "Share story",
+									onClick: shareStory,
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+										viewBox: "0 0 24 24",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" })
+									})
+								})
+							]
+						})
+					]
+				})
+			]
+		})
+	});
+}
+function FeedStories({ reloadRef }) {
+	const [clubs, setClubs] = (0, import_react.useState)([]);
+	const [viewer, setViewer] = (0, import_react.useState)(null);
+	const [, repaint] = (0, import_react.useState)(0);
+	const loading = (0, import_react.useRef)(false);
+	const linked = (0, import_react.useRef)(new URLSearchParams(location.search).get("story"));
+	const viewerOpen = (0, import_react.useRef)(false);
+	viewerOpen.current = Boolean(viewer);
+	const groups = ordered(clubs);
+	const open = (0, import_react.useCallback)((list, index, storyId) => {
+		const watched = seen();
+		const viewing = list.map((club) => framesOf(club).sort((a, b) => Number(watched.has(a.key)) - Number(watched.has(b.key))));
+		setViewer({
+			viewing,
+			start: {
+				club: index,
+				frame: Math.max(0, (viewing[index] || []).findIndex((frame) => frame.story.id === storyId))
+			}
+		});
+	}, []);
+	const load = (0, import_react.useCallback)(async () => {
+		if (loading.current) return;
+		loading.current = true;
+		try {
+			const response = await fetch("/api/club-stories", { cache: "no-store" });
+			if (!response.ok) return;
+			const next = (await response.json()).clubs || [];
+			setClubs(next);
+			if (linked.current && !viewerOpen.current) {
+				const [clubId, storyId] = linked.current.split("-").map(Number);
+				linked.current = null;
+				const list = ordered(next).map((group) => group.club);
+				const index = list.findIndex((club) => club.id === clubId && club.stories.some((story) => story.id === storyId));
+				if (index >= 0) open(list, index, storyId);
+			}
+		} catch {} finally {
+			loading.current = false;
+		}
+	}, [open]);
+	if (reloadRef) reloadRef.current = load;
+	(0, import_react.useEffect)(() => {
+		load();
+		const timer = setInterval(() => {
+			if (!document.hidden) load();
+		}, 3e4);
+		return () => clearInterval(timer);
+	}, [load]);
+	useLiveRefresh(load);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		id: "feedStories",
+		className: "feed-stories",
+		"aria-label": "Club stories",
+		hidden: !groups.length,
+		children: groups.map(({ club, latestNew }, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			type: "button",
+			className: "feed-story-bubble" + (latestNew === -1e400 ? " is-seen" : ""),
+			"data-story-club": index,
+			"aria-label": `View ${club.name} story`,
+			onClick: () => open(groups.map((group) => group.club), index),
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "feed-story-ring",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "feed-story-logo",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StoryLogo, { club })
+				})
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "feed-story-name",
+				children: club.name
+			})]
+		}, club.id))
+	}), viewer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Viewer, {
+		viewing: viewer.viewing,
+		start: viewer.start,
+		onClose: () => {
+			setViewer(null);
+			repaint((value) => value + 1);
+		}
+	})] });
+}
 // client/views/pages/feed.jsx
 var feed_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$12,
 	Body: () => Body$17,
 	Head: () => Head$17,
 	htmlProps: () => htmlProps$17
@@ -21662,6 +23103,22 @@ function Head$17() {
 			src: "/assets/js/feed-media.js?v=20261120done1",
 			defer: true
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: "/assets/js/event-popup-loader.js?v=20261202registration",
+			defer: true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: "/assets/js/story-share-card.js?v=20261202sharemenu",
+			defer: true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: "/assets/js/story-layout-editor.js?v=20261202sharemenu",
+			defer: true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: "/assets/js/saved-content.js?v=20261202toast2",
+			defer: true
+		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/content-pagination.css?v=20261202undo1"
@@ -21678,299 +23135,14 @@ function Head$17() {
 }
 function Body$17() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "page-shell",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-					className: "app-container catalog-page community-feed-page social-feed-page",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-							className: "miu-ref-hero",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "miu-ref-hero-copy",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "admin-eyebrow",
-										children: "MIU Hub · Community feed"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-										className: "miu-ref-hero-title",
-										children: "Feed"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "miu-ref-hero-sub",
-										children: "Updates from MIU clubs and activities."
-									})
-								]
-							})
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "community-feed-panel",
-							"aria-label": "Club community posts",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "feedStories",
-									className: "feed-stories",
-									"aria-label": "Club stories",
-									hidden: true
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "community-feed-toolbar",
-									role: "group",
-									"aria-label": "Filter community feed",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											className: "feed-filter is-active",
-											type: "button",
-											"data-filter": "all",
-											"aria-pressed": "true",
-											children: "All"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											className: "feed-filter",
-											type: "button",
-											"data-filter": "announcements",
-											"aria-pressed": "false",
-											children: "Announcements"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
-											className: "feed-filter-menu",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", {
-													"aria-label": "More feed filters",
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-														viewBox: "0 0 24 24",
-														fill: "none",
-														stroke: "currentColor",
-														strokeWidth: "1.8",
-														strokeLinecap: "round",
-														"aria-hidden": "true",
-														children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 6h16M7 12h10m-7 6h4" })
-													})
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														className: "feed-filter",
-														type: "button",
-														"data-filter": "events",
-														"aria-pressed": "false",
-														children: "Events"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														className: "feed-filter",
-														type: "button",
-														"data-filter": "activities",
-														"aria-pressed": "false",
-														children: "Activities"
-													})
-												] })
-											]
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "communityFeedStatus",
-									className: "community-feed-status",
-									role: "status",
-									children: "Loading community updates…"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "communityFeedList",
-									className: "community-feed-list",
-									"aria-live": "polite"
-								})
-							]
-						})
-					]
-				})
-			]
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+			className: "app-container catalog-page community-feed-page social-feed-page",
+			"data-react-root": true
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
-			className: "feed-discussion",
-			id: "feedComments",
-			"aria-labelledby": "feedCommentsTitle",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "feed-dialog-heading",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							id: "feedCommentsTitle",
-							tabIndex: "-1",
-							autoFocus: true,
-							children: "Comments"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", {
-							method: "dialog",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								className: "feed-dialog-close",
-								type: "submit",
-								"aria-label": "Close comments",
-								children: "×"
-							})
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					id: "feedCommentList",
-					className: "feed-comment-list",
-					"aria-live": "polite"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					id: "feedMoreComments",
-					className: "secondary-btn",
-					type: "button",
-					hidden: true,
-					children: "Older comments"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					id: "feedCommentStatus",
-					className: "feed-interaction-status",
-					role: "status"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					id: "feedCommentForm",
-					className: "feed-comment-form",
-					"data-no-unsaved": "",
-					hidden: true,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							htmlFor: "feedCommentText",
-							className: "visually-hidden",
-							children: "Write a comment"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-							id: "feedCommentText",
-							name: "body",
-							rows: "1",
-							maxLength: "1000",
-							placeholder: "Add a comment…",
-							required: true
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "primary-btn",
-							type: "submit",
-							children: "Post"
-						})
-					]
-				})
-			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
-			className: "feed-gallery-dialog",
-			id: "feedGallery",
-			"aria-labelledby": "feedGalleryTitle",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "feed-dialog-heading",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-							id: "feedGalleryTitle",
-							children: "Post photos"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", {
-							method: "dialog",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								className: "feed-dialog-close",
-								type: "submit",
-								"aria-label": "Close photos",
-								children: "×"
-							})
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					id: "feedGalleryImage",
-					alt: ""
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "feed-gallery-controls",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: "feedGalleryPrevious",
-							className: "secondary-btn",
-							type: "button",
-							"aria-label": "Previous photo",
-							children: "←"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							id: "feedGalleryPosition",
-							"aria-live": "polite"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: "feedGalleryNext",
-							className: "secondary-btn",
-							type: "button",
-							"aria-label": "Next photo",
-							children: "→"
-						})
-					]
-				})
-			]
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/public-data-cache.js?v=20261014persistent1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/event-popup-loader.js?v=20261202registration",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/content-pagination.js?v=20261130nomyclubs1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/story-share-card.js?v=20261202sharemenu",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/story-layout-editor.js?v=20261202sharemenu",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/feed-engagement.js?v=20261202sharemenu",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261202toast2",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/feed-stories.js?v=20261202sharemenu",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/feed.js?v=20261203logotile5",
-			defer: true
-		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -21978,6 +23150,761 @@ function Body$17() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
+		})
+	] });
+}
+var parseDate = (value) => {
+	if (!value) return null;
+	const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00" : value);
+	return Number.isNaN(date.getTime()) ? null : date;
+};
+function describe(row) {
+	const item = row.item;
+	const isEvent = row.collection === "events";
+	const galleryImages = Array.isArray(item.images) ? item.images : [];
+	const cover = item.image === row.club.image || isEvent && !row.university && window.isMiuEventLogo(item.image) ? [] : [item.image];
+	const media = [...new Set([...cover, ...galleryImages].filter(Boolean))];
+	let logoFallback = "";
+	if (!media.length) {
+		const fallback = isEvent ? window.miuEventPictures({
+			...item,
+			university: row.university,
+			clubImage: row.club.image
+		}, 1400)[0] : {
+			src: row.club.image,
+			isLogo: true
+		};
+		if (fallback?.src) {
+			media.push(fallback.src);
+			if (fallback.isLogo) logoFallback = fallback.src;
+		}
+	}
+	const announcement = row.university || /announcement|notice/.test(String(item.type || item.category || item.kind || "").toLowerCase());
+	return {
+		...row,
+		isEvent,
+		media,
+		logoFallback,
+		eventDate: isEvent ? parseDate(item.date) : null,
+		publishedAt: parseDate(item.publishedAt || item.createdAt || item.submittedAt || item.date),
+		label: row.university ? "University Announcement" : announcement ? "Announcement" : ""
+	};
+}
+var saveKey$1 = (entry) => (entry.isEvent ? "event:" : "feed:") + entry.feedKey;
+var saveAliases = (entry) => entry.isEvent ? ["event:" + entry.club.id + "-" + entry.index] : [];
+var titleOf = (entry) => String(entry.item.title || "").trim();
+var postOf = (entry) => ({
+	feedKey: entry.feedKey,
+	universityId: entry.university ? entry.item.id : null,
+	title: titleOf(entry) || entry.label || entry.club.name || "MIU"
+});
+var svgIcon = (children) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+	viewBox: "0 0 24 24",
+	fill: "none",
+	stroke: "currentColor",
+	strokeWidth: "1.8",
+	strokeLinecap: "round",
+	strokeLinejoin: "round",
+	"aria-hidden": "true",
+	children
+});
+var icons = {
+	heart: () => svgIcon(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M20.7 4.8a5.3 5.3 0 0 0-7.5 0L12 6l-1.2-1.2a5.3 5.3 0 0 0-7.5 7.5l1.2 1.2L12 21l7.5-7.5 1.2-1.2a5.3 5.3 0 0 0 0-7.5Z" })),
+	comments: () => svgIcon(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M20 11a8 8 0 0 1-8 8H4l2.1-3.2A8 8 0 1 1 20 11Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8.5 11h7" })] })),
+	menu: () => svgIcon(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			cx: "12",
+			cy: "5",
+			r: "1"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			cx: "12",
+			cy: "12",
+			r: "1"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			cx: "12",
+			cy: "19",
+			r: "1"
+		})
+	] })),
+	send: () => svgIcon(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 3 10 14" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 3-7 18-4-7-7-4 18-7Z" })] })),
+	bookmark: () => svgIcon(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 3h12v18l-6-4-6 4V3Z" })),
+	calendar: () => svgIcon(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+		x: "3",
+		y: "5",
+		width: "18",
+		height: "16",
+		rx: "2"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v4M16 3v4M3 10h18" })] }))
+};
+function Carousel({ entry, title, onPhoto }) {
+	const sources = entry.media;
+	const trackRef = (0, import_react.useRef)(null);
+	const [current, setCurrent] = (0, import_react.useState)(0);
+	if (!sources.length) return null;
+	const slides = sources.map((source, index) => window.FeedMedia.isVideo(source) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeedMedia, {
+		source,
+		title,
+		className: "feed-photo"
+	}, index) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		className: "feed-photo",
+		type: "button",
+		"data-feed-photo": index,
+		"aria-label": `View photo ${index + 1} of ${sources.length}`,
+		onClick: () => onPhoto(index),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			className: source === entry.logoFallback ? "university-brand-image" : void 0,
+			src: (window.miuImage || String)(source, 1e3),
+			alt: "",
+			loading: "lazy",
+			decoding: "async"
+		})
+	}, index));
+	if (sources.length === 1) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "feed-carousel",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "feed-carousel-track",
+			children: slides
+		})
+	});
+	const step = (direction) => {
+		const track = trackRef.current;
+		track.scrollBy({
+			left: direction * track.clientWidth,
+			behavior: "smooth"
+		});
+	};
+	const sync = () => {
+		const track = trackRef.current;
+		setCurrent(Math.min(sources.length - 1, Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "feed-carousel",
+		"data-feed-carousel": "",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "feed-carousel-track",
+				ref: trackRef,
+				onScroll: sync,
+				children: slides
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "feed-carousel-count",
+				"aria-hidden": "true",
+				children: [
+					current + 1,
+					"/",
+					sources.length
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "feed-carousel-arrow is-prev",
+				type: "button",
+				"data-carousel-step": "-1",
+				"aria-label": "Previous photo",
+				hidden: current === 0,
+				onClick: () => step(-1),
+				children: "‹"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "feed-carousel-arrow is-next",
+				type: "button",
+				"data-carousel-step": "1",
+				"aria-label": "Next photo",
+				hidden: current === sources.length - 1,
+				onClick: () => step(1),
+				children: "›"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "feed-carousel-dots",
+				"aria-hidden": "true",
+				children: sources.map((_, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", { className: index === current ? "is-on" : void 0 }, index))
+			})
+		]
+	});
+}
+function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare, onOpen, onPhoto, status, setStatus, cardRef }) {
+	const { club, item, isEvent, publishedAt, feedKey } = entry;
+	const title = titleOf(entry);
+	const message = String(item.text || item.description || "").trim();
+	const captionRef = (0, import_react.useRef)(null);
+	const [clipped, setClipped] = (0, import_react.useState)(false);
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const [liking, setLiking] = (0, import_react.useState)(false);
+	const menuRef = (0, import_react.useRef)(null);
+	(0, import_react.useLayoutEffect)(() => {
+		const caption = captionRef.current;
+		if (!caption || expanded) return void 0;
+		const frame = requestAnimationFrame(() => setClipped(caption.scrollHeight > caption.clientHeight + 2));
+		return () => cancelAnimationFrame(frame);
+	}, [message, expanded]);
+	const savedKey = feedKey ? saveKey$1(entry) : "";
+	entry.eventDate?.toLocaleDateString("en-US", {
+		month: "short",
+		day: "numeric",
+		year: "numeric"
+	});
+	const heading = title || entry.label || club.name || "MIU";
+	const likes = summary?.likes ?? 0, commentCount = summary?.comments ?? 0;
+	const shareButton = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		className: "feed-share",
+		type: "button",
+		"data-feed-action": "share",
+		"aria-haspopup": "dialog",
+		"aria-label": "Share post",
+		onClick: onShare,
+		children: icons.send()
+	});
+	async function toggleSave() {
+		setSaving(true);
+		try {
+			await window.MiuSaved.set(savedKey, !window.MiuSaved.has(savedKey, saveAliases(entry)), saveAliases(entry));
+			setStatus(null);
+		} catch (error) {
+			setStatus({ text: error.message });
+		} finally {
+			setSaving(false);
+		}
+	}
+	async function like() {
+		if (!await signedIn()) {
+			goToLogin();
+			return;
+		}
+		setLiking(true);
+		setStatus(null);
+		try {
+			await onLike(!summary?.liked);
+		} catch (error) {
+			if (error.status === 401) {
+				goToLogin();
+				return;
+			}
+			setStatus({ text: error.message });
+		} finally {
+			setLiking(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		ref: cardRef,
+		className: "feed-post-card feed-social-card",
+		"data-feed-index": index,
+		"data-feed-key": feedKey || void 0,
+		"data-university-content-id": entry.university ? item.id : void 0,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+				className: "feed-author",
+				children: [
+					club.image && !(isEvent && !entry.university && window.isMiuEventLogo(club.image)) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: (window.miuImage || String)(club.image, 160),
+						alt: "",
+						className: "feed-author-image",
+						loading: "lazy"
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "feed-author-image feed-author-initial",
+						"aria-hidden": "true",
+						children: String(club.name || "MIU").charAt(0)
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "feed-author-copy",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: club.name || "MIU" }),
+							publishedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "feed-author-date",
+								children: [icons.calendar(), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", {
+									dateTime: publishedAt.toISOString(),
+									children: publishedAt.toLocaleDateString("en-US", {
+										month: "short",
+										day: "numeric",
+										year: "numeric"
+									})
+								})]
+							}),
+							entry.label && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "feed-author-label",
+								children: entry.label
+							})
+						]
+					}),
+					feedKey && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+						className: "feed-post-menu",
+						ref: menuRef,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", {
+							"aria-label": "Post options",
+							children: icons.menu()
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							"data-feed-action": "copy",
+							onClick: async () => {
+								menuRef.current.open = false;
+								setStatus(await sharePost(postOf(entry), true));
+							},
+							children: "Copy post link"
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "feed-social-body",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Carousel, {
+					entry,
+					title: title || "Club post",
+					onPhoto
+				})
+			}),
+			feedKey ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "feed-social-actions",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: "feed-like",
+						type: "button",
+						"aria-label": summary ? `Like post, ${likes} ${likes === 1 ? "like" : "likes"}` : "Like post",
+						"aria-pressed": String(Boolean(summary?.liked)),
+						"data-feed-action": "like",
+						disabled: liking,
+						onClick: like,
+						children: [icons.heart(), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: likes })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						"data-feed-action": "comments",
+						"aria-haspopup": "dialog",
+						"aria-label": summary ? `${commentCount} ${commentCount === 1 ? "comment" : "comments"}` : "Comments",
+						onClick: onComments,
+						children: [icons.comments(), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"data-comment-count": "",
+							children: commentCount
+						})]
+					}),
+					shareButton,
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "feed-save",
+						type: "button",
+						"data-feed-save": savedKey,
+						disabled: saving,
+						"aria-pressed": String(window.MiuSaved.has(savedKey, saveAliases(entry))),
+						"aria-label": "Save post",
+						onClick: toggleSave,
+						children: icons.bookmark()
+					})
+				]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "feed-interaction-status",
+				role: "status",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Status, { value: status })
+			})] }) : entry.university ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "feed-social-actions",
+				children: shareButton
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "feed-interaction-status",
+				role: "status",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Status, { value: status })
+			})] }) : null,
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "feed-post-text",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "feed-timeline-title",
+						children: heading
+					}),
+					message && message !== title && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "feed-caption" + (expanded ? " is-expanded" : ""),
+						"data-feed-caption": "",
+						ref: captionRef,
+						children: message
+					}), !expanded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: "feed-read-more",
+						type: "button",
+						"data-feed-more": "",
+						hidden: !clipped,
+						onClick: onOpen,
+						children: ["Read more ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "→"
+						})]
+					})] }),
+					entry.university && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentFeedbackForm, {
+						kind: "university",
+						item
+					})
+				]
+			})
+		]
+	});
+}
+function Status({ value }) {
+	const ref = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		ref.current?.select();
+	}, [value]);
+	if (value?.link) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		ref,
+		value: value.link,
+		readOnly: true,
+		"aria-label": "Post link"
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notice, { value });
+}
+function Gallery({ photos, start, onClose }) {
+	const ref = (0, import_react.useRef)(null);
+	const [index, setIndex] = (0, import_react.useState)(start);
+	(0, import_react.useEffect)(() => {
+		ref.current.showModal();
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
+		ref,
+		className: "feed-gallery-dialog",
+		id: "feedGallery",
+		"aria-labelledby": "feedGalleryTitle",
+		onClose,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+				className: "feed-dialog-heading",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						id: "feedGalleryTitle",
+						children: "Post photos"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", {
+						method: "dialog",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "feed-dialog-close",
+							type: "submit",
+							"aria-label": "Close photos",
+							children: "×"
+						})
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				id: "feedGalleryImage",
+				src: (window.miuImage || String)(photos[index], 1400),
+				alt: `Photo ${index + 1} of ${photos.length}`
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "feed-gallery-controls",
+				hidden: photos.length < 2,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "feedGalleryPrevious",
+						className: "secondary-btn",
+						type: "button",
+						"aria-label": "Previous photo",
+						disabled: index === 0,
+						onClick: () => setIndex((value) => value - 1),
+						children: "←"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						id: "feedGalleryPosition",
+						"aria-live": "polite",
+						children: [
+							index + 1,
+							" / ",
+							photos.length
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "feedGalleryNext",
+						className: "secondary-btn",
+						type: "button",
+						"aria-label": "Next photo",
+						disabled: index === photos.length - 1,
+						onClick: () => setIndex((value) => value + 1),
+						children: "→"
+					})
+				]
+			})
+		]
+	});
+}
+function PostView({ children, feedKey, onClose }) {
+	const ref = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		const back = location.href;
+		if (feedKey) {
+			const url = new URL(location.href);
+			url.searchParams.set("entry", feedKey);
+			history.replaceState(history.state, "", url);
+		}
+		ref.current.showModal();
+		ref.current.scrollTop = 0;
+		return () => {
+			if (feedKey) history.replaceState(history.state, "", back);
+		};
+	}, [feedKey]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dialog", {
+		ref,
+		className: "feed-post-view",
+		"aria-label": "Post",
+		onClose,
+		onClick: (event) => {
+			if (event.target === ref.current) ref.current.close();
+		},
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+			className: "feed-dialog-heading",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Post" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("form", {
+				method: "dialog",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "feed-dialog-close",
+					type: "submit",
+					"aria-label": "Close post",
+					children: "×"
+				})
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "feedPostViewBody",
+			className: "feed-post-view-body",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "community-feed-list",
+				"data-post-view": "",
+				children
+			})
+		})]
+	});
+}
+var FILTERS$2 = [["all", "All"], ["announcements", "Announcements"]];
+var MORE_FILTERS = [["events", "Events"], ["activities", "Activities"]];
+var SHARED_KEY = /^[1-9]\d{0,15}\.(posts|events)\.(r[1-9]\d{0,15}|h[0-9a-f]{32})$/;
+function App$12() {
+	const [params] = (0, import_react.useState)(() => new URLSearchParams(location.search));
+	const requestedPost = Number(params.get("post"));
+	const pager = usePagedContent("feed", { post: Number.isSafeInteger(requestedPost) && requestedPost > 0 ? requestedPost : 0 });
+	const [sharedKey, setSharedKey] = (0, import_react.useState)(() => params.get("entry"));
+	const [sharedEntry, setSharedEntry] = (0, import_react.useState)(null);
+	const [sharedError, setSharedError] = (0, import_react.useState)("");
+	const [statuses, setStatuses] = (0, import_react.useState)({});
+	const [dialog, setDialog] = (0, import_react.useState)(null);
+	const storiesReload = (0, import_react.useRef)(null);
+	const menuRef = (0, import_react.useRef)(null);
+	const focused = (0, import_react.useRef)(false);
+	const cards = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	useSavedVersion();
+	const entries = (pager.rows || []).map(describe);
+	const displayed = sharedEntry ? [sharedEntry, ...entries.filter((entry) => entry.feedKey !== sharedEntry.feedKey)] : entries;
+	const engagement = useFeedSummaries(displayed.map((entry) => entry.feedKey));
+	useLiveRefresh(() => engagement.refresh());
+	(0, import_react.useEffect)(() => {
+		if (!sharedKey || !SHARED_KEY.test(sharedKey) || !pager.rows || sharedEntry) return;
+		if (entries.some((entry) => entry.feedKey === sharedKey)) return;
+		const key = sharedKey;
+		request$1("/api/feed-interactions/" + key + "/post").then((row) => {
+			if (key === sharedKey) setSharedEntry(describe(row));
+		}).catch((error) => {
+			if (!focused.current) setSharedError(error.message);
+		});
+	}, [sharedKey, Boolean(pager.rows)]);
+	(0, import_react.useEffect)(() => {
+		if (focused.current || !pager.rows) return;
+		const target = sharedKey ? displayed.find((entry) => entry.feedKey === sharedKey) : requestedPost > 0 ? displayed.find((entry) => entry.university && Number(entry.item.id) === requestedPost) : null;
+		const card = target && cards.current.get(target);
+		if (!card) return;
+		focused.current = true;
+		card.tabIndex = -1;
+		card.scrollIntoView({ block: "start" });
+		card.focus({ preventScroll: true });
+	});
+	function chooseFilter(value) {
+		const menu = menuRef.current;
+		if (menu?.contains(document.activeElement) || MORE_FILTERS.some(([key]) => key === value)) {
+			if (menu) {
+				menu.open = false;
+				menu.querySelector("summary").focus({ preventScroll: true });
+			}
+		}
+		if (sharedKey) {
+			setSharedKey(null);
+			setSharedEntry(null);
+			const url = new URL(location.href);
+			url.searchParams.delete("entry");
+			history.replaceState(history.state, "", url);
+		}
+		pager.setFilter(value);
+	}
+	const setStatus = (key) => (value) => setStatuses((map) => ({
+		...map,
+		[key]: value
+	}));
+	function card(entry, index, expanded = false) {
+		const key = entry.feedKey || "u" + entry.item.id;
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeedCard, {
+			entry,
+			index,
+			expanded,
+			summary: engagement.summaries.get(entry.feedKey),
+			cardRef: expanded ? void 0 : (node) => {
+				if (node) cards.current.set(entry, node);
+				else cards.current.delete(entry);
+			},
+			status: statuses[key],
+			setStatus: setStatus(key),
+			onLike: async (liked) => engagement.update(entry.feedKey, await request$1(`/api/feed-interactions/${entry.feedKey}/like`, {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ liked })
+			})),
+			onComments: () => setDialog((value) => ({
+				type: "comments",
+				feedKey: entry.feedKey,
+				under: value
+			})),
+			onShare: () => setDialog((value) => ({
+				type: "share",
+				entry,
+				key,
+				under: value
+			})),
+			onOpen: () => setDialog({
+				type: "post",
+				entry,
+				index
+			}),
+			onPhoto: (photoIndex) => {
+				const source = entry.media[photoIndex];
+				if (source && source === entry.logoFallback) {
+					window.openMiuEventPhoto({
+						src: source,
+						isLogo: true
+					}, entry.item.title || entry.club.name);
+					return;
+				}
+				const photos = entry.media.filter((item) => !window.FeedMedia.isVideo(item));
+				setDialog((value) => ({
+					type: "gallery",
+					photos,
+					start: photos.indexOf(source),
+					under: value
+				}));
+			}
+		}, key);
+	}
+	const back = () => setDialog((value) => value?.under || null);
+	const layers = [];
+	for (let layer = dialog; layer; layer = layer.under) layers.unshift(layer);
+	let statusText = null;
+	if (pager.error && !(pager.rows && displayed.length)) statusText = pager.error.message;
+	else if (sharedError && !displayed.length) statusText = sharedError;
+	else if (!pager.rows) statusText = "Loading community updates…";
+	else if (!displayed.length) statusText = pager.filter === "all" ? "No club updates have been published yet." : "No posts match this filter yet.";
+	const filterButton = ([key, text]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		className: "feed-filter" + (pager.filter === key ? " is-active" : ""),
+		type: "button",
+		"data-filter": key,
+		"aria-pressed": String(pager.filter === key),
+		onClick: () => chooseFilter(key),
+		children: text
+	}, key);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+			className: "miu-ref-hero",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "miu-ref-hero-copy",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "admin-eyebrow",
+						children: "MIU Hub · Community feed"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "miu-ref-hero-title",
+						children: "Feed"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "miu-ref-hero-sub",
+						children: "Updates from MIU clubs and activities."
+					})
+				]
+			})
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "community-feed-panel",
+			"aria-label": "Club community posts",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeedStories, { reloadRef: storiesReload }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "community-feed-toolbar",
+					role: "group",
+					"aria-label": "Filter community feed",
+					children: [
+						FILTERS$2.map(filterButton),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+							className: "feed-filter-menu",
+							ref: menuRef,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", {
+									"aria-label": "More feed filters",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+										viewBox: "0 0 24 24",
+										fill: "none",
+										stroke: "currentColor",
+										strokeWidth: "1.8",
+										strokeLinecap: "round",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 6h16M7 12h10m-7 6h4" })
+									})
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: MORE_FILTERS.map(filterButton) })
+							]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "communityFeedStatus",
+					className: "community-feed-status",
+					role: "status",
+					hidden: statusText === null,
+					children: statusText
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "communityFeedList",
+					className: "community-feed-list",
+					"aria-live": "polite",
+					ref: pager.listRef,
+					"aria-busy": String(pager.busy),
+					children: displayed.map((entry, index) => card(entry, index))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
+					pager,
+					label: "feed pages"
+				}),
+				layers.map((layer, depth) => {
+					const top = depth === layers.length - 1;
+					if (layer.type === "post") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PostView, {
+						feedKey: layer.entry.feedKey,
+						onClose: () => top && setDialog(null),
+						children: card(layer.entry, layer.index, true)
+					}, "post");
+					if (layer.type === "comments") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeedComments, {
+						feedKey: layer.feedKey,
+						onSummary: engagement.update,
+						onClose: back
+					}, "comments");
+					if (layer.type === "share") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeedShare, {
+						post: postOf(layer.entry),
+						onClose: back,
+						onStatus: setStatus(layer.key),
+						onStoryPublished: () => storiesReload.current?.()
+					}, "share");
+					if (layer.type === "gallery") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Gallery, {
+						photos: layer.photos,
+						start: Math.max(0, layer.start),
+						onClose: back
+					}, "gallery");
+					return null;
+				})
+			]
 		})
 	] });
 }
@@ -23190,7 +25117,7 @@ function SaveButton({ item, onError }) {
 				setBusy(false);
 			}
 		},
-		children: icons.save()
+		children: icons$1.save()
 	});
 }
 var zoom = (item) => (event) => {
@@ -26722,7 +28649,7 @@ function SponsorCard({ sponsor, onOpen }) {
 		onOpen,
 		cover: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 			className: "miu-hub-media university-brand-image",
-			src: image(sponsor.sponsorLogo || sponsor.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 900),
+			src: image$1(sponsor.sponsorLogo || sponsor.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 900),
 			alt: "",
 			loading: "lazy",
 			decoding: "async"
@@ -26738,7 +28665,7 @@ function SponsorCard({ sponsor, onOpen }) {
 		})] }),
 		description: desc && desc.trim().toLowerCase() !== company.toLowerCase() ? desc : "",
 		publisher: {
-			image: image(sponsor.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 160),
+			image: image$1(sponsor.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 160),
 			name: sponsor.clubName || "MIU Club",
 			role: "Club Sponsor"
 		}
@@ -29862,7 +31789,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [],
 		"spa": true
 	},
@@ -29874,7 +31801,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [],
 		"spa": true
 	},
@@ -29928,7 +31855,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [
 			"/assets/react/chunks/booths-DUr9xuhc.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -29956,13 +31883,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [
 			"/assets/react/chunks/event-BZlxiEbP.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -29972,7 +31899,7 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [
 			"/assets/react/chunks/events-CffMSxql.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -29988,9 +31915,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": null,
-		"preloads": [],
-		"spa": false
+		"script": "/assets/react/app.js?v=ac369b7569",
+		"preloads": [
+			"/assets/react/chunks/feed-uuUxDyfO.js",
+			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
+			"/assets/react/chunks/public-content-mVIygRLo.js"
+		],
+		"spa": true
 	},
 	{
 		"key": "/pages/forgot-password.html",
@@ -30006,13 +31937,13 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/miu-hub-mhUnIaa2.js",
@@ -30022,7 +31953,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/my-attendance-task-B6DwRmA1.js"],
 		"spa": true
 	},
@@ -30052,7 +31983,7 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/saved-Ck9bIRpI.js"],
 		"spa": true
 	},
@@ -30064,7 +31995,7 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=6156659de8",
+		"script": "/assets/react/app.js?v=ac369b7569",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/public-content-mVIygRLo.js",
