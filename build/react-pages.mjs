@@ -41015,9 +41015,10 @@ function Head$1() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/admin-dashboard-editors.js?v=20261203advisor1",
+			src: "/assets/js/admin-dashboard-editors.js?v=20261207heads1",
 			defer: true
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-head-editor" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/admin-dashboard-features.js?v=20261202save1",
 			defer: true
@@ -42327,6 +42328,7 @@ var bundles = {
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=c2201ffe72",
 	"admin-dashboard-tools": "/assets/react/admin-dashboard-tools.js?v=8a63401127",
+	"admin-head-editor": "/assets/react/admin-head-editor.js?v=7c163d10f1",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=542be673d4",
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=cb19e1ca0d",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",

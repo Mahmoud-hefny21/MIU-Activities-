@@ -516,6 +516,16 @@
     "src": "client/entries/admin-dashboard-tools.jsx",
     "isEntry": true
   },
+  "client/entries/admin-head-editor.jsx": {
+    "file": "admin-head-editor.js",
+    "name": "admin-head-editor",
+    "src": "client/entries/admin-head-editor.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DU-12f7g.js",
+      "_mount-Bs13u76v.js"
+    ]
+  },
   "client/entries/calendar-popup.jsx": {
     "file": "calendar-popup.js",
     "name": "calendar-popup",
