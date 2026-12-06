@@ -7,7 +7,7 @@ const { pageHtml } = require('./page-html');
 
 const markup = pageHtml('/index.html');
 const homeScript = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'), 'utf8');
-const foundationCss = fs.readFileSync(require.resolve('../frontend/styles/foundation.css'), 'utf8');
+const foundationCss = fs.readFileSync(require.resolve('../client/styles/foundation.css'), 'utf8');
 const contentFormCss = fs.readFileSync(require.resolve('../public/assets/css/pages/content-form.css'), 'utf8');
 
 test('club application fields have programmatically associated labels', () => {

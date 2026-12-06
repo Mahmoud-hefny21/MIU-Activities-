@@ -44,44 +44,44 @@
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "frontend/react/app/main.jsx": {
+  "client/app/main.jsx": {
     "file": "app.js",
     "name": "app",
-    "src": "frontend/react/app/main.jsx",
+    "src": "client/app/main.jsx",
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
     ],
     "dynamicImports": [
-      "frontend/react/site/pages/saved.jsx",
+      "client/views/pages/saved.jsx",
       "_event-reports-BsrgOjJ7.js",
       "_miu-attendance-BuDvRG7b.js",
-      "frontend/react/site/pages/my-attendance-task.jsx",
-      "frontend/react/site/dashboards/supervisor-management.jsx"
+      "client/views/pages/my-attendance-task.jsx",
+      "client/views/dashboards/supervisor-management.jsx"
     ]
   },
-  "frontend/react/site/dashboards/supervisor-management.jsx": {
+  "client/views/dashboards/supervisor-management.jsx": {
     "file": "chunks/supervisor-management-B-twg3XH.js",
     "name": "supervisor-management",
-    "src": "frontend/react/site/dashboards/supervisor-management.jsx",
+    "src": "client/views/dashboards/supervisor-management.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "frontend/react/site/pages/my-attendance-task.jsx": {
+  "client/views/pages/my-attendance-task.jsx": {
     "file": "chunks/my-attendance-task-B6DwRmA1.js",
     "name": "my-attendance-task",
-    "src": "frontend/react/site/pages/my-attendance-task.jsx",
+    "src": "client/views/pages/my-attendance-task.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "frontend/react/site/pages/saved.jsx": {
+  "client/views/pages/saved.jsx": {
     "file": "chunks/saved-Ck9bIRpI.js",
     "name": "saved",
-    "src": "frontend/react/site/pages/saved.jsx",
+    "src": "client/views/pages/saved.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"

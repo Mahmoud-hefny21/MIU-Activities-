@@ -1,4 +1,4 @@
-// A page's document as Express serves it (rendered from frontend/react/site; there are no .html files).
+// A page's document as Express serves it (rendered from client/views; there are no .html files).
 // Accepts the old file-style names too: 'public/index.html', '../public/pages/x.html', 'private/error-page.html'.
 const { pages } = require('../build/react-pages.mjs');
 

@@ -1,4 +1,4 @@
-// Every page of the site is a React file in frontend/react/site; there are no .html files.
+// Every page of the site is a React file in client/views; there are no .html files.
 // build/react-pages.mjs (npm run build:react) is those pages compiled for Node: loading it
 // renders each one once, so requests are answered from memory.
 const { pages } = require('../build/react-pages.mjs');

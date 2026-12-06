@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const manifest = require('../frontend/styles/manifest.json');
+const manifest = require('../client/styles/manifest.json');
 const check = process.argv.includes('--check');
 const css = manifest.sources.map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('');
 const assets = [

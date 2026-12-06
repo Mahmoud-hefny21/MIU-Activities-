@@ -78,7 +78,7 @@
   }
   async function preloadMiuAttendancePanel() {
     if (!miuAttendancePromise) miuAttendancePromise = (async () => {
-      // React panel (frontend/react/site/pages/miu-attendance.jsx): it renders its own markup, without the Back link.
+      // React panel (client/views/pages/miu-attendance.jsx): it renders its own markup, without the Back link.
       const root = document.createElement('div'); root.className = 'miu-attendance-preloaded'; root.hidden = true;
       await ensureScript('mountMiuAttendance', '/assets/react/pages/miu-attendance.js?v=20261206site1', 'inlineMiuAttendance', 'module');
       const ready = window.mountMiuAttendance(root);
@@ -211,7 +211,7 @@
           editor.querySelector('div')?.remove();
           const body = document.createElement('div'); body.textContent = 'Loading report editor…'; editor.append(body);
           try {
-            // React panel (frontend/react/site/pages/event-reports.jsx): it renders its own markup.
+            // React panel (client/views/pages/event-reports.jsx): it renders its own markup.
             await ensureScript('mountEventReports', '/assets/react/pages/event-reports.js?v=20261206site1', 'inlineEventReports', 'module');
             body.textContent = '';
             window.mountEventReports(body);

@@ -13,7 +13,7 @@ test('usher page accepts the task, then offers Take my attendance (self only) an
     return { task: { ...task } };
   };
   window.MiuUI = { createJsonClient: () => api };
-  const { App: MyAttendanceTask } = await import('../../frontend/react/site/pages/my-attendance-task.jsx');
+  const { App: MyAttendanceTask } = await import('../../client/views/pages/my-attendance-task.jsx');
   await act(async () => { render(<MyAttendanceTask />); });
 
   const form = document.getElementById('usherSelfCheckinForm');

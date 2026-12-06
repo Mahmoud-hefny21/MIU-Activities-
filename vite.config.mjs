@@ -1,5 +1,5 @@
 // Used by Vitest (npm run test:react). The site itself builds with
-// scripts/react-site/build.mjs (npm run build:react), from frontend/react/site/**/*.jsx.
+// scripts/react-site/build.mjs (npm run build:react), from client/views/**/*.jsx.
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 

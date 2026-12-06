@@ -1,5 +1,5 @@
 // Static frontend regression checks. No running backend or database is required.
-// Pages are React (frontend/react/site), checked here as Express serves them; public/ holds assets.
+// Pages are React (client/views), checked here as Express serves them; public/ holds assets.
 // Run: node tests/verify-structure.js
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -16,7 +16,7 @@ function walk(dir) {
   });
 }
 const files = walk(publicRoot);
-assert.ok(!files.some(file => file.endsWith('.html')), 'Pages are React (frontend/react/site); public/ holds no .html files');
+assert.ok(!files.some(file => file.endsWith('.html')), 'Pages are React (client/views); public/ holds no .html files');
 let scripts = 0, inlineScripts = 0, references = 0;
 const read = (file) => fs.readFileSync(file, 'utf8');
 const relative = (file) => file.startsWith('/') || file.startsWith('private:') ? file : path.relative(root, file);

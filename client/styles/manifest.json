@@ -1,0 +1,13 @@
+{
+  "output": "public/assets/css/base.css",
+  "sources": [
+    "client/styles/tokens.css",
+    "client/styles/theme.css",
+    "client/styles/foundation.css",
+    "client/styles/navigation.css",
+    "client/styles/buttons.css",
+    "client/styles/forms.css",
+    "client/styles/components.css",
+    "client/styles/quiz.css"
+  ]
+}

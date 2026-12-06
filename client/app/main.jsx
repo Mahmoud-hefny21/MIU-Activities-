@@ -7,8 +7,8 @@ import { StrictMode, memo, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLoaderData, useLocation, useNavigationType } from 'react-router';
-import { Body as HeaderMarkup } from '../site/components/site-header.jsx';
-import { Body as FooterMarkup } from '../site/components/site-footer.jsx';
+import { Body as HeaderMarkup } from '../views/components/site-header.jsx';
+import { Body as FooterMarkup } from '../views/components/site-footer.jsx';
 import { applyFrame, finishHead, frameSpec, headSpec, prepareHead } from './head.js';
 import { pathFor, spaPages } from './routes.js';
 

@@ -30,7 +30,7 @@ test('the full policy is enforced, not report-only', () => {
 
 test('pages carry no inline scripts or inline event handlers', () => {
   const offenders = [];
-  // The pages (rendered from frontend/react/site) and every public file.
+  // The pages (rendered from client/views) and every public file.
   const sources = [...Object.entries(pages).map(([page, html]) => ['page ' + page + '.html', html]),
     ...[...files(path.join(root, 'public'))].filter(file => /\.js$/.test(file)).map(file => [path.relative(root, file), fs.readFileSync(file, 'utf8')])];
   for (const [file, source] of sources) {

@@ -1,0 +1,13 @@
+// Pages that live inside the React app (one page load, client-side navigation between them).
+// Key = the page's source under client/views (its URL is /<key>.html).
+// `npm run build:react` gives each of these the app script and <html data-spa>; every other
+// page keeps loading normally. Move a page in by adding it here once its logic is React (App).
+export const spaPages = {
+  'pages/saved': () => import('../views/pages/saved.jsx'),
+  'pages/event-reports': () => import('../views/pages/event-reports.jsx'),
+  'pages/miu-attendance': () => import('../views/pages/miu-attendance.jsx'),
+  'pages/my-attendance-task': () => import('../views/pages/my-attendance-task.jsx'),
+  'dashboards/supervisor-management': () => import('../views/dashboards/supervisor-management.jsx')
+};
+
+export const pathFor = name => `/${name}.html`;
