@@ -1,3 +1,4 @@
+import { initializeDashboardApplicants, renderHeadDashboard } from '../components/dashboard-applicant-controls.jsx';
 import { initializeQuestionBuilders } from '../components/question-builder-controls.jsx';
 import { loadMyAttendance } from '../components/my-attendance.jsx';
 import { loadStudentClubs } from '../components/student-clubs.jsx';
@@ -58,3 +59,5 @@ if (document.getElementById('presidentFormEditor')) {
   window.loadPresidentApplicationForm = loadPresidentApplicationForm;
   window.loadInterviewForm = loadInterviewForm;
 }
+window.renderHeadDashboard = renderHeadDashboard;
+initializeDashboardApplicants();
