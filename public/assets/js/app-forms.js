@@ -885,31 +885,7 @@ function renderApplicationFields(club) {
   const fields = (club.applicationFields || []).filter(field => !field.committee || field.committee.toLowerCase() === String(applicationCommitteeInput.value || '').toLowerCase());
   state.activeApplicationFields = fields;
   applicationCustomFields.classList.toggle('hidden', fields.length === 0);
-  applicationCustomFields.innerHTML = fields.map((field) => {
-    const fieldName = `club-answer-${field.key}`;
-    const required = field.required ? 'required' : '';
-    if (field.type === 'select') {
-      return `
-        <div class="field-group">
-          <label for="${escapeHtml(fieldName)}">${escapeHtml(field.label)}${field.required ? ' *' : ''}</label>
-          <select id="${escapeHtml(fieldName)}" name="${escapeHtml(fieldName)}" ${required}>
-            <option value="">Choose an option</option>
-            ${(field.options || []).map((option) => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`).join('')}
-          </select>
-        </div>
-      `;
-    }
-
-    const input = field.type === 'textarea'
-      ? `<textarea id="${escapeHtml(fieldName)}" name="${escapeHtml(fieldName)}" rows="4" maxlength="2000" ${required}></textarea>`
-      : `<input id="${escapeHtml(fieldName)}" name="${escapeHtml(fieldName)}" type="text" maxlength="2000" ${required} />`;
-    return `
-      <div class="field-group">
-        <label for="${escapeHtml(fieldName)}">${escapeHtml(field.label)}${field.required ? ' *' : ''}</label>
-        ${input}
-      </div>
-    `;
-  }).join('');
+  window.mountApplicationFields(applicationCustomFields, fields);
 }
 
 applicationForm.addEventListener('submit', async (event) => {
