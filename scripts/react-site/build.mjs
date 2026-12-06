@@ -65,7 +65,8 @@ for (const page of pages) {
     html = '<!DOCTYPE html>\n' + note + renderToStaticMarkup(h('html', htmlProps, h('head', null, Head && h(Head), script), h('body', bodyProps, h(Body)))) + '\n';
   }
   const target = targetFor(page.file);
-  const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : null;
+  // Git on Windows may check files out with CRLF line endings; those count as up to date.
+  const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null;
   if (current === html) continue;
   if (check) { console.error(`${path.relative(ROOT, target)} is out of date. Run npm run build:react.`); stale++; continue; }
   fs.mkdirSync(path.dirname(target), { recursive: true });
