@@ -1,3 +1,4 @@
+import { loadMyAttendance } from '../components/my-attendance.jsx';
 import { loadStudentClubs } from '../components/student-clubs.jsx';
 import { ApplicationFields } from '../components/application-fields.jsx';
 import { ApplicationSlots } from '../components/application-slots.jsx';
@@ -32,3 +33,4 @@ window.mountApplicationSlots = (host, slots, currentId, currentLabel) => mountIn
   <ApplicationSlots slots={slots} currentId={currentId} currentLabel={currentLabel} />
 );
 window.loadStudentClubs = loadStudentClubs;
+window.loadMyAttendance = loadMyAttendance;

@@ -1075,7 +1075,7 @@ function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
   });
   void window.loadMemberAttendanceAssignments?.();
   if (section === 'profile') void window.loadStudentProfileView?.();
-  if (section === 'my-attendance' || section === 'profile') void loadMyAttendance();
+  if (section === 'my-attendance' || section === 'profile') void window.loadMyAttendance();
   void window.loadStudentClubs(section === 'clubs');
   if (updateUrl) {
     const url = new URL(window.location.href);
@@ -1088,58 +1088,6 @@ function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
 }
 window.setStudentDashboardSection = setStudentDashboardSection;
 
-// "My Attendance QR": the signed-in student's registered events, verified check-ins and history.
-// The QR itself opens on the attendance page, where the server issues and verifies it.
-let myAttendanceLoading = null;
-function loadMyAttendance() {
-  return myAttendanceLoading ||= (async () => {
-    const list = document.getElementById('studentMyAttendanceList'), history = document.getElementById('studentAttendanceHistory');
-    if (!list || !history) return;
-    const historyTitle = history.previousElementSibling;
-    try {
-      const response = await fetch('/api/reverse-attendance/my-attendance', { cache: 'no-store', credentials: 'same-origin' });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw Object.assign(new Error(data.message || 'Your attendance could not be loaded.'), { status: response.status });
-      const count = document.getElementById('studentSidebarVerifiedCount');
-      if (count) count.textContent = String(data.verifiedCount || 0);
-      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
-      const when = (item) => [item.date, item.time ? (window.formatSiteTime?.(item.time) || item.time) : ''].filter(Boolean).join(' · ') || 'Date not set';
-      const badge = (attendance) => attendance?.verified
-        ? `<span class="student-attendance-status is-verified">Verified check-in${attendance.attendedAt ? ' · ' + escapeHtml(new Date(attendance.attendedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</span>`
-        : '<span class="student-attendance-status">Not checked in</span>';
-      const card = (item, withQr) => {
-        const qr = new URLSearchParams({ source: item.source, clubId: String(item.clubId), eventIndex: String(item.eventIndex) });
-        if (item.eventRequestId) qr.set('eventRequestId', String(item.eventRequestId));
-        const showQr = withQr && !item.attendance?.verified && (!item.date || item.date >= today);
-        return `<article class="student-attendance-card">
-          <span class="student-club-copy"><strong>${escapeHtml(item.title || 'Event')}</strong><span>${escapeHtml([item.logoLabel, when(item)].filter(Boolean).join(' · '))}</span></span>
-          ${badge(item.attendance)}
-          ${showQr ? `<a class="secondary-btn" href="/pages/attendance-qr.html?${escapeHtml(qr.toString())}">Show my QR</a>` : ''}
-        </article>`;
-      };
-      const registered = Array.isArray(data.registered) ? data.registered : [];
-      const profileEventCount = document.getElementById('studentProfileEventCount');
-      const profileCheckInCount = document.getElementById('studentProfileCheckInCount');
-      if (profileEventCount) profileEventCount.textContent = String(registered.length);
-      if (profileCheckInCount) profileCheckInCount.textContent = String(data.verifiedCount || 0);
-      const past = Array.isArray(data.history) ? data.history : [];
-      list.innerHTML = registered.length ? registered.map((item) => card(item, true)).join('')
-        : '<p class="member-assignment-empty">No registered events yet. Register from an event page, then your QR appears here.</p>';
-      if (historyTitle) historyTitle.hidden = false;
-      history.innerHTML = past.length ? past.map((item) => card(item, false)).join('')
-        : '<p class="member-assignment-empty">No other verified check-ins yet.</p>';
-    } catch (error) {
-      const signedOut = error.status === 401 || error.status === 403 || /sign in/i.test(error.message || '');
-      list.innerHTML = signedOut
-        ? `<div class="student-attendance-signin"><span class="student-attendance-signin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/></svg></span><div><strong>Sign in to see your events</strong><p>Use your verified MIU account to see the events you registered for and open your check-in QR.</p></div><a class="primary-btn" href="/pages/applicant-login.html">Sign in</a></div>`
-        : `<p class="member-assignment-empty is-error">${escapeHtml(error.message || 'Your attendance could not be loaded.')}</p>`;
-      history.replaceChildren();
-      if (historyTitle) historyTitle.hidden = true;
-    } finally { myAttendanceLoading = null; }
-  })();
-}
-window.loadMyAttendance = loadMyAttendance;
-document.getElementById('refreshMyAttendanceBtn')?.addEventListener('click', () => void loadMyAttendance());
 document.querySelectorAll('[data-student-section]').forEach((button) => {
   button.addEventListener('click', () => setStudentDashboardSection(button.dataset.studentSection));
 });

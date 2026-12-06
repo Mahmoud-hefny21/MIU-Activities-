@@ -1,0 +1,113 @@
+import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
+
+let pending = null;
+let view = null;
+const listeners = new Set();
+const getView = () => view;
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+function publish(change) {
+  view = { ...view, ...change };
+  listeners.forEach(listener => listener());
+}
+
+export function loadMyAttendance() {
+  if (!document.getElementById('studentMyAttendanceList') || !document.getElementById('studentAttendanceHistory')) return Promise.resolve();
+  return pending ||= (async () => {
+    try {
+      const response = await fetch('/api/reverse-attendance/my-attendance', { cache: 'no-store', credentials: 'same-origin' });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw Object.assign(new Error(data.message || 'Your attendance could not be loaded.'), { status: response.status });
+      const registered = Array.isArray(data.registered) ? data.registered : [];
+      publish({
+        registered,
+        history: Array.isArray(data.history) ? data.history : [],
+        count: registered.length,
+        verified: data.verifiedCount || 0,
+        today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()),
+        error: null
+      });
+    } catch (error) {
+      const signedOut = error.status === 401 || error.status === 403 || /sign in/i.test(error.message || '');
+      publish({ error: { signedOut, message: error.message || 'Your attendance could not be loaded.' } });
+    } finally {
+      pending = null;
+    }
+  })();
+}
+
+function Card({ item, withQr, today }) {
+  const when = [item.date, item.time ? (window.formatSiteTime?.(item.time) || item.time) : ''].filter(Boolean).join(' \u00b7 ') || 'Date not set';
+  const attended = item.attendance?.attendedAt;
+  const verified = item.attendance?.verified;
+  const qr = new URLSearchParams({ source: item.source, clubId: String(item.clubId), eventIndex: String(item.eventIndex) });
+  if (item.eventRequestId) qr.set('eventRequestId', String(item.eventRequestId));
+  return <article className="student-attendance-card">
+    <span className="student-club-copy"><strong>{String(item.title || 'Event')}</strong><span>{[item.logoLabel, when].filter(Boolean).join(' \u00b7 ')}</span></span>
+    <span className={'student-attendance-status' + (verified ? ' is-verified' : '')}>
+      {verified ? 'Verified check-in' + (attended ? ' \u00b7 ' + new Date(attended).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '') : 'Not checked in'}
+    </span>
+    {withQr && !verified && (!item.date || item.date >= today)
+      ? <a className="secondary-btn" href={'/pages/attendance-qr.html?' + qr.toString()}>Show my QR</a> : null}
+  </article>;
+}
+
+function AttendanceSignIn() {
+  return <div className="student-attendance-signin">
+    <span className="student-attendance-signin-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" /></svg></span>
+    <div><strong>Sign in to see your events</strong><p>Use your verified MIU account to see the events you registered for and open your check-in QR.</p></div>
+    <a className="primary-btn" href="/pages/applicant-login.html">Sign in</a>
+  </div>;
+}
+
+const prepared = new WeakSet();
+function countPortal(id, value) {
+  const host = document.getElementById(id);
+  if (!host || value === undefined) return null;
+  if (!prepared.has(host)) {
+    host.replaceChildren();
+    prepared.add(host);
+  }
+  return createPortal(String(value), host, id);
+}
+
+export function MyAttendance() {
+  const data = useSyncExternalStore(subscribe, getView, getView);
+  const list = document.getElementById('studentMyAttendanceList');
+  const history = document.getElementById('studentAttendanceHistory');
+  const historyTitle = history?.previousElementSibling;
+
+  useLayoutEffect(() => {
+    const button = document.getElementById('refreshMyAttendanceBtn');
+    const refresh = () => { void loadMyAttendance(); };
+    button?.addEventListener('click', refresh);
+    return () => button?.removeEventListener('click', refresh);
+  }, []);
+  useLayoutEffect(() => {
+    if (historyTitle && data) historyTitle.hidden = Boolean(data.error);
+  }, [historyTitle, data]);
+
+  if (!data || !list || !history) return null;
+  if (!prepared.has(list)) {
+    list.replaceChildren();
+    prepared.add(list);
+  }
+  const { registered, error, today, verified, count } = data;
+  const registeredContent = error
+    ? (error.signedOut ? <AttendanceSignIn /> : <p className="member-assignment-empty is-error">{String(error.message)}</p>)
+    : registered.length ? registered.map((item, index) => <Card key={index} item={item} today={today} withQr />)
+      : <p className="member-assignment-empty">No registered events yet. Register from an event page, then your QR appears here.</p>;
+  const historyContent = error ? null : data.history.length
+    ? data.history.map((item, index) => <Card key={index} item={item} today={today} />)
+    : <p className="member-assignment-empty">No other verified check-ins yet.</p>;
+  return <>
+    {createPortal(registeredContent, list, 'registered')}
+    {createPortal(historyContent, history, 'history')}
+    {countPortal('studentSidebarVerifiedCount', verified)}
+    {countPortal('studentProfileEventCount', count)}
+    {countPortal('studentProfileCheckInCount', verified)}
+  </>;
+}
