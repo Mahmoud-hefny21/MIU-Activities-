@@ -10,6 +10,7 @@ import { InterviewSlots } from '../components/interview-slots.jsx';
 import { Slot } from '../lib/slot.js';
 import { MemberAssignments } from '../components/member-assignments.jsx';
 import { PresidentOverview } from '../components/president-overview.jsx';
+import { StudentNextEvent } from '../components/student-next-event.jsx';
 import { StudentProfile } from '../components/student-profile.jsx';
 import { StudentCheckinAuto } from '../components/student-checkin-auto.jsx';
 
@@ -2256,7 +2257,7 @@ export function Body() {
       <Slot name="BUNDLE:student-feedback" />
       <script src="/assets/js/app-forms.js?v=20261206faculty2" defer></script>
       <Slot name="BUNDLE:homepage-copy" />
-      <script src="/assets/js/app-dashboard.js?v=20261206copy1" defer></script>
+      <script src="/assets/js/app-dashboard.js?v=20261206next1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
@@ -2284,5 +2285,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><HomepageCopy /><HomepageClubStats /><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
+  return <><HomepageCopy /><HomepageClubStats /><StudentCheckinAuto /><StudentNextEvent /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
 }

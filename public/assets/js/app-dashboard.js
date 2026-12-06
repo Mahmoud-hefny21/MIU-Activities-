@@ -1127,29 +1127,9 @@ async function loadStudentClubs(force = false) {
   for (const container of [list, previewList]) {
     container?.querySelectorAll('[data-open-club]').forEach((card) => card.addEventListener('click', () => openClubDetail(Number(card.dataset.openClub))));
   }
-  renderStudentNextEvent(clubs);
+  window.updateStudentNextEvent?.(clubs);
 }
 window.loadStudentClubs = loadStudentClubs;
-
-function renderStudentNextEvent(clubs) {
-  const preview = document.getElementById('studentNextEvent');
-  const button = document.getElementById('studentNextEventButton');
-  if (!preview || !button) return;
-  const membership = new Set(clubs.map((club) => Number(club.id)));
-  const today = startOfLocalDay(new Date());
-  const next = getAllEvents()
-    .filter(event => membership.has(Number(event.clubId)) && parseEventDate(event.date) >= today && !eventIsOver(event))
-    .sort((left, right) => left.date.localeCompare(right.date) || String(left.time || '').localeCompare(String(right.time || '')))[0];
-  preview.hidden = !next;
-  if (!next) return;
-  const image = next.image || next.clubImage;
-  const date = parseEventDate(next.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const details = [date, next.time && (window.formatSiteTime?.(next.time) || next.time), next.location].filter(Boolean).join(' · ');
-  button.innerHTML = `${image ? `<img src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async" />` : ''}
-    <span class="miu-featured-copy"><strong>${escapeHtml(next.title || 'Event')}</strong><span>${escapeHtml(next.clubName)}</span><span>${escapeHtml(details)}</span></span>
-    <span class="miu-featured-arrow" aria-hidden="true">›</span>`;
-  button.onclick = () => window.openEventModal(next);
-}
 
 // "My Attendance QR": the signed-in student's registered events, verified check-ins and history.
 // The QR itself opens on the attendance page, where the server issues and verifies it.

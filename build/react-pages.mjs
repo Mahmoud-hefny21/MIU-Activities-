@@ -16192,10 +16192,10 @@ function DefaultHomepageTitle() {
 	] });
 }
 var copy = {};
-var listeners$1 = /* @__PURE__ */ new Set();
-function subscribe$1(listener) {
-	listeners$1.add(listener);
-	return () => listeners$1.delete(listener);
+var listeners$2 = /* @__PURE__ */ new Set();
+function subscribe$2(listener) {
+	listeners$2.add(listener);
+	return () => listeners$2.delete(listener);
 }
 var getCopy = () => copy;
 var clearedHosts = /* @__PURE__ */ new WeakSet();
@@ -16209,20 +16209,20 @@ function portal(id, value) {
 	return (0, import_react_dom.createPortal)(value, host);
 }
 function HomepageCopy() {
-	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$1, getCopy, getCopy);
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$2, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
 }
 // client/components/homepage-club-stats.jsx
 var counts = null;
-var listeners = /* @__PURE__ */ new Set();
+var listeners$1 = /* @__PURE__ */ new Set();
 var cleared = /* @__PURE__ */ new WeakSet();
 var getCounts = () => counts;
-function subscribe(listener) {
-	listeners.add(listener);
-	return () => listeners.delete(listener);
+function subscribe$1(listener) {
+	listeners$1.add(listener);
+	return () => listeners$1.delete(listener);
 }
 function HomepageClubStats() {
-	const stats = (0, import_react.useSyncExternalStore)(subscribe, getCounts, getCounts);
+	const stats = (0, import_react.useSyncExternalStore)(subscribe$1, getCounts, getCounts);
 	if (!stats) return null;
 	return Object.entries(stats).map(([id, count]) => {
 		const host = document.getElementById(id);
@@ -18316,6 +18316,55 @@ function PresidentOverview() {
 	}, "done"));
 	return (0, import_react_dom.createPortal)(items, list);
 }
+// client/components/student-next-event.jsx
+var snapshot = null;
+var listeners = /* @__PURE__ */ new Set();
+var subscribe = (listener) => {
+	listeners.add(listener);
+	return () => listeners.delete(listener);
+};
+var getSnapshot = () => snapshot;
+function StudentNextEvent() {
+	const preview = (0, import_react.useSyncExternalStore)(subscribe, getSnapshot, getSnapshot);
+	const section = document.getElementById("studentNextEvent");
+	const button = document.getElementById("studentNextEventButton");
+	(0, import_react.useLayoutEffect)(() => {
+		if (section && preview) section.hidden = preview.hidden;
+	}, [section, preview]);
+	const card = preview?.card;
+	(0, import_react.useLayoutEffect)(() => {
+		if (!button || !card) return;
+		const open = () => window.openEventModal(card.event);
+		button.onclick = open;
+		return () => {
+			if (button.onclick === open) button.onclick = null;
+		};
+	}, [button, card]);
+	if (!button || !card) return null;
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		card.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			src: String(card.image),
+			alt: "",
+			loading: "lazy",
+			decoding: "async"
+		}) : "",
+		"\n    ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "miu-featured-copy",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(card.title) }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: String(card.clubName ?? "") }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: card.details })
+			]
+		}),
+		"\n    ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "miu-featured-arrow",
+			"aria-hidden": "true",
+			children: "›"
+		})
+	] }), button);
+}
 // client/components/student-profile.jsx
 var loader = null;
 var waiting = [];
@@ -18688,7 +18737,7 @@ function Head$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/home.css?v=20261202stories"
+			href: "/assets/css/pages/home.css?v=20261207appform1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -20287,6 +20336,11 @@ function Body$33() {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 										id: "applicationForm",
 										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "application-section-title",
+												children: "Your details"
+											}),
+											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "field-group",
 												children: [
@@ -20404,6 +20458,11 @@ function Body$33() {
 												]
 											}),
 											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "application-section-title",
+												children: "Photo & committee"
+											}),
+											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "field-group applicant-photo-field",
 												children: [
@@ -20497,6 +20556,11 @@ function Body$33() {
 														children: "Times set by the club president. Full times cannot be chosen."
 													})
 												]
+											}),
+											" ",
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+												className: "application-section-title",
+												children: "About you"
 											}),
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -23891,7 +23955,7 @@ function Body$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:homepage-copy" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-dashboard.js?v=20261206copy1",
+			src: "/assets/js/app-dashboard.js?v=20261206next1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -23970,6 +24034,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageCopy, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageClubStats, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentNextEvent, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EntryPermitDialog, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InterviewSlots, {}),
@@ -39966,7 +40031,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=b1c4069a0c",
+		"script": "/assets/react/index.js?v=ab5d4b6817",
 		"preloads": [],
 		"spa": false
 	},
@@ -40248,7 +40313,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=81708ec0ea",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0c3754f591",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=2ca1ed6aaf",
-	"index": "/assets/react/index.js?v=b1c4069a0c",
+	"index": "/assets/react/index.js?v=ab5d4b6817",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -40264,7 +40329,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=6d4ac9ac00",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=abff8290d9",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"
