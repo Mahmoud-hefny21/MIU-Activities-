@@ -1,4 +1,6 @@
 // The page at /pages/club-content.html, served by Express (services/react-pages.js) from this file.
+import { ContentStudio } from '../../components/content-studio.jsx';
+import { YearPlanPanel } from '../../components/year-plan.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -39,141 +41,52 @@ export function Body() {
     <>
       <div id="site-header"></div>
       {' '}
-      <main className="app-container">
-        <h1 className="visually-hidden">Content Studio</h1>
-        {' '}
-        <section className="committee-card">
-          <div className="committee-top">
-            <div>
-              <div className="committee-label">CLUB CONTENT</div>
-              {' '}
-              <h2 id="studioTitle">Content Studio</h2>
-            </div>
-            {' '}
-            <div className="top-actions"><a className="secondary-btn" href="/" data-history-back="">Back</a></div>
-          </div>
-          {' '}
-          <p id="sessionMessage"></p>
-          {' '}
-          <div className="content-layout" id="contentLayout" hidden>
-            <div className="panel">
-              <h2>Create content</h2>
-              {' '}
-              <p className="meta u-gap-below">
-                Each module assigns its own content type automatically — no need to choose a type.
-              </p>
-              {' '}
-              <div className="module-cards">
-                <a className="module-card" href="/pages/event-form.html">
-                  {' '}
-                  <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="17" rx="2"></rect>
-                    <path d="M8 2v4M16 2v4M3 10h18"></path>
-                  </svg>
-                  <strong>Upcoming Event</strong>
-                  {' '}
-                  <span>Submit a club event for review. Goes to the Events page and upcoming sections.</span>
-                  {' '}
-                </a>
-                {' '}
-                <a className="module-card" href="/pages/feed-form.html">
-                  {' '}
-                  <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                    <rect x="7" y="7" width="5" height="5" rx="1"></rect>
-                    <path d="M15 8h2M15 11h2M7 16h10"></path>
-                  </svg>
-                  <strong>Latest Feed</strong>
-                  {' '}
-                  <span>Share a club update on your club feed. Appears in the club view and home feed.</span>
-                  {' '}
-                </a>
-                {' '}
-                <a className="module-card" href="/pages/sponsor-form.html">
-                  {' '}
-                  <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>
-                  </svg>
-                  <strong>Upcoming Sponsor</strong>
-                  {' '}
-                  <span>Request sponsorship for your club. Appears in the upcoming section once approved.</span>
-                  {' '}
-                </a>
-                {' '}
-                <a className="module-card" href="/pages/booth-form.html">
-                  {' '}
-                  <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M3 10h18l-2-6H5l-2 6Z"></path>
-                    <path d="M4 10v10h16V10M9 20v-6h6v6"></path>
-                  </svg>
-                  <strong>Booth Opening Soon</strong>
-                  {' '}
-                  <span>Reserve a booth for your club. Appears in the upcoming section once approved.</span>
-                  {' '}
-                </a>
-              </div>
-              {' '}
-              <div className="module-nav" aria-label="Content modules">
-                <a href="/pages/event-form.html">Events</a>
-                {' '}
-                <a href="/pages/feed-form.html">Feed</a>
-                {' '}
-                <a href="/pages/sponsor-form.html">Sponsors</a>
-                {' '}
-                <a href="/pages/booth-form.html">Booths</a>
-              </div>
-            </div>
-            {' '}
-            <div className="panel year-plan-panel" id="yearPlanPanel" hidden>
-              <h2>Year plan calendar</h2>
-              {' '}
-              <p className="meta">
-                Download the template, fill it in as an Excel sheet with one event per row (
-                <strong>Event Name</strong>
-                ,
-                {' '}
-                <strong>Date</strong>
-                ,
-                {' '}
-                <strong>Description</strong>
-                ), then upload it here.
-              </p>
-              {' '}
-              <div className="year-plan-actions">
-                <a className="secondary-btn" href="/api/club/year-plan/template" download="">Download template</a>
-                {' '}
-                <label className="primary-btn year-plan-upload">
-                  {' '}
-                  <input id="yearPlanFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
-                  {' '}
-                  Upload Excel plan
-                  {' '}
-                </label>
-                {' '}
-                <button id="yearPlanClear" className="secondary-btn" type="button" hidden>Remove from calendar</button>
-              </div>
-              {' '}
-              <p id="yearPlanStatus" className="admin-feedback" role="status" aria-live="polite"></p>
-              {' '}
-              <ul id="yearPlanSkipped" className="year-plan-skipped" hidden></ul>
-            </div>
-            {' '}
-            <div className="panel">
-              <h2>Your content</h2>
-              {' '}
-              <div className="content-list" id="contentList"></div>
-            </div>
-          </div>
-        </section>
-      </main>
+      <main className="app-container" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/content-studio.js?v=20261203advisor1"></script>
-      <script src="/assets/js/pages/club-content.js?v=20261122csp1"></script>
-      <script src="/assets/js/content-studio-summary.js?v=20261119summary3" defer></script>
-      <script src="/assets/js/year-plan-studio.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
+  );
+}
+
+// React logic: renders into <main data-react-root>. The studio hub lists every content type.
+const MODULE_CARDS = [
+  ['event-form', 'Upcoming Event', 'Submit a club event for review. Goes to the Events page and upcoming sections.', <><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></>],
+  ['feed-form', 'Latest Feed', 'Share a club update on your club feed. Appears in the club view and home feed.', <><rect x="3" y="3" width="18" height="18" rx="2"></rect><rect x="7" y="7" width="5" height="5" rx="1"></rect><path d="M15 8h2M15 11h2M7 16h10"></path></>],
+  ['sponsor-form', 'Upcoming Sponsor', 'Request sponsorship for your club. Appears in the upcoming section once approved.', <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>],
+  ['booth-form', 'Booth Opening Soon', 'Reserve a booth for your club. Appears in the upcoming section once approved.', <><path d="M3 10h18l-2-6H5l-2 6Z"></path><path d="M4 10v10h16V10M9 20v-6h6v6"></path></>]
+];
+const LINKS = [['event-form', 'Events'], ['feed-form', 'Feed'], ['sponsor-form', 'Sponsors'], ['booth-form', 'Booths']];
+
+export function App() {
+  return (
+    <ContentStudio pageTitle="Content Studio" label="CLUB CONTENT" listTitle="Your content" summary panels={role => <>
+      <div className={'panel' + (role === 'head' ? ' hidden' : '')}>
+        <h2>Create content</h2>
+        {' '}
+        <p className="meta u-gap-below">
+          Each module assigns its own content type automatically — no need to choose a type.
+        </p>
+        {' '}
+        <div className="module-cards">
+          {MODULE_CARDS.map(([file, title, text, icon]) => (
+            <a key={file} className="module-card" href={`/pages/${file}.html`}>
+              <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+              {' '}
+              <strong>{title}</strong>
+              {' '}
+              <span>{text}</span>
+            </a>
+          ))}
+        </div>
+        {' '}
+        <div className={'module-nav' + (role === 'head' ? ' hidden' : '')} aria-label="Content modules">
+          {LINKS.map(([file, text]) => <a key={file} href={`/pages/${file}.html`}>{text}</a>)}
+        </div>
+      </div>
+      {' '}
+      <YearPlanPanel />
+    </>} />
   );
 }

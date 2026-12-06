@@ -1,4 +1,5 @@
 // The page at /pages/booth-form.html, served by Express (services/react-pages.js) from this file.
+import { ContentStudio, PickerInput, readFields, writeFields } from '../../components/content-studio.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -39,110 +40,65 @@ export function Body() {
     <>
       <div id="site-header"></div>
       {' '}
-      <main className="app-container">
-        <h1 className="visually-hidden">Booth Studio</h1>
-        {' '}
-        <section className="committee-card">
-          <div className="committee-top">
-            <div>
-              <div className="committee-label">BOOTH MODULE</div>
-              {' '}
-              <h2 id="studioTitle">Booth Studio</h2>
-            </div>
-            {' '}
-            <div className="top-actions"><a className="secondary-btn" href="/" data-history-back="">Back</a></div>
-          </div>
-          {' '}
-          <nav className="module-nav" aria-label="Content modules">
-            <a href="/pages/event-form.html">Events</a>
-            {' '}
-            <a href="/pages/feed-form.html">Feed</a>
-            {' '}
-            <a href="/pages/sponsor-form.html">Sponsors</a>
-            {' '}
-            <a href="/pages/booth-form.html" className="is-active">Booths</a>
-            {' '}
-            <a href="/pages/club-content.html">All content</a>
-          </nav>
-          {' '}
-          <p id="sessionMessage"></p>
-          {' '}
-          <div className="content-layout" id="contentLayout" hidden>
-            <div className="panel">
-              <h2 id="formTitle">New booth request</h2>
-              {' '}
-              <form id="contentForm">
-                <label>Booth Name</label>
-                {' '}
-                <input id="boothNameInput" required />
-                {' '}
-                <label>Booth Purpose</label>
-                {' '}
-                <textarea id="boothPurposeInput" />
-                {' '}
-                <label>Description</label>
-                {' '}
-                <textarea id="boothDescInput" />
-                {' '}
-                <label>Preferred Location</label>
-                {' '}
-                <input id="boothLocationInput" placeholder="e.g. Main hall, Gate area" />
-                {' '}
-                <label>Booth Size</label>
-                {' '}
-                <input id="boothSizeInput" type="text" placeholder="e.g. 3x3 meters" />
-                {' '}
-                <label>Required Equipment</label>
-                {' '}
-                <textarea id="boothEquipmentInput" placeholder="List required equipment" />
-                {' '}
-                <label htmlFor="boothSetupDateInput">Setup Date</label>
-                {' '}
-                <input id="boothSetupDateInput" type="date" />
-                {' '}
-                <label htmlFor="boothOpenDateInput">Opening Date</label>
-                {' '}
-                <input id="boothOpenDateInput" type="date" />
-                {' '}
-                <label htmlFor="boothCloseDateInput">Closing Date</label>
-                {' '}
-                <input id="boothCloseDateInput" type="date" />
-                {' '}
-                <label>Contact Person</label>
-                {' '}
-                <input id="boothContactInput" />
-                {' '}
-                <label>Additional Notes</label>
-                {' '}
-                <textarea id="boothNotesInput" />
-                {' '}
-                <div className="content-form-actions">
-                  <button className="primary-btn" type="submit" name="action" value="draft">Save as draft</button>
-                  {' '}
-                  <button className="secondary-btn" type="button" id="submitReviewBtn">Submit for review</button>
-                  {' '}
-                  <button className="secondary-btn" type="button" id="resetFormBtn">Clear</button>
-                </div>
-                {' '}
-                <p id="formFeedback"></p>
-              </form>
-            </div>
-            {' '}
-            <div className="panel">
-              <h2>Your booths</h2>
-              {' '}
-              <div className="content-list" id="contentList"></div>
-            </div>
-          </div>
-        </section>
-      </main>
+      <main className="app-container" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/content-studio.js?v=20261203advisor1"></script>
-      <script src="/assets/js/date-time-picker.js?v=20261010pickers1"></script>
-      <script src="/assets/js/pages/booth-form.js?v=1"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
+  );
+}
+
+// React logic: renders into <main data-react-root>.
+const FIELDS = { boothName: 'boothNameInput', boothPurpose: 'boothPurposeInput', boothDescription: 'boothDescInput', boothLocation: 'boothLocationInput', boothSize: 'boothSizeInput', boothEquipment: 'boothEquipmentInput', boothSetupDate: 'boothSetupDateInput', boothOpenDate: 'boothOpenDateInput', boothCloseDate: 'boothCloseDateInput', boothContact: 'boothContactInput', boothNotes: 'boothNotesInput' };
+
+export function App() {
+  return (
+    <ContentStudio type="booth" pageTitle="Booth Studio" label="BOOTH MODULE" formTitle="New booth request" listTitle="Your booths"
+      collect={form => readFields(form, FIELDS)} fill={(form, item) => writeFields(form, FIELDS, item)}>
+      <label>Booth Name</label>
+      {' '}
+      <input id="boothNameInput" required />
+      {' '}
+      <label>Booth Purpose</label>
+      {' '}
+      <textarea id="boothPurposeInput" />
+      {' '}
+      <label>Description</label>
+      {' '}
+      <textarea id="boothDescInput" />
+      {' '}
+      <label>Preferred Location</label>
+      {' '}
+      <input id="boothLocationInput" placeholder="e.g. Main hall, Gate area" />
+      {' '}
+      <label>Booth Size</label>
+      {' '}
+      <input id="boothSizeInput" type="text" placeholder="e.g. 3x3 meters" />
+      {' '}
+      <label>Required Equipment</label>
+      {' '}
+      <textarea id="boothEquipmentInput" placeholder="List required equipment" />
+      {' '}
+      <label htmlFor="boothSetupDateInput">Setup Date</label>
+      {' '}
+      <PickerInput id="boothSetupDateInput" label="Setup Date" />
+      {' '}
+      <label htmlFor="boothOpenDateInput">Opening Date</label>
+      {' '}
+      <PickerInput id="boothOpenDateInput" label="Opening Date" />
+      {' '}
+      <label htmlFor="boothCloseDateInput">Closing Date</label>
+      {' '}
+      <PickerInput id="boothCloseDateInput" label="Closing Date" />
+      {' '}
+      <label>Contact Person</label>
+      {' '}
+      <input id="boothContactInput" />
+      {' '}
+      <label>Additional Notes</label>
+      {' '}
+      <textarea id="boothNotesInput" />
+    </ContentStudio>
   );
 }

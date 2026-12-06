@@ -1,4 +1,6 @@
 // The page at /pages/sponsor-form.html, served by Express (services/react-pages.js) from this file.
+import { useRef } from 'react';
+import { ContentStudio, fileToDataUrl, readFields, writeFields } from '../../components/content-studio.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -30,6 +32,7 @@ export function Head() {
       <script src="/assets/js/feed-media.js?v=20261120done1"></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
     </>
   );
 }
@@ -39,126 +42,104 @@ export function Body() {
     <>
       <div id="site-header"></div>
       {' '}
-      <main className="app-container">
-        <h1 className="visually-hidden">Sponsor Studio</h1>
-        {' '}
-        <section className="committee-card">
-          <div className="committee-top">
-            <div>
-              <div className="committee-label">SPONSOR MODULE</div>
-              {' '}
-              <h2 id="studioTitle">Sponsor Studio</h2>
-            </div>
-            {' '}
-            <div className="top-actions"><a className="secondary-btn" href="/" data-history-back="">Back</a></div>
-          </div>
-          {' '}
-          <nav className="module-nav" aria-label="Content modules">
-            <a href="/pages/event-form.html">Events</a>
-            {' '}
-            <a href="/pages/feed-form.html">Feed</a>
-            {' '}
-            <a href="/pages/sponsor-form.html" className="is-active">Sponsors</a>
-            {' '}
-            <a href="/pages/booth-form.html">Booths</a>
-            {' '}
-            <a href="/pages/club-content.html">All content</a>
-          </nav>
-          {' '}
-          <p id="sessionMessage"></p>
-          {' '}
-          <div className="content-layout" id="contentLayout" hidden>
-            <div className="panel">
-              <h2 id="formTitle">New sponsor request</h2>
-              {' '}
-              <form id="contentForm">
-                <label>Sponsor Name</label>
-                {' '}
-                <input id="sponsorNameInput" required />
-                {' '}
-                <label>Company Name</label>
-                {' '}
-                <input id="sponsorCompanyInput" />
-                {' '}
-                <label>Contact Person</label>
-                {' '}
-                <input id="sponsorContactInput" />
-                {' '}
-                <label>Email</label>
-                {' '}
-                <input id="sponsorEmailInput" type="email" />
-                {' '}
-                <label>Phone Number</label>
-                {' '}
-                <input id="sponsorPhoneInput" type="tel" />
-                {' '}
-                <label>Sponsorship Type</label>
-                {' '}
-                <select id="sponsorTypeInput">
-                  <option value="bronze">Bronze</option>
-                  {' '}
-                  <option value="silver">Silver</option>
-                  {' '}
-                  <option value="gold">Gold</option>
-                  {' '}
-                  <option value="platinum">Platinum</option>
-                </select>
-                {' '}
-                <label>Sponsorship Amount/Value</label>
-                {' '}
-                <input id="sponsorAmountInput" type="text" placeholder="e.g. 50,000 EGP" />
-                {' '}
-                <label>Sponsorship Benefits</label>
-                {' '}
-                <textarea id="sponsorBenefitsInput" placeholder="What benefits will the sponsor receive?" />
-                {' '}
-                <label>Description</label>
-                {' '}
-                <textarea id="sponsorDescInput" />
-                {' '}
-                <label>Company Logo (required for review)</label>
-                {' '}
-                <input id="sponsorLogoInput" type="file" accept="image/*" />
-                {' '}
-                <small className="meta">
-                  Sponsors published on the website need a company logo. Drafts can be saved without one.
-                </small>
-                {' '}
-                <label>Attachment/Agreement (optional)</label>
-                {' '}
-                <input id="sponsorAttachmentInput" type="file" />
-                {' '}
-                <label>Additional Notes</label>
-                {' '}
-                <textarea id="sponsorNotesInput" />
-                {' '}
-                <div className="content-form-actions">
-                  <button className="primary-btn" type="submit" name="action" value="draft">Save as draft</button>
-                  {' '}
-                  <button className="secondary-btn" type="button" id="submitReviewBtn">Submit for review</button>
-                  {' '}
-                  <button className="secondary-btn" type="button" id="resetFormBtn">Clear</button>
-                </div>
-                {' '}
-                <p id="formFeedback"></p>
-              </form>
-            </div>
-            {' '}
-            <div className="panel">
-              <h2>Your sponsors</h2>
-              {' '}
-              <div className="content-list" id="contentList"></div>
-            </div>
-          </div>
-        </section>
-      </main>
+      <main className="app-container" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/content-studio.js?v=20261203advisor1"></script>
-      <script src="/assets/js/cloudinary-upload.js?v=20261123formats1"></script>
-      <script src="/assets/js/pages/sponsor-form.js?v=20261122cloudinary1"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
+  );
+}
+
+// React logic: renders into <main data-react-root>.
+// New logos go to Cloudinary (cloudinary-upload.js); only the returned URL is saved with the request.
+const FIELDS = { sponsorName: 'sponsorNameInput', sponsorCompany: 'sponsorCompanyInput', sponsorContact: 'sponsorContactInput', sponsorEmail: 'sponsorEmailInput', sponsorPhone: 'sponsorPhoneInput', sponsorType: 'sponsorTypeInput', sponsorAmount: 'sponsorAmountInput', sponsorBenefits: 'sponsorBenefitsInput', sponsorDescription: 'sponsorDescInput', sponsorNotes: 'sponsorNotesInput' };
+
+export function App() {
+  const media = useRef({ logo: '', attachment: '' });
+  async function collect(form, say) {
+    const input = form.elements.sponsorLogoInput;
+    const file = input.files[0];
+    if (file) {
+      say('Uploading logo…');
+      input.disabled = true;
+      try { media.current.logo = (await window.uploadImageToCloudinary(file, 'feed')).url; input.value = ''; }
+      finally { input.disabled = false; }
+    }
+    return { ...readFields(form, FIELDS), sponsorLogo: media.current.logo, sponsorAttachment: media.current.attachment };
+  }
+  function fill(form, item) {
+    writeFields(form, FIELDS, item, { sponsorType: 'bronze' });
+    media.current = { logo: item.sponsorLogo || '', attachment: item.sponsorAttachment || '' };
+  }
+  return (
+    <ContentStudio type="sponsor" pageTitle="Sponsor Studio" label="SPONSOR MODULE" formTitle="New sponsor request" listTitle="Your sponsors"
+      collect={collect} fill={fill} reset={() => { media.current = { logo: '', attachment: '' }; }}>
+      {say => <>
+        <label>Sponsor Name</label>
+        {' '}
+        <input id="sponsorNameInput" required />
+        {' '}
+        <label>Company Name</label>
+        {' '}
+        <input id="sponsorCompanyInput" />
+        {' '}
+        <label>Contact Person</label>
+        {' '}
+        <input id="sponsorContactInput" />
+        {' '}
+        <label>Email</label>
+        {' '}
+        <input id="sponsorEmailInput" type="email" />
+        {' '}
+        <label>Phone Number</label>
+        {' '}
+        <input id="sponsorPhoneInput" type="tel" />
+        {' '}
+        <label>Sponsorship Type</label>
+        {' '}
+        <select id="sponsorTypeInput">
+          <option value="bronze">Bronze</option>
+          {' '}
+          <option value="silver">Silver</option>
+          {' '}
+          <option value="gold">Gold</option>
+          {' '}
+          <option value="platinum">Platinum</option>
+        </select>
+        {' '}
+        <label>Sponsorship Amount/Value</label>
+        {' '}
+        <input id="sponsorAmountInput" type="text" placeholder="e.g. 50,000 EGP" />
+        {' '}
+        <label>Sponsorship Benefits</label>
+        {' '}
+        <textarea id="sponsorBenefitsInput" placeholder="What benefits will the sponsor receive?" />
+        {' '}
+        <label>Description</label>
+        {' '}
+        <textarea id="sponsorDescInput" />
+        {' '}
+        <label>Company Logo (required for review)</label>
+        {' '}
+        <input id="sponsorLogoInput" type="file" accept="image/*" />
+        {' '}
+        <small className="meta">
+          Sponsors published on the website need a company logo. Drafts can be saved without one.
+        </small>
+        {' '}
+        <label>Attachment/Agreement (optional)</label>
+        {' '}
+        <input id="sponsorAttachmentInput" type="file" onChange={async event => {
+          const input = event.currentTarget, file = input.files[0];
+          if (file && file.size > 3 * 1024 * 1024) { input.value = ''; say('Choose an attachment up to 3 MB.'); return; }
+          if (file) media.current.attachment = await fileToDataUrl(file);
+        }} />
+        {' '}
+        <label>Additional Notes</label>
+        {' '}
+        <textarea id="sponsorNotesInput" />
+      </>}
+    </ContentStudio>
   );
 }

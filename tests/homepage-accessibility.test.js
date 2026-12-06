@@ -36,12 +36,8 @@ test('interactive controls receive a visible keyboard focus ring in both themes'
 
 test('unauthenticated content studios keep their hidden management forms hidden', () => {
   assert.match(contentFormCss, /\.content-layout\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;/);
-  for (const path of [
-    '../public/pages/event-form.html', '../public/pages/feed-form.html',
-    '../public/pages/sponsor-form.html', '../public/pages/booth-form.html',
-    '../public/pages/entry-permit-form.html', '../public/pages/club-content.html'
-  ]) {
-    const markup = pageHtml(path);
-    assert.match(markup, /id="contentLayout"\s+hidden/, `${path} must hide content until a valid club session is confirmed`);
-  }
+  // The studio pages are React (client/components/content-studio.jsx); tests/react/content-studio.test.jsx
+  // checks a signed-out visitor gets the hidden layout.
+  const studio = require('node:fs').readFileSync(require('node:path').join(__dirname, '../client/components/content-studio.jsx'), 'utf8');
+  assert.match(studio, /id="contentLayout" hidden=\{!session\.ready\}/, 'the studio must hide content until a valid club session is confirmed');
 });

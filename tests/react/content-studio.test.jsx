@@ -1,0 +1,103 @@
+// Club content forms (client/components/content-studio.jsx and the form pages): what content-studio.js did.
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { App as EventForm } from '../../client/views/pages/event-form.jsx';
+import { App as PermitForm } from '../../client/views/pages/entry-permit-form.jsx';
+import { App as ClubContent } from '../../client/views/pages/club-content.jsx';
+
+let session, content, sent;
+const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
+beforeEach(() => {
+  session = { authenticated: true, club: { name: 'Robotics', role: 'president' } };
+  content = [
+    { id: 1, type: 'event', title: 'Expo', status: 'draft', date: '2026-12-10', location: 'Hall', attendanceAudience: 'members', registrationEnabled: false },
+    { id: 2, type: 'booth', title: 'Booth', status: 'published' },
+    { id: 3, type: 'event', title: 'Review', status: 'pending_pr' }
+  ];
+  sent = [];
+  window.MiuUI = { plainWords: value => value.replaceAll('_', ' '), facultyAdvisorText: value => value };
+  window.FeedMedia = { isVideo: () => false };
+  window.formatSiteTime = value => value;
+  window.confirm = () => true;
+  window.fetch = async (url, init = {}) => {
+    const path = String(url);
+    if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, body: init.body && JSON.parse(init.body) }); return reply({ status: 'draft' }); }
+    if (path === '/api/club-auth/session') return reply(session);
+    if (path === '/api/club/heads') return reply([{ committee: 'Media', email: 'm@x.test' }]);
+    if (path === '/api/club/content') return reply(content);
+    return reply({}, 404);
+  };
+});
+afterEach(cleanup);
+const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+const $ = selector => document.querySelector(selector);
+
+test('signed-out visitors see the sign-in message and no studio', async () => {
+  session = { authenticated: false };
+  render(<EventForm />);
+  await settle();
+  expect($('#sessionMessage').textContent).toBe('Please log in as a club president or head to manage content.');
+  expect($('#contentLayout').hidden).toBe(true);
+});
+
+test('a president sees only this module\'s content, edits it and saves a draft with the head assignment', async () => {
+  render(<EventForm />);
+  await settle();
+  expect($('#studioTitle').textContent).toBe('Robotics — Event Studio');
+  expect([...document.querySelectorAll('.content-card strong:first-child')].map(node => node.textContent)).toEqual(['Expo', 'Review']);
+  expect($('#assignedHeadInput')).not.toBeNull();
+  await act(async () => { fireEvent.click($('[data-edit="1"]')); });
+  await settle();
+  expect($('#formTitle').textContent).toBe('Edit Event');
+  expect($('#titleInput').value).toBe('Expo');
+  expect($('#registrationEnabledInput').value).toBe('false');
+  fireEvent.change($('#assignedHeadInput'), { target: { value: 'm@x.test' } });
+  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await settle();
+  expect(sent[0]).toMatchObject({ path: '/api/club/content/1', method: 'PUT', body: { title: 'Expo', location: 'Hall', submit: false, assignedHeadEmail: 'm@x.test', attendanceAudience: 'members' } });
+  expect($('#formFeedback').textContent).toBe('Saved as draft.');
+  expect($('#formTitle').textContent).toBe('New event');
+});
+
+test('submitting an event without an audience or image is refused before any request', async () => {
+  render(<EventForm />);
+  await settle();
+  fireEvent.change($('#titleInput'), { target: { value: 'New' } });
+  await act(async () => { fireEvent.click($('#submitReviewBtn')); });
+  expect($('#formFeedback').textContent).toBe('Choose whether this event is for club members or all university students.');
+  expect(sent).toEqual([]);
+});
+
+test('entry permit rows can be added, cleared and are sent with the request', async () => {
+  render(<PermitForm />);
+  await settle();
+  expect(document.querySelectorAll('#entryPermitItemsBody tr').length).toBe(1);
+  fireEvent.click($('#addEntryPermitRowBtn'));
+  const rows = () => [...document.querySelectorAll('#entryPermitItemsBody tr')];
+  expect(rows().length).toBe(2);
+  fireEvent.change(rows()[0].querySelector('[name="number"]'), { target: { value: ' A1 ' } });
+  fireEvent.click(rows()[1].querySelector('button'));
+  expect(rows().length).toBe(1);
+  fireEvent.change($('#titleInput'), { target: { value: 'Parts' } });
+  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await settle();
+  expect(sent[0].body).toMatchObject({ title: 'Parts', permitItems: [{ quantity: 1, number: 'A1', details: '' }] });
+  expect(sent[0].path).toBe('/api/club/content/entry_permit');
+  expect(sent[0].body.assignedHeadEmail).toBeUndefined();
+});
+
+test('the content hub filters by status and committee heads only see their assigned tasks', async () => {
+  render(<ClubContent />);
+  await settle();
+  const chips = () => [...document.querySelectorAll('.content-status-chip')].map(node => node.textContent);
+  expect(chips()).toEqual(['Needs your action · 1', 'In review · 1', 'Published · 1', 'All · 3']);
+  fireEvent.click(document.querySelector('.content-status-chip.is-review'));
+  expect([...document.querySelectorAll('.content-card')].map(card => card.hidden)).toEqual([true, true, false]);
+  cleanup();
+  session = { authenticated: true, club: { name: 'Robotics', role: 'head', hasAssignedContent: true } };
+  render(<ClubContent />);
+  await settle();
+  expect($('#studioTitle').textContent).toBe('Robotics · Assigned content');
+  expect($('.module-cards').closest('.panel').classList.contains('hidden')).toBe(true);
+  expect($('.content-card a.mini-btn').getAttribute('href')).toBe('/pages/event-form.html?edit=1');
+});

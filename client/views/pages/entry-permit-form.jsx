@@ -1,4 +1,6 @@
 // The page at /pages/entry-permit-form.html, served by Express (services/react-pages.js) from this file.
+import { useRef, useState } from 'react';
+import { ContentStudio, PickerIcon, fileToDataUrl, openPicker } from '../../components/content-studio.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -39,118 +41,109 @@ export function Body() {
     <>
       <div id="site-header"></div>
       {' '}
-      <main className="app-container">
-        <h1 className="visually-hidden">Entry Permit</h1>
-        {' '}
-        <section className="committee-card">
-          <div className="committee-top">
-            <div>
-              <div className="committee-label">ENTRY PERMIT</div>
-              <h2 id="studioTitle">Entry Permit</h2>
-            </div>
-            {' '}
-            <div className="top-actions"><a className="secondary-btn" href="/" data-history-back="">Back</a></div>
-          </div>
-          {' '}
-          <nav className="module-nav" aria-label="Content modules">
-            <a href="/pages/event-form.html">Events</a>
-            <a href="/pages/feed-form.html">Feed</a>
-            <a href="/pages/sponsor-form.html">Sponsors</a>
-            <a href="/pages/booth-form.html">Booths</a>
-            <a href="/pages/club-content.html">All content</a>
-          </nav>
-          {' '}
-          <p id="sessionMessage"></p>
-          {' '}
-          <div className="content-layout" id="contentLayout" hidden>
-            <div className="panel">
-              <h2 id="formTitle">New Entry Permit</h2>
-              {' '}
-              <p className="meta">Reviewed by PR, then Security, then PR final approval.</p>
-              {' '}
-              <form id="contentForm">
-                <label htmlFor="titleInput">Request title</label>
-                <input id="titleInput" required maxLength="140" />
-                {' '}
-                <div className="entry-permit-field">
-                  <label htmlFor="dateInput">Requested date</label>
-                  <div className="entry-permit-picker">
-                    <input id="dateInput" type="date" />
-                    <button type="button" data-open-picker="dateInput" aria-label="Choose requested date" title="Choose date">
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect>
-                        <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"></path>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                {' '}
-                <div className="entry-permit-field">
-                  <label htmlFor="timeInput">Entry time</label>
-                  <div className="entry-permit-picker">
-                    <input id="timeInput" type="time" />
-                    <button type="button" data-open-picker="timeInput" aria-label="Choose entry time" title="Choose time">
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="8.5"></circle>
-                        <path d="M12 7v5l3.5 2"></path>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-                {' '}
-                <label htmlFor="locationInput">Campus location / destination</label>
-                <input id="locationInput" maxLength="120" />
-                {' '}
-                <section className="entry-permit-items-section" aria-labelledby="permitItemsTitle">
-                  <div className="entry-permit-items-heading">
-                    <div>
-                      <h3 id="permitItemsTitle">People and items to bring in</h3>
-                      <p>Add the requested quantity, number or ID, and clear details for every row.</p>
-                    </div>
-                    <button id="addEntryPermitRowBtn" className="secondary-btn" type="button">Add row</button>
-                  </div>
-                  {' '}
-                  <div className="entry-permit-table-wrap">
-                    <table className="entry-permit-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">Quantity</th>
-                          <th scope="col">Number / ID</th>
-                          <th scope="col">Details</th>
-                          <th scope="col">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody id="entryPermitItemsBody"></tbody>
-                    </table>
-                  </div>
-                </section>
-                {' '}
-                <label htmlFor="imageInput">Supporting image</label>
-                <input id="imageInput" type="file" accept="image/*" />
-                {' '}
-                <div className="content-form-actions">
-                  <button className="primary-btn" type="submit" name="action" value="draft">Save as draft</button>
-                  <button className="secondary-btn" type="button" id="submitReviewBtn">Submit for review</button>
-                  <button className="secondary-btn" type="button" id="resetFormBtn">Clear</button>
-                </div>
-                {' '}
-                <p id="formFeedback" role="status" aria-live="polite"></p>
-              </form>
-            </div>
-            {' '}
-            <div className="panel">
-              <h2>Your Entry Permits</h2>
-              <div className="content-list" id="contentList"></div>
-            </div>
-          </div>
-        </section>
-      </main>
+      <main className="app-container" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/content-studio.js?v=20261203advisor1"></script>
-      <script src="/assets/js/pages/entry-permit-form.js?v=20261014permitmobilecards1"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
+  );
+}
+
+// React logic: renders into <main data-react-root>.
+let nextRow = 0;
+const newRow = (values = {}) => ({ key: ++nextRow, quantity: String(Number(values.quantity) || 1), number: values.number || '', details: values.details || '' });
+
+export function App() {
+  const [rows, setRows] = useState(() => [newRow()]);
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const image = useRef('');
+  const edit = (key, field, value) => setRows(list => list.map(row => (row.key === key ? { ...row, [field]: value } : row)));
+  const removeRow = key => setRows(list => (list.length > 1 ? list.filter(row => row.key !== key) : list.map(row => ({ ...row, number: '', details: '' }))));
+  const value = (form, id) => form.elements[id].value;
+  const collect = form => ({
+    title: value(form, 'titleInput'), date: value(form, 'dateInput'), time: value(form, 'timeInput'), location: value(form, 'locationInput'),
+    permitItems: rowsRef.current.map(row => ({ quantity: Number(row.quantity), number: row.number.trim(), details: row.details.trim() })),
+    image: image.current
+  });
+  function fill(form, item) {
+    for (const [id, key] of [['titleInput', 'title'], ['dateInput', 'date'], ['timeInput', 'time'], ['locationInput', 'location']]) form.elements[id].value = item[key] || '';
+    setRows((item.permitItems?.length ? item.permitItems : [{}]).map(newRow));
+    image.current = item.image || '';
+  }
+  const reset = () => { image.current = ''; setRows([newRow()]); };
+  const picker = id => () => openPicker(document.getElementById(id));
+  return (
+    <ContentStudio type="entry_permit" pageTitle="Entry Permit" label="ENTRY PERMIT" formTitle="New Entry Permit" listTitle="Your Entry Permits"
+      formNote={<><p className="meta">Reviewed by PR, then Security, then PR final approval.</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
+      collect={collect} fill={fill} reset={reset}>
+      <label htmlFor="titleInput">Request title</label>
+      {' '}
+      <input id="titleInput" required maxLength="140" />
+      {' '}
+      <div className="entry-permit-field">
+        <label htmlFor="dateInput">Requested date</label>
+        {' '}
+        <div className="entry-permit-picker">
+          <input id="dateInput" type="date" />
+          {' '}
+          <button type="button" data-open-picker="dateInput" aria-label="Choose requested date" title="Choose date" onClick={picker('dateInput')}><PickerIcon kind="date" /></button>
+        </div>
+      </div>
+      {' '}
+      <div className="entry-permit-field">
+        <label htmlFor="timeInput">Entry time</label>
+        {' '}
+        <div className="entry-permit-picker">
+          <input id="timeInput" type="time" />
+          {' '}
+          <button type="button" data-open-picker="timeInput" aria-label="Choose entry time" title="Choose time" onClick={picker('timeInput')}><PickerIcon kind="time" /></button>
+        </div>
+      </div>
+      {' '}
+      <label htmlFor="locationInput">Campus location / destination</label>
+      {' '}
+      <input id="locationInput" maxLength="120" />
+      {' '}
+      <section className="entry-permit-items-section" aria-labelledby="permitItemsTitle">
+        <div className="entry-permit-items-heading">
+          <div>
+            <h3 id="permitItemsTitle">People and items to bring in</h3>
+            {' '}
+            <p>Add the requested quantity, number or ID, and clear details for every row.</p>
+          </div>
+          {' '}
+          <button id="addEntryPermitRowBtn" className="secondary-btn" type="button" onClick={() => setRows(list => [...list, newRow()])}>Add row</button>
+        </div>
+        {' '}
+        <div className="entry-permit-table-wrap">
+          <table className="entry-permit-table">
+            <thead>
+              <tr>
+                <th scope="col">Quantity</th>
+                <th scope="col">Number / ID</th>
+                <th scope="col">Details</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="entryPermitItemsBody">
+              {rows.map(row => (
+                <tr key={row.key}>
+                  <td data-label="Quantity"><input name="quantity" type="number" min="1" max="10000" step="1" required aria-label="Quantity" value={row.quantity} onChange={event => edit(row.key, 'quantity', event.target.value)} /></td>
+                  <td data-label="Number / ID"><input name="number" maxLength="80" required aria-label="Number or ID" value={row.number} onChange={event => edit(row.key, 'number', event.target.value)} /></td>
+                  <td data-label="Details"><input name="details" maxLength="1000" required aria-label="Item or person details" placeholder="Name, equipment, or item details" value={row.details} onChange={event => edit(row.key, 'details', event.target.value)} /></td>
+                  <td data-label="Remove"><button className="entry-permit-row-remove" type="button" aria-label="Remove row" onClick={() => removeRow(row.key)}>×</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {' '}
+      <label htmlFor="imageInput">Supporting image</label>
+      {' '}
+      <input id="imageInput" type="file" accept="image/*" onChange={async event => { const file = event.currentTarget.files[0]; if (file) image.current = await fileToDataUrl(file); }} />
+    </ContentStudio>
   );
 }

@@ -14,7 +14,13 @@ export const spaPages = {
   'pages/sponsors': () => import('../views/pages/sponsors.jsx'),
   'pages/booths': () => import('../views/pages/booths.jsx'),
   'pages/miu-hub': () => import('../views/pages/miu-hub.jsx'),
-  'pages/feed': () => import('../views/pages/feed.jsx')
+  'pages/feed': () => import('../views/pages/feed.jsx'),
+  'pages/club-content': () => import('../views/pages/club-content.jsx'),
+  'pages/event-form': () => import('../views/pages/event-form.jsx'),
+  'pages/feed-form': () => import('../views/pages/feed-form.jsx'),
+  'pages/sponsor-form': () => import('../views/pages/sponsor-form.jsx'),
+  'pages/booth-form': () => import('../views/pages/booth-form.jsx'),
+  'pages/entry-permit-form': () => import('../views/pages/entry-permit-form.jsx')
 };
 
 export const pathFor = name => `/${name}.html`;
