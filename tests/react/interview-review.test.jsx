@@ -1,12 +1,18 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { initializeInterviewReview, openReviewModal } from '../../client/components/interview-review-controls.jsx';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
-test('interview review preserves answers, history, required validation and save payload', async () => {
+test.each([
+  ['acceptReviewBtn', 'accepted'],
+  ['rejectReviewBtn', 'rejected']
+])('interview review preserves validation and saves %s', async (button, status) => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const get = id => container.querySelector('#' + id);
   const question = { key: 'q1', label: 'Decision', type: 'select', options: ['One', 'Two'], required: true };
@@ -47,11 +53,11 @@ test('interview review preserves answers, history, required validation and save 
   expect(get('modalInterviewFeedback').textContent).toContain('before saving.');
   expect(document.activeElement).toBe(answer);
   answer.value = 'One';
-  await act(async () => { fireEvent.click(get('acceptReviewBtn')); });
+  await act(async () => { fireEvent.click(get(button)); });
   expect(get('reviewModal').classList.contains('hidden')).toBe(true);
   expect(reload).toHaveBeenCalledOnce();
   expect(fetch.mock.calls[2][0]).toBe('/api/applications/17/status');
   expect(JSON.parse(fetch.mock.calls[2][1].body)).toMatchObject({
-    status: 'accepted', interviewAnswers: [{ ...saved, value: 'One' }]
+    status, interviewAnswers: [{ ...saved, value: 'One' }]
   });
 });

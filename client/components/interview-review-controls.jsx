@@ -135,8 +135,6 @@ export function initializeInterviewReview() {
   });
 
   document.getElementById('rejectReviewBtn')?.addEventListener('click', async () => {
-
-    clubStatusInput.addEventListener('change', syncPinnedControl);
     await saveInterviewReview('rejected');
   });
 
