@@ -1,6 +1,48 @@
+// Source of public/dashboards/supervisor-management.html. `npm run build:react` renders this file into it; edit here, not the .html.
 import { useEffect, useRef, useState } from 'react';
-import { mount } from '../mount.jsx';
+export const htmlProps = { "lang": "en" };
 
+export function Head() {
+  return (
+    <>
+      <meta charSet="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+      <title>{"Manage Faculty Advisors · MIU Activities"}</title>
+      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/search-text.js?v=20261202search1"></script>
+      <script src="/assets/js/site-loading.js?v=20261202setup"></script>
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261202btn2" />
+      <link rel="stylesheet" href="/assets/css/pages/supervisor-management.css?v=20261202undo1" />
+      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
+      <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
+      <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
+      <meta name="apple-mobile-web-app-title" content="MIU Activities" />
+      <meta name="application-name" content="MIU Activities" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
+    </>
+  );
+}
+
+export function Body() {
+  return (
+    <>
+      <div id="site-header"></div>
+      {' '}
+      <main className="app-container supervisor-main supervisor-management" data-react-root></main>
+      <div id="site-footer"></div>
+    </>
+  );
+}
+
+// React logic: renders into <main data-react-root>.
 async function api(options) {
   const response = await fetch('/api/admin/supervisors', { credentials: 'same-origin', cache: 'no-store', ...options });
   const result = await response.json();
@@ -10,7 +52,7 @@ async function api(options) {
 
 const confirmAction = message => (window.miuConfirmAction || window.confirm)(message);
 
-function SupervisorManagement() {
+export function App() {
   const [data, setData] = useState(null);
   const [feedback, setFeedback] = useState('Loading assignments…');
   const [email, setEmail] = useState('');
@@ -162,5 +204,3 @@ function SupervisorManagement() {
     </section>
   );
 }
-
-mount('main.supervisor-management', <SupervisorManagement />);

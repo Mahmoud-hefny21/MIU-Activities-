@@ -1,6 +1,44 @@
+// Source of public/pages/event-reports.html. `npm run build:react` renders this file into it; edit here, not the .html.
 import { useEffect, useState } from 'react';
-import { registerPanel } from '../mount.jsx';
+export const htmlProps = { "lang": "en" };
 
+export function Head() {
+  return (
+    <>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+      <title>{"Semester event reports · MIU Activities"}</title>
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
+      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/search-text.js?v=20261202search1"></script>
+      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
+      <script src="/assets/js/page-back.js?v=20261119back3" defer></script>
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+    </>
+  );
+}
+
+export function Body() {
+  return (
+    <>
+      <div id="site-header"></div>
+      {' '}
+      <main className="app-container event-reports" data-react-root></main>
+      {' '}
+      <div id="site-footer"></div>
+    </>
+  );
+}
+
+// React logic: renders into <main data-react-root>. Dashboards embed it through window.mountEventReports.
+export const panel = 'mountEventReports';
 const FIELDS = { summary: 'Event summary', objectives: 'Objectives', activities: 'Activities', outcomes: 'Outcomes', lessonsLearned: 'Lessons learned' };
 const count = value => value === null ? 'Unavailable' : String(value);
 const when = value => new Date(value).toLocaleString();
@@ -61,7 +99,7 @@ function EventReport({ event, role, onSave }) {
   );
 }
 
-function EventReports({ standalone, onReady }) {
+export function App({ standalone, onReady }) {
   const [clubs, setClubs] = useState(null);
   const [role, setRole] = useState('');
   const [feedback, setFeedback] = useState('Loading authorized clubs…');
@@ -132,5 +170,3 @@ function EventReports({ standalone, onReady }) {
   );
   return standalone ? <section className="committee-card">{content}</section> : content;
 }
-
-registerPanel('event-reports', 'mountEventReports', ({ onReady, args }) => <EventReports standalone={args[0]?.standalone} onReady={onReady} />);

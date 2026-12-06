@@ -1,13 +1,50 @@
+// Source of public/pages/miu-attendance.html. `npm run build:react` renders this file into it; edit here, not the .html.
 import { useEffect, useRef, useState } from 'react';
-import { registerPanel } from '../mount.jsx';
+export const htmlProps = { "lang": "en" };
+export const bodyProps = { "className": "miu-attendance-page" };
 
+export function Head() {
+  return (
+    <>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+      <title>{"MIU event attendance · MIU Activities"}</title>
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
+      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/search-text.js?v=20261202search1"></script>
+      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+    </>
+  );
+}
+
+export function Body() {
+  return (
+    <>
+      <div id="site-header"></div>
+      {' '}
+      <main className="app-container event-reports" data-react-root></main>
+      <div id="site-footer"></div>
+    </>
+  );
+}
+
+// React logic: renders into <main data-react-root>. Dashboards embed it through window.mountMiuAttendance.
+export const panel = 'mountMiuAttendance';
 const MAX_TEAMS = 20;
 const todayCairo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 const confirmAction = message => (window.miuConfirmAction || window.confirm)(message);
 let nextTeamId = 1;
 const newTeam = () => ({ id: nextTeamId++, supervisor: '', usher: '' });
 
-function MiuAttendance({ standalone, onReady }) {
+export function App({ standalone, onReady }) {
   const api = useRef(window.MiuUI.createJsonClient({
     defaults: { credentials: 'same-origin', cache: 'no-store', siteStartupNonBlocking: true },
     fallbackMessage: 'The request could not be completed.', tolerateInvalidJson: true, includeStatus: false
@@ -139,5 +176,3 @@ function MiuAttendance({ standalone, onReady }) {
     </section>
   );
 }
-
-registerPanel('miu-attendance', 'mountMiuAttendance', ({ onReady, args }) => <MiuAttendance standalone={args[0]?.standalone} onReady={onReady} />);

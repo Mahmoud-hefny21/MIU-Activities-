@@ -1,8 +1,41 @@
+// Source of public/pages/saved.html. `npm run build:react` renders this file into it; edit here, not the .html.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { mount } from '../mount.jsx';
+export const htmlProps = { "lang": "en" };
 
-// window.MiuSaved comes from /assets/js/saved-content.js (shared with Feed and Events).
-const saved = window.MiuSaved;
+export function Head() {
+  return (
+    <>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+      <title>{"Saved · MIU Activities"}</title>
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/pages/saved.css?v=20261202undo1" />
+      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/search-text.js?v=20261202search1"></script>
+      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+      <script src="/assets/js/saved-content.js?v=20261202toast2" defer></script>
+    </>
+  );
+}
+
+export function Body() {
+  return (
+    <>
+      <div id="site-header"></div>
+      {' '}
+      <main className="app-container saved-page" data-react-root></main>
+      {' '}
+      <div id="site-footer"></div>
+    </>
+  );
+}
+
+// React logic: renders into <main data-react-root>. window.MiuSaved comes from /assets/js/saved-content.js.
 
 function formatMeta(item) {
   const date = new Date(item.date?.length === 10 ? item.date + 'T12:00:00Z' : item.date);
@@ -14,7 +47,7 @@ function SavedRow({ item, ids, onError }) {
   const [busy, setBusy] = useState(false);
   async function remove() {
     setBusy(true);
-    try { for (const id of ids) await saved.set(id, false); }
+    try { for (const id of ids) await window.MiuSaved.set(id, false); }
     catch (error) { onError(error.message); setBusy(false); }
   }
   return (
@@ -46,7 +79,7 @@ function SavedGroup({ id, title, rows, emptyText, emptyLink, emptyHref, onError 
   );
 }
 
-function SavedPage() {
+export function App() {
   const [feedback, setFeedback] = useState('Loading saved items…');
   const [groups, setGroups] = useState(null);
   const [canImport, setCanImport] = useState(false);
@@ -56,7 +89,7 @@ function SavedPage() {
   const render = useCallback(async () => {
     const ticket = ++revision.current;
     try {
-      const items = await saved.items();
+      const items = await window.MiuSaved.items();
       if (ticket !== revision.current) return;
       const unique = new Map();
       for (const item of items) {
@@ -66,7 +99,7 @@ function SavedPage() {
       }
       const all = [...unique.values()];
       setGroups({ feed: all.filter(row => row.item.kind === 'feed'), event: all.filter(row => row.item.kind === 'event') });
-      setCanImport(saved.hasDeviceItems());
+      setCanImport(window.MiuSaved.hasDeviceItems());
       setFeedback('');
     } catch (error) {
       if (ticket === revision.current) setFeedback(error.message);
@@ -75,13 +108,13 @@ function SavedPage() {
 
   useEffect(() => {
     window.addEventListener('miu:saved-changed', render);
-    void saved.load().catch(error => setFeedback(error.message));
+    void window.MiuSaved.load().catch(error => setFeedback(error.message));
     return () => window.removeEventListener('miu:saved-changed', render);
   }, [render]);
 
   async function importDevice() {
     setImporting(true);
-    try { await saved.importDeviceItems(); }
+    try { await window.MiuSaved.importDeviceItems(); }
     catch (error) { setFeedback(error.message); }
     finally { setImporting(false); }
   }
@@ -103,5 +136,3 @@ function SavedPage() {
     </>
   );
 }
-
-mount('main.saved-page', <SavedPage />);

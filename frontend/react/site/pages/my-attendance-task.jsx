@@ -1,13 +1,48 @@
+// Source of public/pages/my-attendance-task.html. `npm run build:react` renders this file into it; edit here, not the .html.
 import { useEffect, useRef, useState } from 'react';
-import { mount } from '../mount.jsx';
+export const htmlProps = { "lang": "en" };
 
+export function Head() {
+  return (
+    <>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+      <title>{"Attendance usher task · MIU Activities"}</title>
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
+      <script src="/assets/js/student-fields.js?v=20261120ids1"></script>
+      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/search-text.js?v=20261202search1"></script>
+      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src="/assets/js/install-welcome.js?v=20261014promptqueue1" defer></script>
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <script src="/assets/js/layout.js?v=20261203textCase1" defer></script>
+    </>
+  );
+}
+
+export function Body() {
+  return (
+    <>
+      <div id="site-header"></div>
+      <main className="app-container event-reports" data-react-root></main>
+      <div id="site-footer"></div>
+    </>
+  );
+}
+
+// React logic: renders into <main data-react-root>.
 const PROFILE_FIELDS = [
   ['usherName', 'name', 'Full name', { autoComplete: 'name', maxLength: 160 }],
   ['usherUniversityId', 'universityId', 'MIU ID', { maxLength: 12, placeholder: 'e.g. 2024/06700', title: 'MIU ID like 2024/06700 (entry year / 5-digit number)' }],
   ['usherMajor', 'major', 'Major', { maxLength: 120 }]
 ];
 
-export function MyAttendanceTask() {
+export function App() {
   const api = useRef(window.MiuUI.createJsonClient({
     defaults: { credentials: 'same-origin', cache: 'no-store' },
     fallbackMessage: 'Could not load your task.', tolerateInvalidJson: true, includeStatus: false
@@ -90,6 +125,3 @@ export function MyAttendanceTask() {
     </section>
   );
 }
-
-const page = document.querySelector('main[data-react-page="my-attendance-task"]');
-if (page) mount(page, <MyAttendanceTask />);

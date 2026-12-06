@@ -78,14 +78,9 @@
   }
   async function preloadMiuAttendancePanel() {
     if (!miuAttendancePromise) miuAttendancePromise = (async () => {
-      const response = await fetch('/pages/miu-attendance.html', { cache: 'no-cache', siteStartupNonBlocking: true });
-      if (!response.ok) throw new Error('Could not prepare MIU attendance.');
-      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-      const section = html.querySelector('main > section');
-      section?.querySelector('[data-history-back]')?.remove();
-      if (!section) throw new Error('Could not prepare MIU attendance.');
-      const root = document.createElement('div'); root.className = 'miu-attendance-preloaded'; root.hidden = true; root.append(section);
-      await ensureScript('mountMiuAttendance', '/assets/react/miu-attendance.js?v=20261206react1', 'inlineMiuAttendance', 'module');
+      // React panel (frontend/react/site/pages/miu-attendance.jsx): it renders its own markup, without the Back link.
+      const root = document.createElement('div'); root.className = 'miu-attendance-preloaded'; root.hidden = true;
+      await ensureScript('mountMiuAttendance', '/assets/react/pages/miu-attendance.js?v=20261206site1', 'inlineMiuAttendance', 'module');
       const ready = window.mountMiuAttendance(root);
       return { root, ready };
     })().catch(error => { miuAttendancePromise = null; throw error; });
@@ -216,14 +211,9 @@
           editor.querySelector('div')?.remove();
           const body = document.createElement('div'); body.textContent = 'Loading report editor…'; editor.append(body);
           try {
-            const response = await fetch('/pages/event-reports.html');
-            if (!response.ok) throw new Error('Could not load report editor.');
-            const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-            if (!window.mountEventReports) await new Promise((resolve, reject) => {
-              const script = document.createElement('script'); script.type = 'module'; script.src = '/assets/react/event-reports.js?v=20261206react1';
-              script.onload = resolve; script.onerror = reject; document.head.append(script);
-            });
-            body.innerHTML = html.querySelector('main > section').innerHTML;
+            // React panel (frontend/react/site/pages/event-reports.jsx): it renders its own markup.
+            await ensureScript('mountEventReports', '/assets/react/pages/event-reports.js?v=20261206site1', 'inlineEventReports', 'module');
+            body.textContent = '';
             window.mountEventReports(body);
           } catch { body.textContent = 'Could not load report editor. Close and reopen to retry.'; started = false; }
         });
