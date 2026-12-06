@@ -15284,6 +15284,323 @@ function ClubQr() {
 		alt: image.alt
 	}, image.key), preview);
 }
+// client/components/event-info-popup.jsx
+var text = (value) => ["string", "number"].includes(typeof value) ? String(value).trim() : "";
+function dateLabel(value) {
+	if (!text(value)) return "";
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", {
+		weekday: "long",
+		month: "long",
+		day: "numeric",
+		year: "numeric"
+	});
+}
+var labels = {
+	event: "Event",
+	feed: "Feed",
+	sponsor: "Sponsor",
+	booth: "Booth"
+};
+var detailFields = {
+	feed: [["author", "Author"]],
+	sponsor: [
+		["sponsorName", "Sponsor"],
+		["sponsorCompany", "Company"],
+		["sponsorDescription", "About the sponsor"]
+	],
+	booth: [
+		["boothName", "Booth"],
+		["boothDescription", "About the booth"],
+		["boothLocation", "Location"],
+		["boothOpenDate", "Opens"],
+		["boothCloseDate", "Closes"]
+	]
+};
+var wrap = {
+	overflowWrap: "anywhere",
+	whiteSpace: "pre-wrap"
+};
+function EventReport$1({ report: data, clubId, eventIndex }) {
+	const rating = data.report?.rating;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "event-report-summary",
+		"aria-labelledby": "eventReportSummaryTitle",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+				id: "eventReportSummaryTitle",
+				children: "Event report"
+			}),
+			data.reportStatus !== "approved" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "event-modal-meta",
+				children: data.reportStatus === "in_review" ? "This event has ended. Its report is being reviewed; photos and results appear here once it is approved." : "This event has ended. Photos and results appear here once the club’s report is approved."
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+				className: "event-report-stats",
+				children: [
+					["Participants (MIU)", data.report.totalParticipants],
+					["External beneficiaries", data.report.externalBeneficiaries],
+					["Student rating", rating.count ? `${rating.average} / 5 (${rating.count})` : "No ratings yet"]
+				].filter(([, value]) => value !== null && value !== void 0).map(([term, value]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: term }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: typeof value === "number" ? value.toLocaleString("en-US") : value })] }, term))
+			}), data.photos.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "event-report-photos",
+				children: data.photos.map((photo, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: photo.url,
+					target: "_blank",
+					rel: "noopener",
+					"aria-label": `Open event photo ${index + 1} in a new tab`,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: photo.url,
+						alt: `Event photo ${index + 1}`,
+						loading: "lazy"
+					})
+				}) }, index))
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "secondary-btn event-report-link",
+				href: `/pages/event.html?club=${encodeURIComponent(clubId)}&event=${encodeURIComponent(eventIndex)}`,
+				children: data.evaluation?.open && data.evaluation?.eligible ? "Open event page to rate it" : "Open event page"
+			})
+		]
+	});
+}
+function InfoModal({ event, type, onClose }) {
+	const modal = (0, import_react.useRef)(null), panel = (0, import_react.useRef)(null), closeButton = (0, import_react.useRef)(null), picture = (0, import_react.useRef)(null);
+	const [imageGone, setImageGone] = (0, import_react.useState)(false);
+	const [report, setReport] = (0, import_react.useState)(null);
+	const label = labels[type] || "Item";
+	const formatTime = (value) => text(value) ? window.formatSiteTime ? window.formatSiteTime(value) : text(value) : "";
+	const time = [formatTime(event.time), formatTime(event.endTime)].filter(Boolean).join(" – ");
+	const meta = [
+		dateLabel(event.date),
+		time,
+		text(event.location)
+	].filter(Boolean).join(" · ");
+	const description = text(event.text) || text(event.description);
+	const source = type === "event" ? window.miuEventPictures(event)[0]?.src : type === "sponsor" ? text(event.sponsorLogo) : type === "booth" ? "" : text(event.image) || text(event.clubImage);
+	let imageUrl;
+	try {
+		const url = new URL(source, location.origin);
+		if (source && (["http:", "https:"].includes(url.protocol) || /^data:image\//i.test(source))) imageUrl = url.href;
+	} catch {}
+	const video = Boolean(imageUrl) && type === "feed" && window.FeedMedia?.isVideo(imageUrl);
+	const showImage = Boolean(imageUrl) && !imageGone;
+	(0, import_react.useLayoutEffect)(() => {
+		const element = modal.current;
+		const hadScrollLock = document.body.classList.contains("modal-open");
+		const previousOverflow = document.body.style.overflow;
+		const background = [...document.body.children].filter((node) => node !== element).map((node) => [node, node.inert]);
+		background.forEach(([node]) => {
+			node.inert = true;
+		});
+		document.body.classList.add("modal-open");
+		document.body.style.overflow = "hidden";
+		if (type === "event" && picture.current) {
+			const image = picture.current;
+			window.showMiuEventPicture(image, event, 480);
+			image.addEventListener("error", () => {
+				if (image.hidden) setImageGone(true);
+			});
+		}
+		window.MiuUI.modals.open(element);
+		closeButton.current.focus({ preventScroll: true });
+		const onKey = (key) => {
+			if (key.key === "Escape") {
+				key.preventDefault();
+				key.stopPropagation();
+				onClose(true);
+				return;
+			}
+			if (key.key !== "Tab") return;
+			const box = panel.current;
+			const focusable = [...box.querySelectorAll("button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), video[controls], [tabindex]:not([tabindex=\"-1\"])")].filter((node) => node.getClientRects().length);
+			const first = focusable[0] || box, last = focusable.at(-1) || box;
+			if (key.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) {
+				key.preventDefault();
+				last.focus();
+			} else if (!key.shiftKey && (document.activeElement === last || !box.contains(document.activeElement))) {
+				key.preventDefault();
+				first.focus();
+			}
+		};
+		const onPageHide = () => onClose(false);
+		document.addEventListener("keydown", onKey, true);
+		window.addEventListener("pagehide", onPageHide, { once: true });
+		return () => {
+			document.removeEventListener("keydown", onKey, true);
+			window.removeEventListener("pagehide", onPageHide);
+			element.querySelectorAll("video").forEach((node) => {
+				node.pause?.();
+				node.removeAttribute("src");
+				node.load?.();
+			});
+			window.MiuUI.modals.close(element);
+			background.forEach(([node, wasInert]) => {
+				if (node.isConnected) node.inert = wasInert;
+			});
+			document.body.style.overflow = previousOverflow;
+			if (!hadScrollLock) document.body.classList.remove("modal-open");
+		};
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (type !== "event" || !event.reportRef) return void 0;
+		const controller = new AbortController();
+		const { clubId, eventIndex } = event.reportRef;
+		fetch(`/api/event-feedback/${clubId}/${eventIndex}`, {
+			cache: "no-store",
+			credentials: "same-origin",
+			signal: controller.signal
+		}).then((response) => response.ok ? response.json() : null).then((data) => {
+			if (data?.completed && !controller.signal.aborted) setReport(data);
+		}).catch(() => {});
+		return () => controller.abort();
+	}, []);
+	const extra = text(event.text) && text(event.description) && text(event.text) !== text(event.description);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		id: "eventCardInfoModal",
+		className: "event-modal hidden",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "eventCardInfoTitle",
+		"aria-describedby": description ? "eventCardInfoDescription" : void 0,
+		ref: modal,
+		onClick: (click) => {
+			if (click.target === modal.current) onClose(true);
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			className: "event-modal-panel",
+			tabIndex: -1,
+			ref: panel,
+			style: showImage ? void 0 : { gridTemplateColumns: "minmax(0, 1fr)" },
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "modal-close-rail",
+					style: { gridColumn: "1 / -1" },
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "calendar-close-btn event-modal-close",
+						style: { color: "var(--text-main)" },
+						"aria-label": `Close ${label.toLowerCase()} information`,
+						ref: closeButton,
+						onClick: () => onClose(true),
+						children: "×"
+					})
+				}),
+				showImage && (video ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+					className: "event-modal-image",
+					controls: true,
+					playsInline: true,
+					preload: "none",
+					poster: window.FeedMedia.poster(imageUrl),
+					"aria-label": text(event.title) || "Feed video",
+					src: imageUrl,
+					onError: () => setImageGone(true)
+				}) : type === "event" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					className: "event-modal-image",
+					alt: text(event.title) || `${label} image`,
+					ref: picture
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					className: "event-modal-image" + (type === "sponsor" || source === event.clubImage ? " university-brand-image" : ""),
+					alt: text(event.title) || `${label} image`,
+					src: imageUrl,
+					onError: () => setImageGone(true)
+				})),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "event-modal-copy",
+					children: [
+						text(event.clubName) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "event-modal-club",
+							children: text(event.clubName)
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "",
+							id: "eventCardInfoTitle",
+							children: text(event.title) || text(event.boothName) || text(event.sponsorName) || label
+						}),
+						meta && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "event-modal-meta",
+							children: meta
+						}),
+						description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "event-modal-description",
+							id: "eventCardInfoDescription",
+							style: wrap,
+							children: description
+						}),
+						extra && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "event-modal-description",
+							style: wrap,
+							children: text(event.description)
+						}),
+						(detailFields[type] || []).filter(([key]) => text(event[key])).map(([key, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "event-modal-description",
+							style: wrap,
+							children: `${title}: ${text(event[key])}`
+						}, key)),
+						typeof event.registrationEnabled === "boolean" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "event-modal-meta",
+							children: "Student registration: " + (event.registrationEnabled ? "Enabled" : "Not enabled")
+						}),
+						(event.registrationEnabled || event.attendanceEnabled) && ["members", "all_students"].includes(event.attendanceAudience) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "event-modal-meta",
+							children: event.attendanceAudience === "members" ? "Club members only" : "Open to all university students"
+						}),
+						event.attendanceEnabled === true && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "event-attendance-status",
+							children: "Attendance taken"
+						}),
+						report && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventReport$1, {
+							report,
+							clubId: event.reportRef.clubId,
+							eventIndex: event.reportRef.eventIndex
+						})
+					]
+				})
+			]
+		})
+	});
+}
+function EventInfoPopup() {
+	const [open, setOpen] = (0, import_react.useState)(null);
+	const opens = (0, import_react.useRef)(0);
+	const current = (0, import_react.useRef)(null);
+	current.current = open;
+	(0, import_react.useEffect)(() => {
+		window.openEventInfoPopup = (event, trigger = document.activeElement, type = "event") => {
+			if (!event) return;
+			setOpen({
+				event,
+				type,
+				trigger,
+				key: ++opens.current
+			});
+		};
+		window.openClubContentInfoPopup = (item, type, club, trigger) => {
+			const eventIndex = type === "event" && Array.isArray(club.events) ? club.events.indexOf(item) : -1;
+			const reportRef = eventIndex >= 0 && Number(club.id) > 0 ? {
+				clubId: Number(club.id),
+				eventIndex
+			} : null;
+			window.openEventInfoPopup({
+				...item,
+				clubName: club.name,
+				clubImage: club.image,
+				reportRef
+			}, trigger, type);
+		};
+	}, []);
+	if (!open) return null;
+	const close = (restoreFocus) => {
+		const closing = current.current;
+		if (!closing || closing.key !== open.key) return;
+		(0, import_react_dom.flushSync)(() => setOpen(null));
+		if (restoreFocus && closing.trigger?.isConnected) closing.trigger.focus({ preventScroll: true });
+	};
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InfoModal, {
+		event: open.event,
+		type: open.type,
+		onClose: close
+	}, open.key), document.body);
+}
 // client/components/event-registration.jsx
 var signInUrl = () => "/pages/applicant-login.html?redirect=" + encodeURIComponent(location.pathname + location.search + location.hash);
 function qrHref(endpoint, eventRequestId) {
@@ -21882,10 +22199,6 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/event-info-popup.js?v=20261203logotile5",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/app-forms.js?v=20261203faculty1",
 			defer: true
 		}),
@@ -21979,7 +22292,8 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EntryPermitDialog, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InterviewSlots, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubQr, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventModal, {})
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventModal, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventInfoPopup, {})
 	] });
 }
 // client/views/offline.jsx
@@ -37972,7 +38286,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=01a52d6171",
+		"script": "/assets/react/index.js?v=7d5a371825",
 		"preloads": [],
 		"spa": false
 	},
@@ -38242,7 +38556,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=e9330b4570",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=14d4d3b3f4",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=f56a5077cb",
-	"index": "/assets/react/index.js?v=01a52d6171",
+	"index": "/assets/react/index.js?v=7d5a371825",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=0a48e71f36",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5718997442",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=295a6e7fe0",

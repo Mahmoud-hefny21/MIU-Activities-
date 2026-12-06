@@ -71,3 +71,37 @@ test('an MIU event open to everyone: capacity line, name/email form posts, and n
   expect($('#eventModalFeedback').textContent).toBe('');
   expect($('.booth-sheet-about').hidden).toBe(true);
 });
+
+test('info popup: markup, inert page, report section, Escape closes and focus returns', async () => {
+  const { EventInfoPopup } = await import('../../client/components/event-info-popup.jsx');
+  window.MiuUI.modals = { open: element => element.classList.remove('hidden'), close: element => element.classList.add('hidden') };
+  window.fetch = async () => reply({ completed: true, reportStatus: 'approved', report: { totalParticipants: 1200, externalBeneficiaries: null, rating: { count: 2, average: 4.5 } }, photos: [{ url: 'https://x.test/p.jpg' }], evaluation: { open: true, eligible: true } });
+  const trigger = document.createElement('button'); document.body.append(trigger); trigger.focus();
+  render(<EventInfoPopup />);
+  const club = { id: 4, name: 'Chess', image: 'https://x.test/logo.png', events: [] };
+  const item = { title: 'Expo', date: '2026-12-20', time: '18:00', location: 'Hall', description: 'Line one', registrationEnabled: true, attendanceAudience: 'members', attendanceEnabled: true };
+  club.events.push(item);
+  await act(async () => { window.openClubContentInfoPopup(item, 'event', club, trigger); });
+  await settle();
+  const modal = $('#eventCardInfoModal');
+  expect(modal.parentElement).toBe(document.body);
+  expect(modal.className).toBe('event-modal');
+  expect(modal.getAttribute('aria-describedby')).toBe('eventCardInfoDescription');
+  expect(trigger.inert).toBe(true);
+  expect(document.body.style.overflow).toBe('hidden');
+  expect(document.activeElement.getAttribute('aria-label')).toBe('Close event information');
+  expect([...modal.querySelectorAll('.event-modal-copy > *')].map(node => node.textContent)).toEqual(['Chess', 'Expo', 'Sunday, December 20, 2026 · 18:00 PM · Hall', 'Line one', 'Student registration: Enabled', 'Club members only', 'Attendance taken', 'Event reportParticipants (MIU)1,200Student rating4.5 / 5 (2)Open event page to rate it']);
+  expect(modal.querySelector('.event-report-link').getAttribute('href')).toBe('/pages/event.html?club=4&event=0');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect($('#eventCardInfoModal')).toBeNull();
+  expect(trigger.inert).toBeFalsy();
+  expect(document.body.style.overflow).toBe('');
+  expect(document.activeElement).toBe(trigger);
+  await act(async () => { window.openEventInfoPopup({ sponsorName: 'Acme', sponsorLogo: 'https://x.test/a.png', sponsorCompany: 'Acme Inc' }, trigger, 'sponsor'); });
+  expect($('#eventCardInfoModal img').className).toBe('event-modal-image university-brand-image');
+  expect($('#eventCardInfoTitle').textContent).toBe('Acme');
+  expect([...document.querySelectorAll('#eventCardInfoModal .event-modal-description')].map(node => node.textContent)).toEqual(['Sponsor: Acme', 'Company: Acme Inc']);
+  await act(async () => { $('#eventCardInfoModal').click(); });
+  expect($('#eventCardInfoModal')).toBeNull();
+  trigger.remove();
+});
