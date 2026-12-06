@@ -88,12 +88,7 @@
       });
     } else if (id === 'committees') {
       const { selected } = await chooseClub(); if (!selected) return;
-      const committees = await read(`/api/admin/clubs/${encodeURIComponent(selected.id)}/committee-availability`);
-      host.innerHTML = panel(selected.name, committees.length ? `<form class="v2-form" id="committeeSettings">${committees.map((item, index) => `<label>${escape(item.committee)}<select name="committee${index}">${['open', 'full', 'closed'].map(status => `<option ${item.status === status ? 'selected' : ''}>${status}</option>`).join('')}</select></label>`).join('')}<button class="v2-action" type="submit">Save committee availability</button></form>` : '<p class="v2-panel-note">Add a committee head before setting committee availability.</p><a class="v2-action secondary" href="/admin/heads">Manage committee heads</a>');
-      $('committeeSettings')?.addEventListener('submit', event => saveForm(event, async form => {
-        await request(`/api/admin/clubs/${encodeURIComponent(selected.id)}/committee-availability`, { method: 'PUT', body: JSON.stringify({ committees: committees.map((item, index) => ({ committee: item.committee, status: form.elements[`committee${index}`].value })) }) });
-        return 'Committee availability saved.';
-      }));
+      await window.mountAdminCommitteeRegistration(host, selected, { read, request, saveForm });
     } else if (id === 'club-order') {
       const clubs = [...await read('/api/clubs?media=links')];
       const rank = club => ({ open: 0, 'opening-soon': 1, full: 2, closed: 3 }[club.status] ?? 4);

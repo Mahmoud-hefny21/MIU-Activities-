@@ -41017,9 +41017,10 @@ function Head$1() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-head-editor" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/admin-dashboard-features.js?v=20261202save1",
+			src: "/assets/js/admin-dashboard-features.js?v=20261207committees1",
 			defer: true
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-committee-registration" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-card-layout" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "TOOL_SCRIPTS" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -42323,6 +42324,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=6a9c90b3c3",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
+	"admin-committee-registration": "/assets/react/admin-committee-registration.js?v=5a20d3ed6a",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=c2201ffe72",
 	"admin-dashboard-tools": "/assets/react/admin-dashboard-tools.js?v=8a63401127",
 	"admin-head-editor": "/assets/react/admin-head-editor.js?v=7c163d10f1",
