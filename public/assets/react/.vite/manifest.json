@@ -286,6 +286,13 @@
       "_mount-Bs13u76v.js"
     ]
   },
+  "_admin-event-analytics-zH4xhSMd.js": {
+    "file": "chunks/admin-event-analytics-zH4xhSMd.js",
+    "name": "admin-event-analytics",
+    "imports": [
+      "_jsx-runtime-DU-12f7g.js"
+    ]
+  },
   "_attendance-approvals-CHvimImU.js": {
     "file": "chunks/attendance-approvals-CHvimImU.js",
     "name": "attendance-approvals",
@@ -505,6 +512,17 @@
       "_client-BqV-FI-Z.js"
     ]
   },
+  "client/entries/admin-club-analytics.jsx": {
+    "file": "admin-club-analytics.js",
+    "name": "admin-club-analytics",
+    "src": "client/entries/admin-club-analytics.jsx",
+    "isEntry": true,
+    "imports": [
+      "_admin-event-analytics-zH4xhSMd.js",
+      "_jsx-runtime-DU-12f7g.js",
+      "_mount-Bs13u76v.js"
+    ]
+  },
   "client/entries/admin-committee-registration.jsx": {
     "file": "admin-committee-registration.js",
     "name": "admin-committee-registration",
@@ -533,8 +551,9 @@
     "src": "client/entries/admin-event-analytics.jsx",
     "isEntry": true,
     "imports": [
-      "_jsx-runtime-DU-12f7g.js",
-      "_mount-Bs13u76v.js"
+      "_admin-event-analytics-zH4xhSMd.js",
+      "_mount-Bs13u76v.js",
+      "_jsx-runtime-DU-12f7g.js"
     ]
   },
   "client/entries/admin-head-editor.jsx": {

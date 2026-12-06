@@ -148,17 +148,7 @@
           + list(rows.filter(row => matches(row.title, row.question) && (!rated || (row.count > 0) === (rated === 'yes'))).map(row => record(row.title, `${row.count} responses${row.average == null ? '' : ` · ${Number(row.average).toFixed(2)} / 5`}${row.question ? ` · ${row.question}` : ''}`, `<a href="${link(id, 'target=' + encodeURIComponent(row.id))}">View responses</a>`)));
       }
     } else if (id === 'club-analytics') {
-      const [clubs, archived, applications, views] = await Promise.all(['/api/clubs?media=links', '/api/admin/clubs/archived', '/api/admin/applications', '/api/admin/club-views'].map(read));
-      const stats = [...clubs, ...archived].map(club => {
-        const submitted = applications.filter(item => Number(item.clubId) === Number(club.id));
-        const accepted = submitted.filter(item => item.status === 'accepted').length;
-        return { ...club, applied: submitted.length, accepted, rate: submitted.length ? Math.round(accepted / submitted.length * 100) : 0, views: views.find(item => Number(item.clubId) === Number(club.id))?.views || 0 };
-      });
-      const accepted = applications.filter(item => item.status === 'accepted').length;
-      host.innerHTML = panel('All-club overview', details([['Applications', applications.length], ['Acceptance', applications.length ? `${Math.round(accepted / applications.length * 100)}%` : '0%'], ['Closed or full clubs', stats.filter(club => ['full', 'closed'].includes(club.status)).length], ['Archived clubs', archived.length]]))
-        + panel('Most viewed clubs', list([...stats].sort((a, b) => b.views - a.views).map(club => record(club.name, `${club.views} views`))))
-        + panel('Demand & acceptance', filters() + `<div class="v2-feature-grid">${stats.filter(club => matches(club.name)).map(club => panel(club.name, details([['Status', club.archivedAt ? 'Archived' : club.status], ['Applications', club.applied], ['Members', club.members || 0], ['Application limit', 'Unlimited'], ['Accepted', `${club.accepted} / ${club.applied}`], ['Acceptance', `${club.rate}%`]]) + `<meter min="0" max="100" value="${club.rate}" aria-label="Acceptance rate for ${escape(club.name)}"></meter>`)).join('')}</div>`)
-        + panel('Top clubs by applicants', list([...stats].sort((a, b) => b.applied - a.applied).filter(club => club.applied > 0).slice(0, 5).map(club => record(club.name, `${club.applied} applications`))));
+      await window.mountAdminClubAnalytics(host, { read, query: params().get('q') || '', matches, words, valueText });
     } else if (id === 'event-analytics') {
       await window.mountAdminEventAnalytics(host, { read, query: params().get('q') || '', matches, words, valueText });
     } else if (id === 'account-passwords') {
