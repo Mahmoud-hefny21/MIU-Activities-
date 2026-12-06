@@ -26013,7 +26013,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-home.js?v=20261207approvals1",
+			src: "/assets/js/app-home.js?v=20261207portal1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -42405,7 +42405,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=a2b63b95e2",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=2d57af5e9a",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"

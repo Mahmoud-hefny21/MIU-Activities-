@@ -26,17 +26,16 @@ test('old club login redirects to normal sign-in while the club dashboard remain
   assert.match(source, /app\.post\('\/api\/auth\/login'/);
 });
 test('unauthenticated club access goes to normal sign-in; unavailable session checks offer retry without a login loop', async () => {
-  const home = fs.readFileSync(path.join(root, 'public/assets/js/app-home.js'), 'utf8');
-  const portal = home.slice(home.indexOf('async function openClubPortal('), home.indexOf('function setPresidentDashboardSection('));
+  const home = fs.readFileSync(path.join(root, 'client/components/club-portal.jsx'), 'utf8');
+  const portal = home.slice(home.indexOf('async function openClubPortal('), home.indexOf('export function setPresidentDashboardSection('));
   for (const available of [true, false]) {
-    const destinations = [], rendered = [], nodes = [];
+    const destinations = [], rendered = [], messages = [];
     const state = { applications: [1], clubAccount: {} };
     const open = vm.runInNewContext(portal + '; openClubPortal', {
       state, fetch: async () => ({ ok: available, json: async () => ({ authenticated: false }) }),
       window: { location: { replace: target => destinations.push(target) } },
-      document: { documentElement: { classList: { remove() {} } }, createElement: tag => {
-        const node = { tag, addEventListener() {} }; nodes.push(node); return node;
-      } }, views: { authLoading: { replaceChildren() {} } }, showView: view => rendered.push(view)
+      document: { documentElement: { classList: { remove() {} } } }, showView: view => rendered.push(view),
+      renderClubPortalError: message => messages.push(message)
     });
     await open();
     if (available) {
@@ -45,7 +44,7 @@ test('unauthenticated club access goes to normal sign-in; unavailable session ch
     } else {
       assert.deepEqual(destinations, []);
       assert.deepEqual(rendered, ['authLoading']);
-      assert.equal(nodes.find(node => node.tag === 'button').textContent, 'Try again');
+      assert.deepEqual(messages, ['Club access is temporarily unavailable. Please try again.']);
     }
   }
 });

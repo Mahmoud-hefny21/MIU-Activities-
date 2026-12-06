@@ -2262,7 +2262,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
-      <script src="/assets/js/app-home.js?v=20261207approvals1" defer></script>
+      <script src="/assets/js/app-home.js?v=20261207portal1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <Slot name="BUNDLE:student-feedback" />
       <Slot name="BUNDLE:homepage-copy" />

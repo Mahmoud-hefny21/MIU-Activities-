@@ -1,3 +1,4 @@
+import { initializeClubPortal, openClubPortal, setPresidentDashboardSection } from '../components/club-portal.jsx';
 import { initializeApprovalCheckpoints, loadClubReviewNotifications, startApprovalCheckpointLiveUpdates } from '../components/approval-checkpoints.jsx';
 import { deleteApplication, initializeHomeNavigation, loadApplicationCommittees, persistCurrentViewState, setStudentDashboardSection, showView, startHomePage } from '../components/home-navigation.jsx';
 import { initializeMemberRoster, loadClubMembers } from '../components/member-roster-controls.jsx';
@@ -75,6 +76,8 @@ initializeMemberRoster();
 Object.assign(window, { deleteApplication, loadApplicationCommittees, persistCurrentViewState, setStudentDashboardSection, showView });
 if (document.querySelector('[data-react-root]')) {
   Object.assign(window, { loadClubReviewNotifications, startApprovalCheckpointLiveUpdates });
+  Object.assign(window, { openClubPortal, setPresidentDashboardSection });
+  initializeClubPortal();
   initializeApprovalCheckpoints();
   initializeHomeNavigation();
   startHomePage();
