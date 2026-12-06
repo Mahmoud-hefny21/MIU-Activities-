@@ -42,8 +42,6 @@ test('the club loader updates the unfiltered homepage totals and preserves them 
     writePublicDataCache() {},
     samePublicData: (a, b) => JSON.stringify(a) === JSON.stringify(b),
     clubGrid: container.querySelector('#clubGrid'),
-    renderCategoryChips() {},
-    initSearchAndFilterControls() {},
     renderEventsSlideshow() {},
     renderTodayEvents() {}
   });

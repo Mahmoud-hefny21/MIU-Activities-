@@ -1,3 +1,4 @@
+import { updateClubFilters } from '../components/club-filters.jsx';
 import { updateFeaturedClubs } from '../components/featured-clubs.jsx';
 import { updateStudentNextEvent } from '../components/student-next-event.jsx';
 import { updateHomepageClubStats } from '../components/homepage-club-stats.jsx';
@@ -7,3 +8,4 @@ window.loadHomepageSettings = loadHomepageSettings;
 window.updateHomepageClubStats = updateHomepageClubStats;
 window.updateStudentNextEvent = updateStudentNextEvent;
 window.updateFeaturedClubs = updateFeaturedClubs;
+window.updateClubFilters = updateClubFilters;

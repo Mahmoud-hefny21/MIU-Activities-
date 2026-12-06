@@ -3,6 +3,7 @@ import { AttendanceManager } from '../components/attendance-manager.jsx';
 import { DefaultHomepageTitle, defaultSubtitle, HomepageCopy } from '../components/homepage-copy.jsx';
 import { HomepageClubStats } from '../components/homepage-club-stats.jsx';
 import { FeaturedClubs } from '../components/featured-clubs.jsx';
+import { ClubFilters } from '../components/club-filters.jsx';
 import { ClubQr } from '../components/club-qr.jsx';
 import { EventInfoPopup } from '../components/event-info-popup.jsx';
 import { EventModal } from '../components/event-modal.jsx';
@@ -2253,7 +2254,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
-      <script src="/assets/js/app-home.js?v=20261206featured1" defer></script>
+      <script src="/assets/js/app-home.js?v=20261206filter1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <Slot name="BUNDLE:student-feedback" />
       <script src="/assets/js/app-forms.js?v=20261206faculty2" defer></script>
@@ -2286,5 +2287,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><StudentCheckinAuto /><StudentNextEvent /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
+  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><StudentCheckinAuto /><StudentNextEvent /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
 }

@@ -16192,10 +16192,10 @@ function DefaultHomepageTitle() {
 	] });
 }
 var copy = {};
-var listeners$3 = /* @__PURE__ */ new Set();
-function subscribe$3(listener) {
-	listeners$3.add(listener);
-	return () => listeners$3.delete(listener);
+var listeners$4 = /* @__PURE__ */ new Set();
+function subscribe$4(listener) {
+	listeners$4.add(listener);
+	return () => listeners$4.delete(listener);
 }
 var getCopy = () => copy;
 var clearedHosts = /* @__PURE__ */ new WeakSet();
@@ -16209,20 +16209,20 @@ function portal(id, value) {
 	return (0, import_react_dom.createPortal)(value, host);
 }
 function HomepageCopy() {
-	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$3, getCopy, getCopy);
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$4, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
 }
 // client/components/homepage-club-stats.jsx
 var counts = null;
-var listeners$2 = /* @__PURE__ */ new Set();
+var listeners$3 = /* @__PURE__ */ new Set();
 var cleared = /* @__PURE__ */ new WeakSet();
 var getCounts = () => counts;
-function subscribe$2(listener) {
-	listeners$2.add(listener);
-	return () => listeners$2.delete(listener);
+function subscribe$3(listener) {
+	listeners$3.add(listener);
+	return () => listeners$3.delete(listener);
 }
 function HomepageClubStats() {
-	const stats = (0, import_react.useSyncExternalStore)(subscribe$2, getCounts, getCounts);
+	const stats = (0, import_react.useSyncExternalStore)(subscribe$3, getCounts, getCounts);
 	if (!stats) return null;
 	return Object.entries(stats).map(([id, count]) => {
 		const host = document.getElementById(id);
@@ -16238,11 +16238,11 @@ function HomepageClubStats() {
 var widthQuery = "(min-width: 741px)";
 var motionQuery = "(prefers-reduced-motion: reduce)";
 var clubs = null;
-var listeners$1 = /* @__PURE__ */ new Set();
+var listeners$2 = /* @__PURE__ */ new Set();
 var getClubs = () => clubs;
-function subscribe$1(listener) {
-	listeners$1.add(listener);
-	return () => listeners$1.delete(listener);
+function subscribe$2(listener) {
+	listeners$2.add(listener);
+	return () => listeners$2.delete(listener);
 }
 function FeaturedClubCard({ club }) {
 	const [imageFailed, setImageFailed] = (0, import_react.useState)(false);
@@ -16316,7 +16316,7 @@ function FeaturedClubCard({ club }) {
 	});
 }
 function FeaturedClubs() {
-	const list = (0, import_react.useSyncExternalStore)(subscribe$1, getClubs, getClubs);
+	const list = (0, import_react.useSyncExternalStore)(subscribe$2, getClubs, getClubs);
 	const [wide] = (0, import_react.useState)(() => window.matchMedia(widthQuery));
 	const [reduce] = (0, import_react.useState)(() => window.matchMedia(motionQuery));
 	const [isWide, setIsWide] = (0, import_react.useState)(wide.matches);
@@ -16450,6 +16450,145 @@ function FeaturedClubs() {
 			setSelection({ index: dot });
 		}
 	}, dot)) }, lastDraw.id), dots)] });
+}
+// client/components/club-filters.jsx
+var snapshot$1 = null;
+var listeners$1 = /* @__PURE__ */ new Set();
+var getSnapshot$1 = () => snapshot$1;
+function subscribe$1(listener) {
+	listeners$1.add(listener);
+	return () => listeners$1.delete(listener);
+}
+function ClubFilters() {
+	const filters = (0, import_react.useSyncExternalStore)(subscribe$1, getSnapshot$1, getSnapshot$1);
+	const category = filters?.state.activeCategory;
+	const state = filters?.state;
+	const redraw = filters?.redraw;
+	const container = document.getElementById("categoryChips");
+	const search = document.getElementById("clubSearchInput");
+	const clear = document.getElementById("clearFiltersBtn");
+	const filter = document.getElementById("clubFilterToggleBtn");
+	const scroller = container?.closest(".clubs-chips-scroller");
+	(0, import_react.useLayoutEffect)(() => {
+		if (!state) return;
+		const onInput = () => {
+			state.searchQuery = search.value.toLowerCase().trim();
+			redraw();
+		};
+		const toggle = () => {
+			state.activeCategory = state.activeCategory === "__recruiting__" ? "All" : "__recruiting__";
+			redraw();
+		};
+		const reset = () => {
+			state.searchQuery = "";
+			state.activeCategory = "All";
+			if (search) search.value = "";
+			redraw();
+		};
+		for (const control of [
+			search,
+			filter,
+			clear
+		]) if (control) control.dataset.initialized = "true";
+		search?.addEventListener("input", onInput);
+		filter?.addEventListener("click", toggle);
+		clear?.addEventListener("click", reset);
+		return () => {
+			search?.removeEventListener("input", onInput);
+			filter?.removeEventListener("click", toggle);
+			clear?.removeEventListener("click", reset);
+		};
+	}, [
+		state,
+		redraw,
+		search,
+		filter,
+		clear
+	]);
+	const ready = Boolean(state);
+	(0, import_react.useLayoutEffect)(() => {
+		if (!ready || !scroller) return;
+		scroller.dataset.ready = "true";
+		const prev = scroller.querySelector(".is-prev");
+		const next = scroller.querySelector(".is-next");
+		const arrows = scroller.querySelectorAll("[data-chips-step]");
+		const sync = () => {
+			prev.hidden = container.scrollLeft <= 2;
+			next.hidden = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+		};
+		const step = (event) => {
+			container.scrollBy({
+				left: Number(event.currentTarget.dataset.chipsStep) * container.clientWidth * .7,
+				behavior: "smooth"
+			});
+		};
+		const wheel = (event) => {
+			if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || container.scrollWidth <= container.clientWidth) return;
+			event.preventDefault();
+			container.scrollLeft += event.deltaY;
+		};
+		arrows.forEach((button) => button.addEventListener("click", step));
+		container.addEventListener("scroll", sync, { passive: true });
+		container.addEventListener("wheel", wheel, { passive: false });
+		window.addEventListener("resize", sync);
+		const frame = requestAnimationFrame(sync);
+		return () => {
+			cancelAnimationFrame(frame);
+			arrows.forEach((button) => button.removeEventListener("click", step));
+			container.removeEventListener("scroll", sync);
+			container.removeEventListener("wheel", wheel);
+			window.removeEventListener("resize", sync);
+		};
+	}, [
+		ready,
+		container,
+		scroller
+	]);
+	(0, import_react.useLayoutEffect)(() => {
+		if (!filters || !container) return;
+		filter?.classList.toggle("is-active", category !== "All");
+		filter?.setAttribute("aria-pressed", String(category === "__recruiting__"));
+		if (!scroller) return;
+		const frame = requestAnimationFrame(() => {
+			scroller.querySelector(".is-next").hidden = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [
+		filters,
+		category,
+		container,
+		scroller,
+		filter
+	]);
+	if (!filters || !container) return null;
+	const chips = [
+		{
+			value: "All",
+			label: "All Clubs"
+		},
+		{
+			value: "__recruiting__",
+			label: "Recruiting"
+		},
+		...filters.categories.map((cat) => ({
+			value: cat,
+			label: cat
+		}))
+	];
+	return (0, import_react_dom.createPortal)(chips.map(({ value, label }, index) => {
+		const active = category === value;
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "category-chip" + (active ? " active" : ""),
+			"data-cat": String(value),
+			"aria-pressed": active,
+			onClick: (event) => {
+				state.activeCategory = event.currentTarget.dataset.cat;
+				redraw();
+			},
+			children: String(label)
+		}, index);
+	}), container, String(filters.revision));
 }
 // client/components/club-qr.jsx
 var SIZE = 1e3;
@@ -24158,7 +24297,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-home.js?v=20261206featured1",
+			src: "/assets/js/app-home.js?v=20261206filter1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -24251,6 +24390,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageCopy, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageClubStats, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeaturedClubs, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubFilters, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentNextEvent, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
@@ -40249,7 +40389,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=a9bf091a4a",
+		"script": "/assets/react/index.js?v=02c73db0ac",
 		"preloads": [],
 		"spa": false
 	},
@@ -40531,7 +40671,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=81708ec0ea",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0c3754f591",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=2ca1ed6aaf",
-	"index": "/assets/react/index.js?v=a9bf091a4a",
+	"index": "/assets/react/index.js?v=02c73db0ac",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -40547,7 +40687,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=292cde7f38",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=0c48bc8ea4",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"

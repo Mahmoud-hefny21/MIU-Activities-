@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const { pageHtml } = require('./page-html');
 
 const markup = pageHtml('/index.html');
-const homeScript = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'), 'utf8');
+const clubFilters = fs.readFileSync(require.resolve('../client/components/club-filters.jsx'), 'utf8');
 const foundationCss = fs.readFileSync(require.resolve('../client/styles/foundation.css'), 'utf8');
 const contentFormCss = fs.readFileSync(require.resolve('../public/assets/css/pages/content-form.css'), 'utf8');
 
@@ -26,7 +26,8 @@ test('club application fields have programmatically associated labels', () => {
 
 test('club category controls expose group name and selected state', () => {
   assert.match(markup, /id="categoryChips"[^>]*role="group"[^>]*aria-label="Filter clubs by category"/);
-  assert.match(homeScript, /class="category-chip[^`]*aria-pressed="\$\{state\.activeCategory === (?:cat|chip\.value)\}"/);
+  assert.match(clubFilters, /const active = category === value;/);
+  assert.match(clubFilters, /className=\{'category-chip'[^>]*aria-pressed=\{active\}/s);
 });
 
 test('interactive controls receive a visible keyboard focus ring in both themes', () => {

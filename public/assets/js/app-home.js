@@ -1132,95 +1132,9 @@ presidentSidebar?.querySelectorAll('[data-dashboard-section]').forEach((link) =>
   });
 });
 
-function renderCategoryChips() {
-  const container = document.getElementById('categoryChips');
-  if (!container) return;
-  const rawCats = [...new Set(state.clubs.map((c) => c.category).filter(Boolean))];
-  const chips = [
-    { value: 'All', label: 'All Clubs' },
-    { value: '__recruiting__', label: 'Recruiting' },
-    ...rawCats.map((cat) => ({ value: cat, label: cat }))
-  ];
-  container.innerHTML = chips
-    .map(
-      (chip) => `<button type="button" class="category-chip${state.activeCategory === chip.value ? ' active' : ''}" data-cat="${escapeHtml(chip.value)}" aria-pressed="${state.activeCategory === chip.value}">${escapeHtml(chip.label)}</button>`
-    )
-    .join('');
-
-  container.querySelectorAll('.category-chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      state.activeCategory = chip.dataset.cat;
-      renderClubGrid();
-    });
-  });
-
-  // Arrows (and the mouse wheel) move the category row on wide screens.
-  const scroller = container.closest('.clubs-chips-scroller');
-  if (scroller && !scroller.dataset.ready) {
-    scroller.dataset.ready = 'true';
-    const prev = scroller.querySelector('.is-prev'), next = scroller.querySelector('.is-next');
-    const sync = () => {
-      prev.hidden = container.scrollLeft <= 2;
-      next.hidden = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2;
-    };
-    scroller.querySelectorAll('[data-chips-step]').forEach(button => button.addEventListener('click', () => {
-      container.scrollBy({ left: Number(button.dataset.chipsStep) * container.clientWidth * 0.7, behavior: 'smooth' });
-    }));
-    container.addEventListener('scroll', sync, { passive: true });
-    container.addEventListener('wheel', event => {
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || container.scrollWidth <= container.clientWidth) return;
-      event.preventDefault();
-      container.scrollLeft += event.deltaY;
-    }, { passive: false });
-    window.addEventListener('resize', sync);
-    requestAnimationFrame?.(sync);
-  }
-  if (scroller) requestAnimationFrame?.(() => scroller.querySelector('.is-next').hidden = container.scrollLeft + container.clientWidth >= container.scrollWidth - 2);
-
-  const filterBtn = document.getElementById('clubFilterToggleBtn');
-  if (filterBtn) {
-    const isFiltering = state.activeCategory !== 'All';
-    filterBtn.classList.toggle('is-active', isFiltering);
-    filterBtn.setAttribute('aria-pressed', String(state.activeCategory === '__recruiting__'));
-  }
-}
-
-function initSearchAndFilterControls() {
-  const searchInput = document.getElementById('clubSearchInput');
-  const clearBtn = document.getElementById('clearFiltersBtn');
-  const filterBtn = document.getElementById('clubFilterToggleBtn');
-
-  if (searchInput && !searchInput.dataset.initialized) {
-    searchInput.dataset.initialized = 'true';
-    searchInput.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value.toLowerCase().trim();
-      renderClubGrid();
-    });
-  }
-
-  if (filterBtn && !filterBtn.dataset.initialized) {
-    filterBtn.dataset.initialized = 'true';
-    filterBtn.addEventListener('click', () => {
-      state.activeCategory = state.activeCategory === '__recruiting__' ? 'All' : '__recruiting__';
-      renderClubGrid();
-    });
-  }
-
-  if (clearBtn && !clearBtn.dataset.initialized) {
-    clearBtn.dataset.initialized = 'true';
-    clearBtn.addEventListener('click', () => {
-      state.searchQuery = '';
-      state.activeCategory = 'All';
-      if (searchInput) searchInput.value = '';
-      renderClubGrid();
-    });
-  }
-}
-
 function renderClubGrid() {
   if (!clubGrid) return;
-  renderCategoryChips();
-  initSearchAndFilterControls();
+  window.updateClubFilters?.(state, renderClubGrid);
 
   window.updateHomepageClubStats?.(state.clubs);
   window.updateFeaturedClubs?.(state.clubs);

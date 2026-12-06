@@ -1,1 +1,1 @@
-import{c as e,i as t,n,o as r}from"./chunks/homepage-copy-BqMUnI77.js";window.loadHomepageSettings=n,window.updateHomepageClubStats=t,window.updateStudentNextEvent=r,window.updateFeaturedClubs=e;
+import{c as e,i as t,n,o as r,u as i}from"./chunks/homepage-copy-C7QazOMa.js";window.loadHomepageSettings=n,window.updateHomepageClubStats=t,window.updateStudentNextEvent=r,window.updateFeaturedClubs=e,window.updateClubFilters=i;
