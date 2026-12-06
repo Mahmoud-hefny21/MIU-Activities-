@@ -3,9 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { StaffOverviewCard } from '../components/staff-overview-card.jsx';
 import { StaffAttention } from '../components/staff-attention.jsx';
 
+import { StaffSidebar } from '../components/staff-sidebar.jsx';
+
 const root = createRoot(document.createDocumentFragment());
 const role = document.querySelector('.committee-sidebar')?.dataset.unreadScope;
 if (role) flushSync(() => root.render(<>
+  <StaffSidebar />
   {['pr', 'english', 'dean', 'supervisor'].includes(role) && <StaffOverviewCard />}
   <StaffAttention />
 </>));

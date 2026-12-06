@@ -122,7 +122,6 @@ export function Body() {
       <div id="site-footer"></div>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <script src="/assets/js/committee-sidebar.js?v=20261018unreadcards1" defer></script>
-      <script src="/assets/js/staff-dashboard-polish.js?v=20261207attention1" defer></script>
       <Slot name="BUNDLE:staff-overview-card" />
     </>
   );
@@ -130,7 +129,7 @@ export function Body() {
 
 // ---- React App (port of supervisor-dashboard.js + supervisor-speaker-invitations.js) ----
 // "Island" page: the sidebar, hero, feedback line and #supervisorContent stay server-rendered, so
-// committee-sidebar.js, report-dashboard-panels.js and staff-dashboard-polish.js keep working; React
+// committee-sidebar.js, report-dashboard-panels.js and the staff sidebar component keep working; React
 // draws the panel content, the speaker-invitation panel and the request dialog through portals.
 // Each time the old script re-rendered (content.innerHTML = …) the panel remounts (`shown.key`),
 // so inputs and status lines reset exactly as before.
