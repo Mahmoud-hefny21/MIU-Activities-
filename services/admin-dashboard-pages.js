@@ -1,20 +1,7 @@
-const { bundleUrl, privatePage, publicPage, sendPage } = require('./react-pages');
+const { bundleUrl, privatePage, sendPage } = require('./react-pages');
 const toolIds = require('../public/assets/js/admin-dashboard-tools').map(tool => tool.id);
-// Reuse trusted repository templates (the site's React pages); never fetch HTML or execute user-supplied markup.
-function element(source, tag, id) {
-  const start = source.search(new RegExp(`<${tag}\\b[^>]*\\bid="${id}"[^>]*>`));
-  if (start < 0) throw new Error(`Missing dashboard template: ${id}`);
-  const tags = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g'); tags.lastIndex = start;
-  let depth = 0, match;
-  while ((match = tags.exec(source))) {
-    depth += match[1] ? -1 : 1;
-    if (!depth) return source.slice(start, tags.lastIndex);
-  }
-  throw new Error('Unclosed dashboard template element');
-}
 function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');
-  const source = relative => publicPage('/' + relative);
   const assets = [], scripts = [], modules = [];
   let content = '';
   // A tool that is a React page: an empty root it renders into (embedded: no Back link) and its bundle.
@@ -33,8 +20,9 @@ function renderDashboardPage(root, tool = '') {
     content = reactTool(`dashboards/${tool === 'staff' ? 'staff' : 'supervisor'}-management`, ' class="supervisor-main supervisor-management v2-management-content"');
     assets.push('supervisor-dashboard', 'supervisor-management');
   } else if (tool === 'publishing') {
-    content = '<div class="miu-events-dashboard-page v2-publishing-content"><span id="miuEventsCount" hidden></span>' + element(source('dashboards/miu-events-dashboard.html'), 'section', 'miuEventsPanel').replace(' hidden', '') + '</div>';
-    assets.push('event-reports', 'miu-events-dashboard'); scripts.push('cloudinary-upload', 'miu-events-dashboard');
+    // The MIU Events dashboard's React App draws into #miuEventsPanel (client/views/dashboards/miu-events-dashboard.jsx).
+    content = '<div class="miu-events-dashboard-page v2-publishing-content"><span id="miuEventsCount" hidden></span><section id="miuEventsPanel" class="committee-overview-panel"></section>' + reactTool('dashboards/miu-events-dashboard', ' hidden') + '</div>';
+    assets.push('event-reports', 'miu-events-dashboard'); scripts.push('cloudinary-upload');
   } else if (tool === 'secure-attendance') {
     content = reactTool('pages/attendance-scanner', ' class="reverse-attendance-page" data-reverse-attendance="scanner"');
     assets.push('reverse-attendance'); scripts.push('attendance-qr-style');
@@ -88,4 +76,4 @@ function registerAdminDashboardPages(app, { root, requireAdmin, Club }) {
     res.type('html').send(renderDashboardPage(root, tool));
   });
 }
-module.exports = { toolIds, element, renderDashboardPage, registerAdminDashboardPages };
+module.exports = { toolIds, renderDashboardPage, registerAdminDashboardPages };

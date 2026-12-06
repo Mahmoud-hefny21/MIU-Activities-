@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$31,
+	App: () => App$32,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$31() {
+function App$32() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -2995,7 +2995,7 @@ function Body$44() {
 	}) });
 }
 // client/components/workflow.jsx
-async function request$2(url, options = {}) {
+async function request$3(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		cache: "no-store",
@@ -3118,7 +3118,7 @@ function MessageComposer({ onSent }) {
 	const [feedback, setFeedback] = useFeedback();
 	const requestId = (0, import_react.useRef)(crypto.randomUUID());
 	(0, import_react.useEffect)(() => {
-		request$2("/api/admin/workflows/message-recipients").then((data) => setRecipients(data.recipients)).catch(() => {});
+		request$3("/api/admin/workflows/message-recipients").then((data) => setRecipients(data.recipients)).catch(() => {});
 	}, []);
 	async function submit(event) {
 		event.preventDefault();
@@ -3135,7 +3135,7 @@ function MessageComposer({ onSent }) {
 		setBusy(true);
 		setFeedback("Submitting message…");
 		try {
-			const result = await request$2("/api/admin/workflows/messages", {
+			const result = await request$3("/api/admin/workflows/messages", {
 				method: "POST",
 				body: JSON.stringify(payload)
 			});
@@ -3250,7 +3250,7 @@ function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
 	const [items, setItems] = (0, import_react.useState)(null);
 	const [failures, setFailures] = (0, import_react.useState)({});
 	const [busy, setBusy] = (0, import_react.useState)("");
-	const load = async () => setItems(await request$2(admin ? "/api/admin/workflows/notifications" : "/api/workflow/notifications"));
+	const load = async () => setItems(await request$3(admin ? "/api/admin/workflows/notifications" : "/api/workflow/notifications"));
 	if (reloadRef) reloadRef.current = load;
 	(0, import_react.useEffect)(() => {
 		load().catch(() => {}).finally(() => onReady?.());
@@ -3258,7 +3258,7 @@ function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
 	async function act(action, id) {
 		setBusy(action + id);
 		try {
-			await request$2(`/api/workflow/notifications/${id}/${action}`, {
+			await request$3(`/api/workflow/notifications/${id}/${action}`, {
 				method: "POST",
 				body: "{}"
 			});
@@ -3406,7 +3406,7 @@ function Board({ context = {}, onReady }) {
 		try {
 			const params = new URLSearchParams(nextFilters);
 			params.set("page", nextPage);
-			const result = await request$2("/api/workflow/requests?" + params);
+			const result = await request$3("/api/workflow/requests?" + params);
 			setChoices((current) => ({
 				clubs: Array.isArray(result.filters?.clubs) ? result.filters.clubs : current.clubs,
 				stages: Array.isArray(result.filters?.stages) ? result.filters.stages : current.stages
@@ -3935,7 +3935,7 @@ function Decision({ data, flow, stage, base, reload }) {
 				emails: data.actions.includes("assign") ? reviewers : [],
 				target: data.actions.includes("forward") ? target : void 0
 			};
-			await request$2(`${base}/decision`, {
+			await request$3(`${base}/decision`, {
 				method: "POST",
 				body: JSON.stringify(payload)
 			});
@@ -4046,7 +4046,7 @@ function RequestView({ data, kind, id, reload }) {
 	const formRef = (0, import_react.useRef)(null);
 	const reviewRemove = data.actions.includes("remove_media") ? async (url) => {
 		try {
-			await request$2(`${base}/decision`, {
+			await request$3(`${base}/decision`, {
 				method: "POST",
 				body: JSON.stringify({
 					revision: flow.revision,
@@ -4066,7 +4066,7 @@ function RequestView({ data, kind, id, reload }) {
 	async function download(index, button) {
 		button.disabled = true;
 		try {
-			const result = await request$2(`/api/workflow/requests/${kind}/${id}/attachments/${index}`);
+			const result = await request$3(`/api/workflow/requests/${kind}/${id}/attachments/${index}`);
 			window.location.assign(result.url);
 		} catch (error) {
 			setFeedback(error.message, true);
@@ -4103,7 +4103,7 @@ function RequestView({ data, kind, id, reload }) {
 					if (field.kind === "speaker_files") {
 						value = [];
 						for (const file of control.files) {
-							const upload = await request$2(`/api/workflow/requests/${kind}/${id}/upload`, {
+							const upload = await request$3(`/api/workflow/requests/${kind}/${id}/upload`, {
 								method: "POST",
 								body: JSON.stringify({ fileData: await fileData(file) })
 							});
@@ -4121,7 +4121,7 @@ function RequestView({ data, kind, id, reload }) {
 				})) : control.value;
 				if (JSON.stringify(value) !== JSON.stringify(data.values[field.id])) changes[field.id] = value;
 			}
-			await request$2(`/api/workflow/requests/${kind}/${id}/resubmit`, {
+			await request$3(`/api/workflow/requests/${kind}/${id}/resubmit`, {
 				method: "POST",
 				body: JSON.stringify({
 					revision: flow.revision,
@@ -4263,7 +4263,7 @@ function Detail$1({ kind, id, onReady, onError }) {
 		error: ""
 	});
 	async function load() {
-		const data = await request$2(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}`);
+		const data = await request$3(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}`);
 		setState((current) => ({
 			data,
 			version: current.version + 1,
@@ -4290,7 +4290,7 @@ function Detail$1({ kind, id, onReady, onError }) {
 }
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$30,
+	App: () => App$31,
 	Body: () => Body$43,
 	Head: () => Head$43,
 	bodyProps: () => bodyProps$11,
@@ -4386,7 +4386,7 @@ async function api$5(url) {
 	if (!response.ok) throw Error(data.message || "Dashboard access could not be confirmed.");
 	return data;
 }
-function App$30() {
+function App$31() {
 	const [role, setRole] = (0, import_react.useState)(null);
 	const [total, setTotal] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
@@ -5944,8 +5944,1151 @@ function Body$41() {
 		})
 	] });
 }
+// node_modules/react-dom/cjs/react-dom.production.js
+/**
+* @license React
+* react-dom.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var React = require_react();
+	function formatProdErrorMessage(code) {
+		var url = "https://react.dev/errors/" + code;
+		if (1 < arguments.length) {
+			url += "?args[]=" + encodeURIComponent(arguments[1]);
+			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
+		}
+		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+	}
+	function noop() {}
+	var Internals = {
+		d: {
+			f: noop,
+			r: function() {
+				throw Error(formatProdErrorMessage(522));
+			},
+			D: noop,
+			C: noop,
+			L: noop,
+			m: noop,
+			X: noop,
+			S: noop,
+			M: noop
+		},
+		p: 0,
+		findDOMNode: null
+	};
+	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
+	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
+	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
+	function createPortal$1(children, containerInfo, implementation) {
+		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+		return {
+			$$typeof: REACT_PORTAL_TYPE,
+			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
+			children,
+			containerInfo,
+			implementation
+		};
+	}
+	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+	function getCrossOriginStringAs(as, input) {
+		if ("font" === as) return "";
+		if ("string" === typeof input) return "use-credentials" === input ? input : "";
+	}
+	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+	exports.browser = function(reason) {
+		return {
+			$$typeof: REACT_RECOVERABLE_TYPE,
+			_reason: reason
+		};
+	};
+	exports.createPortal = function(children, container) {
+		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
+		return createPortal$1(children, container, null, key);
+	};
+	exports.flushSync = function(fn) {
+		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+		try {
+			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+		} finally {
+			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
+		}
+	};
+	exports.preconnect = function(href, options) {
+		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+	};
+	exports.prefetchDNS = function(href) {
+		"string" === typeof href && Internals.d.D(href);
+	};
+	exports.preinit = function(href, options) {
+		if ("string" === typeof href && options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+				crossOrigin,
+				integrity,
+				fetchPriority
+			}) : "script" === as && Internals.d.X(href, {
+				crossOrigin,
+				integrity,
+				fetchPriority,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0
+			});
+		}
+	};
+	exports.preinitModule = function(href, options) {
+		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+			if (null == options.as || "script" === options.as) {
+				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+				Internals.d.M(href, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			}
+		} else options ?? Internals.d.M(href);
+	};
+	exports.preload = function(href, options) {
+		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
+			Internals.d.L(href, as, {
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				type: "string" === typeof options.type ? options.type : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+				media: "string" === typeof options.media ? options.media : void 0
+			});
+		}
+	};
+	exports.preloadModule = function(href, options) {
+		if ("string" === typeof href) if (options) {
+			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+			Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			});
+		} else Internals.d.m(href);
+	};
+	exports.requestFormReset = function(form) {
+		Internals.d.r(form);
+	};
+	exports.unstable_batchedUpdates = function(fn, a) {
+		return fn(a);
+	};
+	exports.useFormState = function(action, initialState, permalink) {
+		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
+	};
+	exports.useFormStatus = function() {
+		return ReactSharedInternals.H.useHostTransitionStatus();
+	};
+	exports.version = "19.3.1";
+}));
+// node_modules/react-dom/cjs/react-dom.development.js
+/**
+* @license React
+* react-dom.development.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
+	"production" !== process.env.NODE_ENV && (function() {
+		function noop() {}
+		function testStringCoercion(value) {
+			return "" + value;
+		}
+		function createPortal$1(children, containerInfo, implementation) {
+			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+			if (null == key) key = null;
+			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
+			else {
+				try {
+					testStringCoercion(key);
+					var JSCompiler_inline_result = !1;
+				} catch (e) {
+					JSCompiler_inline_result = !0;
+				}
+				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
+				key = "" + key;
+			}
+			return {
+				$$typeof: REACT_PORTAL_TYPE,
+				key,
+				children,
+				containerInfo,
+				implementation
+			};
+		}
+		function getCrossOriginStringAs(as, input) {
+			if ("font" === as) return "";
+			if ("string" === typeof input) return "use-credentials" === input ? input : "";
+		}
+		function getValueDescriptorExpectingObjectForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
+		}
+		function getValueDescriptorExpectingEnumForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
+		}
+		function resolveDispatcher() {
+			var dispatcher = ReactSharedInternals.H;
+			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
+			return dispatcher;
+		}
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
+		var React = require_react(), Internals = {
+			d: {
+				f: noop,
+				r: function() {
+					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
+				},
+				D: noop,
+				C: noop,
+				L: noop,
+				m: noop,
+				X: noop,
+				S: noop,
+				M: noop
+			},
+			p: 0,
+			findDOMNode: null
+		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
+		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+		exports.browser = function(reason) {
+			return {
+				$$typeof: REACT_RECOVERABLE_TYPE,
+				_reason: reason
+			};
+		};
+		exports.createPortal = function(children, container) {
+			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
+			return createPortal$1(children, container, null, key);
+		};
+		exports.flushSync = function(fn) {
+			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+			try {
+				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+			} finally {
+				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
+			}
+		};
+		exports.preconnect = function(href, options) {
+			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+		};
+		exports.prefetchDNS = function(href) {
+			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			else if (1 < arguments.length) {
+				var options = arguments[1];
+				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
+			}
+			"string" === typeof href && Internals.d.D(href);
+		};
+		exports.preinit = function(href, options) {
+			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			if ("string" === typeof href && options && "string" === typeof options.as) {
+				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+					crossOrigin,
+					integrity,
+					fetchPriority
+				}) : "script" === as && Internals.d.X(href, {
+					crossOrigin,
+					integrity,
+					fetchPriority,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0
+				});
+			}
+		};
+		exports.preinitModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
+			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
+			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
+				case "script": break;
+				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
+			}
+			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
+					crossOrigin: encountered,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			} else options ?? Internals.d.M(href);
+		};
+		exports.preload = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
+			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+				encountered = options.as;
+				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
+				Internals.d.L(href, encountered, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					type: "string" === typeof options.type ? options.type : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+					media: "string" === typeof options.media ? options.media : void 0
+				});
+			}
+		};
+		exports.preloadModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
+			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin: encountered,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			})) : Internals.d.m(href));
+		};
+		exports.requestFormReset = function(form) {
+			Internals.d.r(form);
+		};
+		exports.unstable_batchedUpdates = function(fn, a) {
+			return fn(a);
+		};
+		exports.useFormState = function(action, initialState, permalink) {
+			return resolveDispatcher().useFormState(action, initialState, permalink);
+		};
+		exports.useFormStatus = function() {
+			return resolveDispatcher().useHostTransitionStatus();
+		};
+		exports.version = "19.3.1";
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
+	})();
+}));
+// client/components/public-content.jsx
+var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	function checkDCE() {
+		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
+		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
+		try {
+			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
+		} catch (err) {
+			console.error(err);
+		}
+	}
+	if (process.env.NODE_ENV === "production") {
+		checkDCE();
+		module.exports = require_react_dom_production();
+	} else module.exports = require_react_dom_development();
+})))();
+var image$1 = (value, width) => (window.miuImage || String)(value, width);
+var siteTime = (value) => value ? window.formatSiteTime?.(value) || value : "";
+var selecting = () => Boolean(window.getSelection?.().toString());
+var svg = (children, extra = {}) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+	viewBox: "0 0 24 24",
+	fill: "none",
+	stroke: "currentColor",
+	strokeWidth: "1.9",
+	"aria-hidden": "true",
+	...extra,
+	children
+});
+var icons$1 = {
+	calendar: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+		x: "3",
+		y: "5",
+		width: "18",
+		height: "16",
+		rx: "2"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v4M16 3v4M3 10h18" })] })),
+	place: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+		cx: "12",
+		cy: "11",
+		r: "2.2"
+	})] })),
+	check: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+		cx: "12",
+		cy: "12",
+		r: "9"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m8 12 3 3 5-6" })] })),
+	company: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18" })),
+	people: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+		cx: "9",
+		cy: "7",
+		r: "3"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" })] })),
+	time: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+		cx: "12",
+		cy: "12",
+		r: "9"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })] })),
+	closes: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+		x: "3",
+		y: "5",
+		width: "18",
+		height: "16",
+		rx: "2"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v4M16 3v4M3 10h18M9 15l6 0" })] })),
+	save: () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+		viewBox: "0 0 24 24",
+		fill: "none",
+		stroke: "currentColor",
+		strokeWidth: "1.8",
+		strokeLinecap: "round",
+		strokeLinejoin: "round",
+		"aria-hidden": "true",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 3h12v18l-6-4-6 4V3Z" })
+	})
+};
+var sheetIcon = (name) => icons$1[name]({
+	strokeLinecap: "round",
+	strokeLinejoin: "round"
+});
+function useLiveRefresh(task) {
+	const latest = (0, import_react.useRef)(task);
+	latest.current = task;
+	(0, import_react.useEffect)(() => window.siteStartup?.watch(() => latest.current()), []);
+}
+function useSavedVersion() {
+	const [version, setVersion] = (0, import_react.useState)(0);
+	(0, import_react.useEffect)(() => {
+		const bump = () => setVersion((value) => value + 1);
+		window.addEventListener("miu:saved-changed", bump);
+		window.MiuSaved?.load().catch(() => {});
+		return () => window.removeEventListener("miu:saved-changed", bump);
+	}, []);
+	return version;
+}
+function useModalOpen(open, close) {
+	(0, import_react.useEffect)(() => {
+		if (!open) return void 0;
+		document.body.classList.add("modal-open");
+		const onKey = (event) => {
+			if (event.key === "Escape") close();
+		};
+		document.addEventListener("keydown", onKey);
+		return () => {
+			document.removeEventListener("keydown", onKey);
+			document.body.classList.remove("modal-open");
+		};
+	}, [open, close]);
+}
+function pageNumbers(page, total, compact = false) {
+	const radius = compact ? 0 : 1;
+	if (total <= (compact ? 4 : 7)) return Array.from({ length: total }, (_, i) => i + 1);
+	const values = [.../* @__PURE__ */ new Set([
+		1,
+		total,
+		...Array.from({ length: radius * 2 + 1 }, (_, i) => page + i - radius)
+	])].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+	const result = [];
+	values.forEach((n, i) => {
+		const gap = n - values[i - 1];
+		if (gap === 2 && !compact) result.push(n - 1);
+		else if (gap > 1) result.push("…");
+		result.push(n);
+	});
+	return result;
+}
+var FILTERS$4 = [
+	"all",
+	"events",
+	"announcements",
+	"activities"
+];
+var reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function usePagedContent(section, { search: withSearch = false, filter: initialFilter = "all", post: initialPost = 0 } = {}) {
+	const listRef = (0, import_react.useRef)(null);
+	const start = (0, import_react.useRef)(null);
+	if (!start.current) {
+		const params = new URLSearchParams(location.search);
+		start.current = {
+			page: Number(params.get(`${section}Page`)) || 1,
+			filter: FILTERS$4.includes(params.get(`${section}Filter`)) ? params.get(`${section}Filter`) : initialFilter,
+			search: withSearch ? (params.get(`${section}Search`) || "").trim().slice(0, 200) : ""
+		};
+	}
+	const state = (0, import_react.useRef)({
+		page: start.current.page,
+		filter: start.current.filter,
+		search: start.current.search,
+		post: initialPost,
+		generation: 0,
+		pending: null,
+		pendingKey: "",
+		controller: null,
+		signature: null,
+		clearPost: false
+	});
+	const [rows, setRows] = (0, import_react.useState)(null);
+	const [meta, setMeta] = (0, import_react.useState)({
+		page: start.current.page,
+		totalPages: 0
+	});
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [error, setError] = (0, import_react.useState)(null);
+	const [searchValue, setSearchValue] = (0, import_react.useState)(start.current.search);
+	const [filter, setFilterState] = (0, import_react.useState)(start.current.filter);
+	const focusAfter = (0, import_react.useRef)(false);
+	const saveUrl = (0, import_react.useCallback)(() => {
+		const s = state.current, url = new URL(location.href);
+		if (s.page > 1) url.searchParams.set(`${section}Page`, s.page);
+		else url.searchParams.delete(`${section}Page`);
+		if (s.filter !== "all") url.searchParams.set(`${section}Filter`, s.filter);
+		else url.searchParams.delete(`${section}Filter`);
+		if (withSearch) {
+			if (s.search) url.searchParams.set(`${section}Search`, s.search);
+			else url.searchParams.delete(`${section}Search`);
+		}
+		if (section === "feed" && s.clearPost) url.searchParams.delete("post");
+		history.replaceState(history.state, "", url);
+	}, [section, withSearch]);
+	const load = (0, import_react.useCallback)((target = state.current.page, navigate = false) => {
+		const s = state.current;
+		if (navigate) s.clearPost = true;
+		target = Number.isSafeInteger(Number(target)) && Number(target) > 0 ? Number(target) : 1;
+		const query = new URLSearchParams({
+			page: target,
+			filter: s.filter
+		});
+		if (s.search) query.set("q", s.search);
+		if (s.post) query.set("post", s.post);
+		const key = query.toString();
+		if (s.pending && s.pendingKey === key) return s.pending;
+		s.controller?.abort();
+		const controller = s.controller = new AbortController();
+		const ticket = ++s.generation;
+		s.pendingKey = key;
+		setBusy(true);
+		s.pending = (async () => {
+			try {
+				const response = await fetch(`/api/public-content/${section}?${query}`, {
+					cache: "no-store",
+					signal: controller.signal
+				});
+				if (!response.ok) {
+					const failure = /* @__PURE__ */ new Error("Content is temporarily unavailable. Please try again.");
+					failure.status = response.status;
+					throw failure;
+				}
+				const result = await response.json();
+				if (ticket !== s.generation) return;
+				if (!Array.isArray(result.items) || !result.pagination) throw new Error("Invalid content response.");
+				s.page = result.pagination.page;
+				s.post = 0;
+				const next = JSON.stringify(result);
+				if (s.signature !== next) {
+					s.signature = next;
+					setRows(result.items);
+					setMeta(result.pagination);
+				}
+				setError(null);
+				saveUrl();
+				if (navigate) listRef.current?.scrollIntoView({
+					behavior: reducedMotion() ? "instant" : "smooth",
+					block: "start"
+				});
+			} catch (failure) {
+				if (ticket === s.generation && failure.name !== "AbortError") setError(failure);
+			} finally {
+				if (ticket === s.generation) {
+					s.pending = null;
+					setBusy(false);
+					if (navigate) focusAfter.current = true;
+				}
+			}
+		})();
+		return s.pending;
+	}, [section, saveUrl]);
+	(0, import_react.useEffect)(() => {
+		load();
+		return () => state.current.controller?.abort();
+	}, [load]);
+	useLiveRefresh(() => load());
+	(0, import_react.useEffect)(() => {
+		if (!withSearch) return void 0;
+		const value = searchValue.trim();
+		if (value === state.current.search) return void 0;
+		const timer = setTimeout(() => {
+			state.current.search = value;
+			state.current.signature = null;
+			load(1);
+		}, 200);
+		return () => clearTimeout(timer);
+	}, [
+		searchValue,
+		withSearch,
+		load
+	]);
+	return {
+		rows,
+		meta,
+		busy,
+		error,
+		load,
+		listRef,
+		focusAfter,
+		filter,
+		setFilter: (0, import_react.useCallback)((value) => {
+			const s = state.current;
+			s.filter = FILTERS$4.includes(value) ? value : "all";
+			s.signature = null;
+			s.post = 0;
+			s.clearPost = true;
+			setFilterState(s.filter);
+			return load(1);
+		}, [load]),
+		searchValue,
+		setSearchValue,
+		searching: Boolean(searchValue.trim())
+	};
+}
+function Pagination({ pager, label }) {
+	const { meta, busy, load, focusAfter } = pager;
+	const navRef = (0, import_react.useRef)(null);
+	const [compact, setCompact] = (0, import_react.useState)(() => window.matchMedia("(max-width: 480px)").matches);
+	(0, import_react.useEffect)(() => {
+		const media = window.matchMedia("(max-width: 480px)");
+		const update = () => setCompact(media.matches);
+		media.addEventListener("change", update);
+		return () => media.removeEventListener("change", update);
+	}, []);
+	(0, import_react.useEffect)(() => {
+		if (busy || !focusAfter.current) return;
+		focusAfter.current = false;
+		navRef.current?.querySelector("[aria-current=\"page\"]")?.focus({ preventScroll: true });
+	});
+	const hidden = meta.totalPages <= 1;
+	const button = (text, target, disabled, active = false) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		type: "button",
+		disabled: disabled || busy,
+		"data-page": target,
+		"aria-current": active ? "page" : void 0,
+		"aria-label": typeof text === "number" ? `Page ${text}` : void 0,
+		onClick: () => void load(target, true),
+		children: text
+	}, `${text}-${target}`);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+		ref: navRef,
+		className: "content-pagination",
+		"aria-label": label,
+		hidden,
+		children: !hidden && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			button("Previous", meta.page - 1, meta.page === 1),
+			pageNumbers(meta.page, meta.totalPages, compact).map((n, i) => typeof n === "number" ? button(n, n, false, n === meta.page) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				"aria-hidden": "true",
+				children: n
+			}, `gap-${i}`)),
+			button("Next", meta.page + 1, meta.page === meta.totalPages)
+		] })
+	});
+}
+function SearchBox({ id, label, placeholder, pager }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "miu-ref-search-group",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+			className: "miu-search",
+			children: [
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "2",
+					"aria-hidden": "true",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+						cx: "10.5",
+						cy: "10.5",
+						r: "6.5"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m16 16 4.5 4.5" })]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					id,
+					type: "search",
+					"aria-label": label,
+					placeholder,
+					maxLength: "200",
+					value: pager.searchValue,
+					onChange: (event) => pager.setSearchValue(event.target.value)
+				}),
+				" "
+			]
+		})
+	});
+}
+function FilterPills({ id, label, options, value, onChange, attr }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "miu-ref-pills",
+		id,
+		role: "group",
+		"aria-label": label,
+		children: options.map(([key, text], i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [i > 0 && " ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: "miu-ref-pill" + (value === key ? " is-active" : ""),
+			type: "button",
+			[attr]: key,
+			"aria-pressed": String(value === key),
+			onClick: () => onChange(key),
+			children: text
+		})] }, key))
+	});
+}
+function HubCard({ className = "", cover, pill, badge, title, meta, description, publisher, onOpen, ...rest }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "miu-hub-card miu-hub-event" + (className ? " " + className : ""),
+		...rest,
+		onClick: (event) => {
+			if (event.target.closest("a, button, input, select, textarea, label") || selecting()) return;
+			onOpen();
+		},
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "miu-hub-cover",
+			children: [
+				cover,
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "miu-hub-type-pill is-event",
+					children: pill
+				}),
+				badge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "miu-hub-upcoming",
+					children: badge
+				})
+			]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "miu-hub-card-body",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "miu-hub-title",
+					children: title
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "miu-hub-meta-list",
+					children: meta
+				}),
+				description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "miu-hub-description",
+					children: description
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "miu-hub-card-footer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+						className: "miu-hub-publisher",
+						children: [publisher.image && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: publisher.image,
+							alt: "",
+							width: "36",
+							height: "36",
+							loading: "lazy",
+							decoding: "async"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: publisher.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: publisher.role })] })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "miu-hub-circle-btn",
+						"aria-haspopup": "dialog",
+						"aria-label": `View details for ${title}`,
+						onClick: (event) => {
+							event.stopPropagation();
+							onOpen();
+						},
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "→"
+						})
+					})]
+				})
+			]
+		})]
+	});
+}
+var Meta = ({ icon, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+	className: "miu-hub-meta",
+	children: [icons$1[icon](), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children })]
+});
+function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title, status, statusClass, statusId, facts, aboutTitle, about, clubId, withMeta = false }) {
+	const panelRef = (0, import_react.useRef)(null);
+	useModalOpen(Boolean(item), onClose);
+	(0, import_react.useEffect)(() => {
+		if (item && panelRef.current) panelRef.current.scrollTop = 0;
+	}, [item]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		id,
+		className: "event-modal" + (item ? "" : " hidden"),
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "detailTitle",
+		onClick: (event) => {
+			if (event.target === event.currentTarget) onClose();
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			ref: panelRef,
+			className: "event-modal-panel booth-sheet",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "booth-sheet-head",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "booth-sheet-logo",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								id: "detailImg",
+								alt: "",
+								src: item ? logo || void 0 : void 0
+							})
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "booth-sheet-heading",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "booth-sheet-club",
+									id: "detailClub",
+									children: item ? club : ""
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+									id: "detailTitle",
+									children: item ? title : ""
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: statusClass || "booth-sheet-status",
+									id: statusId,
+									children: status
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: closeId,
+							className: "booth-sheet-close",
+							type: "button",
+							"aria-label": closeLabel,
+							onClick: onClose,
+							children: "×"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "booth-sheet-body",
+					children: [
+						withMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "detailMeta",
+							hidden: true
+						}), " "] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+							id: "detailFacts",
+							className: "booth-sheet-facts",
+							children: item && facts.map(([label, value, icon]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "booth-sheet-icon",
+								children: sheetIcon(icon)
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: value })] })] }, label))
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "booth-sheet-about",
+							id: "detailAbout",
+							hidden: Boolean(item) && !about,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: aboutTitle }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									id: "detailDesc",
+									children: about
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+							id: "detailClubLink",
+							className: "booth-sheet-cta",
+							href: item ? `/?club=${encodeURIComponent(clubId)}` : "/clubs",
+							children: [
+								"View club",
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "→"
+								})
+							]
+						})
+					]
+				})
+			]
+		})
+	});
+}
+function FeedMedia({ source, title = "", className = "", onPhoto }) {
+	if (!source) return null;
+	const media = window.FeedMedia;
+	if (!media?.isVideo(source)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+		className,
+		src: image$1(source, 900),
+		alt: title,
+		loading: "lazy",
+		decoding: "async",
+		onClick: onPhoto
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		type: "button",
+		className: "feed-video-preview " + className,
+		"data-feed-video": source,
+		"aria-label": `Play video: ${title || "Feed post"}`,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				src: media.poster(source),
+				alt: "",
+				loading: "lazy",
+				decoding: "async"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "feed-video-play",
+				"aria-hidden": "true",
+				children: "▶"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "feed-video-caption",
+				children: "Play video"
+			})
+		]
+	});
+}
+var StudentFeedbackForm = ({ kind, item }) => window.studentFeedbackForm ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	style: { display: "contents" },
+	dangerouslySetInnerHTML: { __html: window.studentFeedbackForm(kind, item.id, item.interaction, item.question, item.options) }
+}) : null;
+// client/components/story-share-panel.jsx
+async function request$2(url, options = {}) {
+	const response = await fetch(url, {
+		credentials: "same-origin",
+		cache: "no-store",
+		headers: { "Content-Type": "application/json" },
+		...options
+	});
+	const body = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(body.message || "Stories are temporarily unavailable.");
+	return body;
+}
+var ago$1 = (value) => {
+	const hours = Math.floor((Date.now() - Date.parse(value)) / 36e5);
+	return hours < 1 ? "Less than an hour ago" : `${hours} h ago`;
+};
+var plural$1 = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
+function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel story-share-panel" }) {
+	const base = mode === "miu" ? "/api/miu-events/stories" : "/api/club/stories";
+	const [data, setData] = (0, import_react.useState)(null);
+	const [status, setStatus] = (0, import_react.useState)("");
+	const [busy, setBusy] = (0, import_react.useState)("");
+	const [confirming, setConfirming] = (0, import_react.useState)("");
+	const load = async () => {
+		try {
+			setData({
+				canPost: mode === "club",
+				...await request$2(base)
+			});
+		} catch {
+			setData(null);
+		}
+		setConfirming("");
+		setBusy("");
+	};
+	(0, import_react.useEffect)(() => {
+		load();
+	}, []);
+	async function run(key, task) {
+		try {
+			await task();
+		} catch (error) {
+			setStatus(error.message);
+			setBusy((current) => current === key ? "" : current);
+		}
+	}
+	const share = (item, index) => run("share" + index, async () => {
+		const payload = mode === "miu" ? { shareId: item?.id } : {
+			collection: item?.collection,
+			index: item?.index
+		};
+		window.MiuStoryLayoutEditor.open(item, data.author || "", async (layout) => {
+			await request$2(mode === "miu" ? base : `${base}/share`, {
+				method: "POST",
+				body: JSON.stringify({
+					...payload,
+					layout
+				})
+			});
+			await load();
+			setStatus("Shared to your story.");
+		});
+	});
+	const removeStory = (id) => run("remove" + id, async () => {
+		if (confirming !== id) {
+			setConfirming(id);
+			return;
+		}
+		setBusy("remove" + id);
+		await request$2(`${base}/${id}`, { method: "DELETE" });
+		await load();
+		setStatus("Story removed.");
+	});
+	const upload = () => run("upload", async () => {
+		const files = [...document.getElementById("storyMediaInput").files].slice(0, 10);
+		if (!files.length) {
+			setStatus("Choose at least one photo or video.");
+			return;
+		}
+		setBusy("upload");
+		const media = [];
+		for (const [step, file] of files.entries()) {
+			setStatus(`Uploading ${step + 1} of ${files.length}…`);
+			const video = ["video/mp4", "video/webm"].includes(file.type);
+			const uploaded = video ? await window.uploadFeedVideo(file) : await window.uploadImageToCloudinary(file, "feed");
+			media.push(video ? {
+				url: uploaded.url,
+				publicId: uploaded.publicId
+			} : { url: uploaded.url });
+		}
+		await request$2(base, {
+			method: "POST",
+			body: JSON.stringify({
+				media,
+				caption: document.getElementById("storyCaptionInput").value
+			})
+		});
+		await load();
+		setStatus("Posted to the MIU story.");
+	});
+	if (!data) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, {
+		className,
+		"data-story-share": mode,
+		hidden: true
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tag, {
+		className,
+		"data-story-share": mode,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+				className: "story-share-heading",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Stories" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Stories are visible on the Feed for 24 hours." })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "story-share-section",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "On your story now" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					className: "story-share-list",
+					children: data.stories.length ? data.stories.map((story) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						className: "story-share-live",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: story.share ? `${story.share.kind}: ${story.share.title}` : plural$1(story.mediaCount) }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${ago$1(story.publishedAt)} · disappears after 24 h` }),
+							(mode === "miu" || story.removable) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "secondary-btn",
+								"data-story-remove": story.id,
+								disabled: busy === "remove" + story.id,
+								onClick: () => removeStory(story.id),
+								children: confirming === story.id ? "Press again to remove" : "Remove"
+							})
+						]
+					}, story.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+						className: "story-share-empty",
+						children: "Nothing on your story right now."
+					})
+				})]
+			}),
+			mode === "miu" && data.canPost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "story-share-section",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "New MIU story" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "story-share-upload",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+							"Photos or videos ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Up to 10 files" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "storyMediaInput",
+								type: "file",
+								multiple: true,
+								accept: "image/png,image/jpeg,image/webp,video/mp4,video/webm"
+							})
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+							"Caption ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Optional" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "storyCaptionInput",
+								maxLength: "140",
+								placeholder: "Write a caption"
+							})
+						] })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "primary-btn",
+						"data-story-upload": "",
+						disabled: busy === "upload",
+						onClick: upload,
+						children: "Post to story"
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "story-share-section",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: mode === "miu" ? "Share an MIU Hub post" : "Share published content" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					className: "story-share-list",
+					"data-collapse-after": "5",
+					children: data.shareable.length ? data.shareable.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						className: "story-share-item",
+						children: [
+							item.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: image$1(item.image, 160),
+								alt: "",
+								loading: "lazy"
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+								className: "story-share-thumb",
+								"aria-hidden": "true"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [item.kind, item.date ? " · " + item.date : ""] })] }),
+							data.canPost && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "secondary-btn",
+								"data-story-share-item": index,
+								onClick: () => share(item, index),
+								children: "Share to story"
+							})
+						]
+					}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+						className: "story-share-empty",
+						children: "Nothing published yet."
+					})
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				"data-story-status": "",
+				role: "status",
+				children: status
+			})
+		]
+	});
+}
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$30,
 	Body: () => Body$40,
 	Head: () => Head$40,
 	bodyProps: () => bodyProps$8,
@@ -6138,10 +7281,7 @@ function Body$40() {
 											"data-dashboard-panel": "miuEventsPanel",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Published updates" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "miuEventsCount",
-													children: "—"
-												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "miuEventsCount" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "All events and announcements" })
 											]
 										}),
@@ -6151,10 +7291,7 @@ function Body$40() {
 											"data-dashboard-panel": "miuEventsPanel",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Upcoming events" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "miuUpcomingCount",
-													children: "—"
-												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "miuUpcomingCount" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Shown on Home and Calendar" })
 											]
 										}),
@@ -6164,10 +7301,7 @@ function Body$40() {
 											"data-dashboard-panel": "miuEventsPanel",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Announcements" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "miuAnnouncementCount",
-													children: "—"
-												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "miuAnnouncementCount" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Listed in MIU Hub" })
 											]
 										}),
@@ -6177,10 +7311,7 @@ function Body$40() {
 											"data-dashboard-panel": "miuEventsPanel",
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Faculty posts" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-													id: "miuFacultyCount",
-													children: "—"
-												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { id: "miuFacultyCount" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Published as a faculty" })
 											]
 										})
@@ -6198,385 +7329,26 @@ function Body$40() {
 							]
 						}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 							id: "miuEventsPanel",
 							className: "committee-overview-panel",
-							hidden: true,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-									className: "miu-events-section-heading",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "committee-label",
-											children: "MIU POSTS"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Manage MIU events and posts" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Published updates appear in MIU Hub. Upcoming events also appear on Home and in the Calendar." })
-									] })
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "miuReadOnlyNotice",
-									className: "miu-read-only-notice",
-									hidden: true,
-									children: "You can view official MIU content here. Only MIU Events accounts can publish, edit or remove it."
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "miu-events-management-grid",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-											id: "universityPostForm",
-											className: "university-publisher-form",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-													id: "universityPostFormTitle",
-													children: "New university update"
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "form-row miu-publish-row",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															htmlFor: "universityPostType",
-															children: ["Post type", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																id: "universityPostType",
-																name: "type",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																	value: "event",
-																	children: "Event"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																	value: "announcement",
-																	children: "Announcement"
-																})]
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															htmlFor: "universityPublishedAs",
-															children: [
-																"Published as",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-																	id: "universityPublishedAs",
-																	name: "publishedAs",
-																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																		value: "miu",
-																		children: "MIU — Misr International University"
-																	})
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-																	id: "universityPublishedAsHint",
-																	children: "Students see this name and logo on the post."
-																})
-															]
-														})
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													htmlFor: "universityPostTitle",
-													children: ["Title", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "universityPostTitle",
-														name: "title",
-														required: true,
-														maxLength: "140",
-														placeholder: "e.g. University welcome event"
-													})]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													htmlFor: "universityPostDescription",
-													children: ["Details", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-														id: "universityPostDescription",
-														name: "description",
-														required: true,
-														maxLength: "2000",
-														placeholder: "Write the information students need to know"
-													})]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Student response", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-													id: "universityInteraction",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "none",
-															children: "No response"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "poll",
-															children: "Poll — choose one option"
-														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-															value: "evaluation",
-															children: "Evaluation — rate from 1 to 5"
-														})
-													]
-												})] }),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													id: "universityQuestionField",
-													hidden: true,
-													children: ["Poll or evaluation question", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "universityQuestion",
-														maxLength: "300"
-													})]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													id: "universityOptionsField",
-													hidden: true,
-													children: ["Poll options (one per line, 2–20 options)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "universityOptions" })]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													className: "publisher-help",
-													children: "Students can update their response. Results are visible only to admin and PR."
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "form-row",
-													id: "universityEventFields",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															htmlFor: "universityPostDate",
-															children: ["Event date (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																id: "universityPostDate",
-																name: "date",
-																type: "date"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															htmlFor: "universityPostTime",
-															children: ["Time (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																id: "universityPostTime",
-																name: "time",
-																type: "time"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															htmlFor: "universityPostLocation",
-															children: ["Location", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																id: "universityPostLocation",
-																name: "location",
-																maxLength: "160",
-																placeholder: "Building or venue"
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															htmlFor: "universityPostRegistration",
-															children: ["Event registration", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																id: "universityPostRegistration",
-																name: "registrationEnabled",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																	value: "false",
-																	children: "No registration"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																	value: "true",
-																	children: "Allow students to register"
-																})]
-															})]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															id: "universityAudienceField",
-															htmlFor: "universityPostAudience",
-															children: [
-																"Who can register and check in?",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																	id: "universityPostAudience",
-																	name: "attendanceAudience",
-																	defaultValue: "",
-																	children: [
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																			value: "",
-																			disabled: true,
-																			children: "Choose the event audience"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																			value: "all_students",
-																			children: "All university students, including non-members"
-																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																			value: "members",
-																			children: "Current members of any MIU club"
-																		})
-																	]
-																}),
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Member-only MIU events accept students with active membership in at least one club." })
-															]
-														}),
-														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-															id: "universityAttendanceField",
-															htmlFor: "universityPostAttendance",
-															hidden: true,
-															children: ["Attendance tracking", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-																id: "universityPostAttendance",
-																name: "attendanceEnabled",
-																children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																	value: "false",
-																	children: "Attendance will not be recorded"
-																}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-																	value: "true",
-																	children: "Attendance will be recorded"
-																})]
-															})]
-														})
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-													className: "university-image-choice",
-													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Image shown with the post" }),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																type: "radio",
-																name: "imageChoice",
-																defaultValue: "logo",
-																defaultChecked: true
-															}),
-															" ",
-															"MIU logo"
-														] }),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-																type: "radio",
-																name: "imageChoice",
-																defaultValue: "custom"
-															}),
-															" ",
-															"Upload my image"
-														] })
-													]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-													id: "universityImageField",
-													htmlFor: "universityPostImage",
-													hidden: true,
-													children: ["Upload image", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "universityPostImage",
-														type: "file",
-														accept: "image/png,image/jpeg,image/webp"
-													})]
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													id: "publishUniversityPostBtn",
-													className: "primary-btn",
-													type: "submit",
-													children: "Publish to website"
-												}),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-													id: "universityPostMessage",
-													className: "message",
-													role: "status",
-													"aria-live": "polite"
-												})
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-											className: "university-publisher-preview",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-													id: "universityPostPreview",
-													alt: "Post image preview",
-													hidden: true
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-													className: "miu-publisher-chip",
-													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-														id: "universityPublisherLogo",
-														src: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png",
-														alt: ""
-													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-														id: "universityPublisherName",
-														children: "Misr International University"
-													})]
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Published updates appear in MIU Hub. Upcoming events also appear on Home and in the Calendar." })
-											]
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-									className: "miu-post-records",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Published MIU updates" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											id: "universityPostListMessage",
-											className: "message",
-											role: "status",
-											"aria-live": "polite",
-											children: "Loading updates"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											id: "universityPostRecords",
-											"data-collapse-after": "4",
-											className: "records"
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-									className: "story-share-panel miu-story-panel",
-									"data-story-share": "miu",
-									hidden: true
-								})
-							]
+							hidden: true
 						}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 							id: "miuEventRegistrationsPanel",
 							className: "committee-overview-panel",
-							hidden: true,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-									className: "miu-events-section-heading",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "committee-label",
-											children: "MIU EVENT REGISTRATIONS"
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Registrations" }),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "View students registered for each MIU event." })
-									] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "miu-events-section-actions",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											id: "refreshMiuRegistrationsBtn",
-											className: "secondary-btn",
-											type: "button",
-											children: "Refresh registrations"
-										})
-									})]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "miuRegistrationsMessage",
-									className: "message",
-									role: "status",
-									"aria-live": "polite",
-									children: "Loading registrations"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "miuRegistrationsList",
-									className: "records"
-								})
-							]
+							hidden: true
 						})
 					]
 				})
 			]
 		}),
 		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/committee-sidebar.js?v=20261013lighter1",
@@ -6587,21 +7359,817 @@ function Body$40() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/miu-events-dashboard.js?v=20261203norefresh1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/story-share-card.js?v=20261202sharemenu",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/story-layout-editor.js?v=20261202sharemenu",
 			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/story-share-panel.js?v=20261202sharemenu",
-			defer: true
 		})
+	] });
+}
+var MIU = {
+	key: "miu",
+	name: "Misr International University",
+	image: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png"
+};
+var FILL = {
+	universityPostType: "type",
+	universityPostTitle: "title",
+	universityPostDescription: "description",
+	universityPostDate: "date",
+	universityPostTime: "time",
+	universityPostLocation: "location",
+	universityQuestion: "question"
+};
+var isLogo = (source) => window.isMiuEventLogo(source);
+var plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+async function request$1(url, options = {}) {
+	const response = await fetch(url, {
+		credentials: "same-origin",
+		...options,
+		headers: {
+			...options.body ? { "Content-Type": "application/json" } : {},
+			...options.headers || {}
+		}
+	});
+	if (!response.ok) {
+		let body = {};
+		try {
+			body = await response.json();
+		} catch {}
+		throw new Error(body.message || `Request failed (${response.status}).`);
+	}
+	return response.status === 204 ? null : response.json();
+}
+var Message$1 = ({ id, message, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+	id,
+	className: "message" + (message.error ? " error" : ""),
+	role: "status",
+	"aria-live": "polite",
+	children: message.text ?? children
+});
+function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stories }) {
+	const formRef = (0, import_react.useRef)(null);
+	const [faculties, setFaculties] = (0, import_react.useState)([]);
+	const [fields, setFields] = (0, import_react.useState)({
+		type: "event",
+		interaction: "none",
+		imageChoice: "logo",
+		publishedAs: "miu"
+	});
+	const [editing, setEditing] = (0, import_react.useState)(null);
+	const [preview, setPreview] = (0, import_react.useState)("");
+	const [message, setMessage] = (0, import_react.useState)({ text: "" });
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [wasReset, setWasReset] = (0, import_react.useState)(false);
+	const upload = (0, import_react.useRef)({
+		previewUrl: "",
+		key: "",
+		signature: "",
+		file: null,
+		image: null
+	});
+	const element = (id) => formRef.current.elements[id] || document.getElementById(id);
+	(0, import_react.useEffect)(() => {
+		request$1("/api/miu-events/faculties", { cache: "no-store" }).then(setFaculties).catch(() => {});
+		return () => {
+			if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl);
+		};
+	}, []);
+	const publisher = faculties.find((faculty) => faculty.key === fields.publishedAs) || MIU;
+	const isEvent = fields.type === "event";
+	const existingPhoto = editing?.image && !isLogo(editing.image) ? editing.image : "";
+	const shownImage = fields.imageChoice === "logo" ? MIU.image : fields.imageChoice === "custom" ? preview || existingPhoto : "";
+	const dropPreview = () => {
+		if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl);
+		upload.current.previewUrl = "";
+		setPreview("");
+	};
+	const change = (key, value) => setFields((current) => ({
+		...current,
+		[key]: value
+	}));
+	function chooseImage(choice) {
+		change("imageChoice", choice);
+		if (choice !== "custom") {
+			element("universityPostImage").value = "";
+			dropPreview();
+		}
+	}
+	function pickFile(event) {
+		const input = event.currentTarget, file = input.files?.[0];
+		if (!file) return;
+		if (![
+			"image/png",
+			"image/jpeg",
+			"image/webp"
+		].includes(file.type) || file.size > 0xa00000) {
+			input.value = "";
+			setMessage({
+				text: "Choose a PNG, JPG, or WebP image up to 10 MB.",
+				error: true
+			});
+			return;
+		}
+		dropPreview();
+		upload.current.previewUrl = URL.createObjectURL(file);
+		setPreview(upload.current.previewUrl);
+		setMessage({ text: "" });
+	}
+	function startEdit(post) {
+		const form = formRef.current;
+		for (const [id, key] of Object.entries(FILL)) element(id).value = post[key] || "";
+		element("universityInteraction").value = post.interaction || "none";
+		element("universityOptions").value = (post.options || []).join("\n");
+		element("universityPostRegistration").value = String(post.registrationEnabled === true);
+		element("universityPostAudience").value = post.attendanceAudience || "all_students";
+		const publishedAs = post.organization?.type === "faculty" ? post.organization.key : "miu";
+		element("universityPublishedAs").value = publishedAs;
+		dropPreview();
+		const imageChoice = !post.image || isLogo(post.image) ? "logo" : "custom";
+		form.elements.imageChoice.value = imageChoice;
+		element("universityPostImage").value = "";
+		upload.current.file = upload.current.image = null;
+		setFields({
+			type: post.type,
+			interaction: post.interaction || "none",
+			imageChoice,
+			publishedAs
+		});
+		setEditing(post);
+		form.dataset.miuDirty = "true";
+		setMessage({ text: "" });
+		requestAnimationFrame(() => {
+			element("universityPostAttendance").value = String(post.attendanceEnabled === true);
+		});
+		form.scrollIntoView({
+			behavior: "smooth",
+			block: "start"
+		});
+		element("universityPostTitle").focus({ preventScroll: true });
+	}
+	async function remove(post, button) {
+		if (!await (window.miuConfirmAction || window.confirm)("Remove this MIU post from the public website?")) return;
+		button.disabled = true;
+		try {
+			await request$1(`/api/miu-events/content/${post.id}`, { method: "DELETE" });
+			window.miuLiveData?.invalidate(["universityContent"]);
+			await reload();
+		} catch (error) {
+			setListMessage({
+				text: error.message,
+				error: true
+			});
+			button.disabled = false;
+		}
+	}
+	function onReset() {
+		setEditing(null);
+		setWasReset(true);
+		Object.assign(upload.current, {
+			key: "",
+			signature: "",
+			file: null,
+			image: null
+		});
+		formRef.current.dataset.miuDirty = "false";
+		dropPreview();
+		setTimeout(() => setFields({
+			type: element("universityPostType").value,
+			interaction: element("universityInteraction").value,
+			imageChoice: "logo",
+			publishedAs: element("universityPublishedAs").value
+		}), 0);
+	}
+	async function onSubmit(event) {
+		event.preventDefault();
+		const form = formRef.current, value = (id) => element(id).value;
+		setBusy(true);
+		setMessage({ text: editing ? "Saving changes…" : "Publishing…" });
+		try {
+			const registrationEnabled = isEvent && value("universityPostRegistration") === "true";
+			const imageChoice = form.elements.imageChoice.value, file = element("universityPostImage").files?.[0];
+			if (imageChoice === "custom" && !file && (!editing?.image || isLogo(editing.image))) throw new Error("Choose an image to upload.");
+			const payload = {
+				type: value("universityPostType"),
+				interaction: value("universityInteraction"),
+				question: value("universityQuestion").trim(),
+				options: value("universityOptions").split("\n").map((line) => line.trim()).filter(Boolean),
+				title: value("universityPostTitle").trim(),
+				description: value("universityPostDescription").trim(),
+				date: value("universityPostDate"),
+				time: value("universityPostTime"),
+				location: value("universityPostLocation").trim(),
+				registrationEnabled,
+				attendanceEnabled: isEvent && value("universityPostAttendance") === "true",
+				attendanceAudience: value("universityPostAudience"),
+				imageChoice,
+				publishedAs: value("universityPublishedAs")
+			};
+			if (imageChoice === "custom" && file) {
+				if (typeof window.uploadImageToCloudinary !== "function") throw new Error("Image upload is not available right now.");
+				if (upload.current.file !== file) {
+					upload.current.image = await window.uploadImageToCloudinary(file, "university");
+					upload.current.file = file;
+				}
+				payload.imageUrl = upload.current.image.url;
+				payload.imagePublicId = upload.current.image.publicId;
+			} else if (imageChoice === "custom" && editing) payload.imageChoice = "keep";
+			if (editing) payload.updatedAt = editing.updatedAt || editing.createdAt || null;
+			const body = JSON.stringify(payload);
+			if (upload.current.signature !== body) {
+				upload.current.key = crypto.randomUUID();
+				upload.current.signature = body;
+			}
+			await request$1(editing ? `/api/miu-events/content/${editing.id}` : "/api/miu-events/content", {
+				method: editing ? "PUT" : "POST",
+				headers: { "Idempotency-Key": upload.current.key },
+				body
+			});
+			const wasEditing = Boolean(editing);
+			form.reset();
+			setMessage({ text: wasEditing ? "Changes saved across the public website." : "Published. The update is now visible on the public website." });
+			window.miuLiveData?.invalidate(["universityContent"]);
+			await reload();
+		} catch (error) {
+			setMessage({
+				text: error.message,
+				error: true
+			});
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+			className: "miu-events-section-heading",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "committee-label",
+					children: "MIU POSTS"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Manage MIU events and posts" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Published updates appear in MIU Hub. Upcoming events also appear on Home and in the Calendar." })
+			] })
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "miuReadOnlyNotice",
+			className: "miu-read-only-notice",
+			hidden: !readOnly,
+			children: "You can view official MIU content here. Only MIU Events accounts can publish, edit or remove it."
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "miu-events-management-grid",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					id: "universityPostForm",
+					className: "university-publisher-form",
+					ref: formRef,
+					hidden: readOnly,
+					onSubmit,
+					onReset,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+							id: "universityPostFormTitle",
+							children: editing ? "Edit university update" : "New university update"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "form-row miu-publish-row",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									htmlFor: "universityPostType",
+									children: ["Post type", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										id: "universityPostType",
+										name: "type",
+										disabled: Boolean(editing),
+										onChange: (event) => {
+											change("type", event.target.value);
+											if (event.target.value !== "event") element("universityPostAttendance").value = "false";
+										},
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "event",
+											children: "Event"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "announcement",
+											children: "Announcement"
+										})]
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									htmlFor: "universityPublishedAs",
+									children: [
+										"Published as",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											id: "universityPublishedAs",
+											name: "publishedAs",
+											disabled: Boolean(editing),
+											value: fields.publishedAs,
+											onChange: (event) => change("publishedAs", event.target.value),
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+												value: "miu",
+												children: "MIU — Misr International University"
+											}), faculties.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
+												label: "Faculty",
+												children: faculties.map((faculty) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: faculty.key,
+													children: faculty.name
+												}, faculty.key))
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
+											id: "universityPublishedAsHint",
+											children: "Students see this name and logo on the post."
+										})
+									]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							htmlFor: "universityPostTitle",
+							children: ["Title", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "universityPostTitle",
+								name: "title",
+								required: true,
+								maxLength: "140",
+								placeholder: "e.g. University welcome event"
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							htmlFor: "universityPostDescription",
+							children: ["Details", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								id: "universityPostDescription",
+								name: "description",
+								required: true,
+								maxLength: "2000",
+								placeholder: "Write the information students need to know"
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Student response", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							id: "universityInteraction",
+							onChange: (event) => change("interaction", event.target.value),
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "none",
+									children: "No response"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "poll",
+									children: "Poll — choose one option"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "evaluation",
+									children: "Evaluation — rate from 1 to 5"
+								})
+							]
+						})] }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							id: "universityQuestionField",
+							hidden: fields.interaction === "none",
+							children: ["Poll or evaluation question", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "universityQuestion",
+								maxLength: "300",
+								required: fields.interaction !== "none"
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							id: "universityOptionsField",
+							hidden: fields.interaction !== "poll",
+							children: ["Poll options (one per line, 2–20 options)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+								id: "universityOptions",
+								required: fields.interaction === "poll"
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "publisher-help",
+							children: "Students can update their response. Results are visible only to admin and PR."
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "form-row",
+							id: "universityEventFields",
+							hidden: !isEvent,
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									htmlFor: "universityPostDate",
+									children: ["Event date (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "universityPostDate",
+										name: "date",
+										type: "date"
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									htmlFor: "universityPostTime",
+									children: ["Time (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "universityPostTime",
+										name: "time",
+										type: "time"
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									htmlFor: "universityPostLocation",
+									children: ["Location", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										id: "universityPostLocation",
+										name: "location",
+										maxLength: "160",
+										placeholder: "Building or venue"
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									htmlFor: "universityPostRegistration",
+									children: ["Event registration", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										id: "universityPostRegistration",
+										name: "registrationEnabled",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "false",
+											children: "No registration"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "true",
+											children: "Allow students to register"
+										})]
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									id: "universityAudienceField",
+									htmlFor: "universityPostAudience",
+									hidden: !isEvent,
+									children: [
+										"Who can register and check in?",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+											id: "universityPostAudience",
+											name: "attendanceAudience",
+											defaultValue: "",
+											required: isEvent,
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "",
+													disabled: true,
+													children: "Choose the event audience"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "all_students",
+													children: "All university students, including non-members"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+													value: "members",
+													children: "Current members of any MIU club"
+												})
+											]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Member-only MIU events accept students with active membership in at least one club." })
+									]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									id: "universityAttendanceField",
+									htmlFor: "universityPostAttendance",
+									hidden: !isEvent,
+									children: ["Attendance tracking", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+										id: "universityPostAttendance",
+										name: "attendanceEnabled",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "false",
+											children: "Attendance will not be recorded"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+											value: "true",
+											children: "Attendance will be recorded"
+										})]
+									})]
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+							className: "university-image-choice",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Image shown with the post" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "radio",
+										name: "imageChoice",
+										value: "logo",
+										defaultChecked: true,
+										onChange: () => chooseImage("logo")
+									}),
+									" ",
+									"MIU logo"
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "radio",
+										name: "imageChoice",
+										value: "custom",
+										onChange: () => chooseImage("custom")
+									}),
+									" ",
+									"Upload my image"
+								] })
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							id: "universityImageField",
+							htmlFor: "universityPostImage",
+							hidden: fields.imageChoice !== "custom",
+							children: ["Upload image", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "universityPostImage",
+								type: "file",
+								accept: "image/png,image/jpeg,image/webp",
+								onChange: pickFile
+							})]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "publishUniversityPostBtn",
+							className: "primary-btn",
+							type: "submit",
+							disabled: busy,
+							children: editing ? "Save changes" : wasReset ? "Publish update" : "Publish to website"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "secondary-btn",
+							hidden: !editing,
+							onClick: () => formRef.current.reset(),
+							children: "Cancel editing"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, {
+							id: "universityPostMessage",
+							message
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+					className: "university-publisher-preview",
+					hidden: readOnly,
+					children: [
+						shownImage ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							id: "universityPostPreview",
+							alt: "Post image preview",
+							src: shownImage
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							id: "universityPostPreview",
+							alt: "Post image preview",
+							hidden: true
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "miu-publisher-chip",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								id: "universityPublisherLogo",
+								src: publisher.image || MIU.image,
+								alt: ""
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+								id: "universityPublisherName",
+								children: publisher.name
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Published updates appear in MIU Hub. Upcoming events also appear on Home and in the Calendar." })
+					]
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "miu-post-records",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Published MIU updates" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, {
+					id: "universityPostListMessage",
+					message: listMessage,
+					children: "Loading updates"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "universityPostRecords",
+					"data-collapse-after": "4",
+					className: "records",
+					children: posts && (posts.length ? posts.map((post) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+						className: "record",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "record-head",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "record-title",
+									children: post.title
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "record-meta miu-record-publisher",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+										src: post.organization?.image || MIU.image,
+										alt: ""
+									}), post.organization?.name || MIU.name]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "record-meta",
+									children: (post.type === "event" ? "Event" : "Announcement") + (post.date ? ` · ${post.date}` : "") + (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : "") + (post.location ? ` · ${post.location}` : "")
+								}),
+								post.type === "event" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "record-meta",
+									children: (post.attendanceAudience === "members" ? "Current members of any MIU club" : "All university students") + (post.registrationEnabled ? ` · ${post.attendanceEnabled ? "Attendance will be recorded" : "Attendance will not be recorded"}` : "")
+								})
+							] }), !readOnly && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "record-actions",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									"data-edit-university-post": Number(post.id),
+									onClick: () => startEdit(post),
+									children: "Edit"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									className: "danger",
+									type: "button",
+									"data-delete-university-post": Number(post.id),
+									onClick: (event) => remove(post, event.currentTarget),
+									children: "Delete"
+								})]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: post.description })]
+					}, post.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "empty",
+						children: "No university posts have been published."
+					}))
+				})
+			]
+		}),
+		" ",
+		stories ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StorySharePanel, {
+			mode: "miu",
+			as: "section",
+			className: "story-share-panel miu-story-panel"
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+			className: "story-share-panel miu-story-panel",
+			"data-story-share": "miu",
+			hidden: true
+		})
+	] });
+}
+function RegistrationsPanel({ openRef }) {
+	const [message, setMessage] = (0, import_react.useState)({ text: null });
+	const [events, setEvents] = (0, import_react.useState)(null);
+	const version = (0, import_react.useRef)(0);
+	async function load() {
+		const current = ++version.current;
+		setMessage({ text: "Loading event registrations…" });
+		try {
+			const rows = await request$1("/api/miu-events/registrations", { cache: "no-store" });
+			if (current !== version.current) return;
+			const list = Array.isArray(rows) ? rows : [];
+			const total = list.reduce((sum, event) => sum + (event.registrations?.length || 0), 0);
+			setMessage({ text: `${plural(list.length, "event")} · ${plural(total, "registration")}.` });
+			setEvents(list);
+		} catch (error) {
+			if (current !== version.current) return;
+			setMessage({
+				text: error.message,
+				error: true
+			});
+			setEvents(null);
+		}
+	}
+	openRef.current = load;
+	const time = (value) => window.formatSiteTime?.(value) || value;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+			className: "miu-events-section-heading",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "committee-label",
+					children: "MIU EVENT REGISTRATIONS"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Registrations" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "View students registered for each MIU event." })
+			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "miu-events-section-actions",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "refreshMiuRegistrationsBtn",
+					className: "secondary-btn",
+					type: "button",
+					onClick: load,
+					children: "Refresh registrations"
+				})
+			})]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, {
+			id: "miuRegistrationsMessage",
+			message,
+			children: "Loading registrations"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "miuRegistrationsList",
+			className: "records",
+			children: events && (events.length ? events.map((event, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+				className: "record registration-event",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+					className: "record-head",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "record-title",
+						children: event.title
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "record-meta",
+						children: [
+							event.date,
+							event.time ? time(event.time) : "",
+							event.location
+						].filter(Boolean).join(" · ") || "Date and location not set"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: event.registrations?.length || 0 })]
+				}), event.registrations?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: event.registrations.map((person, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: person.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: `mailto:${person.email}`,
+					children: person.email
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", { children: person.registeredAt ? window.formatSiteTime?.(person.registeredAt) || new Date(person.registeredAt).toLocaleString() : "" })] }, i)) }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "registration-empty",
+					children: "No one has registered yet."
+				})]
+			}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "empty",
+				children: "No MIU events currently allow registration."
+			}))
+		})
+	] });
+}
+function App$30({ standalone = true }) {
+	const [posts, setPosts] = (0, import_react.useState)(null);
+	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
+	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
+	const [failed, setFailed] = (0, import_react.useState)(false);
+	const version = (0, import_react.useRef)(0);
+	const openRegistrations = (0, import_react.useRef)(null);
+	const load = async () => {
+		const current = ++version.current;
+		setListMessage({ text: "Loading published posts…" });
+		try {
+			const response = await fetch("/api/miu-events/content", {
+				credentials: "same-origin",
+				cache: "no-store",
+				siteStartupNonBlocking: true
+			});
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) throw new Error(data.message || `Request failed (${response.status}).`);
+			if (current !== version.current) return;
+			const list = Array.isArray(data) ? data : [];
+			setReadOnly(response.headers.get("X-Can-Publish") === "0");
+			setPosts(list);
+			setFailed(false);
+			setListMessage({ text: list.length ? `${plural(list.length, "update")} published by MIU.` : "No MIU posts published yet." });
+		} catch (error) {
+			if (current === version.current) {
+				setListMessage({
+					text: error.message,
+					error: true
+				});
+				setPosts(null);
+				setFailed(true);
+			}
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(load);
+		else setTimeout(load, 0);
+		const unwatch = window.siteStartup?.watch?.(load);
+		const onPanel = (event) => {
+			if (event.detail?.panelId === "miuEventRegistrationsPanel") openRegistrations.current?.();
+		};
+		window.addEventListener("dashboard:panel-change", onPanel);
+		return () => {
+			if (typeof unwatch === "function") unwatch();
+			window.removeEventListener("dashboard:panel-change", onPanel);
+		};
+	}, []);
+	const target = (id) => document.getElementById(id);
+	const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(/* @__PURE__ */ new Date());
+	const count = (filter) => posts ? String(posts.filter(filter).length) : "—";
+	const counters = {
+		miuEventsCount: failed ? "—" : posts ? String(posts.length) : "—",
+		miuUpcomingCount: count((post) => post.type === "event" && post.date && post.date >= today),
+		miuAnnouncementCount: count((post) => post.type === "announcement"),
+		miuFacultyCount: count((post) => post.organization?.type === "faculty")
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		Object.entries(counters).map(([id, value]) => target(id) && (0, import_react_dom.createPortal)(value, target(id), id)),
+		target("miuEventsPanel") && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PostsPanel, {
+			posts,
+			readOnly,
+			listMessage,
+			reload: load,
+			setListMessage,
+			stories: standalone
+		}), target("miuEventsPanel")),
+		target("miuEventRegistrationsPanel") && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RegistrationsPanel, { openRef: openRegistrations }), target("miuEventRegistrationsPanel"))
 	] });
 }
 // client/views/dashboards/pr-dashboard.jsx
@@ -17947,581 +19515,6 @@ function Body$27() {
 function App$23() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
-var image$1 = (value, width) => (window.miuImage || String)(value, width);
-var siteTime = (value) => value ? window.formatSiteTime?.(value) || value : "";
-var selecting = () => Boolean(window.getSelection?.().toString());
-var svg = (children, extra = {}) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-	viewBox: "0 0 24 24",
-	fill: "none",
-	stroke: "currentColor",
-	strokeWidth: "1.9",
-	"aria-hidden": "true",
-	...extra,
-	children
-});
-var icons$1 = {
-	calendar: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-		x: "3",
-		y: "5",
-		width: "18",
-		height: "16",
-		rx: "2"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v4M16 3v4M3 10h18" })] })),
-	place: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-		cx: "12",
-		cy: "11",
-		r: "2.2"
-	})] })),
-	check: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-		cx: "12",
-		cy: "12",
-		r: "9"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m8 12 3 3 5-6" })] })),
-	company: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M3 21h18" })),
-	people: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-		cx: "9",
-		cy: "7",
-		r: "3"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" })] })),
-	time: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-		cx: "12",
-		cy: "12",
-		r: "9"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })] })),
-	closes: () => svg(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-		x: "3",
-		y: "5",
-		width: "18",
-		height: "16",
-		rx: "2"
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v4M16 3v4M3 10h18M9 15l6 0" })] })),
-	save: () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
-		viewBox: "0 0 24 24",
-		fill: "none",
-		stroke: "currentColor",
-		strokeWidth: "1.8",
-		strokeLinecap: "round",
-		strokeLinejoin: "round",
-		"aria-hidden": "true",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 3h12v18l-6-4-6 4V3Z" })
-	})
-};
-var sheetIcon = (name) => icons$1[name]({
-	strokeLinecap: "round",
-	strokeLinejoin: "round"
-});
-function useLiveRefresh(task) {
-	const latest = (0, import_react.useRef)(task);
-	latest.current = task;
-	(0, import_react.useEffect)(() => window.siteStartup?.watch(() => latest.current()), []);
-}
-function useSavedVersion() {
-	const [version, setVersion] = (0, import_react.useState)(0);
-	(0, import_react.useEffect)(() => {
-		const bump = () => setVersion((value) => value + 1);
-		window.addEventListener("miu:saved-changed", bump);
-		window.MiuSaved?.load().catch(() => {});
-		return () => window.removeEventListener("miu:saved-changed", bump);
-	}, []);
-	return version;
-}
-function useModalOpen(open, close) {
-	(0, import_react.useEffect)(() => {
-		if (!open) return void 0;
-		document.body.classList.add("modal-open");
-		const onKey = (event) => {
-			if (event.key === "Escape") close();
-		};
-		document.addEventListener("keydown", onKey);
-		return () => {
-			document.removeEventListener("keydown", onKey);
-			document.body.classList.remove("modal-open");
-		};
-	}, [open, close]);
-}
-function pageNumbers(page, total, compact = false) {
-	const radius = compact ? 0 : 1;
-	if (total <= (compact ? 4 : 7)) return Array.from({ length: total }, (_, i) => i + 1);
-	const values = [.../* @__PURE__ */ new Set([
-		1,
-		total,
-		...Array.from({ length: radius * 2 + 1 }, (_, i) => page + i - radius)
-	])].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
-	const result = [];
-	values.forEach((n, i) => {
-		const gap = n - values[i - 1];
-		if (gap === 2 && !compact) result.push(n - 1);
-		else if (gap > 1) result.push("…");
-		result.push(n);
-	});
-	return result;
-}
-var FILTERS$4 = [
-	"all",
-	"events",
-	"announcements",
-	"activities"
-];
-var reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function usePagedContent(section, { search: withSearch = false, filter: initialFilter = "all", post: initialPost = 0 } = {}) {
-	const listRef = (0, import_react.useRef)(null);
-	const start = (0, import_react.useRef)(null);
-	if (!start.current) {
-		const params = new URLSearchParams(location.search);
-		start.current = {
-			page: Number(params.get(`${section}Page`)) || 1,
-			filter: FILTERS$4.includes(params.get(`${section}Filter`)) ? params.get(`${section}Filter`) : initialFilter,
-			search: withSearch ? (params.get(`${section}Search`) || "").trim().slice(0, 200) : ""
-		};
-	}
-	const state = (0, import_react.useRef)({
-		page: start.current.page,
-		filter: start.current.filter,
-		search: start.current.search,
-		post: initialPost,
-		generation: 0,
-		pending: null,
-		pendingKey: "",
-		controller: null,
-		signature: null,
-		clearPost: false
-	});
-	const [rows, setRows] = (0, import_react.useState)(null);
-	const [meta, setMeta] = (0, import_react.useState)({
-		page: start.current.page,
-		totalPages: 0
-	});
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const [error, setError] = (0, import_react.useState)(null);
-	const [searchValue, setSearchValue] = (0, import_react.useState)(start.current.search);
-	const [filter, setFilterState] = (0, import_react.useState)(start.current.filter);
-	const focusAfter = (0, import_react.useRef)(false);
-	const saveUrl = (0, import_react.useCallback)(() => {
-		const s = state.current, url = new URL(location.href);
-		if (s.page > 1) url.searchParams.set(`${section}Page`, s.page);
-		else url.searchParams.delete(`${section}Page`);
-		if (s.filter !== "all") url.searchParams.set(`${section}Filter`, s.filter);
-		else url.searchParams.delete(`${section}Filter`);
-		if (withSearch) {
-			if (s.search) url.searchParams.set(`${section}Search`, s.search);
-			else url.searchParams.delete(`${section}Search`);
-		}
-		if (section === "feed" && s.clearPost) url.searchParams.delete("post");
-		history.replaceState(history.state, "", url);
-	}, [section, withSearch]);
-	const load = (0, import_react.useCallback)((target = state.current.page, navigate = false) => {
-		const s = state.current;
-		if (navigate) s.clearPost = true;
-		target = Number.isSafeInteger(Number(target)) && Number(target) > 0 ? Number(target) : 1;
-		const query = new URLSearchParams({
-			page: target,
-			filter: s.filter
-		});
-		if (s.search) query.set("q", s.search);
-		if (s.post) query.set("post", s.post);
-		const key = query.toString();
-		if (s.pending && s.pendingKey === key) return s.pending;
-		s.controller?.abort();
-		const controller = s.controller = new AbortController();
-		const ticket = ++s.generation;
-		s.pendingKey = key;
-		setBusy(true);
-		s.pending = (async () => {
-			try {
-				const response = await fetch(`/api/public-content/${section}?${query}`, {
-					cache: "no-store",
-					signal: controller.signal
-				});
-				if (!response.ok) {
-					const failure = /* @__PURE__ */ new Error("Content is temporarily unavailable. Please try again.");
-					failure.status = response.status;
-					throw failure;
-				}
-				const result = await response.json();
-				if (ticket !== s.generation) return;
-				if (!Array.isArray(result.items) || !result.pagination) throw new Error("Invalid content response.");
-				s.page = result.pagination.page;
-				s.post = 0;
-				const next = JSON.stringify(result);
-				if (s.signature !== next) {
-					s.signature = next;
-					setRows(result.items);
-					setMeta(result.pagination);
-				}
-				setError(null);
-				saveUrl();
-				if (navigate) listRef.current?.scrollIntoView({
-					behavior: reducedMotion() ? "instant" : "smooth",
-					block: "start"
-				});
-			} catch (failure) {
-				if (ticket === s.generation && failure.name !== "AbortError") setError(failure);
-			} finally {
-				if (ticket === s.generation) {
-					s.pending = null;
-					setBusy(false);
-					if (navigate) focusAfter.current = true;
-				}
-			}
-		})();
-		return s.pending;
-	}, [section, saveUrl]);
-	(0, import_react.useEffect)(() => {
-		load();
-		return () => state.current.controller?.abort();
-	}, [load]);
-	useLiveRefresh(() => load());
-	(0, import_react.useEffect)(() => {
-		if (!withSearch) return void 0;
-		const value = searchValue.trim();
-		if (value === state.current.search) return void 0;
-		const timer = setTimeout(() => {
-			state.current.search = value;
-			state.current.signature = null;
-			load(1);
-		}, 200);
-		return () => clearTimeout(timer);
-	}, [
-		searchValue,
-		withSearch,
-		load
-	]);
-	return {
-		rows,
-		meta,
-		busy,
-		error,
-		load,
-		listRef,
-		focusAfter,
-		filter,
-		setFilter: (0, import_react.useCallback)((value) => {
-			const s = state.current;
-			s.filter = FILTERS$4.includes(value) ? value : "all";
-			s.signature = null;
-			s.post = 0;
-			s.clearPost = true;
-			setFilterState(s.filter);
-			return load(1);
-		}, [load]),
-		searchValue,
-		setSearchValue,
-		searching: Boolean(searchValue.trim())
-	};
-}
-function Pagination({ pager, label }) {
-	const { meta, busy, load, focusAfter } = pager;
-	const navRef = (0, import_react.useRef)(null);
-	const [compact, setCompact] = (0, import_react.useState)(() => window.matchMedia("(max-width: 480px)").matches);
-	(0, import_react.useEffect)(() => {
-		const media = window.matchMedia("(max-width: 480px)");
-		const update = () => setCompact(media.matches);
-		media.addEventListener("change", update);
-		return () => media.removeEventListener("change", update);
-	}, []);
-	(0, import_react.useEffect)(() => {
-		if (busy || !focusAfter.current) return;
-		focusAfter.current = false;
-		navRef.current?.querySelector("[aria-current=\"page\"]")?.focus({ preventScroll: true });
-	});
-	const hidden = meta.totalPages <= 1;
-	const button = (text, target, disabled, active = false) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-		type: "button",
-		disabled: disabled || busy,
-		"data-page": target,
-		"aria-current": active ? "page" : void 0,
-		"aria-label": typeof text === "number" ? `Page ${text}` : void 0,
-		onClick: () => void load(target, true),
-		children: text
-	}, `${text}-${target}`);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-		ref: navRef,
-		className: "content-pagination",
-		"aria-label": label,
-		hidden,
-		children: !hidden && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-			button("Previous", meta.page - 1, meta.page === 1),
-			pageNumbers(meta.page, meta.totalPages, compact).map((n, i) => typeof n === "number" ? button(n, n, false, n === meta.page) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				"aria-hidden": "true",
-				children: n
-			}, `gap-${i}`)),
-			button("Next", meta.page + 1, meta.page === meta.totalPages)
-		] })
-	});
-}
-function SearchBox({ id, label, placeholder, pager }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "miu-ref-search-group",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-			className: "miu-search",
-			children: [
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-					viewBox: "0 0 24 24",
-					fill: "none",
-					stroke: "currentColor",
-					strokeWidth: "2",
-					"aria-hidden": "true",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-						cx: "10.5",
-						cy: "10.5",
-						r: "6.5"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m16 16 4.5 4.5" })]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					id,
-					type: "search",
-					"aria-label": label,
-					placeholder,
-					maxLength: "200",
-					value: pager.searchValue,
-					onChange: (event) => pager.setSearchValue(event.target.value)
-				}),
-				" "
-			]
-		})
-	});
-}
-function FilterPills({ id, label, options, value, onChange, attr }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "miu-ref-pills",
-		id,
-		role: "group",
-		"aria-label": label,
-		children: options.map(([key, text], i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [i > 0 && " ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-			className: "miu-ref-pill" + (value === key ? " is-active" : ""),
-			type: "button",
-			[attr]: key,
-			"aria-pressed": String(value === key),
-			onClick: () => onChange(key),
-			children: text
-		})] }, key))
-	});
-}
-function HubCard({ className = "", cover, pill, badge, title, meta, description, publisher, onOpen, ...rest }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: "miu-hub-card miu-hub-event" + (className ? " " + className : ""),
-		...rest,
-		onClick: (event) => {
-			if (event.target.closest("a, button, input, select, textarea, label") || selecting()) return;
-			onOpen();
-		},
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "miu-hub-cover",
-			children: [
-				cover,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "miu-hub-type-pill is-event",
-					children: pill
-				}),
-				badge && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "miu-hub-upcoming",
-					children: badge
-				})
-			]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "miu-hub-card-body",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-					className: "miu-hub-title",
-					children: title
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "miu-hub-meta-list",
-					children: meta
-				}),
-				description && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "miu-hub-description",
-					children: description
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "miu-hub-card-footer",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-						className: "miu-hub-publisher",
-						children: [publisher.image && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: publisher.image,
-							alt: "",
-							width: "36",
-							height: "36",
-							loading: "lazy",
-							decoding: "async"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: publisher.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: publisher.role })] })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "miu-hub-circle-btn",
-						"aria-haspopup": "dialog",
-						"aria-label": `View details for ${title}`,
-						onClick: (event) => {
-							event.stopPropagation();
-							onOpen();
-						},
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							"aria-hidden": "true",
-							children: "→"
-						})
-					})]
-				})
-			]
-		})]
-	});
-}
-var Meta = ({ icon, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-	className: "miu-hub-meta",
-	children: [icons$1[icon](), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children })]
-});
-function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title, status, statusClass, statusId, facts, aboutTitle, about, clubId, withMeta = false }) {
-	const panelRef = (0, import_react.useRef)(null);
-	useModalOpen(Boolean(item), onClose);
-	(0, import_react.useEffect)(() => {
-		if (item && panelRef.current) panelRef.current.scrollTop = 0;
-	}, [item]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		id,
-		className: "event-modal" + (item ? "" : " hidden"),
-		role: "dialog",
-		"aria-modal": "true",
-		"aria-labelledby": "detailTitle",
-		onClick: (event) => {
-			if (event.target === event.currentTarget) onClose();
-		},
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-			ref: panelRef,
-			className: "event-modal-panel booth-sheet",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "booth-sheet-head",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "booth-sheet-logo",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								id: "detailImg",
-								alt: "",
-								src: item ? logo || void 0 : void 0
-							})
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "booth-sheet-heading",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "booth-sheet-club",
-									id: "detailClub",
-									children: item ? club : ""
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									id: "detailTitle",
-									children: item ? title : ""
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: statusClass || "booth-sheet-status",
-									id: statusId,
-									children: status
-								})
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: closeId,
-							className: "booth-sheet-close",
-							type: "button",
-							"aria-label": closeLabel,
-							onClick: onClose,
-							children: "×"
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "booth-sheet-body",
-					children: [
-						withMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							id: "detailMeta",
-							hidden: true
-						}), " "] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
-							id: "detailFacts",
-							className: "booth-sheet-facts",
-							children: item && facts.map(([label, value, icon]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "booth-sheet-icon",
-								children: sheetIcon(icon)
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: value })] })] }, label))
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "booth-sheet-about",
-							id: "detailAbout",
-							hidden: Boolean(item) && !about,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: aboutTitle }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "detailDesc",
-									children: about
-								})
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-							id: "detailClubLink",
-							className: "booth-sheet-cta",
-							href: item ? `/?club=${encodeURIComponent(clubId)}` : "/clubs",
-							children: [
-								"View club",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									"aria-hidden": "true",
-									children: "→"
-								})
-							]
-						})
-					]
-				})
-			]
-		})
-	});
-}
-function FeedMedia({ source, title = "", className = "", onPhoto }) {
-	if (!source) return null;
-	const media = window.FeedMedia;
-	if (!media?.isVideo(source)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-		className,
-		src: image$1(source, 900),
-		alt: title,
-		loading: "lazy",
-		decoding: "async",
-		onClick: onPhoto
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		type: "button",
-		className: "feed-video-preview " + className,
-		"data-feed-video": source,
-		"aria-label": `Play video: ${title || "Feed post"}`,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-				src: media.poster(source),
-				alt: "",
-				loading: "lazy",
-				decoding: "async"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "feed-video-play",
-				"aria-hidden": "true",
-				children: "▶"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "feed-video-caption",
-				children: "Play video"
-			})
-		]
-	});
-}
-var StudentFeedbackForm = ({ kind, item }) => window.studentFeedbackForm ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-	style: { display: "contents" },
-	dangerouslySetInnerHTML: { __html: window.studentFeedbackForm(kind, item.id, item.interaction, item.question, item.options) }
-}) : null;
 // client/components/content-studio.jsx
 var REVIEWERS = {
 	pr: "PR Department",
@@ -20968,362 +21961,7 @@ function App$18() {
 		]
 	});
 }
-// node_modules/react-dom/cjs/react-dom.production.js
-/**
-* @license React
-* react-dom.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var React = require_react();
-	function formatProdErrorMessage(code) {
-		var url = "https://react.dev/errors/" + code;
-		if (1 < arguments.length) {
-			url += "?args[]=" + encodeURIComponent(arguments[1]);
-			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
-		}
-		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
-	}
-	function noop() {}
-	var Internals = {
-		d: {
-			f: noop,
-			r: function() {
-				throw Error(formatProdErrorMessage(522));
-			},
-			D: noop,
-			C: noop,
-			L: noop,
-			m: noop,
-			X: noop,
-			S: noop,
-			M: noop
-		},
-		p: 0,
-		findDOMNode: null
-	};
-	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
-	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
-	function createPortal$1(children, containerInfo, implementation) {
-		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-		return {
-			$$typeof: REACT_PORTAL_TYPE,
-			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
-			children,
-			containerInfo,
-			implementation
-		};
-	}
-	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-	function getCrossOriginStringAs(as, input) {
-		if ("font" === as) return "";
-		if ("string" === typeof input) return "use-credentials" === input ? input : "";
-	}
-	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-	exports.browser = function(reason) {
-		return {
-			$$typeof: REACT_RECOVERABLE_TYPE,
-			_reason: reason
-		};
-	};
-	exports.createPortal = function(children, container) {
-		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
-		return createPortal$1(children, container, null, key);
-	};
-	exports.flushSync = function(fn) {
-		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-		try {
-			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-		} finally {
-			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
-		}
-	};
-	exports.preconnect = function(href, options) {
-		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-	};
-	exports.prefetchDNS = function(href) {
-		"string" === typeof href && Internals.d.D(href);
-	};
-	exports.preinit = function(href, options) {
-		if ("string" === typeof href && options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-				crossOrigin,
-				integrity,
-				fetchPriority
-			}) : "script" === as && Internals.d.X(href, {
-				crossOrigin,
-				integrity,
-				fetchPriority,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0
-			});
-		}
-	};
-	exports.preinitModule = function(href, options) {
-		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-			if (null == options.as || "script" === options.as) {
-				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-				Internals.d.M(href, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			}
-		} else options ?? Internals.d.M(href);
-	};
-	exports.preload = function(href, options) {
-		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
-			Internals.d.L(href, as, {
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				type: "string" === typeof options.type ? options.type : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-				media: "string" === typeof options.media ? options.media : void 0
-			});
-		}
-	};
-	exports.preloadModule = function(href, options) {
-		if ("string" === typeof href) if (options) {
-			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-			Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			});
-		} else Internals.d.m(href);
-	};
-	exports.requestFormReset = function(form) {
-		Internals.d.r(form);
-	};
-	exports.unstable_batchedUpdates = function(fn, a) {
-		return fn(a);
-	};
-	exports.useFormState = function(action, initialState, permalink) {
-		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
-	};
-	exports.useFormStatus = function() {
-		return ReactSharedInternals.H.useHostTransitionStatus();
-	};
-	exports.version = "19.3.1";
-}));
-// node_modules/react-dom/cjs/react-dom.development.js
-/**
-* @license React
-* react-dom.development.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
-	"production" !== process.env.NODE_ENV && (function() {
-		function noop() {}
-		function testStringCoercion(value) {
-			return "" + value;
-		}
-		function createPortal$1(children, containerInfo, implementation) {
-			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-			if (null == key) key = null;
-			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
-			else {
-				try {
-					testStringCoercion(key);
-					var JSCompiler_inline_result = !1;
-				} catch (e) {
-					JSCompiler_inline_result = !0;
-				}
-				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
-				key = "" + key;
-			}
-			return {
-				$$typeof: REACT_PORTAL_TYPE,
-				key,
-				children,
-				containerInfo,
-				implementation
-			};
-		}
-		function getCrossOriginStringAs(as, input) {
-			if ("font" === as) return "";
-			if ("string" === typeof input) return "use-credentials" === input ? input : "";
-		}
-		function getValueDescriptorExpectingObjectForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
-		}
-		function getValueDescriptorExpectingEnumForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
-		}
-		function resolveDispatcher() {
-			var dispatcher = ReactSharedInternals.H;
-			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
-			return dispatcher;
-		}
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-		var React = require_react(), Internals = {
-			d: {
-				f: noop,
-				r: function() {
-					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
-				},
-				D: noop,
-				C: noop,
-				L: noop,
-				m: noop,
-				X: noop,
-				S: noop,
-				M: noop
-			},
-			p: 0,
-			findDOMNode: null
-		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
-		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-		exports.browser = function(reason) {
-			return {
-				$$typeof: REACT_RECOVERABLE_TYPE,
-				_reason: reason
-			};
-		};
-		exports.createPortal = function(children, container) {
-			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
-			return createPortal$1(children, container, null, key);
-		};
-		exports.flushSync = function(fn) {
-			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-			try {
-				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-			} finally {
-				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
-			}
-		};
-		exports.preconnect = function(href, options) {
-			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-		};
-		exports.prefetchDNS = function(href) {
-			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			else if (1 < arguments.length) {
-				var options = arguments[1];
-				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
-			}
-			"string" === typeof href && Internals.d.D(href);
-		};
-		exports.preinit = function(href, options) {
-			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			if ("string" === typeof href && options && "string" === typeof options.as) {
-				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-					crossOrigin,
-					integrity,
-					fetchPriority
-				}) : "script" === as && Internals.d.X(href, {
-					crossOrigin,
-					integrity,
-					fetchPriority,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0
-				});
-			}
-		};
-		exports.preinitModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
-			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
-			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
-				case "script": break;
-				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
-			}
-			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
-					crossOrigin: encountered,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			} else options ?? Internals.d.M(href);
-		};
-		exports.preload = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
-			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-				encountered = options.as;
-				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
-				Internals.d.L(href, encountered, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					type: "string" === typeof options.type ? options.type : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-					media: "string" === typeof options.media ? options.media : void 0
-				});
-			}
-		};
-		exports.preloadModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
-			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin: encountered,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			})) : Internals.d.m(href));
-		};
-		exports.requestFormReset = function(form) {
-			Internals.d.r(form);
-		};
-		exports.unstable_batchedUpdates = function(fn, a) {
-			return fn(a);
-		};
-		exports.useFormState = function(action, initialState, permalink) {
-			return resolveDispatcher().useFormState(action, initialState, permalink);
-		};
-		exports.useFormStatus = function() {
-			return resolveDispatcher().useHostTransitionStatus();
-		};
-		exports.version = "19.3.1";
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
-	})();
-}));
 // client/components/floating-back.jsx
-var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
-	function checkDCE() {
-		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
-		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
-		try {
-			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
-		} catch (err) {
-			console.error(err);
-		}
-	}
-	if (process.env.NODE_ENV === "production") {
-		checkDCE();
-		module.exports = require_react_dom_production();
-	} else module.exports = require_react_dom_development();
-})))();
 function FloatingBack() {
 	const [top, setTop] = (0, import_react.useState)(null);
 	(0, import_react.useLayoutEffect)(() => {
@@ -23195,217 +23833,6 @@ function App$15() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pagination, {
 				pager,
 				label: "events pages"
-			})
-		]
-	});
-}
-// client/components/story-share-panel.jsx
-async function request$1(url, options = {}) {
-	const response = await fetch(url, {
-		credentials: "same-origin",
-		cache: "no-store",
-		headers: { "Content-Type": "application/json" },
-		...options
-	});
-	const body = await response.json().catch(() => ({}));
-	if (!response.ok) throw new Error(body.message || "Stories are temporarily unavailable.");
-	return body;
-}
-var ago$1 = (value) => {
-	const hours = Math.floor((Date.now() - Date.parse(value)) / 36e5);
-	return hours < 1 ? "Less than an hour ago" : `${hours} h ago`;
-};
-var plural = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
-function StorySharePanel({ mode = "club" }) {
-	const base = mode === "miu" ? "/api/miu-events/stories" : "/api/club/stories";
-	const [data, setData] = (0, import_react.useState)(null);
-	const [status, setStatus] = (0, import_react.useState)("");
-	const [busy, setBusy] = (0, import_react.useState)("");
-	const [confirming, setConfirming] = (0, import_react.useState)("");
-	const load = async () => {
-		try {
-			setData({
-				canPost: mode === "club",
-				...await request$1(base)
-			});
-		} catch {
-			setData(null);
-		}
-		setConfirming("");
-		setBusy("");
-	};
-	(0, import_react.useEffect)(() => {
-		load();
-	}, []);
-	async function run(key, task) {
-		try {
-			await task();
-		} catch (error) {
-			setStatus(error.message);
-			setBusy((current) => current === key ? "" : current);
-		}
-	}
-	const share = (item, index) => run("share" + index, async () => {
-		const payload = mode === "miu" ? { shareId: item?.id } : {
-			collection: item?.collection,
-			index: item?.index
-		};
-		window.MiuStoryLayoutEditor.open(item, data.author || "", async (layout) => {
-			await request$1(mode === "miu" ? base : `${base}/share`, {
-				method: "POST",
-				body: JSON.stringify({
-					...payload,
-					layout
-				})
-			});
-			await load();
-			setStatus("Shared to your story.");
-		});
-	});
-	const removeStory = (id) => run("remove" + id, async () => {
-		if (confirming !== id) {
-			setConfirming(id);
-			return;
-		}
-		setBusy("remove" + id);
-		await request$1(`${base}/${id}`, { method: "DELETE" });
-		await load();
-		setStatus("Story removed.");
-	});
-	const upload = () => run("upload", async () => {
-		const files = [...document.getElementById("storyMediaInput").files].slice(0, 10);
-		if (!files.length) {
-			setStatus("Choose at least one photo or video.");
-			return;
-		}
-		setBusy("upload");
-		const media = [];
-		for (const [step, file] of files.entries()) {
-			setStatus(`Uploading ${step + 1} of ${files.length}…`);
-			const video = ["video/mp4", "video/webm"].includes(file.type);
-			const uploaded = video ? await window.uploadFeedVideo(file) : await window.uploadImageToCloudinary(file, "feed");
-			media.push(video ? {
-				url: uploaded.url,
-				publicId: uploaded.publicId
-			} : { url: uploaded.url });
-		}
-		await request$1(base, {
-			method: "POST",
-			body: JSON.stringify({
-				media,
-				caption: document.getElementById("storyCaptionInput").value
-			})
-		});
-		await load();
-		setStatus("Posted to the MIU story.");
-	});
-	if (!data) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "panel story-share-panel",
-		"data-story-share": mode,
-		hidden: true
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "panel story-share-panel",
-		"data-story-share": mode,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-				className: "story-share-heading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Stories" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Stories are visible on the Feed for 24 hours." })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "story-share-section",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "On your story now" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-					className: "story-share-list",
-					children: data.stories.length ? data.stories.map((story) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-						className: "story-share-live",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: story.share ? `${story.share.kind}: ${story.share.title}` : plural(story.mediaCount) }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${ago$1(story.publishedAt)} · disappears after 24 h` }),
-							(mode === "miu" || story.removable) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "secondary-btn",
-								"data-story-remove": story.id,
-								disabled: busy === "remove" + story.id,
-								onClick: () => removeStory(story.id),
-								children: confirming === story.id ? "Press again to remove" : "Remove"
-							})
-						]
-					}, story.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-						className: "story-share-empty",
-						children: "Nothing on your story right now."
-					})
-				})]
-			}),
-			mode === "miu" && data.canPost && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "story-share-section",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "New MIU story" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "story-share-upload",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-							"Photos or videos ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Up to 10 files" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								id: "storyMediaInput",
-								type: "file",
-								multiple: true,
-								accept: "image/png,image/jpeg,image/webp,video/mp4,video/webm"
-							})
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-							"Caption ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Optional" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								id: "storyCaptionInput",
-								maxLength: "140",
-								placeholder: "Write a caption"
-							})
-						] })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "primary-btn",
-						"data-story-upload": "",
-						disabled: busy === "upload",
-						onClick: upload,
-						children: "Post to story"
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "story-share-section",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: mode === "miu" ? "Share an MIU Hub post" : "Share published content" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-					className: "story-share-list",
-					"data-collapse-after": "5",
-					children: data.shareable.length ? data.shareable.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-						className: "story-share-item",
-						children: [
-							item.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: image$1(item.image, 160),
-								alt: "",
-								loading: "lazy"
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
-								className: "story-share-thumb",
-								"aria-hidden": "true"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [item.kind, item.date ? " · " + item.date : ""] })] }),
-							data.canPost && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "secondary-btn",
-								"data-story-share-item": index,
-								onClick: () => share(item, index),
-								children: "Share to story"
-							})
-						]
-					}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-						className: "story-share-empty",
-						children: "Nothing published yet."
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				"data-story-status": "",
-				role: "status",
-				children: status
 			})
 		]
 	});
@@ -31071,7 +31498,7 @@ function App$2() {
 	const [context, setContext] = (0, import_react.useState)(null);
 	const [error, setError] = (0, import_react.useState)("");
 	(0, import_react.useEffect)(() => {
-		request$2("/api/workflow/context").then(setContext).catch((failure) => setError(failure.message));
+		request$3("/api/workflow/context").then(setContext).catch((failure) => setError(failure.message));
 	}, []);
 	const params = new URLSearchParams(location.search);
 	const showDetail = params.has("kind") && params.has("id");
@@ -32654,7 +33081,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/custom-role-CINFXnKG.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32676,7 +33103,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": null,
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=a095c7658b",
 		"preloads": [],
 		"spa": false
 	},
@@ -32700,7 +33127,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [],
 		"spa": true
 	},
@@ -32712,7 +33139,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [],
 		"spa": true
 	},
@@ -32760,7 +33187,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/booth-form-Dtj3qZ5P.js",
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
@@ -32771,7 +33198,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/booths-BBga3YmX.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32781,7 +33208,7 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/club-content-DzKYE7eE.js",
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
@@ -32792,7 +33219,7 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/entry-permit-form-Gjb2j742.js",
@@ -32803,7 +33230,7 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/event-form-DywdM7KC.js",
@@ -32814,13 +33241,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/event-M7CchYZ3.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32830,7 +33257,7 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/events-Xm1riki2.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32840,18 +33267,19 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
-			"/assets/react/chunks/feed-form-CUfdLWbp.js",
+			"/assets/react/chunks/feed-form-dA3HjY7a.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
-			"/assets/react/chunks/public-content-CPnhZsWf.js"
+			"/assets/react/chunks/public-content-CPnhZsWf.js",
+			"/assets/react/chunks/story-share-panel-DAKwwV6-.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/feed-aK5NTkeY.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32873,13 +33301,13 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/miu-hub-DdtnRGPO.js",
@@ -32889,7 +33317,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/my-attendance-task-B6DwRmA1.js"],
 		"spa": true
 	},
@@ -32919,13 +33347,13 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/saved-Ck9bIRpI.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32936,7 +33364,7 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=9054e75a55",
+		"script": "/assets/react/app.js?v=6483de6194",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/public-content-CPnhZsWf.js",
@@ -32977,6 +33405,7 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=29faec5c8a",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=a095c7658b",
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=04f2530905",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=807afcef7f",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=7e5b59ef84",

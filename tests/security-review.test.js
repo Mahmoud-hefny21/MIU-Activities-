@@ -206,8 +206,10 @@ test('F7 / AUTH-04: password recovery replies take at least 1.5 s whether or not
 test('Publishing: attendance can be turned on without registration (any student in the audience checks in)', () => {
   assert.match(staticRoute('function buildPublishedItem'), /item\.attendanceEnabled = record\.attendanceEnabled === true;/);
   assert.match(fs.readFileSync(require.resolve('../services/university-content-admin'), 'utf8'), /attendanceEnabled: type === 'event' && body\.attendanceEnabled === true,/);
-  assert.doesNotMatch(pageHtml('/pages/event-form.html'), /id="attendanceEnabledField" hidden/);
-  assert.match(fs.readFileSync(require.resolve('../public/assets/js/miu-events-dashboard.js'), 'utf8'), /attendanceEnabled: isEvent && \$\('universityPostAttendance'\)\.value === 'true'/);
+  // The forms are React: the event form renders the attendance field without hidden, and the MIU
+  // Events dashboard sends attendance for events whatever the registration choice.
+  assert.match(fs.readFileSync(require.resolve('../client/views/pages/event-form.jsx'), 'utf8'), /<div id="attendanceEnabledField">/);
+  assert.match(fs.readFileSync(require.resolve('../client/views/dashboards/miu-events-dashboard.jsx'), 'utf8'), /attendanceEnabled: isEvent && value\('universityPostAttendance'\) === 'true'/);
 });
 
 test('F5: the app itself uses no inline styles (only third-party scripts still need style-src unsafe-inline)', () => {

@@ -14,7 +14,8 @@ async function request(url, options = {}) {
 const ago = value => { const hours = Math.floor((Date.now() - Date.parse(value)) / 3600000); return hours < 1 ? 'Less than an hour ago' : `${hours} h ago`; };
 const plural = count => `${count} photo${count === 1 ? '' : 's'} / video${count === 1 ? '' : 's'}`;
 
-export function StorySharePanel({ mode = 'club' }) {
+// The club panel is a div.panel; the MIU Events dashboard passes its own tag and classes.
+export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'panel story-share-panel' }) {
   const base = mode === 'miu' ? '/api/miu-events/stories' : '/api/club/stories';
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('');
@@ -60,9 +61,9 @@ export function StorySharePanel({ mode = 'club' }) {
     await load(); setStatus('Posted to the MIU story.');
   });
 
-  if (!data) return <div className="panel story-share-panel" data-story-share={mode} hidden></div>;
+  if (!data) return <Tag className={className} data-story-share={mode} hidden></Tag>;
   return (
-    <div className="panel story-share-panel" data-story-share={mode}>
+    <Tag className={className} data-story-share={mode}>
       <header className="story-share-heading"><h2>Stories</h2><p>Stories are visible on the Feed for 24 hours.</p></header>
       <section className="story-share-section">
         <h3>On your story now</h3>
@@ -103,6 +104,6 @@ export function StorySharePanel({ mode = 'club' }) {
         </ul>
       </section>
       <p data-story-status="" role="status">{status}</p>
-    </div>
+    </Tag>
   );
 }
