@@ -1,3 +1,4 @@
+import { initializeCommitteeHeads, loadCommitteeHeads } from '../components/committee-head-controls.jsx';
 import { initializeInterviewReview, openReviewModal } from '../components/interview-review-controls.jsx';
 import { initializeDashboardApplicants, renderHeadDashboard } from '../components/dashboard-applicant-controls.jsx';
 import { initializeQuestionBuilders } from '../components/question-builder-controls.jsx';
@@ -64,3 +65,5 @@ window.renderHeadDashboard = renderHeadDashboard;
 initializeDashboardApplicants();
 window.openReviewModal = openReviewModal;
 initializeInterviewReview();
+window.loadCommitteeHeads = loadCommitteeHeads;
+initializeCommitteeHeads();
