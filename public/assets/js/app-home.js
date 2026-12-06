@@ -1025,27 +1025,6 @@ function renderTodayEvents() {
   window.updateTodayEvents?.();
 }
 
-let slideIndex = 0;
-let slideTimer = null;
-let slideItemCount = 0;
-let suppressSlideClickUntil = 0;
-const wideHome = window.matchMedia('(min-width: 741px)');
-
-function syncSlideTimer() {
-  if (slideTimer) clearInterval(slideTimer);
-  slideTimer = null;
-  if (!wideHome.matches && slideItemCount > 1 && document.visibilityState === 'visible' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    slideTimer = setInterval(() => {
-      if (document.activeElement?.closest('#eventsSlideshow')) return;
-      slideIndex = (slideIndex + 1) % slideItemCount;
-      renderEventsSlideshow();
-    }, 2500);
-  }
-}
-
-document.addEventListener('visibilitychange', syncSlideTimer);
-wideHome.addEventListener('change', syncSlideTimer);
-
 // MIU events appear in "Upcoming" only with a real date from today up to one year ahead;
 // undated items and far-future placeholder dates (for example 2099) stay out.
 const UPCOMING_HORIZON_DAYS = 366;
@@ -1083,35 +1062,7 @@ function eventIsOver(item, now = new Date()) {
 }
 
 function renderEventsSlideshow() {
-  const track = document.getElementById('eventsSlideshowTrack');
-  const dots = document.getElementById('eventsSlideshowDots');
-  if (!track || !dots) return;
-  if (!track.dataset.swipeReady) {
-    track.dataset.swipeReady = 'true';
-    let swipeStart = null;
-    track.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
-      swipeStart = { x: event.clientX, y: event.clientY };
-    }, { passive: true });
-    track.addEventListener('pointerup', (event) => {
-      if (!swipeStart) return;
-      const deltaX = event.clientX - swipeStart.x;
-      const deltaY = event.clientY - swipeStart.y;
-      swipeStart = null;
-      if (Math.abs(deltaX) < 45 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
-      suppressSlideClickUntil = Date.now() + 500;
-      const slideCount = track.querySelectorAll('.event-slide').length;
-      if (slideCount < 2) return;
-      slideIndex = (slideIndex + (deltaX < 0 ? 1 : -1) + slideCount) % slideCount;
-      renderEventsSlideshow();
-    }, { passive: true });
-    track.addEventListener('pointercancel', () => { swipeStart = null; }, { passive: true });
-    track.addEventListener('click', (event) => {
-      if (Date.now() >= suppressSlideClickUntil) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }, true);
-  }
+  if (!document.getElementById('eventsSlideshowTrack') || !document.getElementById('eventsSlideshowDots')) return;
   const todayStart = startOfLocalDay(new Date());
   const universityItems = (state.universityContent || []).map((item) => ({
     ...item, contentType: item.type === 'event' ? 'event' : 'feed',
@@ -1134,88 +1085,7 @@ function renderEventsSlideshow() {
       if (leftDay.getTime() !== rightDay.getTime()) return leftEvent ? leftDay - rightDay : rightDay - leftDay;
       return leftEvent ? left.parsedDate - right.parsedDate : right.parsedDate - left.parsedDate;
     });
-  const upcomingEventsStat = document.getElementById('upcomingEventsStat');
-  if (upcomingEventsStat) upcomingEventsStat.textContent = items.filter((item) => item.contentType === 'event').length;
-  if (!items.length) {
-    slideItemCount = 0;
-    track.innerHTML = `<div class="events-empty miu-home-event-empty">
-      <span class="miu-home-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v5m8-5v5M3 10h18m-12 5h6"/></svg></span>
-      <p>No upcoming events right now.</p>
-      <a href="/pages/miu-hub.html">Visit MIU Hub <span aria-hidden="true">→</span></a>
-    </div>`;
-    dots.innerHTML = '';
-    dots.hidden = true;
-    document.getElementById('slidePrev')?.setAttribute('hidden', '');
-    document.getElementById('slideNext')?.setAttribute('hidden', '');
-    if (slideTimer) clearInterval(slideTimer);
-    slideTimer = null;
-    return;
-  }
-  slideItemCount = items.length;
-  if (slideIndex >= items.length) slideIndex = 0;
-  track.innerHTML = items.map((_, position) => {
-    const item = items[(slideIndex + position) % items.length];
-    const isActive = position === 0;
-    const isEvent = item.contentType === 'event';
-    const badge = { poll: 'MIU POLL', evaluation: 'MIU EVALUATION' }[item.interaction]
-      || (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
-    const metaLine = [item.location, item.time && formatHomeTime(item.time)].filter(Boolean).join(' · ');
-    const date = item.parsedDate;
-    const picture = isEvent ? window.miuEventPictures(item, 480)[0] : null;
-    const image = isEvent ? picture?.src : (item.image || item.clubImage);
-    const isBrandLogo = picture?.isLogo || window.isMiuEventLogo(image);
-    return `
-    <div class="event-slide${isActive ? ' active' : ''}" data-club="${item.clubId}" data-idx="${item.index}" data-type="${item.contentType}">
-      ${image ? `<img class="miu-slide-image${isBrandLogo ? ' university-brand-image' : ''}" src="${escapeHtml(image)}" alt="" loading="${isActive ? 'eager' : 'lazy'}" decoding="async" />` : ''}
-      ${isEvent && date ? `<time class="miu-slide-date" datetime="${escapeHtml(item.date)}" aria-label="${date.toLocaleDateString('en-US', { dateStyle: 'long' })}">
-        <span>${date.toLocaleDateString('en-US', { month: 'short' })}</span>
-        <strong>${String(date.getDate()).padStart(2, '0')}</strong>
-        <span>${date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
-      </time>` : ''}
-      <div class="event-slide-copy${item.contentType === 'event' && item.attendanceEnabled === true ? ' has-attendance' : ''}">
-        <h3>${escapeHtml(item.title || 'Event')}</h3>
-        <span class="event-slide-club">${escapeHtml(item.clubName || '')}</span>
-        ${!isEvent ? `<span class="content-type-badge feed">${badge}</span>` : ''}
-        ${metaLine ? `<p class="event-slide-meta">${escapeHtml(metaLine)}</p>` : ''}
-        ${item.contentType === 'event' && item.attendanceEnabled === true ? '<p class="event-attendance-status">Attendance taken</p>' : ''}
-        <button class="event-slide-cta" type="button" aria-label="${isEvent ? 'View event' : 'Read update'}: ${escapeHtml(item.title || (isEvent ? 'Event' : 'Announcement'))}"><span class="miu-slide-action-label">${isEvent ? 'View Event' : 'Read Update'}</span> <span aria-hidden="true">→</span></button>
-      </div>
-    </div>`;
-  }).join('');
-  track.querySelectorAll('.event-slide').forEach((slide) => {
-    slide.addEventListener('click', () => {
-      if (Date.now() < suppressSlideClickUntil) return;
-      const contentType = slide.dataset.type;
-      const universityItem = items.find((item) => item.university && Number(slide.dataset.club) === 0 && item.index === Number(slide.dataset.idx));
-      if (universityItem) {
-        if (universityItem.type === 'event') window.openEventModal(universityItem);
-        else window.location.href = '/pages/miu-hub.html#post-' + universityItem.id;
-        return;
-      }
-      if (['sponsor', 'booth'].includes(contentType)) {
-        const item = items.find(item => item.contentType === contentType && Number(item.clubId) === Number(slide.dataset.club) && item.index === Number(slide.dataset.idx));
-        if (item) window.openClubContentInfoPopup(item, contentType, { name: item.clubName, image: item.clubImage }, slide);
-        return;
-      }
-      const event = items.find((item) => item.contentType === 'event' && Number(item.clubId) === Number(slide.dataset.club) && item.index === Number(slide.dataset.idx));
-      if (event && typeof window.openEventModal === 'function') window.openEventModal({ ...event, eventIndex: event.index });
-    });
-  });
-  dots.hidden = items.length < 2;
-  dots.innerHTML = items.length > 1 ? items.map((_, i) => `<button type="button" class="${i === slideIndex ? 'active' : ''}" aria-current="${i === slideIndex}" data-slide="${i}" aria-label="Go to slide ${i + 1} of ${items.length}"></button>`).join('') : '';
-  dots.querySelectorAll('button').forEach((dot) => dot.addEventListener('click', () => {
-    slideIndex = Number(dot.dataset.slide);
-    const hadFocus = document.activeElement === dot;
-    renderEventsSlideshow();
-    if (hadFocus) dots.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
-  }));
-  const prev = document.getElementById('slidePrev');
-  const next = document.getElementById('slideNext');
-  if (prev) prev.hidden = items.length < 2;
-  if (next) next.hidden = items.length < 2;
-  if (prev) prev.onclick = () => { slideIndex = (slideIndex - 1 + items.length) % items.length; renderEventsSlideshow(); };
-  if (next) next.onclick = () => { slideIndex = (slideIndex + 1) % items.length; renderEventsSlideshow(); };
-  syncSlideTimer();
+  window.updateEventsSlideshow?.(items, renderEventsSlideshow);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

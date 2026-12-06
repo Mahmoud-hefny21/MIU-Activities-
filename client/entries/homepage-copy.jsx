@@ -1,3 +1,4 @@
+import { updateEventsSlideshow } from '../components/events-slideshow.jsx';
 import { loadMyForms, rememberMyForm } from '../components/my-forms.jsx';
 import { updateTodayEvents } from '../components/today-events.jsx';
 import { updateClubGrid } from '../components/club-grid.jsx';
@@ -16,3 +17,4 @@ window.updateClubGrid = updateClubGrid;
 window.updateTodayEvents = updateTodayEvents;
 window.loadStudentForms = loadMyForms;
 window.rememberStudentForm = rememberMyForm;
+window.updateEventsSlideshow = updateEventsSlideshow;

@@ -33,7 +33,7 @@ test('announcements show only for 7 days, newest first, at most 6; events are no
 });
 
 test('the slideshow drops finished events and adds new announcements after them', () => {
-  const render = take('function renderEventsSlideshow', 'track.innerHTML = items.map');
+  const render = take('function renderEventsSlideshow', 'window.updateEventsSlideshow?.(items');
   assert.match(render, /parsedDate >= todayStart && !eventIsOver\(event\)/);
   assert.match(render, /isUpcomingUniversityEvent\(item\) && !eventIsOver\(item\)/);
   assert.ok(render.indexOf('isUpcomingUniversityEvent') < render.indexOf('recentUniversityAnnouncements(universityItems'));
