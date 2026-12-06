@@ -388,50 +388,6 @@ function getClubCardImageUrl(imageUrl) {
   }
 }
 
-// Cloudinary serves CORS headers, so its images can be read back from a canvas.
-function getClubCardImageCrossOrigin(imageUrl) {
-  try {
-    return new URL(imageUrl, window.location.origin).hostname === 'res.cloudinary.com' ? ' crossorigin="anonymous"' : '';
-  } catch {
-    return '';
-  }
-}
-
-// Paints the card background with the average colour of the image's left edge,
-// so the fade blends into the picture. Very bright colours are darkened so the
-// white text stays readable. Falls back to the CSS default if the image can't be read.
-function applyClubCardTintFromImage(image) {
-  const card = image.closest('.clubs-banner-card, .miu-featured-card');
-  if (!card || !image.naturalWidth || !image.naturalHeight) return;
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = 4;
-    canvas.height = 16;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    const stripWidth = Math.max(1, Math.round(image.naturalWidth * 0.15));
-    ctx.drawImage(image, 0, 0, stripWidth, image.naturalHeight, 0, 0, canvas.width, canvas.height);
-    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    let r = 0; let g = 0; let b = 0; let n = 0;
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i + 3] < 128) continue;
-      r += data[i]; g += data[i + 1]; b += data[i + 2]; n += 1;
-    }
-    if (!n) return;
-    r /= n; g /= n; b /= n;
-    const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    const maxLuminance = 0.3;
-    if (luminance > maxLuminance) {
-      const scale = maxLuminance / luminance;
-      r *= scale; g *= scale; b *= scale;
-    }
-    const rgb = `${Math.round(r)} ${Math.round(g)} ${Math.round(b)}`;
-    card.style.setProperty('--banner-tint', `rgb(${rgb})`);
-    card.style.setProperty('--banner-tint-rgb', rgb);
-  } catch {
-    // Cross-origin image without CORS: keep the default tint.
-  }
-}
-
 async function loadApplications() {
   const response = await fetch('/api/club/applications', { credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) {
@@ -1147,76 +1103,7 @@ function renderClubGrid() {
     return matchesCat && matchesSearch;
   });
 
-  const emptyState = document.getElementById('emptyClubsState');
-  if (emptyState) {
-    emptyState.classList.toggle('hidden', filteredClubs.length > 0);
-  }
-
-  clubGrid.innerHTML = getOrderedClubs(filteredClubs)
-    .map((club) => {
-      const hasMembers = Number.isFinite(club.members) && club.members > 0;
-      const statCount = hasMembers ? club.members : (Number(club.applicants) || 0);
-      const statLabel = hasMembers ? 'Members' : 'Applicants';
-      const statusText = club.status === 'open' ? 'Recruiting' : getClubStatusLabel(club.status);
-      return `
-        <article class="club-card clubs-banner-card is-clickable${club.pinned ? ' is-pinned' : ''}" data-club-id="${club.id}">
-          <div class="club-image-wrap clubs-banner-media">
-            <img class="club-image${club.imageFit === 'contain' ? ' club-image-contain' : ''}" src="${escapeHtml(getClubCardImageUrl(club.image))}"${getClubCardImageCrossOrigin(getClubCardImageUrl(club.image))} alt="${escapeHtml(club.name)} activities" loading="lazy" decoding="async" />
-          </div>
-
-          <div class="club-card-content clubs-banner-body">
-            <div class="club-card-header clubs-banner-top">
-              <div class="clubs-banner-heading">
-                <div class="club-name">${escapeHtml(club.name)}${club.pinned ? ' <span class="club-pin-label">Pinned</span>' : ''}</div>
-                <div class="club-tagline">${escapeHtml(club.tagline || club.category || '')}</div>
-              </div>
-              <span class="status-pill clubs-banner-status status-${escapeHtml(club.status)}">${escapeHtml(statusText)}</span>
-            </div>
-
-            <div class="clubs-banner-footer">
-              <div class="clubs-banner-count">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8.5" r="2.3"/><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z"/></svg>
-                <strong>${statCount}</strong> <span>${statLabel}</span>
-              </div>
-              <div class="club-actions clubs-banner-actions">
-                <button class="clubs-banner-view-btn" type="button" data-action="view-club" data-id="${club.id}">Details</button>
-                ${club.status === 'open'
-                  ? `<button class="clubs-banner-apply-btn" type="button" data-action="apply-club" data-id="${club.id}">Apply <span aria-hidden="true">→</span></button>`
-                  : ''}
-              </div>
-            </div>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
-
-  clubGrid.querySelectorAll('.club-image').forEach((image) => {
-    image.addEventListener('error', () => image.remove());
-    if (image.complete && image.naturalWidth) applyClubCardTintFromImage(image);
-    else image.addEventListener('load', () => applyClubCardTintFromImage(image), { once: true });
-  });
-
-  clubGrid.querySelectorAll('[data-action="view-club"]').forEach((btn) => {
-    btn.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const clubId = Number(btn.dataset.id);
-      if (Number.isSafeInteger(clubId) && typeof openClubDetail === 'function') openClubDetail(clubId);
-    });
-  });
-
-  clubGrid.querySelectorAll('.club-card[data-club-id]').forEach((card) => {
-    card.addEventListener('click', (event) => {
-      if (event.target.closest('button, a')) return;
-      const clubId = Number(card.dataset.clubId);
-      if (Number.isSafeInteger(clubId) && typeof openClubDetail === 'function') openClubDetail(clubId);
-    });
-  });
-
-  clubGrid.querySelectorAll('[data-action="apply-club"]').forEach((btn) => {
-    btn.addEventListener('click', () => openApplicationForm(Number(btn.dataset.id)));
-  });
+  window.updateClubGrid?.(filteredClubs);
 
   renderEventsSlideshow();
   renderTodayEvents();

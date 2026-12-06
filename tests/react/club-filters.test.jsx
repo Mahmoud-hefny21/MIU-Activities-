@@ -30,7 +30,7 @@ test('club filters preserve category selection, search, reset and scroll behavio
   const source = readFileSync('public/assets/js/app-home.js', 'utf8').replaceAll('\r', '');
   const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
   const gridStart = source.indexOf('function renderClubGrid()');
-  const grid = source.slice(gridStart, source.indexOf('  const emptyState =', gridStart));
+  const grid = source.slice(gridStart, source.indexOf('  window.updateClubGrid?.(filteredClubs);', gridStart));
   const { loadClubs } = runInNewContext(loader + grid + '\n  draw(filteredClubs);\n}\n;({ loadClubs })', {
     fetch, state, draw,
     window: { updateClubFilters, MiuSearch: { matchesSearch: (query, name) => name.toLowerCase().includes(query) } },

@@ -16192,10 +16192,10 @@ function DefaultHomepageTitle() {
 	] });
 }
 var copy = {};
-var listeners$4 = /* @__PURE__ */ new Set();
-function subscribe$4(listener) {
-	listeners$4.add(listener);
-	return () => listeners$4.delete(listener);
+var listeners$5 = /* @__PURE__ */ new Set();
+function subscribe$5(listener) {
+	listeners$5.add(listener);
+	return () => listeners$5.delete(listener);
 }
 var getCopy = () => copy;
 var clearedHosts = /* @__PURE__ */ new WeakSet();
@@ -16209,20 +16209,20 @@ function portal(id, value) {
 	return (0, import_react_dom.createPortal)(value, host);
 }
 function HomepageCopy() {
-	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$4, getCopy, getCopy);
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$5, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
 }
 // client/components/homepage-club-stats.jsx
 var counts = null;
-var listeners$3 = /* @__PURE__ */ new Set();
+var listeners$4 = /* @__PURE__ */ new Set();
 var cleared = /* @__PURE__ */ new WeakSet();
 var getCounts = () => counts;
-function subscribe$3(listener) {
-	listeners$3.add(listener);
-	return () => listeners$3.delete(listener);
+function subscribe$4(listener) {
+	listeners$4.add(listener);
+	return () => listeners$4.delete(listener);
 }
 function HomepageClubStats() {
-	const stats = (0, import_react.useSyncExternalStore)(subscribe$3, getCounts, getCounts);
+	const stats = (0, import_react.useSyncExternalStore)(subscribe$4, getCounts, getCounts);
 	if (!stats) return null;
 	return Object.entries(stats).map(([id, count]) => {
 		const host = document.getElementById(id);
@@ -16238,11 +16238,11 @@ function HomepageClubStats() {
 var widthQuery = "(min-width: 741px)";
 var motionQuery = "(prefers-reduced-motion: reduce)";
 var clubs = null;
-var listeners$2 = /* @__PURE__ */ new Set();
+var listeners$3 = /* @__PURE__ */ new Set();
 var getClubs = () => clubs;
-function subscribe$2(listener) {
-	listeners$2.add(listener);
-	return () => listeners$2.delete(listener);
+function subscribe$3(listener) {
+	listeners$3.add(listener);
+	return () => listeners$3.delete(listener);
 }
 function FeaturedClubCard({ club }) {
 	const [imageFailed, setImageFailed] = (0, import_react.useState)(false);
@@ -16316,7 +16316,7 @@ function FeaturedClubCard({ club }) {
 	});
 }
 function FeaturedClubs() {
-	const list = (0, import_react.useSyncExternalStore)(subscribe$2, getClubs, getClubs);
+	const list = (0, import_react.useSyncExternalStore)(subscribe$3, getClubs, getClubs);
 	const [wide] = (0, import_react.useState)(() => window.matchMedia(widthQuery));
 	const [reduce] = (0, import_react.useState)(() => window.matchMedia(motionQuery));
 	const [isWide, setIsWide] = (0, import_react.useState)(wide.matches);
@@ -16452,15 +16452,15 @@ function FeaturedClubs() {
 	}, dot)) }, lastDraw.id), dots)] });
 }
 // client/components/club-filters.jsx
-var snapshot$1 = null;
-var listeners$1 = /* @__PURE__ */ new Set();
-var getSnapshot$1 = () => snapshot$1;
-function subscribe$1(listener) {
-	listeners$1.add(listener);
-	return () => listeners$1.delete(listener);
+var snapshot$2 = null;
+var listeners$2 = /* @__PURE__ */ new Set();
+var getSnapshot$2 = () => snapshot$2;
+function subscribe$2(listener) {
+	listeners$2.add(listener);
+	return () => listeners$2.delete(listener);
 }
 function ClubFilters() {
-	const filters = (0, import_react.useSyncExternalStore)(subscribe$1, getSnapshot$1, getSnapshot$1);
+	const filters = (0, import_react.useSyncExternalStore)(subscribe$2, getSnapshot$2, getSnapshot$2);
 	const category = filters?.state.activeCategory;
 	const state = filters?.state;
 	const redraw = filters?.redraw;
@@ -16589,6 +16589,193 @@ function ClubFilters() {
 			children: String(label)
 		}, index);
 	}), container, String(filters.revision));
+}
+// client/components/club-grid.jsx
+var snapshot$1 = null;
+var listeners$1 = /* @__PURE__ */ new Set();
+var getSnapshot$1 = () => snapshot$1;
+function subscribe$1(listener) {
+	listeners$1.add(listener);
+	return () => listeners$1.delete(listener);
+}
+function getCrossOrigin(src) {
+	try {
+		return new URL(src, window.location.origin).hostname === "res.cloudinary.com" ? "anonymous" : void 0;
+	} catch {
+		return;
+	}
+}
+function applyClubCardTintFromImage(image) {
+	const card = image.closest(".clubs-banner-card, .miu-featured-card");
+	if (!card || !image.naturalWidth || !image.naturalHeight) return;
+	try {
+		const canvas = document.createElement("canvas");
+		canvas.width = 4;
+		canvas.height = 16;
+		const ctx = canvas.getContext("2d", { willReadFrequently: true });
+		const stripWidth = Math.max(1, Math.round(image.naturalWidth * .15));
+		ctx.drawImage(image, 0, 0, stripWidth, image.naturalHeight, 0, 0, canvas.width, canvas.height);
+		const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+		let r = 0;
+		let g = 0;
+		let b = 0;
+		let n = 0;
+		for (let i = 0; i < data.length; i += 4) {
+			if (data[i + 3] < 128) continue;
+			r += data[i];
+			g += data[i + 1];
+			b += data[i + 2];
+			n += 1;
+		}
+		if (!n) return;
+		r /= n;
+		g /= n;
+		b /= n;
+		const luminance = (.2126 * r + .7152 * g + .0722 * b) / 255;
+		const maxLuminance = .3;
+		if (luminance > maxLuminance) {
+			const scale = maxLuminance / luminance;
+			r *= scale;
+			g *= scale;
+			b *= scale;
+		}
+		const rgb = `${Math.round(r)} ${Math.round(g)} ${Math.round(b)}`;
+		card.style.setProperty("--banner-tint", `rgb(${rgb})`);
+		card.style.setProperty("--banner-tint-rgb", rgb);
+	} catch {}
+}
+function ClubCardImage({ club }) {
+	const [failed, setFailed] = (0, import_react.useState)(false);
+	const image = (0, import_react.useRef)(null);
+	const tinted = (0, import_react.useRef)(false);
+	const src = String(getClubCardImageUrl(club.image) ?? "");
+	function tint(target) {
+		if (tinted.current) return;
+		tinted.current = true;
+		applyClubCardTintFromImage(target);
+	}
+	(0, import_react.useLayoutEffect)(() => {
+		if (!src) image.current.setAttribute("src", "");
+		if (image.current.complete && image.current.naturalWidth) tint(image.current);
+	}, [src]);
+	if (failed) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+		ref: image,
+		className: "club-image" + (club.imageFit === "contain" ? " club-image-contain" : ""),
+		src: src || void 0,
+		crossOrigin: getCrossOrigin(src),
+		alt: String(club.name ?? "") + " activities",
+		loading: "lazy",
+		decoding: "async",
+		onError: () => setFailed(true),
+		onLoad: (event) => tint(event.currentTarget)
+	});
+}
+function showDetails(id) {
+	const clubId = Number(id);
+	if (Number.isSafeInteger(clubId) && typeof openClubDetail === "function") openClubDetail(clubId);
+}
+function ClubCard({ club }) {
+	const hasMembers = Number.isFinite(club.members) && club.members > 0;
+	const count = hasMembers ? club.members : Number(club.applicants) || 0;
+	const label = hasMembers ? "Members" : "Applicants";
+	const open = club.status === "open";
+	const id = String(club.id);
+	const status = open ? "Recruiting" : getClubStatusLabel(club.status);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "club-card clubs-banner-card is-clickable" + (club.pinned ? " is-pinned" : ""),
+		"data-club-id": id,
+		onClick: (event) => {
+			if (!event.target.closest("button, a")) showDetails(event.currentTarget.dataset.clubId);
+		},
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "club-image-wrap clubs-banner-media",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubCardImage, { club })
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "club-card-content clubs-banner-body",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "club-card-header clubs-banner-top",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "clubs-banner-heading",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "club-name",
+						children: [String(club.name ?? ""), club.pinned ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "club-pin-label",
+							children: "Pinned"
+						})] }) : null]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "club-tagline",
+						children: String(club.tagline || club.category || "")
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "status-pill clubs-banner-status status-" + String(club.status ?? ""),
+					children: status
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "clubs-banner-footer",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "clubs-banner-count",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+							viewBox: "0 0 24 24",
+							fill: "currentColor",
+							"aria-hidden": "true",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "9",
+									cy: "7",
+									r: "3"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "17",
+									cy: "8.5",
+									r: "2.3"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z" })
+							]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(count) }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label })
+					]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "club-actions clubs-banner-actions",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "clubs-banner-view-btn",
+						type: "button",
+						"data-action": "view-club",
+						"data-id": id,
+						onClick: (event) => {
+							event.preventDefault();
+							event.stopPropagation();
+							showDetails(event.currentTarget.dataset.id);
+						},
+						children: "Details"
+					}), open ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						className: "clubs-banner-apply-btn",
+						type: "button",
+						"data-action": "apply-club",
+						"data-id": id,
+						onClick: (event) => openApplicationForm(Number(event.currentTarget.dataset.id)),
+						children: ["Apply ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "→"
+						})]
+					}) : null]
+				})]
+			})]
+		})]
+	});
+}
+function ClubGrid() {
+	const grid = (0, import_react.useSyncExternalStore)(subscribe$1, getSnapshot$1, getSnapshot$1);
+	const host = document.getElementById("clubGrid");
+	const empty = document.getElementById("emptyClubsState");
+	(0, import_react.useLayoutEffect)(() => {
+		if (grid) empty?.classList.toggle("hidden", grid.clubs.length > 0);
+	}, [grid, empty]);
+	if (!grid || !host) return null;
+	return (0, import_react_dom.createPortal)(grid.clubs.map((club, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubCard, { club }, index)), host, String(grid.revision));
 }
 // client/components/club-qr.jsx
 var SIZE = 1e3;
@@ -24297,7 +24484,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-home.js?v=20261206filter1",
+			src: "/assets/js/app-home.js?v=20261206grid1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -24391,6 +24578,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageClubStats, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeaturedClubs, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubFilters, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubGrid, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentNextEvent, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
@@ -40389,7 +40577,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=02c73db0ac",
+		"script": "/assets/react/index.js?v=87932ba79f",
 		"preloads": [],
 		"spa": false
 	},
@@ -40671,7 +40859,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=81708ec0ea",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0c3754f591",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=2ca1ed6aaf",
-	"index": "/assets/react/index.js?v=02c73db0ac",
+	"index": "/assets/react/index.js?v=87932ba79f",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -40687,7 +40875,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=0c48bc8ea4",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=c7ec17b51b",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"
