@@ -1,6 +1,7 @@
 // The page at /pages/admin-login.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { adminDestination } from '../../lib/return-target.mjs';
+import { PasswordInput } from '../../components/password-input.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -194,13 +195,13 @@ export function App() {
             <label htmlFor="adminEmailInput">Email</label>{' '}
             <input id="adminEmailInput" name="email" type="email" autoComplete="username" maxLength="254" placeholder="e.g. name@miuegypt.edu.eg" required />
           </div>{' '}
-          <div className="field-group">
+          <div className="field-group has-password-toggle">
             <label htmlFor="adminPasswordInput">Password</label>{' '}
-            <input id="adminPasswordInput" name="password" type="password" autoComplete={setup ? 'new-password' : 'current-password'} placeholder="••••••••" required />
+            <PasswordInput id="adminPasswordInput" name="password" autoComplete={setup ? 'new-password' : 'current-password'} placeholder="••••••••" required />
           </div>{' '}
-          <div id="adminConfirmRow" className={'field-group' + (setup ? '' : ' hidden')}>
+          <div id="adminConfirmRow" className={'field-group has-password-toggle' + (setup ? '' : ' hidden')}>
             <label htmlFor="adminConfirmInput">Confirm password</label>{' '}
-            <input id="adminConfirmInput" name="confirmPassword" type="password" autoComplete="new-password" required={setup} />
+            <PasswordInput id="adminConfirmInput" name="confirmPassword" autoComplete="new-password" required={setup} />
           </div>{' '}
           <button id="adminLoginSubmit" className="primary-btn" type="submit" disabled={busy || blocked}>{mode === null ? 'Unlock dashboard' : setup ? 'Create account and continue' : 'Sign in'}</button>
         </form>{' '}

@@ -13938,6 +13938,71 @@ function adminDestination(search) {
 	const target = new URLSearchParams(search).get("returnTo") || "/admin";
 	return /^\/admin(?:\/(?!login(?:\?|$)|global(?:\?|$))[a-z-]+)?(?:\?[^#]*)?$/.test(target) ? target : "/admin";
 }
+// client/components/password-input.jsx
+var SHOW = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+	viewBox: "0 0 24 24",
+	fill: "none",
+	stroke: "currentColor",
+	strokeWidth: "2",
+	strokeLinecap: "round",
+	strokeLinejoin: "round",
+	"aria-hidden": "true",
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+		cx: "12",
+		cy: "12",
+		r: "3"
+	})]
+});
+var HIDE = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+	viewBox: "0 0 24 24",
+	fill: "none",
+	stroke: "currentColor",
+	strokeWidth: "2",
+	strokeLinecap: "round",
+	strokeLinejoin: "round",
+	"aria-hidden": "true",
+	children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m3 3 18 18" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M10.6 10.6a2 2 0 0 0 2.8 2.8" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.8" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8" })
+	]
+});
+function PasswordInput({ ref, className, ...props }) {
+	const [shown, setShown] = (0, import_react.useState)(false);
+	const label = shown ? "Hide password" : "Show password";
+	const own = (0, import_react.useRef)(null);
+	const toggle = () => {
+		const input = own.current, start = input?.selectionStart, end = input?.selectionEnd;
+		setShown((value) => !value);
+		requestAnimationFrame(() => {
+			input?.focus();
+			if (start != null && end != null) input?.setSelectionRange(start, end);
+		});
+	};
+	const setRef = (node) => {
+		own.current = node;
+		if (typeof ref === "function") ref(node);
+		else if (ref) ref.current = node;
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: "password-input-wrap",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			...props,
+			ref: setRef,
+			type: shown ? "text" : "password",
+			className: "password-toggle-input" + (className ? " " + className : ""),
+			"data-password-toggle-initialized": "true"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: "password-visibility-toggle",
+			type: "button",
+			"aria-label": label,
+			title: label,
+			onClick: toggle,
+			children: shown ? HIDE : SHOW
+		})]
+	});
+}
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$21,
@@ -14287,17 +14352,16 @@ function App$21() {
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "field-group",
+							className: "field-group has-password-toggle",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									htmlFor: "adminPasswordInput",
 									children: "Password"
 								}),
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PasswordInput, {
 									id: "adminPasswordInput",
 									name: "password",
-									type: "password",
 									autoComplete: setup ? "new-password" : "current-password",
 									placeholder: "••••••••",
 									required: true
@@ -14307,17 +14371,16 @@ function App$21() {
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							id: "adminConfirmRow",
-							className: "field-group" + (setup ? "" : " hidden"),
+							className: "field-group has-password-toggle" + (setup ? "" : " hidden"),
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									htmlFor: "adminConfirmInput",
 									children: "Confirm password"
 								}),
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PasswordInput, {
 									id: "adminConfirmInput",
 									name: "confirmPassword",
-									type: "password",
 									autoComplete: "new-password",
 									required: setup
 								})
@@ -14740,17 +14803,16 @@ function App$20() {
 					}),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "field-group",
+						className: "field-group has-password-toggle",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								htmlFor: "uniPassword",
 								children: "Password"
 							}),
 							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PasswordInput, {
 								id: "uniPassword",
 								name: "password",
-								type: "password",
 								placeholder: "••••••••",
 								autoComplete: "current-password",
 								required: true,
@@ -27870,17 +27932,16 @@ function App$5() {
 				onSubmit: submit,
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "field-group",
+						className: "field-group has-password-toggle",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								htmlFor: "newPassword",
 								children: "New Password"
 							}),
 							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PasswordInput, {
 								id: "newPassword",
 								name: "newPassword",
-								type: "password",
 								autoComplete: "new-password",
 								minLength: "12",
 								maxLength: "200",
@@ -27891,17 +27952,16 @@ function App$5() {
 					}),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "field-group",
+						className: "field-group has-password-toggle",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								htmlFor: "confirmNewPassword",
 								children: "Confirm New Password"
 							}),
 							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PasswordInput, {
 								id: "confirmNewPassword",
 								name: "confirmPassword",
-								type: "password",
 								autoComplete: "new-password",
 								minLength: "12",
 								maxLength: "200",
@@ -31855,13 +31915,13 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=090d8c641a",
+		"script": "/assets/react/pages/admin-login.js?v=7e5b59ef84",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=bb8e525b8d",
+		"script": "/assets/react/pages/applicant-login.js?v=de5e52d033",
 		"preloads": [],
 		"spa": false
 	},
@@ -32013,7 +32073,7 @@ var info = [
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=2fb5f0a185",
+		"script": "/assets/react/pages/reset-password.js?v=7b85498042",
 		"preloads": [],
 		"spa": false
 	},
@@ -32074,8 +32134,8 @@ var bundles = {
 	"attendance": "/assets/react/attendance.js?v=29faec5c8a",
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=04f2530905",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=807afcef7f",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=090d8c641a",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=bb8e525b8d",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=7e5b59ef84",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=de5e52d033",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f3228a4b74",
 	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=7ae41d5b62",
 	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=b1c3e44cf6",
@@ -32084,7 +32144,7 @@ var bundles = {
 	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=03b19ef1d0",
 	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=98cb501e50",
 	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=9ee3eab3c1",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=2fb5f0a185",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=7b85498042",
 	"pages/workflow": "/assets/react/pages/workflow.js?v=7e254057c5",
 	"speaker-intake": "/assets/react/speaker-intake.js?v=00b8c4c09a",
 	"speaker-request": "/assets/react/speaker-request.js?v=8968b908b6",

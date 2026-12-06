@@ -1,6 +1,7 @@
 // The page at /pages/applicant-login.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { googleReturnTarget, studentReturnTarget } from '../../lib/return-target.mjs';
+import { PasswordInput } from '../../components/password-input.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -217,9 +218,9 @@ export function App() {
           <label htmlFor="uniId">Email</label>{' '}
           <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required ref={emailRef} />
         </div>{' '}
-        <div className="field-group">
+        <div className="field-group has-password-toggle">
           <label htmlFor="uniPassword">Password</label>{' '}
-          <input id="uniPassword" name="password" type="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
+          <PasswordInput id="uniPassword" name="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
         </div>{' '}
         <button className="primary-btn" type="submit" id="loginSubmitBtn">{wording}</button>
       </form>{' '}

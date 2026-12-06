@@ -1,5 +1,6 @@
 // The page at /pages/reset-password.html, served by Express (services/react-pages.js) from this file.
 import { useRef, useState } from 'react';
+import { PasswordInput } from '../../components/password-input.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -101,13 +102,13 @@ export function App() {
       <h1 id="resetTitle">Reset Password</h1>{' '}
       <p id="resetIntro">{done || 'Choose a new password for your account.'}</p>{' '}
       <form id="resetPasswordForm" noValidate hidden={!token || Boolean(done)} onSubmit={submit}>
-        <div className="field-group">
+        <div className="field-group has-password-toggle">
           <label htmlFor="newPassword">New Password</label>{' '}
-          <input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength="12" maxLength="200" required ref={newRef} />
+          <PasswordInput id="newPassword" name="newPassword" autoComplete="new-password" minLength="12" maxLength="200" required ref={newRef} />
         </div>{' '}
-        <div className="field-group">
+        <div className="field-group has-password-toggle">
           <label htmlFor="confirmNewPassword">Confirm New Password</label>{' '}
-          <input id="confirmNewPassword" name="confirmPassword" type="password" autoComplete="new-password" minLength="12" maxLength="200" required ref={confirmRef} />
+          <PasswordInput id="confirmNewPassword" name="confirmPassword" autoComplete="new-password" minLength="12" maxLength="200" required ref={confirmRef} />
         </div>{' '}
         <div className="recovery-actions">
           <button className="primary-btn" id="resetPasswordBtn" type="submit" disabled={busy}>Reset Password</button>
