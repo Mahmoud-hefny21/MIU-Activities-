@@ -1,6 +1,7 @@
 // The page at /index.html, served by Express (services/react-pages.js) from this file.
 import { AttendanceManager } from '../components/attendance-manager.jsx';
 import { DefaultHomepageTitle, defaultSubtitle, HomepageCopy } from '../components/homepage-copy.jsx';
+import { HomepageClubStats } from '../components/homepage-club-stats.jsx';
 import { ClubQr } from '../components/club-qr.jsx';
 import { EventInfoPopup } from '../components/event-info-popup.jsx';
 import { EventModal } from '../components/event-modal.jsx';
@@ -48,7 +49,7 @@ export function Head() {
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261202stories" />
+      <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261207appform1" />
       <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261202undo1" />
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
@@ -707,6 +708,8 @@ export function Body() {
               </div>
               {' '}
               <form id="applicationForm">
+                <h3 className="application-section-title">Your details</h3>
+                {' '}
                 <div className="field-group">
                   <label htmlFor="applicationFirstName">First Name</label>
                   {' '}
@@ -744,6 +747,8 @@ export function Body() {
                   {' '}
                   <input id="applicationPhone" type="tel" name="phone" placeholder="012XXXXXXXXX" autoComplete="tel" required />
                 </div>
+                {' '}
+                <h3 className="application-section-title">{"Photo & committee"}</h3>
                 {' '}
                 <div className="field-group applicant-photo-field">
                   <label htmlFor="applicantPhotoInput">
@@ -784,6 +789,8 @@ export function Body() {
                     Times set by the club president. Full times cannot be chosen.
                   </small>
                 </div>
+                {' '}
+                <h3 className="application-section-title">About you</h3>
                 {' '}
                 <div className="field-group">
                   <label htmlFor="applicationAge">How old are you</label>
@@ -2244,7 +2251,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
-      <script src="/assets/js/app-home.js?v=20261206copy1" defer></script>
+      <script src="/assets/js/app-home.js?v=20261206stats1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <Slot name="BUNDLE:student-feedback" />
       <script src="/assets/js/app-forms.js?v=20261206faculty2" defer></script>
@@ -2277,5 +2284,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><HomepageCopy /><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
+  return <><HomepageCopy /><HomepageClubStats /><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
 }

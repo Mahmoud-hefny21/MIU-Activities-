@@ -15561,11 +15561,11 @@ var say$1 = (node, text, error = false) => {
 	node.textContent = text;
 	node.classList.toggle("is-error", error);
 };
-var cleared = /* @__PURE__ */ new WeakSet();
+var cleared$1 = /* @__PURE__ */ new WeakSet();
 var host = (id) => {
 	const node = el$2(id);
-	if (node && !cleared.has(node)) {
-		cleared.add(node);
+	if (node && !cleared$1.has(node)) {
+		cleared$1.add(node);
 		node.replaceChildren();
 	}
 	return node;
@@ -16192,10 +16192,10 @@ function DefaultHomepageTitle() {
 	] });
 }
 var copy = {};
-var listeners = /* @__PURE__ */ new Set();
-function subscribe(listener) {
-	listeners.add(listener);
-	return () => listeners.delete(listener);
+var listeners$1 = /* @__PURE__ */ new Set();
+function subscribe$1(listener) {
+	listeners$1.add(listener);
+	return () => listeners$1.delete(listener);
 }
 var getCopy = () => copy;
 var clearedHosts = /* @__PURE__ */ new WeakSet();
@@ -16209,8 +16209,30 @@ function portal(id, value) {
 	return (0, import_react_dom.createPortal)(value, host);
 }
 function HomepageCopy() {
-	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe, getCopy, getCopy);
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$1, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
+}
+// client/components/homepage-club-stats.jsx
+var counts = null;
+var listeners = /* @__PURE__ */ new Set();
+var cleared = /* @__PURE__ */ new WeakSet();
+var getCounts = () => counts;
+function subscribe(listener) {
+	listeners.add(listener);
+	return () => listeners.delete(listener);
+}
+function HomepageClubStats() {
+	const stats = (0, import_react.useSyncExternalStore)(subscribe, getCounts, getCounts);
+	if (!stats) return null;
+	return Object.entries(stats).map(([id, count]) => {
+		const host = document.getElementById(id);
+		if (!host) return null;
+		if (!cleared.has(host)) {
+			host.replaceChildren();
+			cleared.add(host);
+		}
+		return (0, import_react_dom.createPortal)(String(count), host, id);
+	});
 }
 // client/components/club-qr.jsx
 var SIZE = 1e3;
@@ -23855,7 +23877,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-home.js?v=20261206copy1",
+			src: "/assets/js/app-home.js?v=20261206stats1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -23946,6 +23968,7 @@ function Body$33() {
 function App$28() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageCopy, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageClubStats, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EntryPermitDialog, {}),
@@ -39943,7 +39966,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=664becfc43",
+		"script": "/assets/react/index.js?v=b1c4069a0c",
 		"preloads": [],
 		"spa": false
 	},
@@ -40225,7 +40248,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=81708ec0ea",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0c3754f591",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=2ca1ed6aaf",
-	"index": "/assets/react/index.js?v=664becfc43",
+	"index": "/assets/react/index.js?v=b1c4069a0c",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -40241,7 +40264,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=4fc69feaf3",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=6d4ac9ac00",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"

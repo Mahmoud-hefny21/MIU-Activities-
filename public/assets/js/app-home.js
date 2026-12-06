@@ -86,10 +86,6 @@ const committeeHeadFeedback = document.getElementById('committeeHeadFeedback');
 const statTotal = document.getElementById('statTotal');
 const statAccepted = document.getElementById('statAccepted');
 const statRejected = document.getElementById('statRejected');
-const totalClubsStat = document.getElementById('totalClubsStat');
-const openClubsStat = document.getElementById('openClubsStat');
-const fullClubsStat = document.getElementById('fullClubsStat');
-const openingSoonClubsStat = document.getElementById('openingSoonClubsStat');
 const applicationFormIntro = document.getElementById('applicationFormIntro');
 const applicationCustomFields = document.getElementById('applicationCustomFields');
 const applicationFeedback = document.getElementById('applicationFeedback');
@@ -1331,13 +1327,7 @@ function renderClubGrid() {
   renderCategoryChips();
   initSearchAndFilterControls();
 
-  const openCount = state.clubs.filter((club) => club.status === 'open').length;
-  const fullCount = state.clubs.filter((club) => club.status === 'full').length;
-  const openingSoonCount = state.clubs.filter((club) => club.status === 'opening-soon').length;
-  if (totalClubsStat) totalClubsStat.textContent = state.clubs.length;
-  if (openClubsStat) openClubsStat.textContent = openCount;
-  if (fullClubsStat) fullClubsStat.textContent = fullCount;
-  if (openingSoonClubsStat) openingSoonClubsStat.textContent = openingSoonCount;
+  window.updateHomepageClubStats?.(state.clubs);
   renderFeaturedClubs(state.clubs);
 
   const filteredClubs = state.clubs.filter((club) => {
