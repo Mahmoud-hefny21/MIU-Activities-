@@ -23,6 +23,14 @@ portProbe.once('error', (error) => {
   process.exitCode = 1;
 });
 
+// Database settings the .env file defines are not passed down: a terminal opened earlier can still hold
+// old values (editors copy .env into new terminals), and inherited values win over the file, so a
+// changed database in .env was ignored. The server reads them from .env on every restart instead.
+const serverEnv = { ...process.env };
+for (const key of Object.keys(localEnv)) {
+  if (/^(DATABASE_PROVIDER$|SQLSERVER_|AZURE_SQL_)/.test(key)) delete serverEnv[key];
+}
+
 function startWatcher() {
   const watcher = spawn(process.execPath, [
     '--watch',
@@ -30,7 +38,7 @@ function startWatcher() {
     'server.js'
   ], {
     cwd: __dirname,
-    env: process.env,
+    env: serverEnv,
     windowsHide: true,
     stdio: 'inherit'
   });
