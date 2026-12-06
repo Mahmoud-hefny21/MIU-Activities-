@@ -1,4 +1,4 @@
-import { ApplicationQuestionList, InterviewSectionList } from '../components/question-builders.jsx';
+import { initializeQuestionBuilders } from '../components/question-builder-controls.jsx';
 import { loadMyAttendance } from '../components/my-attendance.jsx';
 import { loadStudentClubs } from '../components/student-clubs.jsx';
 import { ApplicationFields } from '../components/application-fields.jsx';
@@ -35,7 +35,8 @@ window.mountApplicationSlots = (host, slots, currentId, currentLabel) => mountIn
 );
 window.loadStudentClubs = loadStudentClubs;
 window.loadMyAttendance = loadMyAttendance;
-window.mountApplicationQuestionList = (host, fields, optionLimit) => mountInHost(host, <ApplicationQuestionList fields={fields} optionLimit={optionLimit} />);
-window.mountInterviewSectionList = (host, sections, questionLimit, optionLimit) => mountInHost(host,
-  <InterviewSectionList sections={sections} questionLimit={questionLimit} optionLimit={optionLimit} />
-);
+if (document.getElementById('presidentFormEditor')) {
+  const { loadPresidentApplicationForm, loadInterviewForm } = initializeQuestionBuilders();
+  window.loadPresidentApplicationForm = loadPresidentApplicationForm;
+  window.loadInterviewForm = loadInterviewForm;
+}

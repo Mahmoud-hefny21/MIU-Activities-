@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import '../../client/entries/homepage-copy.jsx';
+import { initializeQuestionBuilders } from '../../client/components/question-builder-controls.jsx';
+
+afterEach(() => vi.unstubAllGlobals());
 
 test('both question builders render controls that preserve edits and save the same field data', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
@@ -20,14 +20,12 @@ test('both question builders render controls that preserve edits and save the sa
     .mockResolvedValueOnce(ok(appData))
     .mockResolvedValueOnce(ok(interviewData))
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Save failed' }) })
+    .mockResolvedValueOnce(ok({ ...interviewData, version: 21, sections: [{ ...interviewData.sections[0], title: 'New title' }] }))
     .mockResolvedValueOnce(ok(emptyData));
   const state = { clubAccount: { id: 12, role: 'head', committee: 'Design' }, clubs: [] };
-  const source = readFileSync('public/assets/js/app-forms.js', 'utf8').replaceAll('\r', '');
-  const builder = source.slice(source.indexOf('const QUESTION_LIMIT'), source.indexOf('// Shared club application'));
-  const { loadPresidentApplicationForm, loadInterviewForm } = runInNewContext(
-    builder + '\n;({ loadPresidentApplicationForm, loadInterviewForm })',
-    { document, window, state, fetch, Option, crypto, escapeHtml: String }
-  );
+  vi.stubGlobal('state', state);
+  vi.stubGlobal('fetch', fetch);
+  const { loadPresidentApplicationForm, loadInterviewForm } = initializeQuestionBuilders();
   await act(() => loadPresidentApplicationForm());
   await act(() => loadInterviewForm());
   expect(get('presidentQuestionCount').textContent).toBe('1 of 12 questions');
@@ -48,10 +46,17 @@ test('both question builders render controls that preserve edits and save the sa
     applicationIntro: '', committee: 'Design', version: 10,
     applicationFields: [{ ...q, label: 'Choose a team & role', options: ['A', 'B', 'C'] }]
   });
+  fireEvent.input(interviewList.querySelector('[data-sp="title"]'), { target: { value: 'New title' } });
+  await act(async () => { fireEvent.click(get('saveInterviewFormBtn')); });
+  expect(get('interviewFormFeedback').textContent).toBe('Interview form saved.');
+  expect(state.interviewQuestionVersion).toBe(21);
+  expect(JSON.parse(fetch.mock.calls[3][1].body)).toEqual({
+    committee: 'Design', version: 20, sections: [{ ...interviewData.sections[0], title: 'New title' }]
+  });
   await act(() => loadInterviewForm());
   expect(interviewList.textContent).toBe('No interview questions yet. Start from the standard template, or add your own section.');
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([
     '/api/club/application-form?committee=Design', '/api/club/interview-form?committee=Design',
-    '/api/club/application-form', '/api/club/interview-form?committee=Design'
+    '/api/club/application-form', '/api/club/interview-form', '/api/club/interview-form?committee=Design'
   ]);
 });
