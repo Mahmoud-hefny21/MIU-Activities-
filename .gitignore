@@ -49,3 +49,6 @@ database-backup/
 # Spreadsheets with member data stay on this computer.
 /*.xlsx
 /data/test-staff-account.local.json
+
+# Local Claude Code settings (per machine)
+.claude/
