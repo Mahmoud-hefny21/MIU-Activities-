@@ -59,3 +59,75 @@ test('needs your attention: replaces the loading line with what the president sh
   expect($('#presidentTodoList').textContent).toBe('You’re all caught upNothing needs your attention right now.');
   delete window.setPresidentDashboardSection;
 });
+
+test('entry permit dialog: one row on open, add/remove rows, submit sends the rows and resets', async () => {
+  const { EntryPermitDialog } = await import('../../client/components/entry-permit-dialog.jsx');
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; };
+  let sent = null, events = 0;
+  window.addEventListener('club:entry-permit-submitted', () => { events += 1; }, { once: true });
+  window.fetch = async (url, init) => { sent = { url, body: JSON.parse(init.body) }; return reply({ id: 7 }); };
+  render(<Body />); render(<EntryPermitDialog />);
+  await act(async () => { $('#openEntryPermitDialogBtn').click(); });
+  expect($('#entryPermitDialog').open).toBe(true);
+  const rows = () => [...document.querySelectorAll('#dashboardPermitItemsBody tr')];
+  expect(rows().length).toBe(1);
+  expect([...rows()[0].querySelectorAll('td')].map(td => td.dataset.label)).toEqual(['Quantity', 'Number / ID', 'Details', 'Remove']);
+  await act(async () => { $('#addPermitItemRowBtn').click(); });
+  expect(rows().length).toBe(2);
+  await act(async () => { rows()[1].querySelector('.entry-permit-row-remove').click(); });
+  expect(rows().length).toBe(1);
+  const type = async (input, value) => { await act(async () => { const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; setter.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); }); };
+  await type(rows()[0].querySelector('[name="number"]'), 'A1');
+  await act(async () => { rows()[0].querySelector('.entry-permit-row-remove').click(); }); // the last row is cleared, not removed
+  expect(rows()[0].querySelector('[name="number"]').value).toBe('');
+  await type(rows()[0].querySelector('[name="quantity"]'), '3');
+  await type(rows()[0].querySelector('[name="number"]'), ' B2 ');
+  await type(rows()[0].querySelector('[name="details"]'), 'Speakers');
+  const form = $('#dashboardEntryPermitForm');
+  form.elements.title.value = 'Gear'; form.elements.date.value = '2026-12-20'; form.elements.location.value = 'Gate 1';
+  await act(async () => { form.requestSubmit(); });
+  await settle();
+  expect(sent).toEqual({ url: '/api/club/content/entry_permit', body: { title: 'Gear', date: '2026-12-20', time: '', location: 'Gate 1', permitItems: [{ quantity: 3, number: 'B2', details: 'Speakers' }], submit: true } });
+  expect($('#dashboardEntryPermitFeedback').textContent).toBe('Entry permit submitted to PR. You can follow its progress in Approval checkpoints.');
+  expect(events).toBe(1);
+  expect(form.elements.title.value).toBe('');
+  expect(rows().length).toBe(1);
+  expect(rows()[0].querySelector('[name="details"]').value).toBe('');
+});
+
+test('interview times: load when the section opens, empty line, seats and remove', async () => {
+  const { InterviewSlots } = await import('../../client/components/interview-slots.jsx');
+  let slots = [], puts = [];
+  window.fetch = async (url, init = {}) => {
+    if (init.method === 'PUT') { puts.push(JSON.parse(init.body)); slots = JSON.parse(init.body).slots.map((slot, i) => ({ ...slot, id: slot.id || 's' + i, label: `${slot.date} ${slot.start}`, booked: 0 })); }
+    return reply({ slots });
+  };
+  render(<Body />); render(<InterviewSlots />);
+  const section = $('#presidentInterviewSlots').closest('section');
+  section.classList.add('hidden');
+  await settle();
+  expect($('#interviewSlotList').children.length).toBe(0);
+  await act(async () => { section.classList.remove('hidden'); });
+  await settle();
+  expect($('#interviewSlotList').textContent).toBe('No interview times yet. Applicants will not see a time choice until you add one.');
+  const form = $('#interviewSlotForm');
+  form.elements.date.value = '2026-12-20'; form.elements.start.value = '10:00'; form.elements.end.value = '09:00';
+  await act(async () => { form.requestSubmit(); });
+  expect($('#interviewSlotFeedback').textContent).toBe('The end time must be after the start time.');
+  form.elements.end.value = '11:00';
+  await act(async () => { form.requestSubmit(); });
+  await settle();
+  expect($('#interviewSlotFeedback').textContent).toBe('Interview time added. Applicants can book it now.');
+  expect(form.elements.start.value).toBe('11:00');
+  const item = $('#interviewSlotList .interview-slot-item');
+  expect(item.textContent).toContain('2026-12-20 10:00');
+  const seats = item.querySelector('input');
+  seats.value = '0'; await act(async () => { seats.dispatchEvent(new Event('change', { bubbles: true })); });
+  expect($('#interviewSlotFeedback').textContent).toBe('Seats cannot be fewer than 1.');
+  expect(seats.value).toBe(String(slots[0].capacity));
+  await act(async () => { item.querySelector('button').click(); });
+  await settle();
+  expect(puts.at(-1)).toEqual({ slots: [] });
+  expect($('#interviewSlotFeedback').textContent).toBe('Interview time removed.');
+});

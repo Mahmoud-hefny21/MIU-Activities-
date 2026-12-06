@@ -1,4 +1,7 @@
 // The page at /index.html, served by Express (services/react-pages.js) from this file.
+import { ClubQr } from '../components/club-qr.jsx';
+import { EntryPermitDialog } from '../components/entry-permit-dialog.jsx';
+import { InterviewSlots } from '../components/interview-slots.jsx';
 import { PresidentOverview } from '../components/president-overview.jsx';
 import { StudentCheckinAuto } from '../components/student-checkin-auto.jsx';
 
@@ -2286,14 +2289,11 @@ export function Body() {
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
       <script src="/assets/js/event-info-popup.js?v=20261203logotile5" defer></script>
-      <script src="/assets/js/president-interview-slots.js?v=20261120slots1" defer></script>
-      <script src="/assets/js/club-qr.js?v=20261120clubqr1" defer></script>
       <script src="/assets/js/app-forms.js?v=20261203faculty1" defer></script>
       <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
       <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
       <script src="/assets/js/attendance-dashboard.js?v=20261203advisor1" defer></script>
-      <script src="/assets/js/entry-permit-dashboard.js?v=20261014permitmobilecards1" defer></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
@@ -2320,5 +2320,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><StudentCheckinAuto /><PresidentOverview /></>;
+  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /></>;
 }

@@ -62,7 +62,7 @@ assert.ok(deanHandler.includes("record.type === 'entry_permit' && req.clubAccoun
 assert.ok(serverSource.includes("const wasPublished = record.status === 'published'"), 'Returning an internal permit must not treat it as public content.');
 assert.ok(serverSource.includes('function validEntryPermitItems(items)'), 'Entry Permit submissions validate the structured request rows.');
 assert.ok(modelsSource.includes('permitItems: [{') && modelsSource.includes('details: { type: String, trim: true, maxlength: 1000 }'), 'Structured permit quantities, numbers, and details are persisted.');
-const dashboardForm = fs.readFileSync(path.join(root, 'public/assets/js/entry-permit-dashboard.js'), 'utf8');
+const dashboardForm = fs.readFileSync(path.join(root, 'client/components/entry-permit-dialog.jsx'), 'utf8');
 assert.ok(dashboardForm.includes("fetch('/api/club/content/entry_permit'") && dashboardForm.includes('permitItems'), 'Club dashboard form submits structured Entry Permit requests.');
 const reviewDialog = fs.readFileSync(path.join(root, 'client/components/committee-review.jsx'), 'utf8');
 assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewers see permit rows in the request details.');
