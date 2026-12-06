@@ -2,7 +2,10 @@
 // Both use the same question cards; saved data keeps the same shape ({ key, label, type, required, options }).
 const facultySelect = document.getElementById('applicationMajor');
 if (facultySelect && window.MiuStudentFields?.faculties) {
-  facultySelect.append(...window.MiuStudentFields.faculties.map(({ name }) => new Option(name, name)));
+  // The field is already labelled "Faculty", so the list drops the repeated "Faculty of" and uses "&":
+  // full names made the open list wider than the form. The saved value stays the full name.
+  const shortFacultyLabel = name => name.replace(/^Faculty of /, '').replace(/ and /g, ' & ');
+  facultySelect.append(...window.MiuStudentFields.faculties.map(({ name }) => Object.assign(new Option(shortFacultyLabel(name), name), { title: name })));
 }
 
 const QUESTION_LIMIT = 12;
