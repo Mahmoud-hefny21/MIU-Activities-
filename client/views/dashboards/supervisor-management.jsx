@@ -15,7 +15,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
       <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
       <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261202btn2" />
+      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261207overview1" />
       <link rel="stylesheet" href="/assets/css/pages/supervisor-management.css?v=20261202undo1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>

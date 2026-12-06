@@ -145,3 +145,21 @@
   .supervisor-request-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .supervisor-request-actions button { width: 100%; }
 }
+
+/* Refresh stays a compact button inside the banner's photo corner on every screen size
+   (on phones it stretched past the banner's edge and its text was cut off). */
+body.staff-dashboard .supervisor-main > .committee-top.miu-ref-hero { position: relative; }
+body.staff-dashboard .supervisor-main > .committee-top.miu-ref-hero > #supervisorRefresh {
+  position: absolute !important;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  flex: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  background: #fff;
+  color: #8e1b2c;
+  box-shadow: 0 4px 14px rgba(20, 4, 10, .2);
+}
+

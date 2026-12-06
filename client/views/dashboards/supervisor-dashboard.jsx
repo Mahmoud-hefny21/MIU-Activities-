@@ -19,7 +19,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
       <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
       <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261202btn2" />
+      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261207overview1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
@@ -143,6 +143,7 @@ const workflowOf = item => (item.workflowRevision ? { revision: item.workflowRev
 const submitter = event => event.nativeEvent.submitter?.value;
 const checkedFields = form => [...form.querySelectorAll('input[name="fields"]:checked')].map(input => input.value);
 const Empty = ({ children }) => <p className="supervisor-muted">{children}</p>;
+
 
 function WorkflowFields({ workflow }) {
   if (!workflow?.revision || !workflow.actions?.includes('request_changes') || !workflow.editableFields?.length) return null;
@@ -372,8 +373,6 @@ function PanelContent({ panel, ctl }) {
     const stat = (id, label, count, note) => <button className="overview-stat-card" type="button" data-panel={id} onClick={() => { ctl.selectPanel(id); if (id === 'requests') void ctl.loadClub(true); }}><span>{label}</span><strong>{count}</strong><small>{note}</small></button>;
     return (
       <>
-        <h2>Club overview</h2><p>{str(club.description)}</p><p className="supervisor-status">{plain(club.status)}</p>
-        {' '}
         <div className="supervisor-summary">
           {stat('events', 'Events', club.events.length, 'Open club events')}
           {stat('requests', 'Pending club requests', requests.filter(item => item.status === 'pending_supervisor').length, 'Review club submissions')}

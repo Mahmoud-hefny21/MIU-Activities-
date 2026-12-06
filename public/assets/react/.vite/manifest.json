@@ -88,7 +88,7 @@
     "src": ".tmp-react-entries/dashboards/staff-management.jsx",
     "isEntry": true,
     "imports": [
-      "_staff-management-CO-dPKYm.js",
+      "_staff-management-dam93GPO.js",
       "_mount-Bs13u76v.js"
     ]
   },
@@ -110,7 +110,7 @@
     "src": ".tmp-react-entries/dashboards/supervisor-management.jsx",
     "isEntry": true,
     "imports": [
-      "_supervisor-management-DazxxpM1.js",
+      "_supervisor-management-C5gtbBNs.js",
       "_mount-Bs13u76v.js"
     ]
   },
@@ -396,8 +396,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_staff-management-CO-dPKYm.js": {
-    "file": "chunks/staff-management-CO-dPKYm.js",
+  "_staff-management-dam93GPO.js": {
+    "file": "chunks/staff-management-dam93GPO.js",
     "name": "staff-management",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -425,8 +425,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_supervisor-management-DazxxpM1.js": {
-    "file": "chunks/supervisor-management-DazxxpM1.js",
+  "_supervisor-management-C5gtbBNs.js": {
+    "file": "chunks/supervisor-management-C5gtbBNs.js",
     "name": "supervisor-management",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -457,8 +457,8 @@
       "_event-reports-BgbtL2yi.js",
       "_miu-attendance-9G6YChKo.js",
       "client/views/pages/my-attendance-task.jsx",
-      "_supervisor-management-DazxxpM1.js",
-      "_staff-management-CO-dPKYm.js",
+      "_supervisor-management-C5gtbBNs.js",
+      "_staff-management-dam93GPO.js",
       "client/views/pages/events.jsx",
       "client/views/pages/event.jsx",
       "client/views/pages/sponsors.jsx",

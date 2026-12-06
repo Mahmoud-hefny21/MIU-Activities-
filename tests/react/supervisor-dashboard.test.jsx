@@ -64,6 +64,9 @@ test('loads the assigned club: title, profile, overview counts and the club in t
   expect(content().getAttribute('aria-busy')).toBe('false');
   expect(location.search).toBe('?club=7');
   expect([...content().querySelectorAll('.overview-stat-card strong')].map(node => node.textContent)).toEqual(['1', '1', '1', '2']);
+  // The club description card was removed from the overview (only the counts stay).
+  expect(content().textContent).not.toContain('Robots.');
+  expect(content().querySelector('h2')).toBeNull();
 });
 
 test('a club request: "Request changes" carries the comment into the dialog, which needs a field', async () => {
