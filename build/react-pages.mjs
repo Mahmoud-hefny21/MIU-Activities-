@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$33,
+	App: () => App$34,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$3 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$33() {
+function App$34() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -2995,7 +2995,7 @@ function Body$44() {
 	}) });
 }
 // client/components/workflow.jsx
-async function request$3(url, options = {}) {
+async function request$4(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		cache: "no-store",
@@ -3118,7 +3118,7 @@ function MessageComposer({ onSent }) {
 	const [feedback, setFeedback] = useFeedback();
 	const requestId = (0, import_react.useRef)(crypto.randomUUID());
 	(0, import_react.useEffect)(() => {
-		request$3("/api/admin/workflows/message-recipients").then((data) => setRecipients(data.recipients)).catch(() => {});
+		request$4("/api/admin/workflows/message-recipients").then((data) => setRecipients(data.recipients)).catch(() => {});
 	}, []);
 	async function submit(event) {
 		event.preventDefault();
@@ -3135,7 +3135,7 @@ function MessageComposer({ onSent }) {
 		setBusy(true);
 		setFeedback("Submitting message…");
 		try {
-			const result = await request$3("/api/admin/workflows/messages", {
+			const result = await request$4("/api/admin/workflows/messages", {
 				method: "POST",
 				body: JSON.stringify(payload)
 			});
@@ -3250,7 +3250,7 @@ function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
 	const [items, setItems] = (0, import_react.useState)(null);
 	const [failures, setFailures] = (0, import_react.useState)({});
 	const [busy, setBusy] = (0, import_react.useState)("");
-	const load = async () => setItems(await request$3(admin ? "/api/admin/workflows/notifications" : "/api/workflow/notifications"));
+	const load = async () => setItems(await request$4(admin ? "/api/admin/workflows/notifications" : "/api/workflow/notifications"));
 	if (reloadRef) reloadRef.current = load;
 	(0, import_react.useEffect)(() => {
 		load().catch(() => {}).finally(() => onReady?.());
@@ -3258,7 +3258,7 @@ function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
 	async function act(action, id) {
 		setBusy(action + id);
 		try {
-			await request$3(`/api/workflow/notifications/${id}/${action}`, {
+			await request$4(`/api/workflow/notifications/${id}/${action}`, {
 				method: "POST",
 				body: "{}"
 			});
@@ -3406,7 +3406,7 @@ function Board({ context = {}, onReady }) {
 		try {
 			const params = new URLSearchParams(nextFilters);
 			params.set("page", nextPage);
-			const result = await request$3("/api/workflow/requests?" + params);
+			const result = await request$4("/api/workflow/requests?" + params);
 			setChoices((current) => ({
 				clubs: Array.isArray(result.filters?.clubs) ? result.filters.clubs : current.clubs,
 				stages: Array.isArray(result.filters?.stages) ? result.filters.stages : current.stages
@@ -3935,7 +3935,7 @@ function Decision({ data, flow, stage, base, reload }) {
 				emails: data.actions.includes("assign") ? reviewers : [],
 				target: data.actions.includes("forward") ? target : void 0
 			};
-			await request$3(`${base}/decision`, {
+			await request$4(`${base}/decision`, {
 				method: "POST",
 				body: JSON.stringify(payload)
 			});
@@ -4046,7 +4046,7 @@ function RequestView({ data, kind, id, reload }) {
 	const formRef = (0, import_react.useRef)(null);
 	const reviewRemove = data.actions.includes("remove_media") ? async (url) => {
 		try {
-			await request$3(`${base}/decision`, {
+			await request$4(`${base}/decision`, {
 				method: "POST",
 				body: JSON.stringify({
 					revision: flow.revision,
@@ -4066,7 +4066,7 @@ function RequestView({ data, kind, id, reload }) {
 	async function download(index, button) {
 		button.disabled = true;
 		try {
-			const result = await request$3(`/api/workflow/requests/${kind}/${id}/attachments/${index}`);
+			const result = await request$4(`/api/workflow/requests/${kind}/${id}/attachments/${index}`);
 			window.location.assign(result.url);
 		} catch (error) {
 			setFeedback(error.message, true);
@@ -4103,7 +4103,7 @@ function RequestView({ data, kind, id, reload }) {
 					if (field.kind === "speaker_files") {
 						value = [];
 						for (const file of control.files) {
-							const upload = await request$3(`/api/workflow/requests/${kind}/${id}/upload`, {
+							const upload = await request$4(`/api/workflow/requests/${kind}/${id}/upload`, {
 								method: "POST",
 								body: JSON.stringify({ fileData: await fileData(file) })
 							});
@@ -4121,7 +4121,7 @@ function RequestView({ data, kind, id, reload }) {
 				})) : control.value;
 				if (JSON.stringify(value) !== JSON.stringify(data.values[field.id])) changes[field.id] = value;
 			}
-			await request$3(`/api/workflow/requests/${kind}/${id}/resubmit`, {
+			await request$4(`/api/workflow/requests/${kind}/${id}/resubmit`, {
 				method: "POST",
 				body: JSON.stringify({
 					revision: flow.revision,
@@ -4263,7 +4263,7 @@ function Detail$2({ kind, id, onReady, onError }) {
 		error: ""
 	});
 	async function load() {
-		const data = await request$3(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}`);
+		const data = await request$4(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}`);
 		setState((current) => ({
 			data,
 			version: current.version + 1,
@@ -4290,7 +4290,7 @@ function Detail$2({ kind, id, onReady, onError }) {
 }
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$32,
+	App: () => App$33,
 	Body: () => Body$43,
 	Head: () => Head$43,
 	bodyProps: () => bodyProps$11,
@@ -4369,7 +4369,7 @@ function Body$43() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-var LABELS = {
+var LABELS$1 = {
 	requests: "Approval requests",
 	notifications: "Notifications"
 };
@@ -4386,7 +4386,7 @@ async function api$5(url) {
 	if (!response.ok) throw Error(data.message || "Dashboard access could not be confirmed.");
 	return data;
 }
-function App$32() {
+function App$33() {
 	const [role, setRole] = (0, import_react.useState)(null);
 	const [total, setTotal] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
@@ -4446,7 +4446,7 @@ function App$32() {
 						type: "button",
 						className: "committee-sidebar-link" + (panel === name ? " is-active" : ""),
 						...link(name),
-						children: LABELS[name]
+						children: LABELS$1[name]
 					}, name))
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
@@ -4518,7 +4518,7 @@ function App$32() {
 								type: "button",
 								className: "overview-stat-card" + (panel === name ? " is-active" : ""),
 								...link(name),
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: LABELS[name] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: HELP[name] })]
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: LABELS$1[name] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: HELP[name] })]
 							}, name)) : null]
 						})
 					]
@@ -6876,7 +6876,7 @@ var StudentFeedbackForm = ({ kind, item }) => window.studentFeedbackForm ? /* @_
 	dangerouslySetInnerHTML: { __html: window.studentFeedbackForm(kind, item.id, item.interaction, item.question, item.options) }
 }) : null;
 // client/components/story-share-panel.jsx
-async function request$2(url, options = {}) {
+async function request$3(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		cache: "no-store",
@@ -6891,7 +6891,7 @@ var ago$1 = (value) => {
 	const hours = Math.floor((Date.now() - Date.parse(value)) / 36e5);
 	return hours < 1 ? "Less than an hour ago" : `${hours} h ago`;
 };
-var plural$1 = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
+var plural$2 = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
 function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel story-share-panel" }) {
 	const base = mode === "miu" ? "/api/miu-events/stories" : "/api/club/stories";
 	const [data, setData] = (0, import_react.useState)(null);
@@ -6902,7 +6902,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 		try {
 			setData({
 				canPost: mode === "club",
-				...await request$2(base)
+				...await request$3(base)
 			});
 		} catch {
 			setData(null);
@@ -6927,7 +6927,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 			index: item?.index
 		};
 		window.MiuStoryLayoutEditor.open(item, data.author || "", async (layout) => {
-			await request$2(mode === "miu" ? base : `${base}/share`, {
+			await request$3(mode === "miu" ? base : `${base}/share`, {
 				method: "POST",
 				body: JSON.stringify({
 					...payload,
@@ -6944,7 +6944,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 			return;
 		}
 		setBusy("remove" + id);
-		await request$2(`${base}/${id}`, { method: "DELETE" });
+		await request$3(`${base}/${id}`, { method: "DELETE" });
 		await load();
 		setStatus("Story removed.");
 	});
@@ -6965,7 +6965,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 				publicId: uploaded.publicId
 			} : { url: uploaded.url });
 		}
-		await request$2(base, {
+		await request$3(base, {
 			method: "POST",
 			body: JSON.stringify({
 				media,
@@ -6995,7 +6995,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 					children: data.stories.length ? data.stories.map((story) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
 						className: "story-share-live",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: story.share ? `${story.share.kind}: ${story.share.title}` : plural$1(story.mediaCount) }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: story.share ? `${story.share.kind}: ${story.share.title}` : plural$2(story.mediaCount) }),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${ago$1(story.publishedAt)} · disappears after 24 h` }),
 							(mode === "miu" || story.removable) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -7088,7 +7088,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 }
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$31,
+	App: () => App$32,
 	Body: () => Body$40,
 	Head: () => Head$40,
 	bodyProps: () => bodyProps$8,
@@ -7383,8 +7383,8 @@ var FILL = {
 	universityQuestion: "question"
 };
 var isLogo = (source) => window.isMiuEventLogo(source);
-var plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-async function request$1(url, options = {}) {
+var plural$1 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+async function request$2(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		...options,
@@ -7432,7 +7432,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 	});
 	const element = (id) => formRef.current.elements[id] || document.getElementById(id);
 	(0, import_react.useEffect)(() => {
-		request$1("/api/miu-events/faculties", { cache: "no-store" }).then(setFaculties).catch(() => {});
+		request$2("/api/miu-events/faculties", { cache: "no-store" }).then(setFaculties).catch(() => {});
 		return () => {
 			if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl);
 		};
@@ -7513,7 +7513,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 		if (!await (window.miuConfirmAction || window.confirm)("Remove this MIU post from the public website?")) return;
 		button.disabled = true;
 		try {
-			await request$1(`/api/miu-events/content/${post.id}`, { method: "DELETE" });
+			await request$2(`/api/miu-events/content/${post.id}`, { method: "DELETE" });
 			window.miuLiveData?.invalidate(["universityContent"]);
 			await reload();
 		} catch (error) {
@@ -7582,7 +7582,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 				upload.current.key = crypto.randomUUID();
 				upload.current.signature = body;
 			}
-			await request$1(editing ? `/api/miu-events/content/${editing.id}` : "/api/miu-events/content", {
+			await request$2(editing ? `/api/miu-events/content/${editing.id}` : "/api/miu-events/content", {
 				method: editing ? "PUT" : "POST",
 				headers: { "Idempotency-Key": upload.current.key },
 				body
@@ -8025,11 +8025,11 @@ function RegistrationsPanel({ openRef }) {
 		const current = ++version.current;
 		setMessage({ text: "Loading event registrations…" });
 		try {
-			const rows = await request$1("/api/miu-events/registrations", { cache: "no-store" });
+			const rows = await request$2("/api/miu-events/registrations", { cache: "no-store" });
 			if (current !== version.current) return;
 			const list = Array.isArray(rows) ? rows : [];
 			const total = list.reduce((sum, event) => sum + (event.registrations?.length || 0), 0);
-			setMessage({ text: `${plural(list.length, "event")} · ${plural(total, "registration")}.` });
+			setMessage({ text: `${plural$1(list.length, "event")} · ${plural$1(total, "registration")}.` });
 			setEvents(list);
 		} catch (error) {
 			if (current !== version.current) return;
@@ -8102,7 +8102,7 @@ function RegistrationsPanel({ openRef }) {
 		})
 	] });
 }
-function App$31({ standalone = true }) {
+function App$32({ standalone = true }) {
 	const [posts, setPosts] = (0, import_react.useState)(null);
 	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
 	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
@@ -8125,7 +8125,7 @@ function App$31({ standalone = true }) {
 			setReadOnly(response.headers.get("X-Can-Publish") === "0");
 			setPosts(list);
 			setFailed(false);
-			setListMessage({ text: list.length ? `${plural(list.length, "update")} published by MIU.` : "No MIU posts published yet." });
+			setListMessage({ text: list.length ? `${plural$1(list.length, "update")} published by MIU.` : "No MIU posts published yet." });
 		} catch (error) {
 			if (current === version.current) {
 				setListMessage({
@@ -9364,8 +9364,647 @@ function Body$38() {
 		})
 	] });
 }
+// client/components/committee-attendance.jsx
+var LABELS = {
+	pending_pr: "Waiting for PR",
+	pending_sso: "Waiting for SSO",
+	pending_dean: "Waiting for Dean",
+	approved: "Dean approved",
+	rejected: "Rejected"
+};
+var STAGES$1 = {
+	pr: "pending_pr",
+	sso: "pending_sso",
+	dean: "pending_dean"
+};
+var FRESH_MS$2 = 25e3;
+var plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+var formatDateTime = (value) => {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-US", {
+		dateStyle: "short",
+		timeStyle: "short",
+		hour12: true
+	});
+};
+var cairoToday = () => {
+	const values = Object.fromEntries(new Intl.DateTimeFormat("en", {
+		timeZone: "Africa/Cairo",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit"
+	}).formatToParts(/* @__PURE__ */ new Date()).map((part) => [part.type, part.value]));
+	return `${values.year}-${values.month}-${values.day}`;
+};
+function activityEnded(value) {
+	const text = String(value || "").trim();
+	if (!text) return true;
+	const iso = text.match(/^(\d{4}-\d{2}-\d{2})/);
+	if (iso) return iso[1] < cairoToday();
+	const parsed = new Date(text);
+	if (Number.isNaN(parsed.getTime())) return false;
+	return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(parsed) < cairoToday();
+}
+var audienceOf = (record) => record.attendanceAudience === "all_students" ? "all_students" : "members";
+function makeGroups(records) {
+	const groups = /* @__PURE__ */ new Map();
+	records.forEach((record) => {
+		const key = `${record.clubId}:${record.itemType || "event"}:${record.eventRequestId}:${audienceOf(record)}`;
+		if (!groups.has(key)) groups.set(key, {
+			key,
+			clubId: record.clubId,
+			clubName: record.clubName || `Club ${record.clubId}`,
+			clubImage: record.clubImage || "",
+			itemType: record.itemType === "booth" ? "booth" : "event",
+			eventRequestId: record.eventRequestId,
+			attendanceAudience: audienceOf(record),
+			eventTitle: record.eventTitle || "Untitled activity",
+			eventDate: record.eventDate || "",
+			eventTime: record.eventTime || "",
+			attendanceEnded: false,
+			records: [],
+			notes: []
+		});
+		const group = groups.get(key);
+		group.attendanceEnded ||= record.attendanceEnded === true;
+		group.records.push(record);
+		(record.approvalHistory || []).filter((entry) => entry.note).forEach((entry) => {
+			const note = {
+				role: entry.role,
+				action: entry.action,
+				text: entry.note,
+				email: entry.email || "",
+				createdAt: entry.createdAt || record.attendedAt
+			};
+			const identity = (saved) => `${saved.role}:${saved.action}:${saved.email}:${new Date(saved.createdAt).getTime()}:${saved.text}`;
+			if (!group.notes.some((saved) => identity(saved) === identity(note))) group.notes.push(note);
+		});
+	});
+	return [...groups.values()].sort((left, right) => String(right.eventDate).localeCompare(String(left.eventDate)) || left.clubName.localeCompare(right.clubName) || left.eventTitle.localeCompare(right.eventTitle));
+}
+var statusFor = (group) => {
+	const statuses = [...new Set(group.records.map((record) => record.approvalStatus || "pending_pr"))];
+	return statuses.length === 1 ? statuses[0] : "mixed";
+};
+function ClubAvatar({ className, image, name, alt }) {
+	const [failed, setFailed] = (0, import_react.useState)(false);
+	const letter = name.trim().charAt(0).toUpperCase();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className,
+		children: image && !failed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			src: image,
+			alt,
+			loading: "lazy",
+			decoding: "async",
+			onError: () => setFailed(true)
+		}) : letter
+	});
+}
+function openSheet$1(group) {
+	const people = document.createElement("div");
+	people.className = "attendance-review-people";
+	group.records.forEach((record) => {
+		const person = document.createElement("div");
+		person.className = "attendance-review-person";
+		const line = (tag, text) => {
+			const node = document.createElement(tag);
+			node.textContent = text;
+			return node;
+		};
+		const membership = record.membershipStatus === "member" ? `Member · ${(record.memberClubNames || []).join(", ") || "club membership"}` : record.membershipStatus === "non_member" ? "Non-member" : "Club member";
+		person.append(line("strong", record.name || "Student"), line("small", record.email || "No email"), ...group.attendanceAudience === "all_students" ? [line("small", membership)] : [], line("small", `Checked in ${formatDateTime(record.attendedAt)}`));
+		people.append(person);
+	});
+	window.MiuUI.openListDialog("Attendance sheet", group.eventTitle, people);
+}
+function ActivityCard({ group, role, decide }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const noteRef = (0, import_react.useRef)(null);
+	const status = statusFor(group);
+	const count = group.records.length;
+	const stage = STAGES$1[role];
+	const awaiting = stage && group.records.some((record) => (record.approvalStatus || "pending_pr") === stage);
+	const act = (action) => decide(group, action, noteRef.current, setBusy);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "attendance-activity-card",
+		"data-search": [
+			group.clubName,
+			group.eventTitle,
+			group.itemType,
+			...group.records.flatMap((record) => [record.name, record.email])
+		].join(" ").toLowerCase(),
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubAvatar, {
+				className: "attendance-activity-avatar",
+				image: group.clubImage,
+				name: group.clubName,
+				alt: `${group.clubName} logo`
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "attendance-activity-content",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: group.eventTitle }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "attendance-activity-meta",
+					children: [
+						group.clubName,
+						group.itemType === "booth" ? "Booth" : "Event",
+						group.eventDate,
+						group.attendanceAudience === "all_students" ? "Open student attendance" : "Club member attendance",
+						window.formatSiteTime(group.eventTime),
+						plural(count, "check-in")
+					].filter(Boolean).join(" · ")
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: `attendance-activity-status${status === "approved" ? " is-approved" : status === "rejected" ? " is-rejected" : " is-pending"}`,
+				children: status === "pending_pr" && group.attendanceEnded ? "Processing · PR review" : status === "mixed" ? "Mixed review stages" : LABELS[status] || "Waiting for PR"
+			}),
+			group.notes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "attendance-activity-notes",
+				children: group.notes.map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${(window.MiuUI?.plainWords(entry.role || "Reviewer") || "Reviewer").toUpperCase()} note: ${entry.text}` }, index))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "attendance-activity-sheet attendance-review-sheet",
+				"aria-haspopup": "dialog",
+				onClick: () => openSheet$1(group),
+				children: `View attendance sheet · ${plural(count, "attendee")}`
+			}),
+			awaiting && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "attendance-activity-actions",
+				children: !group.attendanceEnded && !activityEnded(group.eventDate) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "attendance-activity-waiting",
+					children: "Waiting for the club to end attendance."
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						ref: noteRef,
+						className: "attendance-activity-note-input",
+						rows: 2,
+						maxLength: 500,
+						placeholder: "Optional note or rejection reason",
+						"aria-label": `Note for ${group.eventTitle}`
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-activity-approve",
+						disabled: busy,
+						onClick: () => act("approve"),
+						children: "Approve all"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-activity-reject",
+						disabled: busy,
+						onClick: () => act("reject"),
+						children: "Reject"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-activity-note",
+						disabled: busy,
+						onClick: () => act("note"),
+						children: "Save note"
+					})
+				] })
+			})
+		]
+	});
+}
+function CommitteeAttendance() {
+	const list = document.getElementById("committeeAttendanceRecords");
+	const [records, setRecords] = (0, import_react.useState)(null);
+	const [loads, setLoads] = (0, import_react.useState)(0);
+	const [role, setRole] = (0, import_react.useState)("");
+	const [query, setQuery] = (0, import_react.useState)(() => document.getElementById("committeeAttendanceSearch")?.value || "");
+	const s = (0, import_react.useRef)({
+		request: null,
+		loadedAt: 0,
+		roleRequest: null,
+		role: "",
+		records: null
+	}).current;
+	const api = (0, import_react.useRef)(null);
+	if (!api.current) api.current = window.MiuUI.createJsonClient({
+		defaults: { cache: "no-store" },
+		fallbackMessage: "Could not load attendance records.",
+		tolerateInvalidJson: true,
+		includeStatus: false
+	});
+	const feedback = document.getElementById("committeeAttendanceFeedback");
+	const say = (text, error) => {
+		feedback.textContent = text;
+		if (error !== void 0) feedback.classList.toggle("is-error", error);
+	};
+	async function loadRecords(showLoading = false, force = false) {
+		if (s.request) return s.request;
+		if (!force && s.loadedAt && Date.now() - s.loadedAt < FRESH_MS$2) return;
+		if (showLoading) say("Loading event attendance…");
+		s.request = (async () => {
+			try {
+				const result = await api.current("/api/committee/attendance-records?clubId=all");
+				s.records = result;
+				s.loadedAt = Date.now();
+				window.dashboardUnread?.update("eventAttendance", result.map((record) => `${record.clubId}:${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`));
+				setRecords(result);
+				setLoads((count) => count + 1);
+				say("", false);
+			} catch (error) {
+				s.loadedAt = 0;
+				if (showLoading || s.records === null) say(error.message, true);
+				throw error;
+			}
+		})();
+		try {
+			await s.request;
+		} finally {
+			s.request = null;
+		}
+	}
+	async function loadRole() {
+		if (s.role) return s.role;
+		if (!s.roleRequest) s.roleRequest = api.current("/api/club-auth/session").then((session) => {
+			if (!session.authenticated || !session.club) throw new Error("Sign in with an authorized committee account to view attendance.");
+			s.role = session.club.role;
+			setRole(s.role);
+			return s.role;
+		}).finally(() => {
+			s.roleRequest = null;
+		});
+		return s.roleRequest;
+	}
+	const preload = (force = false) => Promise.all([loadRole(), loadRecords(false, force)]);
+	async function decide(group, action, noteField, setBusy) {
+		const note = noteField.value.trim();
+		if ((action === "note" || action === "reject") && !note) {
+			say(action === "reject" ? "Add a short reason before rejecting this attendance list." : "Write a note before saving it.", true);
+			noteField.focus();
+			return;
+		}
+		setBusy(true);
+		say(action === "approve" ? "Approving all check-ins…" : action === "reject" ? "Rejecting this attendance list…" : "Saving note…", false);
+		const url = `/api/committee/attendance-reviews/${encodeURIComponent(group.clubId)}/${encodeURIComponent(group.itemType)}/${encodeURIComponent(group.eventRequestId)}/approve?audience=${encodeURIComponent(group.attendanceAudience)}`;
+		try {
+			const result = await api.current(url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					action,
+					...note ? { note } : {}
+				})
+			});
+			await loadRecords(false, true);
+			const updated = plural(result.recordsUpdated, "check-in");
+			say(action === "approve" ? `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === "reject" ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
+		} catch (error) {
+			setBusy(false);
+			say(error.message, true);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		const open = async () => {
+			window.dashboardPanels?.show("committeeAttendanceDialog");
+			if (!s.loadedAt) say("Loading event attendance…");
+			feedback.classList.remove("is-error");
+			try {
+				await preload();
+			} catch (error) {
+				say(error.message, true);
+			}
+		};
+		const badge = async (force = false) => {
+			window.dashboardSync?.report("eventAttendance", "loading");
+			try {
+				await preload(force);
+				window.dashboardSync?.report("eventAttendance", "success");
+			} catch (error) {
+				window.dashboardSync?.report("eventAttendance", "error", error.message);
+			}
+		};
+		const refresh = document.getElementById("refreshCommitteeAttendanceBtn");
+		const onRefresh = async () => {
+			if (s.request) return;
+			refresh.disabled = true;
+			try {
+				await loadRecords(true, true);
+			} catch {} finally {
+				refresh.disabled = false;
+			}
+		};
+		const search = document.getElementById("committeeAttendanceSearch");
+		const onSearch = () => setQuery(search.value);
+		const onRefreshAll = () => badge(true);
+		const onVisible = () => {
+			if (document.visibilityState === "visible") badge();
+		};
+		const buttons = [document.getElementById("openCommitteeAttendanceBtn"), document.getElementById("overviewAttendanceBtn")].filter(Boolean);
+		buttons.forEach((button) => button.addEventListener("click", open));
+		refresh?.addEventListener("click", onRefresh);
+		search?.addEventListener("input", onSearch);
+		window.addEventListener("dashboard:refresh", onRefreshAll);
+		document.addEventListener("visibilitychange", onVisible);
+		if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(() => badge());
+		else badge();
+		return () => {
+			buttons.forEach((button) => button.removeEventListener("click", open));
+			refresh?.removeEventListener("click", onRefresh);
+			search?.removeEventListener("input", onSearch);
+			window.removeEventListener("dashboard:refresh", onRefreshAll);
+			document.removeEventListener("visibilitychange", onVisible);
+		};
+	}, []);
+	if (!list || records === null) return null;
+	const text = query.trim().toLowerCase();
+	const groups = makeGroups(records).filter((group) => window.MiuSearch.matchesSearch(text, group.clubName, group.eventTitle, group.itemType, ...group.records.flatMap((record) => [record.name, record.email])));
+	return (0, import_react_dom.createPortal)(groups.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "attendance-activity-list",
+		children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityCard, {
+			group,
+			role,
+			decide
+		}, group.key))
+	}, loads) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "committee-attendance-empty",
+		children: records.length ? "No event or booth matches your search." : "No attendance has been recorded for an event or booth yet."
+	}), list);
+}
+// client/components/attendance-approvals.jsx
+var FRESH_MS$1 = 25e3;
+var $ = (selector) => document.querySelector(selector);
+var attendees = (count) => `${count} attendee${count === 1 ? "" : "s"}`;
+var longDate = (value) => {
+	if (!value) return "—";
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("en-US", {
+		dateStyle: "medium",
+		timeStyle: "short",
+		hour12: true
+	});
+};
+var reviewKeys = (data) => (Array.isArray(data.reviews) ? data.reviews : []).map((review) => {
+	const latest = review.records?.reduce((value, person) => Math.max(value, new Date(person.attendedAt || 0).getTime() || 0), 0) || 0;
+	return `${data.stage}:${review.clubId}:${review.itemType}:${review.eventRequestId}:${review.attendanceAudience || "members"}:${latest}`;
+});
+async function request$1(url, options = {}) {
+	const response = await fetch(url, {
+		cache: "no-store",
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(data.message || "Could not load attendance reviews.");
+	return data;
+}
+function people(records) {
+	const list = document.createElement("div");
+	list.className = "attendance-review-people";
+	if (!records.length) list.textContent = "No attendees recorded.";
+	records.forEach((person) => {
+		const row = document.createElement("div");
+		row.className = "attendance-review-person";
+		const line = (tag, text) => {
+			const node = document.createElement(tag);
+			node.textContent = text;
+			return node;
+		};
+		const membership = person.membershipStatus === "member" ? `Member · ${(person.memberClubNames || []).join(", ") || "club membership"}` : "Non-member";
+		row.append(line("strong", person.name || "Student"), line("small", person.email || "No email"), line("small", window.MiuUI.attendanceEventRoleLabel(person)), ...person.membershipStatus ? [line("small", membership)] : [], line("small", person.note ? `Note: ${person.note}` : "No note"), line("small", `Checked in: ${longDate(person.attendedAt)}`));
+		list.append(row);
+	});
+	return list;
+}
+function ReviewCard({ review, stage, decide }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const noteRef = (0, import_react.useRef)(null);
+	const title = review.eventTitle || "Untitled activity";
+	const act = (action) => decide(review, action, noteRef.current, setBusy);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "attendance-review-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "attendance-review-heading",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubAvatar, {
+					className: "attendance-review-club-avatar",
+					image: review.clubImage,
+					name: review.clubName || "C",
+					alt: `${review.clubName || "Club"} logo`
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "attendance-review-heading-copy",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: `${review.itemType === "booth" ? "Booth" : "Event"} · ${title}` }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "attendance-review-meta",
+							children: [
+								review.clubName,
+								review.attendanceAudience === "all_students" ? "Open student attendance" : "Club member attendance",
+								review.eventDate,
+								window.formatSiteTime(review.eventTime),
+								attendees(review.records.length)
+							].filter(Boolean).join(" · ")
+						}),
+						stage === "pending_pr" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "attendance-review-processing",
+							children: "Processing · PR review"
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "attendance-review-notes",
+				children: (review.notes || []).map((entry, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${(window.MiuUI?.plainWords(entry.role || "Reviewer") || "Reviewer").toUpperCase()} ${entry.action === "rejected" ? "rejected with note" : entry.action === "approved" ? "approval note" : "note"}: ${entry.text}` }, index))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "attendance-review-sheet",
+				"aria-haspopup": "dialog",
+				onClick: () => window.MiuUI.openListDialog("Attendance sheet", title, people(review.records)),
+				children: `View attendance sheet · ${attendees(review.records.length)}`
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "attendance-review-card-actions",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						ref: noteRef,
+						className: "attendance-review-note-field",
+						maxLength: 500,
+						rows: 2,
+						placeholder: "Add a note, or explain why you are rejecting this list",
+						"aria-label": `Note for ${review.eventTitle || "this activity"}`
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-review-approve",
+						disabled: busy,
+						onClick: () => act("approve"),
+						children: "Approve all and forward"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-review-reject",
+						disabled: busy,
+						onClick: () => act("reject"),
+						children: "Reject"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "attendance-review-note",
+						disabled: busy,
+						onClick: () => act("note"),
+						children: "Save note"
+					})
+				]
+			})
+		]
+	});
+}
+function AttendanceApprovals() {
+	const list = $("[data-attendance-review-list]");
+	const dialog = document.getElementById("attendanceReviewDialog");
+	const message = $("[data-attendance-review-message]");
+	const [shown, setShown] = (0, import_react.useState)(null);
+	const s = (0, import_react.useRef)({
+		loading: false,
+		authorized: false,
+		cached: null,
+		loadedAt: 0,
+		loads: 0
+	}).current;
+	const say = (text, error) => {
+		message.textContent = text;
+		if (error !== void 0) message.classList.toggle("is-error", error);
+	};
+	async function loadReviews() {
+		if (!dialog.open || s.loading) return;
+		s.loading = true;
+		window.dashboardSync?.report("attendanceApprovals", "loading");
+		try {
+			const data = s.cached && Date.now() - s.loadedAt < FRESH_MS$1 ? s.cached : await request$1("/api/committee/attendance-reviews");
+			s.cached = data;
+			s.loadedAt = Date.now();
+			if (!Array.isArray(data.reviews)) throw new Error("Unexpected attendance reviews response.");
+			setShown({
+				reviews: data.reviews,
+				stage: data.stage,
+				key: ++s.loads
+			});
+			window.dashboardUnread?.update("attendanceApprovals", reviewKeys(data));
+			window.dashboardSync?.report("attendanceApprovals", "success");
+			say("", false);
+		} catch (error) {
+			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
+			say(error.message, true);
+		} finally {
+			s.loading = false;
+		}
+	}
+	async function decide(review, action, noteField, setBusy) {
+		const note = noteField.value.trim();
+		if (["note", "reject"].includes(action) && !note) {
+			say(action === "reject" ? "Add a short reason before rejecting this attendance list." : "Write a note before saving it.", true);
+			noteField.focus();
+			return;
+		}
+		setBusy(true);
+		say(action === "approve" ? "Approving the full attendance list…" : action === "reject" ? "Rejecting the full attendance list…" : "Saving your note…", false);
+		const part = (value) => encodeURIComponent(String(value));
+		try {
+			const data = await request$1(`/api/committee/attendance-reviews/${part(review.clubId)}/${part(review.itemType)}/${part(review.eventRequestId)}/approve?audience=${part(review.attendanceAudience || "members")}`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					action,
+					...note ? { note } : {}
+				})
+			});
+			s.cached = null;
+			s.loadedAt = 0;
+			const confirmation = action === "note" ? `Note saved for all ${data.recordsUpdated} attendance record(s).` : action === "reject" ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.` : data.nextStage === "complete" ? `Final approval saved for ${data.recordsUpdated} attendance record(s).` : `Approved all ${data.recordsUpdated} attendance record(s). Sent to ${data.nextStage.toUpperCase()} for review.`;
+			if (note) noteField.value = "";
+			await loadReviews();
+			say(confirmation);
+		} catch (error) {
+			setBusy(false);
+			say(error.message, true);
+		}
+	}
+	async function refreshBadge() {
+		if (!s.authorized) {
+			window.dashboardSync?.report("attendanceApprovals", "error", "sign in required");
+			return;
+		}
+		window.dashboardSync?.report("attendanceApprovals", "loading");
+		try {
+			const data = await request$1("/api/committee/attendance-reviews");
+			if (!Array.isArray(data.reviews)) throw new Error("Unexpected attendance reviews response.");
+			s.cached = data;
+			s.loadedAt = Date.now();
+			window.dashboardUnread?.update("attendanceApprovals", reviewKeys(data));
+			window.dashboardSync?.report("attendanceApprovals", "success");
+		} catch (error) {
+			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		const openButton = document.getElementById("openAttendanceReviewBtn");
+		const refresh = $("[data-refresh-attendance-reviews]");
+		const close = $("[data-close-attendance-reviews]");
+		const overview = document.getElementById("overviewReviewsBtn");
+		const onOpen = () => {
+			window.dashboardUnread?.activate("attendanceApprovals");
+			window.dashboardPanels?.show("attendanceReviewDialog");
+			if (s.authorized) loadReviews();
+			else say("Sign in with an authorized PR, SSO, or Dean account to review attendance.", true);
+		};
+		const onRefresh = () => {
+			loadReviews();
+		};
+		const onOverview = () => openButton.click();
+		const onClose = () => window.dashboardPanels?.showOverview();
+		const onVisible = () => {
+			if (document.visibilityState === "visible" && s.authorized && !dialog.open) refreshBadge();
+		};
+		openButton.addEventListener("click", onOpen);
+		refresh?.addEventListener("click", onRefresh);
+		overview?.addEventListener("click", onOverview);
+		close?.addEventListener("click", onClose);
+		document.addEventListener("visibilitychange", onVisible);
+		window.addEventListener("dashboard:refresh", refreshBadge);
+		let timer = 0;
+		request$1("/api/club-auth/session", { siteStartupNonBlocking: true }).then((session) => {
+			s.authorized = Boolean(session.authenticated && [
+				"pr",
+				"sso",
+				"dean"
+			].includes(session.club?.role));
+			if (s.authorized && window.siteStartup?.afterStartup) window.siteStartup.afterStartup(refreshBadge);
+			else refreshBadge();
+			timer = window.setInterval(() => {
+				if (document.visibilityState === "visible" && !dialog.open) refreshBadge();
+			}, 3e4);
+		}).catch((error) => {
+			window.dashboardSync?.report("attendanceApprovals", "error", error.message);
+			say(error.message, true);
+		});
+		return () => {
+			openButton.removeEventListener("click", onOpen);
+			refresh?.removeEventListener("click", onRefresh);
+			overview?.removeEventListener("click", onOverview);
+			close?.removeEventListener("click", onClose);
+			document.removeEventListener("visibilitychange", onVisible);
+			window.removeEventListener("dashboard:refresh", refreshBadge);
+			window.clearInterval(timer);
+		};
+	}, []);
+	if (!list || !shown) return null;
+	return (0, import_react_dom.createPortal)(shown.reviews.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: shown.reviews.map((review, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewCard, {
+		review,
+		stage: shown.stage,
+		decide
+	}, index)) }, shown.key) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "attendance-review-message",
+		children: "There are no attendance activities waiting for your approval."
+	}), list);
+}
 // client/views/dashboards/sso-dashboard.jsx
 var sso_dashboard_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$31,
 	Body: () => Body$37,
 	Head: () => Head$37,
 	bodyProps: () => bodyProps$5,
@@ -9660,11 +10299,13 @@ function Body$37() {
 				]
 			})
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-sidebar.js?v=20261013lighter1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/committee-attendance.js?v=20261203advisor1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/attendance-approval-workflow.js?v=20261203advisor1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -9682,6 +10323,9 @@ function Body$37() {
 			defer: true
 		})
 	] });
+}
+function App$31() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})] });
 }
 // client/views/dashboards/staff-management.jsx
 var staff_management_exports = /* @__PURE__ */ __exportAll({
@@ -32721,7 +33365,7 @@ function App$2() {
 	const [context, setContext] = (0, import_react.useState)(null);
 	const [error, setError] = (0, import_react.useState)("");
 	(0, import_react.useEffect)(() => {
-		request$3("/api/workflow/context").then(setContext).catch((failure) => setError(failure.message));
+		request$4("/api/workflow/context").then(setContext).catch((failure) => setError(failure.message));
 	}, []);
 	const params = new URLSearchParams(location.search);
 	const showDetail = params.has("kind") && params.has("id");
@@ -34344,7 +34988,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": null,
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=0a310181e8",
 		"preloads": [],
 		"spa": false
 	},
@@ -34629,6 +35273,7 @@ var info = [
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=29faec5c8a",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=a095c7658b",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=0a310181e8",
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=04f2530905",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=6422023cf8",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=807afcef7f",

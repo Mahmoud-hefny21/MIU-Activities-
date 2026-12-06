@@ -1,4 +1,6 @@
 // The page at /dashboards/sso-dashboard.html, served by Express (services/react-pages.js) from this file.
+import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
+import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 
@@ -126,15 +128,20 @@ export function Body() {
           <div id="committeeAttendanceRecords" className="committee-attendance-records" aria-live="polite"></div>
         </div>
       </section>
+      <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1"></script>
-      <script src="/assets/js/committee-attendance.js?v=20261203advisor1"></script>
-      <script src="/assets/js/attendance-approval-workflow.js?v=20261203advisor1"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <script src="/assets/js/staff-dashboard-polish.js?v=20261202perf2" defer></script>
     </>
   );
+}
+
+// The attendance panels are React (client/components); the sidebar, overview and panel frames stay
+// server-rendered for committee-sidebar.js, report-dashboard-panels.js and staff-dashboard-polish.js.
+export function App() {
+  return <><AttendanceApprovals /><CommitteeAttendance /></>;
 }
