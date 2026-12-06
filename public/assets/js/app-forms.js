@@ -756,9 +756,8 @@ function openClubDetail(clubId) {
   const ratingDialog = clubDetail.querySelector('.club-rating-dialog');
   // Rating needs a signed-in student: guests go to sign in, then come straight back to this rating.
   clubDetail.querySelector('[data-action="rate-club"]').addEventListener('click', async () => {
-    const signedIn = await fetch('/api/student-auth/session?optional=1', { cache: 'no-store', credentials: 'same-origin' })
-      .then((response) => response.status === 200).catch(() => false);
-    if (!signedIn) { window.location.assign(`/pages/applicant-login.html?redirect=${encodeURIComponent(`/?rate=${normalizedClubId}`)}`); return; }
+    const session = await studentSessionState();
+    if (session !== 'student') { window.location.assign(studentSignInUrl(`/?rate=${normalizedClubId}`, session === 'staff')); return; }
     ratingDialog.showModal();
   });
   clubDetail.querySelector('[data-action="close-rating"]').addEventListener('click', () => ratingDialog.close());
@@ -839,6 +838,19 @@ function openClubDetail(clubId) {
   showView('club');
 }
 
+// 'student', 'staff' (a staff account signed in with a password: it has no student identity) or 'none'.
+async function studentSessionState() {
+  try {
+    const response = await fetch('/api/student-auth/session', { cache: 'no-store', credentials: 'same-origin' });
+    if (response.ok) return 'student';
+    const body = response.status === 401 ? await response.json().catch(() => ({})) : {};
+    return body.code === 'STUDENT_SESSION_REQUIRED' ? 'staff' : 'none';
+  } catch { return 'none'; }
+}
+// Staff accounts get &student=1: the sign-in page then explains that Google with the MIU email is
+// needed, instead of signing the staff account in again and sending it straight back here (a loop).
+const studentSignInUrl = (target, staff) => `/pages/applicant-login.html?redirect=${encodeURIComponent(target)}${staff ? '&student=1' : ''}`;
+
 let applicationSubmissionPending = false;
 let applicationFormVersion = 0;
 let applicationAutoCloseTimer;
@@ -848,10 +860,9 @@ async function openApplicationForm(clubId, allowClosedClub = false) {
   const club = state.clubs.find((item) => item.id === clubId);
   if (!club || (!allowClosedClub && club.status !== 'open')) return;
   // Applying needs a student account; send guests to sign in, then straight back to this form.
-  const signedIn = await fetch('/api/student-auth/session', { cache: 'no-store', credentials: 'same-origin' })
-    .then((response) => response.ok).catch(() => false);
-  if (!signedIn) {
-    window.location.assign(`/pages/applicant-login.html?redirect=${encodeURIComponent(`/?apply=${club.id}`)}`);
+  const session = await studentSessionState();
+  if (session !== 'student') {
+    window.location.assign(studentSignInUrl(`/?apply=${club.id}`, session === 'staff'));
     return;
   }
   applicationFormVersion++;

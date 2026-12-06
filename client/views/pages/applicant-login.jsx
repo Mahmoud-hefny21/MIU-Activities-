@@ -59,6 +59,9 @@ export function Body() {
 // from window.createMiuGoogleButton (/assets/js/google-signin-button.js).
 const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 const returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
+// Set by the home page (Apply, Rate) when a staff account is signed in: those need a student account.
+const studentRequired = () => new URLSearchParams(window.location.search).get('student') === '1';
+const STAFF_NOTE = 'You are signed in to a staff account. Applying to a club and rating need your student account: sign in with Google using your MIU email.';
 
 // Same wording as the header: "Sign In" the first time, "Login" once this browser has signed in before.
 function signedInBefore() {
@@ -106,6 +109,7 @@ export function App() {
   const [feedback, setFeedback] = useState({ text: '', error: false });
   const [google, setGoogle] = useState(() => { const text = takeGoogleError(); return { text, error: Boolean(text), busy: false }; });
   const [fallback, setFallback] = useState(false);
+  const [staffNote] = useState(studentRequired);
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const buttonHostRef = useRef(null);
@@ -202,6 +206,8 @@ export function App() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Login failed.');
+      // A staff password sign-in has no student identity: going back would only return here.
+      if (studentRequired() && result.role !== 'student') { setFeedback({ text: STAFF_NOTE, error: true }); return; }
       window.location.replace(returnTarget());
     } catch (error) {
       setFeedback({ text: error.message, error: true });
@@ -228,7 +234,7 @@ export function App() {
       <p id="loginFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
       <div id="googleLoginArea" className={google.busy ? 'is-busy' : undefined} aria-busy={google.busy ? 'true' : undefined}>
         <div className="login-divider">OR</div>{' '}
-        <p id="googleLoginHint" className="login-foot" hidden></p>{' '}
+        <p id="googleLoginHint" className="login-foot" hidden={!staffNote}>{staffNote ? STAFF_NOTE : null}</p>{' '}
         <div id="googleLoginButton" className="miu-google-button" ref={buttonHostRef}></div>{' '}
         <button id="googleUnavailableButton" className="google-btn" type="button" hidden={!fallback}
           onClick={() => setGoogle({ text: 'Google sign-in is not configured yet. Ask the site administrator to enable it.', error: true, busy: false })}>

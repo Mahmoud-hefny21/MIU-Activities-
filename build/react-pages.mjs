@@ -23845,7 +23845,7 @@ function Body$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:student-feedback" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-forms.js?v=20261203faculty1",
+			src: "/assets/js/app-forms.js?v=20261206student1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -24657,6 +24657,8 @@ function Body$30() {
 }
 var LOGO = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
 var returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
+var studentRequired = () => new URLSearchParams(window.location.search).get("student") === "1";
+var STAFF_NOTE = "You are signed in to a staff account. Applying to a club and rating need your student account: sign in with Google using your MIU email.";
 function signedInBefore() {
 	try {
 		return localStorage.getItem("miu:signed-in-before") === "1";
@@ -24723,6 +24725,7 @@ function App$26() {
 		};
 	});
 	const [fallback, setFallback] = (0, import_react.useState)(false);
+	const [staffNote] = (0, import_react.useState)(studentRequired);
 	const emailRef = (0, import_react.useRef)(null);
 	const passwordRef = (0, import_react.useRef)(null);
 	const buttonHostRef = (0, import_react.useRef)(null);
@@ -24848,6 +24851,13 @@ function App$26() {
 			});
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Login failed.");
+			if (studentRequired() && result.role !== "student") {
+				setFeedback({
+					text: STAFF_NOTE,
+					error: true
+				});
+				return;
+			}
 			window.location.replace(returnTarget());
 		} catch (error) {
 			setFeedback({
@@ -24959,7 +24969,8 @@ function App$26() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						id: "googleLoginHint",
 						className: "login-foot",
-						hidden: true
+						hidden: !staffNote,
+						children: staffNote ? STAFF_NOTE : null
 					}),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -39929,7 +39940,7 @@ var info = [
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=b91bfa75a3",
+		"script": "/assets/react/pages/applicant-login.js?v=9222cece18",
 		"preloads": [],
 		"spa": false
 	},
@@ -40195,7 +40206,7 @@ var bundles = {
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=2ca1ed6aaf",
 	"index": "/assets/react/index.js?v=5904fc940a",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=b91bfa75a3",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
 	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=4f4e72979d",
 	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=2271eb616c",
