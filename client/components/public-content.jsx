@@ -269,7 +269,7 @@ export function HubCard({ className = '', cover, pill, badge, title, meta, descr
 export const Meta = ({ icon, children }) => <p className="miu-hub-meta">{icons[icon]()}<span>{children}</span></p>;
 
 // The booth-sheet popup used by Sponsors and Booths. facts = [[label, value, iconName]].
-export function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title, status, statusClass, facts, aboutTitle, about, clubId }) {
+export function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title, status, statusClass, statusId, facts, aboutTitle, about, clubId, withMeta = false }) {
   const panelRef = useRef(null);
   useModalOpen(Boolean(item), onClose);
   useEffect(() => { if (item && panelRef.current) panelRef.current.scrollTop = 0; }, [item]);
@@ -285,20 +285,21 @@ export function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club
             {' '}
             <h2 id="detailTitle">{item ? title : ''}</h2>
             {' '}
-            <span className={statusClass || 'booth-sheet-status'} id="detailStatus">{status}</span>
+            <span className={statusClass || 'booth-sheet-status'} id={statusId}>{status}</span>
           </div>
           {' '}
           <button id={closeId} className="booth-sheet-close" type="button" aria-label={closeLabel} onClick={onClose}>×</button>
         </header>
         {' '}
         <div className="booth-sheet-body">
+          {withMeta && <><p id="detailMeta" hidden></p>{' '}</>}
           <dl id="detailFacts" className="booth-sheet-facts">
             {item && facts.map(([label, value, icon]) => (
               <div key={label}><span className="booth-sheet-icon">{sheetIcon(icon)}</span><span><dt>{label}</dt><dd>{value}</dd></span></div>
             ))}
           </dl>
           {' '}
-          <section className="booth-sheet-about" id="detailAbout" hidden={!about}>
+          <section className="booth-sheet-about" id="detailAbout" hidden={Boolean(item) && !about}>
             <h3>{aboutTitle}</h3>
             {' '}
             <p id="detailDesc">{about}</p>

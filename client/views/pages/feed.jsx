@@ -54,9 +54,11 @@ export function Head() {
 export function Body() {
   return (
     <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container catalog-page community-feed-page social-feed-page" data-react-root></main>
+      <div className="page-shell">
+        <div id="site-header"></div>
+        {' '}
+        <main className="app-container catalog-page community-feed-page social-feed-page" data-react-root></main>
+      </div>
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>

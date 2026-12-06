@@ -17260,7 +17260,7 @@ var Meta = ({ icon, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
 	className: "miu-hub-meta",
 	children: [icons$1[icon](), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children })]
 });
-function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title, status, statusClass, facts, aboutTitle, about, clubId }) {
+function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title, status, statusClass, statusId, facts, aboutTitle, about, clubId, withMeta = false }) {
 	const panelRef = (0, import_react.useRef)(null);
 	useModalOpen(Boolean(item), onClose);
 	(0, import_react.useEffect)(() => {
@@ -17307,7 +17307,7 @@ function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: statusClass || "booth-sheet-status",
-									id: "detailStatus",
+									id: statusId,
 									children: status
 								})
 							]
@@ -17327,6 +17327,10 @@ function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "booth-sheet-body",
 					children: [
+						withMeta && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "detailMeta",
+							hidden: true
+						}), " "] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
 							id: "detailFacts",
 							className: "booth-sheet-facts",
@@ -17339,7 +17343,7 @@ function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club, title
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 							className: "booth-sheet-about",
 							id: "detailAbout",
-							hidden: !about,
+							hidden: Boolean(item) && !about,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: aboutTitle }),
 								" ",
@@ -17537,11 +17541,16 @@ function Head$25() {
 }
 function Body$25() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container catalog-page miu-hub-page miu-booths-page",
-			"data-react-root": true
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "page-shell",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "app-container catalog-page miu-hub-page miu-booths-page",
+					"data-react-root": true
+				})
+			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
@@ -17744,6 +17753,8 @@ function App$16() {
 				club: open?.clubName || "",
 				title: open?.title || open?.boothName || "Booth",
 				status: status?.label || "",
+				statusId: "detailStatus",
+				withMeta: true,
 				statusClass: "booth-sheet-status" + (status ? ` is-${status.key}` : ""),
 				facts: open ? [
 					[
@@ -20393,11 +20404,16 @@ function Head$20() {
 }
 function Body$20() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container dedicated-event-page",
-			"data-react-root": true
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "page-shell",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "app-container dedicated-event-page",
+					"data-react-root": true
+				})
+			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
@@ -20578,7 +20594,7 @@ function App$14() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 			id: "eventBackLink",
-			className: "secondary-btn event-back-link",
+			className: "secondary-btn event-back-link page-back-control",
 			href: back.href,
 			children: [
 				" ",
@@ -20850,11 +20866,16 @@ function Head$19() {
 }
 function Body$19() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container catalog-page miu-hub-page",
-			"data-react-root": true
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "page-shell",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "app-container catalog-page miu-hub-page",
+					"data-react-root": true
+				})
+			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
@@ -23135,11 +23156,16 @@ function Head$17() {
 }
 function Body$17() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container catalog-page community-feed-page social-feed-page",
-			"data-react-root": true
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "page-shell",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "app-container catalog-page community-feed-page social-feed-page",
+					"data-react-root": true
+				})
+			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
@@ -25026,11 +25052,16 @@ function Head$13() {
 }
 function Body$13() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container miu-hub-page",
-			"data-react-root": true
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "page-shell",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "app-container miu-hub-page",
+					"data-react-root": true
+				})
+			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
@@ -28610,11 +28641,16 @@ function Head$5() {
 }
 function Body$5() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container catalog-page miu-hub-page miu-sponsors-page",
-			"data-react-root": true
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "page-shell",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+					className: "app-container catalog-page miu-hub-page miu-sponsors-page",
+					"data-react-root": true
+				})
+			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
@@ -31789,7 +31825,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [],
 		"spa": true
 	},
@@ -31801,7 +31837,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [],
 		"spa": true
 	},
@@ -31855,11 +31891,11 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [
-			"/assets/react/chunks/booths-DUr9xuhc.js",
+			"/assets/react/chunks/booths-BBga3YmX.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
-			"/assets/react/chunks/public-content-mVIygRLo.js"
+			"/assets/react/chunks/public-content-CPnhZsWf.js"
 		],
 		"spa": true
 	},
@@ -31883,27 +31919,27 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [
-			"/assets/react/chunks/event-BZlxiEbP.js",
+			"/assets/react/chunks/event-M7CchYZ3.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
-			"/assets/react/chunks/public-content-mVIygRLo.js"
+			"/assets/react/chunks/public-content-CPnhZsWf.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [
-			"/assets/react/chunks/events-CffMSxql.js",
+			"/assets/react/chunks/events-Xm1riki2.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
-			"/assets/react/chunks/public-content-mVIygRLo.js"
+			"/assets/react/chunks/public-content-CPnhZsWf.js"
 		],
 		"spa": true
 	},
@@ -31915,11 +31951,11 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [
-			"/assets/react/chunks/feed-uuUxDyfO.js",
+			"/assets/react/chunks/feed-aK5NTkeY.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
-			"/assets/react/chunks/public-content-mVIygRLo.js"
+			"/assets/react/chunks/public-content-CPnhZsWf.js"
 		],
 		"spa": true
 	},
@@ -31937,23 +31973,23 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
-			"/assets/react/chunks/miu-hub-mhUnIaa2.js",
-			"/assets/react/chunks/public-content-mVIygRLo.js"
+			"/assets/react/chunks/miu-hub-DdtnRGPO.js",
+			"/assets/react/chunks/public-content-CPnhZsWf.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/my-attendance-task-B6DwRmA1.js"],
 		"spa": true
 	},
@@ -31983,7 +32019,7 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/saved-Ck9bIRpI.js"],
 		"spa": true
 	},
@@ -31995,11 +32031,11 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=ac369b7569",
+		"script": "/assets/react/app.js?v=573b5fb6b0",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
-			"/assets/react/chunks/public-content-mVIygRLo.js",
-			"/assets/react/chunks/sponsors-BzYxqKwr.js"
+			"/assets/react/chunks/public-content-CPnhZsWf.js",
+			"/assets/react/chunks/sponsors-B7kf7Q7Y.js"
 		],
 		"spa": true
 	},

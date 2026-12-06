@@ -27,19 +27,34 @@ export function headSpec(Head) {
 }
 
 // Main element and body classes come from the page's Body(): <main ... data-react-root>.
+// Finds <main> in a page's Body, at the top level or inside <div className="page-shell">
+// (the wrapper most pages put around the header and main; some CSS depends on it).
+function findMain(nodes, parent = null) {
+  for (const el of nodes) {
+    if (el.type === 'main') return { main: el, shell: /(^|\s)page-shell(\s|$)/.test(parent?.props.className || '') };
+    if (typeof el.type === 'string' && el.props.children) {
+      const found = findMain(flatten(el.props.children), el);
+      if (found) return found;
+    }
+  }
+  return null;
+}
 export function frameSpec(module) {
-  const main = flatten(module.Body()).find(el => el.type === 'main');
-  if (!main) throw new Error('A React app page needs <main data-react-root> in its Body.');
-  const { children, ...mainProps } = main.props;
-  return { mainProps, bodyClass: module.bodyProps?.className || '' };
+  const found = findMain(flatten(module.Body()));
+  if (!found) throw new Error('A React app page needs <main data-react-root> in its Body.');
+  const { children, ...mainProps } = found.main.props;
+  return { mainProps, shell: found.shell, bodyClass: module.bodyProps?.className || '' };
 }
 
 let marker;
-// The page's stylesheets sit before this marker; stylesheets added later by scripts
-// (mobile drawers, dialogs) stay after it, as on a normal page load.
-function styleMarker() {
+const hrefPath = href => { try { const url = new URL(href, location.origin); return url.origin === location.origin ? url.pathname + url.search : url.href; } catch { return href; } };
+// The page's own stylesheets (those its Head lists) sit before this marker and are swapped
+// between pages. Every other stylesheet (the web font, theme-toggle.css, mobile-sidebars.css
+// and others that scripts add) is never touched, exactly as on a normal page load.
+function styleMarker(spec) {
   if (marker) return marker;
-  const initial = [...document.head.querySelectorAll('link[rel="stylesheet"]')];
+  const own = new Set(spec.styles.map(hrefPath));
+  const initial = [...document.head.querySelectorAll('link[rel="stylesheet"]')].filter(link => own.has(hrefPath(link.getAttribute('href'))));
   initial.forEach(link => { link.dataset.pageStyle = ''; });
   marker = document.createElement('meta');
   marker.name = 'miu-page-styles';
@@ -59,7 +74,7 @@ const loadScript = src => new Promise(resolve => {
 
 // Before the page shows: its stylesheets are in place and loaded, its scripts have run.
 export async function prepareHead(spec) {
-  const end = styleMarker();
+  const end = styleMarker(spec);
   const kept = new Map([...document.head.querySelectorAll('link[data-page-style]')].map(link => [link.getAttribute('href'), link]));
   const loads = [];
   const wanted = spec.styles.map(href => {
@@ -98,6 +113,18 @@ export function finishHead(spec) {
 const htmlName = { className: 'class', htmlFor: 'for' };
 let bodyClasses = [];
 export function applyFrame(frame, main) {
+  // Wrap or unwrap the header and main in .page-shell, as the page's own Body has them.
+  const header = document.getElementById('site-header');
+  const current = main.parentElement?.classList.contains('page-shell') ? main.parentElement : null;
+  if (frame.shell && !current && header) {
+    const shell = document.createElement('div');
+    shell.className = 'page-shell';
+    header.before(shell);
+    shell.append(header, document.createTextNode(' '), main);
+  } else if (!frame.shell && current) {
+    current.before(...current.childNodes);
+    current.remove();
+  }
   for (const { name } of [...main.attributes]) if (name !== 'data-react-root') main.removeAttribute(name);
   for (const [key, value] of Object.entries(frame.mainProps)) {
     if (value === false || value == null) continue;

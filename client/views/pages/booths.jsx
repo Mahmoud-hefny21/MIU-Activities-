@@ -47,9 +47,11 @@ export function Head() {
 export function Body() {
   return (
     <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container catalog-page miu-hub-page miu-booths-page" data-react-root></main>
+      <div className="page-shell">
+        <div id="site-header"></div>
+        {' '}
+        <main className="app-container catalog-page miu-hub-page miu-booths-page" data-react-root></main>
+      </div>
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
@@ -145,7 +147,7 @@ export function App() {
       {' '}
       <DetailSheet id="boothDetail" item={open} onClose={close} closeId="boothBack" closeLabel="Close booth details"
         logo={open?.clubImage || ''} club={open?.clubName || ''} title={open?.title || open?.boothName || 'Booth'}
-        status={status?.label || ''} statusClass={'booth-sheet-status' + (status ? ` is-${status.key}` : '')}
+        status={status?.label || ''} statusId="detailStatus" withMeta statusClass={'booth-sheet-status' + (status ? ` is-${status.key}` : '')}
         facts={open ? [['Location', open.boothLocation, 'place'], ['Opens', nice(open.boothOpenDate || open.date), 'calendar'], ['Time', siteTime(open.boothOpenTime), 'time'], ['Closes', nice(open.boothCloseDate), 'closes']].filter(([, value]) => value) : []}
         aboutTitle="About this booth" about={open ? open.boothDescription || open.description || '' : ''} clubId={open?.clubId} />
     </section>

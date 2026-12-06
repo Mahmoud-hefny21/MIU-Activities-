@@ -60,6 +60,8 @@ if (!check) {
   }
   await build({
     ...viteBase,
+    // Chunks are served from /assets/react/, so Vite's preload helper must ask for them there.
+    base: '/assets/react/',
     build: {
       outDir: OUT_DIR, emptyOutDir: true, target: 'es2020', manifest: true,
       rolldownOptions: { input, output: { entryFileNames: '[name].js', chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: 'chunks/[name]-[hash][extname]' } }
