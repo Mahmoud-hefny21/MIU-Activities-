@@ -1076,7 +1076,7 @@ function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
   void window.loadMemberAttendanceAssignments?.();
   if (section === 'profile') void window.loadStudentProfileView?.();
   if (section === 'my-attendance' || section === 'profile') void loadMyAttendance();
-  void loadStudentClubs(section === 'clubs');
+  void window.loadStudentClubs(section === 'clubs');
   if (updateUrl) {
     const url = new URL(window.location.href);
     url.searchParams.set('myForms', '1');
@@ -1087,49 +1087,6 @@ function setStudentDashboardSection(sectionName, { updateUrl = true } = {}) {
   }
 }
 window.setStudentDashboardSection = setStudentDashboardSection;
-
-// "My clubs": the clubs whose member list includes the signed-in student.
-let studentClubsLoaded = null;
-async function loadStudentClubs(force = false) {
-  const list = document.getElementById('studentClubsList');
-  if (!list || (studentClubsLoaded && !force)) return;
-  studentClubsLoaded = true;
-  const setCount = (value) => ['studentSidebarClubCount', 'studentDashboardClubCount', 'studentProfileClubCount'].forEach((id) => { const node = document.getElementById(id); if (node) node.textContent = value; });
-  let clubs;
-  try {
-    const response = await fetch('/api/student/my-clubs', { cache: 'no-store' });
-    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'Your clubs could not be loaded.');
-    clubs = (await response.json()).clubs || [];
-  } catch (error) {
-    studentClubsLoaded = null;
-    list.innerHTML = `<p class="member-assignment-empty">${escapeHtml(error.message || 'Your clubs could not be loaded.')}</p>`;
-    return;
-  }
-  setCount(String(clubs.length));
-  const cards = clubs.map((club) => `
-    <button type="button" class="student-club-card" data-open-club="${escapeHtml(String(club.id))}">
-      <img src="${escapeHtml(club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png')}" alt="" loading="lazy" decoding="async">
-      <span class="student-club-copy">
-        <strong>${escapeHtml(club.name)}</strong>
-        <span>${escapeHtml([club.committee, club.position].filter(Boolean).join(' · ') || 'Member')}</span>
-        ${club.memberType === 'senior' ? '<span class="student-club-tag">Senior member</span>' : ''}
-      </span>
-      <span class="student-club-open" aria-hidden="true">›</span>
-    </button>`);
-  list.innerHTML = clubs.length ? cards.join('')
-    : '<p class="member-assignment-empty">You are not on any club member list yet. When a club accepts you, it will appear here. <a href="/?explore=clubs#clubGrid">Explore clubs →</a></p>';
-  const preview = document.getElementById('studentClubsPreview');
-  const previewList = document.getElementById('studentClubsPreviewList');
-  if (preview && previewList) {
-    preview.hidden = !cards.length;
-    previewList.innerHTML = cards[0] || '';
-  }
-  for (const container of [list, previewList]) {
-    container?.querySelectorAll('[data-open-club]').forEach((card) => card.addEventListener('click', () => openClubDetail(Number(card.dataset.openClub))));
-  }
-  window.updateStudentNextEvent?.(clubs);
-}
-window.loadStudentClubs = loadStudentClubs;
 
 // "My Attendance QR": the signed-in student's registered events, verified check-ins and history.
 // The QR itself opens on the attendance page, where the server issues and verifies it.

@@ -1,9 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
+import { StudentClubs } from '../../client/components/student-clubs.jsx';
 import { StudentNextEvent } from '../../client/components/student-next-event.jsx';
 import '../../client/entries/homepage-copy.jsx';
 
@@ -11,7 +10,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 test('the student club loader shows the next eligible event and opens its existing modal', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
-  render(<StudentNextEvent />);
+  render(<><StudentNextEvent /><StudentClubs /></>);
+  const list = container.querySelector('#studentClubsList');
+  const clubPreview = container.querySelector('#studentClubsPreview');
+  const count = container.querySelector('#studentDashboardClubCount');
   const preview = container.querySelector('#studentNextEvent');
   const button = container.querySelector('#studentNextEventButton');
   const event = {
@@ -28,6 +30,8 @@ test('the student club loader shows the next eligible event and opens its existi
     event
   ]);
   const openEventModal = vi.fn();
+  const openClubDetail = vi.fn();
+  vi.stubGlobal('openClubDetail', openClubDetail);
   vi.stubGlobal('openEventModal', openEventModal);
   vi.stubGlobal('formatSiteTime', () => '9:00 AM');
   const fetch = vi.fn()
@@ -36,18 +40,23 @@ test('the student club loader shows the next eligible event and opens its existi
     .mockResolvedValueOnce({ ok: true, json: async () => ({ clubs: [{ id: 6, name: 'Arts Club' }] }) })
     .mockResolvedValueOnce({ ok: true, json: async () => ({ clubs: [] }) });
 
-  const source = readFileSync('public/assets/js/app-dashboard.js', 'utf8').replaceAll('\r', '');
-  const loader = source.slice(source.indexOf('let studentClubsLoaded ='), source.indexOf('window.loadStudentClubs ='));
-  const { loadStudentClubs } = runInNewContext(loader + '\n;({ loadStudentClubs })', { document, window, fetch, escapeHtml: String });
-  await act(() => loadStudentClubs());
+  vi.stubGlobal('fetch', fetch);
+  await act(() => window.loadStudentClubs());
+  expect(list.textContent).toContain('Unavailable');
   expect(preview.hidden).toBe(true);
   expect(button.innerHTML).toBe('');
-  await act(() => loadStudentClubs());
+  await act(() => window.loadStudentClubs());
+  expect(list.textContent).toContain('You are not on any club member list yet.');
+  expect(count.textContent).toBe('0');
   expect(preview.hidden).toBe(true);
   expect(button.innerHTML).toBe('');
-  await act(() => loadStudentClubs(true));
+  await act(() => window.loadStudentClubs(true));
 
   expect(preview.hidden).toBe(false);
+  expect(clubPreview.hidden).toBe(false);
+  expect(count.textContent).toBe('1');
+  fireEvent.click(clubPreview.querySelector('.student-club-card'));
+  expect(openClubDetail).toHaveBeenCalledWith(6);
   expect(button.querySelector('img').getAttribute('src')).toBe('/arts.png');
   expect([...button.querySelector('.miu-featured-copy').children].map(node => node.textContent)).toEqual([
     'Arts & Crafts', 'Arts Club', 'Jun 4 \u00b7 9:00 AM \u00b7 Main Hall'
@@ -56,8 +65,10 @@ test('the student club loader shows the next eligible event and opens its existi
   fireEvent.click(button);
   expect(openEventModal).toHaveBeenCalledWith(event);
 
-  await act(() => loadStudentClubs(true));
+  await act(() => window.loadStudentClubs(true));
   expect(preview.hidden).toBe(true);
   expect(button.querySelector('strong').textContent).toBe('Arts & Crafts');
+  expect(count.textContent).toBe('0');
+  expect(clubPreview.hidden).toBe(true);
   expect(fetch.mock.calls).toEqual(Array.from({ length: 4 }, () => ['/api/student/my-clubs', { cache: 'no-store' }]));
 });
