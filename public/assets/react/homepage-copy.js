@@ -1,0 +1,1 @@
+import{n as e}from"./chunks/homepage-copy-COUcSzCL.js";window.loadHomepageSettings=e;

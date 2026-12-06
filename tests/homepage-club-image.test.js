@@ -38,30 +38,3 @@ test('leaves invalid values unchanged', () => {
   assert.equal(sandbox.getClubCardImageUrl('not a url'), 'not a url');
   assert.equal(sandbox.getClubCardImageUrl(null), null);
 });
-
-test('loads public homepage copy from the public read endpoint', async () => {
-  const calls = [];
-  const title = { textContent: '' };
-  const subtitle = { textContent: '' };
-  const loadStart = source.indexOf('async function loadHomepageSettings(');
-  const loadEnd = source.indexOf('\nfunction getClubCardImageUrl(', loadStart);
-  const loader = {
-    homepageSettingsLoadPromise: null,
-    homepageSettingsLoadedAt: 0,
-    homePageTitle: title,
-    homePageSubtitle: subtitle,
-    Date,
-    fetch: async url => {
-      calls.push(url);
-      return { ok: true, json: async () => ({ title: 'Clubs', subtitle: 'Explore student clubs.' }) };
-    }
-  };
-  vm.createContext(loader);
-  vm.runInContext(source.slice(loadStart, loadEnd), loader);
-
-  await loader.loadHomepageSettings();
-
-  assert.deepEqual(calls, ['/api/site/homepage']);
-  assert.equal(title.textContent, 'Clubs');
-  assert.equal(subtitle.textContent, 'Explore student clubs.');
-});

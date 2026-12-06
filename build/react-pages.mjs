@@ -16175,6 +16175,43 @@ function AttendanceManager() {
 	}
 	return portals;
 }
+// client/components/homepage-copy.jsx
+var defaultTitle = "University Clubs";
+var defaultSubtitle = "More than a university. Explore clubs, discover opportunities, and make your MIU journey unforgettable.";
+function DefaultHomepageTitle() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "miu-hero-line",
+			children: ["Find Your ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "People." })]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "miu-hero-line",
+			children: ["Find Your ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Place." })]
+		})
+	] });
+}
+var copy = {};
+var listeners = /* @__PURE__ */ new Set();
+function subscribe(listener) {
+	listeners.add(listener);
+	return () => listeners.delete(listener);
+}
+var getCopy = () => copy;
+var clearedHosts = /* @__PURE__ */ new WeakSet();
+function portal(id, value) {
+	const host = document.getElementById(id);
+	if (!host) return null;
+	if (!clearedHosts.has(host)) {
+		host.replaceChildren();
+		clearedHosts.add(host);
+	}
+	return (0, import_react_dom.createPortal)(value, host);
+}
+function HomepageCopy() {
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe, getCopy, getCopy);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
+}
 // client/components/club-qr.jsx
 var SIZE = 1e3;
 var QR = 760;
@@ -18707,32 +18744,14 @@ function Body$33() {
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "miu-hero-copy",
 										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 												id: "homePageTitle",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "miu-hero-line",
-														children: [
-															"Find Your",
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "People." })
-														]
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-														className: "miu-hero-line",
-														children: [
-															"Find Your",
-															" ",
-															/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Place." })
-														]
-													})
-												]
+												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {})
 											}),
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 												id: "homePageSubtitle",
-												children: "More than a university. Explore clubs, discover opportunities, and make your MIU journey unforgettable."
+												children: defaultSubtitle
 											}),
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -23836,7 +23855,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-home.js?v=20261203advisor1",
+			src: "/assets/js/app-home.js?v=20261206copy1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -23848,8 +23867,9 @@ function Body$33() {
 			src: "/assets/js/app-forms.js?v=20261206student1",
 			defer: true
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:homepage-copy" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-dashboard.js?v=20261202save1",
+			src: "/assets/js/app-dashboard.js?v=20261206copy1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -23925,6 +23945,7 @@ function Body$33() {
 }
 function App$28() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageCopy, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EntryPermitDialog, {}),
@@ -39922,7 +39943,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=5904fc940a",
+		"script": "/assets/react/index.js?v=664becfc43",
 		"preloads": [],
 		"spa": false
 	},
@@ -40204,7 +40225,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=81708ec0ea",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0c3754f591",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=2ca1ed6aaf",
-	"index": "/assets/react/index.js?v=5904fc940a",
+	"index": "/assets/react/index.js?v=664becfc43",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -40220,6 +40241,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=4fc69feaf3",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"

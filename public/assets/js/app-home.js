@@ -18,8 +18,6 @@ const state = {
 let clubsLoaded = false;
 let clubsLoadPromise = null;
 let clubsLoadedAt = 0;
-let homepageSettingsLoadPromise = null;
-let homepageSettingsLoadedAt = 0;
 let publicContentRefreshStarted = false;
 let universityContentRefreshId = 0;
 let universityContentLoaded = false;
@@ -92,9 +90,6 @@ const totalClubsStat = document.getElementById('totalClubsStat');
 const openClubsStat = document.getElementById('openClubsStat');
 const fullClubsStat = document.getElementById('fullClubsStat');
 const openingSoonClubsStat = document.getElementById('openingSoonClubsStat');
-const homePageTitle = document.getElementById('homePageTitle');
-const homePageSubtitle = document.getElementById('homePageSubtitle');
-const defaultHomeTitle = homePageTitle?.innerHTML;
 const applicationFormIntro = document.getElementById('applicationFormIntro');
 const applicationCustomFields = document.getElementById('applicationCustomFields');
 const applicationFeedback = document.getElementById('applicationFeedback');
@@ -377,30 +372,6 @@ async function loadUniversityContentInBackground() {
       .finally(() => { universityContentLoadPromise = null; });
   }
   await universityContentLoadPromise;
-}
-
-async function loadHomepageSettings(force = false) {
-  if (!force && homepageSettingsLoadedAt && Date.now() - homepageSettingsLoadedAt < 30_000) return;
-  if (!homepageSettingsLoadPromise) {
-    homepageSettingsLoadPromise = (async () => {
-      const response = await fetch('/api/site/homepage');
-      if (!response.ok) return;
-      const settings = await response.json();
-      if (settings.title === 'University Clubs') {
-        homePageTitle.innerHTML = defaultHomeTitle;
-      } else if (settings.title) {
-        homePageTitle.textContent = settings.title;
-      }
-      if (settings.subtitle) {
-        homePageSubtitle.textContent = settings.subtitle === 'Explore all clubs and apply to the ones that match your interests.'
-          ? 'More than a university. Explore clubs, discover opportunities, and make your MIU journey unforgettable.'
-          : settings.subtitle;
-      }
-      homepageSettingsLoadedAt = Date.now();
-    })();
-  }
-  try { await homepageSettingsLoadPromise; }
-  finally { homepageSettingsLoadPromise = null; }
 }
 
 function getClubCardImageUrl(imageUrl) {

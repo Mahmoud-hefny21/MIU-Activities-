@@ -1,5 +1,6 @@
 // The page at /index.html, served by Express (services/react-pages.js) from this file.
 import { AttendanceManager } from '../components/attendance-manager.jsx';
+import { DefaultHomepageTitle, defaultSubtitle, HomepageCopy } from '../components/homepage-copy.jsx';
 import { ClubQr } from '../components/club-qr.jsx';
 import { EventInfoPopup } from '../components/event-info-popup.jsx';
 import { EventModal } from '../components/event-modal.jsx';
@@ -79,21 +80,11 @@ export function Body() {
             <div className="welcome-box hero-panel miu-home-hero">
               <div className="miu-hero-copy">
                 <h1 id="homePageTitle">
-                  <span className="miu-hero-line">
-                    Find Your
-                    {' '}
-                    <em>People.</em>
-                  </span>
-                  {' '}
-                  <span className="miu-hero-line">
-                    Find Your
-                    {' '}
-                    <em>Place.</em>
-                  </span>
+                  <DefaultHomepageTitle />
                 </h1>
                 {' '}
                 <p id="homePageSubtitle">
-                  More than a university. Explore clubs, discover opportunities, and make your MIU journey unforgettable.
+                  {defaultSubtitle}
                 </p>
                 {' '}
                 <div className="miu-hero-actions">
@@ -2253,11 +2244,12 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
-      <script src="/assets/js/app-home.js?v=20261203advisor1" defer></script>
+      <script src="/assets/js/app-home.js?v=20261206copy1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <Slot name="BUNDLE:student-feedback" />
       <script src="/assets/js/app-forms.js?v=20261206student1" defer></script>
-      <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
+      <Slot name="BUNDLE:homepage-copy" />
+      <script src="/assets/js/app-dashboard.js?v=20261206copy1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
@@ -2285,5 +2277,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
+  return <><HomepageCopy /><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
 }

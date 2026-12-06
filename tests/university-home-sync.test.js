@@ -17,7 +17,7 @@ function fixture(clubs) {
     window: { siteStartup: { watch: fn => watchers.push(fn) } },
     fetch: async url => { calls.push(url); if (url.includes('/api/clubs')) return clubs(); return { ok: true, json: async () => university }; } };
   vm.createContext(context);
-  vm.runInContext(extract('async function loadClubs(', 'async function loadHomepageSettings('), context);
+  vm.runInContext(extract('async function loadClubs(', 'function getClubCardImageUrl('), context);
   vm.runInContext(extract('function getAllEvents()', 'function parseEventDate('), context);
   return { context, state, calls, watchers, setUniversity(value) { university = value; } };
 }

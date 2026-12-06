@@ -1463,11 +1463,11 @@ async function init() {
   await loadClubs();
   if (window.siteStartup?.afterStartup) {
     window.siteStartup.afterStartup(async () => {
-      try { await loadHomepageSettings(); }
+      try { await window.loadHomepageSettings(); }
       catch { /* Keep the default homepage copy if settings are temporarily unavailable. */ }
     });
   } else {
-    await loadHomepageSettings().catch(() => {});
+    await window.loadHomepageSettings().catch(() => {});
   }
   {
     const query = new URLSearchParams(window.location.search);
