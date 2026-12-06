@@ -33,7 +33,6 @@ export function Head() {
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />

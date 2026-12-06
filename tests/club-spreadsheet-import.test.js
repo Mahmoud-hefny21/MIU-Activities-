@@ -43,7 +43,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
   const context = {
     app: { post: (path, ...handlers) => routes.set(`POST ${path}`, handlers.at(-1)), get: (path, ...handlers) => routes.set(`GET ${path}`, handlers.at(-1)) },
     isSameOriginRequest: () => true, requireLiveDatabase: () => true,
-    cleanText: (value, max) => String(value || '').trim().slice(0, max), emailMatches: () => false,
+    personNameCase: require('../services/excel-autofix').personNameCase, cleanText: (value, max) => String(value || '').trim().slice(0, max), emailMatches: () => false,
     cloudinaryFolders: { club: 'clubs' }, cloudinaryConfigured: true,
     cloudinary: { uploader: { destroy: async id => { state.imagesDeleted.push(id); } } },
     readCloudinaryAsset: async (url, publicId) => ({ url, publicId }),

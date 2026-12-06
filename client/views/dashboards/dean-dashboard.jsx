@@ -4,6 +4,7 @@ import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
 import { CommitteeReview } from '../../components/committee-review.jsx';
 import { SpeakerInvitations } from '../../components/speaker-invitations.jsx';
 import { SpeakerReview } from '../../components/speaker-review.jsx';
+import { FeedbackReview } from '../../components/student-feedback.jsx';
 import { createPortal } from 'react-dom';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
@@ -33,7 +34,6 @@ export function Head() {
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <link rel="stylesheet" href="/assets/css/pages/dean-dashboard.css?v=20261202cards1" />
-      <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
@@ -372,7 +372,7 @@ export function Body() {
 export function App() {
   return (
     <>
-      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview />
+      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview /><FeedbackReview />
       {createPortal(<SpeakerInvitations base="/api/dean/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" lazyPanel="deanSpeakerInviteSection" />, document.getElementById('deanSpeakerInvitePanel'))}
     </>
   );

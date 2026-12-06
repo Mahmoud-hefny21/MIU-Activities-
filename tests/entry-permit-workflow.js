@@ -5,8 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-const modelsSource = fs.readFileSync(path.join(root, 'models.js'), 'utf8');
+const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g, '\n');
+const modelsSource = fs.readFileSync(path.join(root, 'models.js'), 'utf8').replace(/\r\n/g, '\n');
 const transitionMatch = serverSource.match(/function committeeNextStage\(role, action, record\) \{[\s\S]*?\n\}/);
 const prSkipMatch = serverSource.match(/function shouldSendPrApprovalToDean\(record\) \{[\s\S]*?\n\}/);
 const { canCommitteeAccess: canAccess } = require('../services/committee-workflow');
@@ -45,16 +45,17 @@ for (const type of ['application', 'attendance', 'entry_permit']) assert.equal(c
 
 assert.match(serverSource, /const attendanceApprovalStages = \{ pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' \}/);
 assert.match(serverSource, /if \(!stage\) return res\.status\(403\)\.json\(\{ message: 'Attendance review is available to PR, SSO, and Dean accounts\.' \}\)/);
-assert.match(serverSource, /const filter = req\.clubAccount\.role === 'president' \? \{ clubId: req\.clubAccount\.clubId \} : \{\}/);
+assert.match(serverSource, /const filter = req\.clubAccount\.role === 'president' \|\| !isItCommitteeHead\(req\.clubAccount\)\s+\? \{ clubId: req\.clubAccount\.clubId \}\s+: \{\};/);
 
 const clubPublishingFields = serverSource.match(/const contentClubField = \{[^}]+\}/)?.[0] || '';
 for (const field of ["event: 'events'", "feed: 'posts'", "sponsor: 'sponsors'", "booth: 'booths'"]) assert.ok(clubPublishingFields.includes(field));
 assert.ok(!clubPublishingFields.includes('entry_permit'), 'Entry Permits are never copied to public club content.');
-assert.match(serverSource, /function toPublicClubRecord\(record\)\s*\{\s*const \{ memberRoster, archivedAt, \.\.\.publicRecord \}/, 'Published content remains available in the public club data.');
-const publicShape = serverSource.match(/function toPublicClubRecord\(record\) \{[\s\S]*?\n\}/)?.[0] || '';
-const publicSandbox = { toApiRecord: (record) => record };
-vm.runInNewContext(`${publicShape}\nglobalThis.shape = toPublicClubRecord({ id: 1, events: [{ title: 'Public event' }], posts: [{ text: 'Internal feed' }], sponsors: [{}], booths: [{}], memberRoster: [{}] });`, publicSandbox);
-assert.deepEqual(JSON.parse(JSON.stringify(publicSandbox.shape)), { id: 1, events: [{ title: 'Public event' }], posts: [{ text: 'Internal feed' }], sponsors: [{}], booths: [{}] }, 'Existing published public content remains available.');
+assert.match(serverSource, /function toPublicClubRecord\(record\)\s*\{\s*const club = sanitizePublicClub\(toApiRecord\(record\)\)/, 'Published content remains available in the public club data.');
+const { sanitizePublicClub } = require('../services/public-club-media');
+const publicShape = sanitizePublicClub({ id: 1, events: [{ title: 'Public event' }], posts: [{ text: 'Internal feed' }], sponsors: [{}], booths: [{}], memberRoster: [{}] });
+assert.equal(publicShape.memberRoster, undefined, 'The member roster never leaves the server.');
+for (const [field, count] of [['events', 1], ['posts', 1], ['sponsors', 1], ['booths', 1]]) assert.equal(publicShape[field]?.length, count, 'Existing published public content remains available.');
+assert.equal(publicShape.events[0].title, 'Public event');
 assert.ok(!clubPublishingFields.includes('attendance'), 'Attendance review records are never copied into public club content.');
 const deanHandler = serverSource.match(/app\.post\('\/api\/committee\/requests\/:id\/action'[\s\S]*?\n\}\);/)?.[0] || '';
 assert.ok(deanHandler.includes("if (nextStatus === 'published' && record.type !== 'entry_permit')"), 'Existing public content types still publish after Dean approval.');

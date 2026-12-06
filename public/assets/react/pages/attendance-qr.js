@@ -1,1 +1,1 @@
-import{n as e}from"../chunks/reverse-attendance-D-knDBuJ.js";import{t}from"../chunks/jsx-runtime-DOrUsTKM.js";import{n}from"../chunks/mount-Cm0x5gbL.js";var r=t();function i(){return(0,r.jsx)(e,{})}n({App:i});
+import{n as e}from"../chunks/reverse-attendance-zQgD4NaV.js";import{t}from"../chunks/jsx-runtime-DU-12f7g.js";import{n}from"../chunks/mount-Bs13u76v.js";var r=t();function i(){return(0,r.jsx)(e,{})}n({App:i});

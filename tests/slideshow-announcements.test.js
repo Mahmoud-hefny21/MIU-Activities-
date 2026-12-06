@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'), 'utf8');
+const source = fs.readFileSync(require.resolve('../public/assets/js/app-home.js'), 'utf8').replace(/\r\n/g, '\n');
 const take = (start, end) => { const a = source.indexOf(start), b = source.indexOf(end, a); assert.ok(a >= 0 && b > a, start); return source.slice(a, b); };
 const context = vm.createContext({ Date });
 vm.runInContext(take('function parseEventDate', 'function startOfLocalDay') + take('function startOfLocalDay', '\n}\n') + '\n}\n'

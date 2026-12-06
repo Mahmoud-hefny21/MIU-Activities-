@@ -5,6 +5,7 @@ import { EventInfoPopup } from '../components/event-info-popup.jsx';
 import { EventModal } from '../components/event-modal.jsx';
 import { EntryPermitDialog } from '../components/entry-permit-dialog.jsx';
 import { InterviewSlots } from '../components/interview-slots.jsx';
+import { Slot } from '../lib/slot.js';
 import { MemberAssignments } from '../components/member-assignments.jsx';
 import { PresidentOverview } from '../components/president-overview.jsx';
 import { StudentProfile } from '../components/student-profile.jsx';
@@ -2254,7 +2255,7 @@ export function Body() {
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
       <script src="/assets/js/app-home.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
-      <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
+      <Slot name="BUNDLE:student-feedback" />
       <script src="/assets/js/app-forms.js?v=20261203faculty1" defer></script>
       <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>

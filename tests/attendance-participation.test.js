@@ -150,7 +150,7 @@ async function scanFixture(t, duplicateWrite = false) {
 }
 test('legacy university QR cannot write event attendance', async t => {
   const response = await scanFixture(t); assert.equal(response.status, 403);
-  assert.match((await response.json()).message, /authorized supervisor/);
+  assert.match((await response.json()).message, /authorized (supervisor|Faculty Advisor)/);
 });
 test('legacy event self-check-in stays denied even when a duplicate write was attempted', async t => {
   const response = await scanFixture(t, true); assert.equal(response.status, 403);

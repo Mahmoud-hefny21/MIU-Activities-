@@ -4,6 +4,7 @@ import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
 import { CommitteeReview } from '../../components/committee-review.jsx';
 import { MemberDirectory } from '../../components/member-directory.jsx';
 import { PrStudentAttendance } from '../../components/student-attendance.jsx';
+import { FeedbackReview } from '../../components/student-feedback.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 
@@ -31,7 +32,6 @@ export function Head() {
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <link rel="stylesheet" href="/assets/css/pages/pr-dashboard.css?v=20261202cards1" />
-      <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
@@ -339,5 +339,5 @@ export function Body() {
 // Request review and attendance panels are React (client/components); the sidebar, overview and dialog
 // frames stay server-rendered for committee-sidebar.js and the page's other scripts.
 export function App() {
-  return <><CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><PrStudentAttendance /><MemberDirectory /></>;
+  return <><CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><PrStudentAttendance /><MemberDirectory /><FeedbackReview /></>;
 }

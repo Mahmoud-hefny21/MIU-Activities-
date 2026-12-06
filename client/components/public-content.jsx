@@ -328,7 +328,5 @@ export function FeedMedia({ source, title = '', className = '', onPhoto }) {
   );
 }
 
-// The poll / evaluation form of student-feedback.js (its submit handler is on document).
-export const StudentFeedbackForm = ({ kind, item }) => window.studentFeedbackForm
-  ? <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: window.studentFeedbackForm(kind, item.id, item.interaction, item.question, item.options) }} />
-  : null;
+// The poll / evaluation form (client/components/student-feedback.jsx).
+export { StudentFeedbackForm } from './student-feedback.jsx';
