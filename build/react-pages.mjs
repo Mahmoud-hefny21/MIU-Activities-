@@ -4377,7 +4377,7 @@ var HELP = {
 	requests: "Review requests and requested corrections",
 	notifications: "Open your workflow updates"
 };
-async function api$5(url) {
+async function api$7(url) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		cache: "no-store"
@@ -4395,12 +4395,12 @@ function App$37() {
 	(0, import_react.useEffect)(() => {
 		let live = true;
 		(async () => {
-			const data = await api$5("/api/custom-dashboard/" + encodeURIComponent(new URLSearchParams(location.search).get("role")));
+			const data = await api$7("/api/custom-dashboard/" + encodeURIComponent(new URLSearchParams(location.search).get("role")));
 			if (!live) return;
 			document.title = data.name + " · MIU Activities";
 			setRole(data);
 			if (data.modules.includes("requests")) {
-				const listing = await api$5("/api/workflow/requests");
+				const listing = await api$7("/api/workflow/requests");
 				if (live) setTotal(listing.total);
 			}
 			if (live) setFeedback("");
@@ -5622,14 +5622,14 @@ var ACTIONS = {
 	comment_deleted: "Deleted a comment",
 	deleted: "Deleted the request"
 };
-var plain$1 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
-var el$1 = (id) => document.getElementById(id);
+var plain$2 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
+var el$2 = (id) => document.getElementById(id);
 var isActive = (item) => !CLOSED.has(item?.status);
 var isPending = (item) => /^pending_/.test(item?.status || "");
 var typeLabel = (type) => TYPE_LABELS$1[type] || type || "Content";
 var itemLabel = (item) => ITEM_LABELS[item?.type] || "request";
 var listDate = (item) => item?.type === "booth" ? item.boothOpenDate || item.date || "" : item?.date || "";
-var formatStatus = (status) => plain$1(status || "unknown");
+var formatStatus = (status) => plain$2(status || "unknown");
 var keysOf = (items) => items.map((item) => `${item.id}:${item.updatedAt || item.status || ""}`);
 var imageOf = (item) => item.image || (item.type === "sponsor" ? item.sponsorLogo : "") || (["entry_permit", "booth"].includes(item.type) ? item.clubImage : "");
 var jsonResponse = (items) => new Response(JSON.stringify(items), {
@@ -6185,7 +6185,7 @@ function RequestDetails$1({ open, r }) {
 							"returnToEnglishBtn",
 							"returnToSecurityBtn"
 						].forEach((id) => {
-							if (el$1(id)) el$1(id).disabled = !event.currentTarget.value.trim();
+							if (el$2(id)) el$2(id).disabled = !event.currentTarget.value.trim();
 						});
 					}
 				}),
@@ -6241,7 +6241,7 @@ function RequestDetails$1({ open, r }) {
 						}[event.role] || event.role;
 						const stamp = event.createdAt ? new Date(event.createdAt) : null;
 						const valid = stamp && !Number.isNaN(stamp.getTime());
-						const action = plain$1(event.action || "");
+						const action = plain$2(event.action || "");
 						const label = action ? `${action[0].toUpperCase()}${action.slice(1)}` : "";
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 							className: "committee-timeline-event",
@@ -6348,8 +6348,8 @@ function ReviewHistory({ item, focus, r }) {
 		}, index);
 	});
 }
-var timelineStatus = (status) => TIMELINE_STATUS[status] || (status ? plain$1(status) : "—");
-var displayAction = (action) => ACTIONS[action] || (action ? plain$1(action) : "Updated the request");
+var timelineStatus = (status) => TIMELINE_STATUS[status] || (status ? plain$2(status) : "—");
+var displayAction = (action) => ACTIONS[action] || (action ? plain$2(action) : "Updated the request");
 function CommitteeReview() {
 	const [queue, setQueue] = (0, import_react.useState)(null);
 	const [status, setStatus] = (0, import_react.useState)(null);
@@ -6377,7 +6377,7 @@ function CommitteeReview() {
 		keys: 0
 	};
 	const st = s.current;
-	const statusDialog = () => el$1("statusOverviewDialog");
+	const statusDialog = () => el$2("statusOverviewDialog");
 	const statusKey = () => `miu:committee-status:${st.clubId}:${st.role}`;
 	const requestsKey = () => `miu:committee-requests:${st.clubId}:${st.role}`;
 	const showQueue = (value) => setQueue(value);
@@ -6427,7 +6427,7 @@ function CommitteeReview() {
 	}
 	const sync = (section, state, detail) => window.dashboardSync?.report(section, state, detail);
 	async function ensureSession() {
-		const session = el$1("sessionMessage");
+		const session = el$2("sessionMessage");
 		const fail = (message, detail) => {
 			session.textContent = message;
 			sync("requests", "error", detail);
@@ -6446,16 +6446,16 @@ function CommitteeReview() {
 			st.role = data.club.role;
 			st.clubId = String(data.club.id || "");
 			restoreCache();
-			const directory = el$1("prMemberDirectoryBtn");
+			const directory = el$2("prMemberDirectoryBtn");
 			if (directory) directory.hidden = st.role !== "pr";
-			el$1("committeeTitle").textContent = {
+			el$2("committeeTitle").textContent = {
 				pr: "PR Department — Approvals",
 				english: "English Department — Preview & Approve",
 				security: "Security Office — Entry Permits",
 				dean: "Dean — Final Approval"
 			}[st.role];
-			el$1("hintText").textContent = st.role === "pr" ? "Pending requests from clubs. Approve, reject, or comment." : st.role === "english" ? "Requests approved by PR. Preview, approve, reject, or request changes." : st.role === "security" ? "Entry Permits approved by PR. Approve or return them with requested edits." : "Requests approved by the previous review stage. Final approve or reject.";
-			el$1("requestChangesBtn").hidden = ![
+			el$2("hintText").textContent = st.role === "pr" ? "Pending requests from clubs. Approve, reject, or comment." : st.role === "english" ? "Requests approved by PR. Preview, approve, reject, or request changes." : st.role === "security" ? "Entry Permits approved by PR. Approve or return them with requested edits." : "Requests approved by the previous review stage. Final approve or reject.";
+			el$2("requestChangesBtn").hidden = ![
 				"pr",
 				"english",
 				"security"
@@ -6553,7 +6553,7 @@ function CommitteeReview() {
 	}
 	async function openOverview(mode, title, loadingText) {
 		st.statusMode = mode;
-		el$1("statusOverviewTitle").textContent = title;
+		el$2("statusOverviewTitle").textContent = title;
 		window.dashboardPanels?.show("statusOverviewDialog");
 		if (Array.isArray(st.statusCache)) {
 			await loadStatusOverview(st.statusCache);
@@ -6581,7 +6581,7 @@ function CommitteeReview() {
 		} catch {}
 	}
 	async function loadStatusOverview(snapshot = null) {
-		const list = el$1("statusOverviewList");
+		const list = el$2("statusOverviewList");
 		if (!list) return;
 		try {
 			if (!sortHost && !document.getElementById("statusOverviewSort") && !st.sortLabel) {
@@ -6614,7 +6614,7 @@ function CommitteeReview() {
 		}
 	}
 	function openAttachmentPreview(src, alt) {
-		const dialog = el$1("attachmentPreviewDialog"), picture = el$1("attachmentPreviewImage");
+		const dialog = el$2("attachmentPreviewDialog"), picture = el$2("attachmentPreviewImage");
 		if (!dialog || !picture || !src) return;
 		dialog.querySelector("[data-video-attachment]")?.remove();
 		picture.hidden = window.FeedMedia.isVideo(src);
@@ -6640,7 +6640,7 @@ function CommitteeReview() {
 		st.context = context;
 		const canRestart = statusContext && canRestartFor(item, role);
 		const canReturn = role === "dean" && item.type !== "entry_permit" && ["pending_dean", "published"].includes(item.status);
-		const approve = el$1("dialogApproveBtn");
+		const approve = el$2("dialogApproveBtn");
 		approve.hidden = statusContext;
 		if (item.type === "entry_permit" && role === "security") approve.textContent = "Approve & Send back to PR";
 		else if (item.type === "entry_permit" && role === "pr") approve.textContent = [...item.workflowHistory || []].reverse().find((event) => event.role === "security" && [
@@ -6650,8 +6650,8 @@ function CommitteeReview() {
 			"restarted_review"
 		].includes(event.action))?.action === "approve" ? "Final approve · Send to Dean view" : "Approve & Send to Security";
 		else approve.textContent = "Accept";
-		el$1("dialogRejectBtn").hidden = statusContext;
-		const changes = el$1("requestChangesBtn");
+		el$2("dialogRejectBtn").hidden = statusContext;
+		const changes = el$2("requestChangesBtn");
 		changes.hidden = statusContext || ![
 			"pr",
 			"english",
@@ -6659,14 +6659,14 @@ function CommitteeReview() {
 		].includes(role);
 		changes.textContent = "Request Edit";
 		changes.dataset.dialogAction = "request_edit";
-		el$1("reopenRequestBtn").hidden = !canRestart;
-		el$1("reopenRequestBtn").textContent = `Restart ${RESTART_NAME[role] || ""}Review`;
-		const remove = el$1("deleteRequestBtn");
+		el$2("reopenRequestBtn").hidden = !canRestart;
+		el$2("reopenRequestBtn").textContent = `Restart ${RESTART_NAME[role] || ""}Review`;
+		const remove = el$2("deleteRequestBtn");
 		if (remove) {
 			remove.hidden = role !== "dean" || item.type === "entry_permit" || item.status === "deleted";
 			remove.textContent = `Delete ${typeLabel(item.type)}`;
 		}
-		const toPr = el$1("returnToPrBtn"), toEnglish = el$1("returnToEnglishBtn"), toSecurity = el$1("returnToSecurityBtn");
+		const toPr = el$2("returnToPrBtn"), toEnglish = el$2("returnToEnglishBtn"), toSecurity = el$2("returnToSecurityBtn");
 		if (toPr) {
 			toPr.hidden = !canReturn;
 			toPr.disabled = canReturn;
@@ -6679,9 +6679,9 @@ function CommitteeReview() {
 			toSecurity.hidden = role !== "dean" || !canReturn || item.type !== "entry_permit";
 			toSecurity.disabled = canReturn;
 		}
-		el$1("detailTitle").textContent = item.title || "Untitled request";
-		el$1("requestDialog").querySelector(".request-details-hero")?.classList.toggle("no-image", !image);
-		const wrap = el$1("requestDetailImageWrap"), picture = el$1("requestDetailImage");
+		el$2("detailTitle").textContent = item.title || "Untitled request";
+		el$2("requestDialog").querySelector(".request-details-hero")?.classList.toggle("no-image", !image);
+		const wrap = el$2("requestDetailImageWrap"), picture = el$2("requestDetailImage");
 		if (wrap && picture) {
 			wrap.hidden = !image;
 			picture.alt = `${item.clubName || "Club"} ${item.image || item.sponsorLogo ? "request image" : "logo"}`;
@@ -6694,7 +6694,7 @@ function CommitteeReview() {
 			canRestart,
 			key: ++st.keys
 		}));
-		el$1("requestDialog").showModal();
+		el$2("requestDialog").showModal();
 	}
 	async function deleteOwnComment(item) {
 		if (!confirm("Delete your comment from this request?")) return;
@@ -6702,7 +6702,7 @@ function CommitteeReview() {
 			const response = await fetch(`/api/committee/requests/${item.id}/comment`, { method: "DELETE" });
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not delete comment.");
-			el$1("requestDialog").close();
+			el$2("requestDialog").close();
 			if (st.context === "status") {
 				await loadStatusOverview();
 				await loadStatusDetails(item.id);
@@ -6726,7 +6726,7 @@ function CommitteeReview() {
 		}
 	}
 	async function act(item, action, { fromDialog = false, source = "queue", comment: typed = "", setBusy } = {}) {
-		const comment = fromDialog ? el$1("dialogComment")?.value || "" : typed;
+		const comment = fromDialog ? el$2("dialogComment")?.value || "" : typed;
 		if (item.workflow && action === "request_edit") {
 			openDetails(item);
 			return;
@@ -6743,7 +6743,7 @@ function CommitteeReview() {
 			alert("Add a comment explaining why you are rejecting this request.");
 			return;
 		}
-		const dialogButtons = fromDialog ? [...el$1("requestDialog").querySelectorAll("[data-dialog-action], #sendCommentBtn")] : [];
+		const dialogButtons = fromDialog ? [...el$2("requestDialog").querySelectorAll("[data-dialog-action], #sendCommentBtn")] : [];
 		const busy = (value) => {
 			setBusy?.(value);
 			dialogButtons.forEach((button) => {
@@ -6763,7 +6763,7 @@ function CommitteeReview() {
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Action failed.");
 			if (fromDialog && action === "comment") {
-				el$1("requestDialog").close();
+				el$2("requestDialog").close();
 				if (source === "status") {
 					await loadStatusDetails(item.id);
 					return;
@@ -6772,7 +6772,7 @@ function CommitteeReview() {
 				const refreshed = st.requests.find((request) => Number(request.id) === Number(item.id));
 				if (refreshed) openDetails(refreshed);
 			} else if (fromDialog) {
-				el$1("requestDialog").close();
+				el$2("requestDialog").close();
 				st.active = null;
 				await loadRequests();
 			} else {
@@ -6786,9 +6786,9 @@ function CommitteeReview() {
 			busy(false);
 		}
 	}
-	async function restartReview(item = st.active, typed = "", fromDialog = true, button = el$1("reopenRequestBtn")) {
+	async function restartReview(item = st.active, typed = "", fromDialog = true, button = el$2("reopenRequestBtn")) {
 		if (!item) return;
-		const comment = fromDialog ? el$1("dialogComment")?.value.trim() : typed.trim();
+		const comment = fromDialog ? el$2("dialogComment")?.value.trim() : typed.trim();
 		if (!comment) {
 			alert("Add a comment before restarting review.");
 			return;
@@ -6799,7 +6799,7 @@ function CommitteeReview() {
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not restart review.");
 			if (fromDialog) {
-				el$1("requestDialog").close();
+				el$2("requestDialog").close();
 				st.active = null;
 			}
 			await loadRequests();
@@ -6824,7 +6824,7 @@ function CommitteeReview() {
 	}
 	async function returnToCommittee(target, button) {
 		if (!st.active) return;
-		const comment = el$1("dialogComment")?.value.trim() || "";
+		const comment = el$2("dialogComment")?.value.trim() || "";
 		if (!comment) {
 			alert("Add a comment explaining why the request is being returned.");
 			return;
@@ -6837,7 +6837,7 @@ function CommitteeReview() {
 			}));
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not return the request.");
-			el$1("requestDialog").close();
+			el$2("requestDialog").close();
 			st.active = null;
 			await loadRequests();
 			if (statusDialog()?.open) await loadStatusOverview();
@@ -6851,13 +6851,13 @@ function CommitteeReview() {
 		if (!st.active) return;
 		const item = st.active, label = itemLabel(item);
 		if (!confirm(item.type === "entry_permit" ? `Delete this ${label}? Its review history will be kept.` : `Delete this ${label}? It will be removed from the published content, and its review history will be kept.`)) return;
-		const button = el$1("deleteRequestBtn");
+		const button = el$2("deleteRequestBtn");
 		button.disabled = true;
 		try {
 			const response = await fetch(`/api/committee/requests/${item.id}`, { method: "DELETE" });
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not delete this content.");
-			el$1("requestDialog").close();
+			el$2("requestDialog").close();
 			st.active = null;
 			await loadRequests();
 			if (statusDialog()?.open) await loadStatusOverview();
@@ -6868,18 +6868,18 @@ function CommitteeReview() {
 		}
 	}
 	async function loadReviewHistory(id) {
-		const dialog = el$1("reviewHistoryDialog");
-		if (!dialog || !el$1("reviewHistoryList")) return;
+		const dialog = el$2("reviewHistoryDialog");
+		if (!dialog || !el$2("reviewHistoryList")) return;
 		setHistory({ text: "Loading review history…" });
-		el$1("reviewHistoryTitle").textContent = "Review All Edits";
+		el$2("reviewHistoryTitle").textContent = "Review All Edits";
 		dialog.showModal();
 		try {
 			const response = await fetch(`/api/committee/status/${id}`, { cache: "no-store" });
 			const item = await response.json();
 			if (!response.ok) throw new Error(item.message || "Could not load review history.");
 			st.historyItem = item;
-			el$1("historyReturnPanel").hidden = true;
-			el$1("reviewHistoryTitle").textContent = `Review All Edits · ${item.title || "Untitled request"}`;
+			el$2("historyReturnPanel").hidden = true;
+			el$2("reviewHistoryTitle").textContent = `Review All Edits · ${item.title || "Untitled request"}`;
 			setHistory({
 				item,
 				focus: ""
@@ -6894,7 +6894,7 @@ function CommitteeReview() {
 			...current,
 			focus: target
 		} : current));
-		el$1("reviewHistoryList").querySelector(`.review-history-entry[data-role="${target}"]`)?.scrollIntoView({
+		el$2("reviewHistoryList").querySelector(`.review-history-entry[data-role="${target}"]`)?.scrollIntoView({
 			behavior: "smooth",
 			block: "center"
 		});
@@ -6904,12 +6904,12 @@ function CommitteeReview() {
 			"published",
 			"approved"
 		].includes(st.historyItem?.status);
-		el$1("historyReturnTitle").textContent = `Return request to ${name}`;
-		el$1("historyReturnHelp").textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : "The request can be returned after it reaches Dean review.";
-		el$1("historyReturnComment").value = "";
-		el$1("submitHistoryReturnBtn").textContent = `Send back to ${name}`;
-		el$1("submitHistoryReturnBtn").disabled = true;
-		const panel = el$1("historyReturnPanel");
+		el$2("historyReturnTitle").textContent = `Return request to ${name}`;
+		el$2("historyReturnHelp").textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : "The request can be returned after it reaches Dean review.";
+		el$2("historyReturnComment").value = "";
+		el$2("submitHistoryReturnBtn").textContent = `Send back to ${name}`;
+		el$2("submitHistoryReturnBtn").disabled = true;
+		const panel = el$2("historyReturnPanel");
 		panel.hidden = false;
 		panel.scrollIntoView({
 			behavior: "smooth",
@@ -6917,13 +6917,13 @@ function CommitteeReview() {
 		});
 	}
 	async function submitHistoryReturn() {
-		const item = st.historyItem, comment = el$1("historyReturnComment")?.value.trim() || "";
+		const item = st.historyItem, comment = el$2("historyReturnComment")?.value.trim() || "";
 		if (!item || !st.historyTarget) return;
 		if (!comment) {
 			alert("Write why the request is being returned to the department.");
 			return;
 		}
-		const button = el$1("submitHistoryReturnBtn");
+		const button = el$2("submitHistoryReturnBtn");
 		button.disabled = true;
 		try {
 			const response = await fetch(`/api/committee/requests/${item.id}/return-to-committee`, post({
@@ -6932,7 +6932,7 @@ function CommitteeReview() {
 			}));
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not return the request.");
-			el$1("reviewHistoryDialog").close();
+			el$2("reviewHistoryDialog").close();
 			st.historyItem = null;
 			st.historyTarget = "";
 			await loadRequests();
@@ -6962,8 +6962,8 @@ function CommitteeReview() {
 			target.addEventListener(type, handler);
 			listeners.push(() => target.removeEventListener(type, handler));
 		};
-		const dialog = el$1("requestDialog"), preview = el$1("attachmentPreviewDialog");
-		on(el$1("detailsCancelBtn"), "click", () => dialog.close());
+		const dialog = el$2("requestDialog"), preview = el$2("attachmentPreviewDialog");
+		on(el$2("detailsCancelBtn"), "click", () => dialog.close());
 		on(preview, "click", (event) => {
 			if (event.target === preview) preview.close();
 		});
@@ -6975,32 +6975,32 @@ function CommitteeReview() {
 		dialog.querySelectorAll("[data-dialog-action]").forEach((button) => on(button, "click", () => {
 			if (st.active) act(st.active, button.dataset.dialogAction, { fromDialog: true });
 		}));
-		on(el$1("reopenRequestBtn"), "click", () => restartReview(st.active));
-		on(el$1("returnToPrBtn"), "click", (event) => returnToCommittee("pr", event.currentTarget));
-		on(el$1("returnToEnglishBtn"), "click", (event) => returnToCommittee("english", event.currentTarget));
-		on(el$1("returnToSecurityBtn"), "click", (event) => returnToCommittee("security", event.currentTarget));
-		on(el$1("deleteRequestBtn"), "click", deleteDeanContent);
-		on(el$1("openStatusOverviewBtn"), "click", () => {
+		on(el$2("reopenRequestBtn"), "click", () => restartReview(st.active));
+		on(el$2("returnToPrBtn"), "click", (event) => returnToCommittee("pr", event.currentTarget));
+		on(el$2("returnToEnglishBtn"), "click", (event) => returnToCommittee("english", event.currentTarget));
+		on(el$2("returnToSecurityBtn"), "click", (event) => returnToCommittee("security", event.currentTarget));
+		on(el$2("deleteRequestBtn"), "click", deleteDeanContent);
+		on(el$2("openStatusOverviewBtn"), "click", () => {
 			if (st.role === "security") window.dashboardUnread?.activate("entryPermits");
 			return openOverview("all", "All Requests", "Loading request statuses…");
 		});
-		on(el$1("openRestartOverviewBtn"), "click", () => openOverview("restartable", "Restart Review", "Loading requests…"));
+		on(el$2("openRestartOverviewBtn"), "click", () => openOverview("restartable", "Restart Review", "Loading requests…"));
 		document.querySelectorAll("[data-entry-permit-overview]").forEach((button) => on(button, "click", () => {
 			window.dashboardUnread?.activate("entryPermits");
 			const nav = document.querySelector(".committee-sidebar [data-entry-permit-overview]");
 			document.querySelectorAll(".committee-sidebar-link").forEach((link) => link.classList.toggle("is-active", link === nav));
 			return openOverview("entry_permits", "Entry Permits", "Loading Entry Permits…");
 		}));
-		on(el$1("overviewRestartsBtn"), "click", () => el$1("openRestartOverviewBtn")?.click());
-		on(el$1("closeStatusOverviewBtn"), "click", () => window.dashboardPanels?.showOverview());
-		on(el$1("closeReviewHistoryXBtn"), "click", () => el$1("reviewHistoryDialog")?.close());
-		on(el$1("cancelHistoryReturnBtn"), "click", () => {
-			el$1("historyReturnPanel").hidden = true;
+		on(el$2("overviewRestartsBtn"), "click", () => el$2("openRestartOverviewBtn")?.click());
+		on(el$2("closeStatusOverviewBtn"), "click", () => window.dashboardPanels?.showOverview());
+		on(el$2("closeReviewHistoryXBtn"), "click", () => el$2("reviewHistoryDialog")?.close());
+		on(el$2("cancelHistoryReturnBtn"), "click", () => {
+			el$2("historyReturnPanel").hidden = true;
 			st.historyTarget = "";
 		});
-		on(el$1("submitHistoryReturnBtn"), "click", submitHistoryReturn);
-		on(el$1("historyReturnComment"), "input", (event) => {
-			el$1("submitHistoryReturnBtn").disabled = ![
+		on(el$2("submitHistoryReturnBtn"), "click", submitHistoryReturn);
+		on(el$2("historyReturnComment"), "input", (event) => {
+			el$2("submitHistoryReturnBtn").disabled = ![
 				"pending_dean",
 				"published",
 				"approved"
@@ -7032,7 +7032,7 @@ function CommitteeReview() {
 		setSort(st.sort);
 		loadStatusOverview(st.lastStatusItems);
 	};
-	const target = (id) => el$1(id);
+	const target = (id) => el$2(id);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		queue && target("requestsList") && (0, import_react_dom.createPortal)(queue.items ? queue.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueueCard, {
 			item,
@@ -7072,6 +7072,454 @@ function CommitteeReview() {
 			r
 		}) : history.text, target("reviewHistoryList"))
 	] });
+}
+// client/components/speaker-invitations.jsx
+async function api$6(url, options = {}) {
+	const response = await fetch(url, {
+		cache: "no-store",
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(data.message || "Request failed.");
+	return data;
+}
+function SpeakerInvitations({ base, setupClassName = "speaker-form-actions", lazyPanel = "" }) {
+	const [clubs, setClubs] = (0, import_react.useState)(null);
+	const [message, setMessage] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	const [ready, setReady] = (0, import_react.useState)(false);
+	const [busy, setBusy] = (0, import_react.useState)("");
+	const selectRef = (0, import_react.useRef)(null), urlRef = (0, import_react.useRef)(null), qrRef = (0, import_react.useRef)(null);
+	const say = (text, error = false) => setMessage({
+		text,
+		error
+	});
+	(0, import_react.useEffect)(() => {
+		let loaded = false;
+		const load = () => {
+			if (loaded) return;
+			loaded = true;
+			return api$6(`${base}/clubs`).then(setClubs, (error) => {
+				if (lazyPanel) loaded = false;
+				say(error.message, true);
+			});
+		};
+		if (!lazyPanel) {
+			load();
+			return;
+		}
+		const onPanel = (event) => {
+			if (event.detail?.panelId === lazyPanel) load();
+		};
+		window.addEventListener("dashboard:panel-change", onPanel);
+		if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(load);
+		else load();
+		return () => window.removeEventListener("dashboard:panel-change", onPanel);
+	}, []);
+	async function create(rotate) {
+		const select = selectRef.current, clubId = Number(select.value);
+		if (select.value === "" || !Number.isSafeInteger(clubId) || clubId < 0) {
+			say("Choose MIU or a hosting club first.", true);
+			select.focus();
+			return;
+		}
+		setBusy(rotate ? "rotate" : "generate");
+		say(rotate ? "Creating a new permanent link…" : "Preparing the permanent link…");
+		try {
+			const invite = await api$6(base, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					clubId,
+					rotate
+				})
+			});
+			const fullUrl = new URL(invite.url, location.origin).href;
+			urlRef.current.value = fullUrl;
+			const qr = qrRef.current;
+			qr.replaceChildren();
+			try {
+				await window.ensureQRCode();
+				new window.QRCode(qr, {
+					text: fullUrl,
+					width: 180,
+					height: 180,
+					correctLevel: window.QRCode.CorrectLevel.M
+				});
+			} catch {
+				const note = document.createElement("p");
+				note.className = "speaker-help";
+				note.textContent = "QR generation is unavailable in this browser. Copy and share the link above.";
+				qr.append(note);
+			}
+			setReady(true);
+			say(invite.reused ? "The existing permanent link is ready." : "Permanent link created. It stays the same unless you revoke it.", false);
+		} catch (error) {
+			say(error.message, true);
+		} finally {
+			setBusy("");
+		}
+	}
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(urlRef.current.value);
+			say("Permanent link copied.", false);
+		} catch {
+			urlRef.current.focus();
+			urlRef.current.select();
+			say("Select and copy the link above.", true);
+		}
+	}
+	function downloadQr() {
+		const canvas = qrRef.current.querySelector("canvas"), picture = qrRef.current.querySelector("img");
+		const dataUrl = canvas?.toDataURL("image/png") || picture?.src;
+		if (!dataUrl || !dataUrl.startsWith("data:image/")) return say("Generate the QR code before downloading it.", true);
+		const link = document.createElement("a");
+		link.href = dataUrl;
+		link.download = "miu-speaker-invitation-qr.png";
+		link.click();
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "committee-label",
+			children: "SPEAKER INVITATIONS"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			id: "deanSpeakerInviteTitle",
+			children: "Create a speaker form link"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "speaker-help",
+			children: "Choose MIU or the hosting club, then share its permanent link or QR code with the speaker."
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: setupClassName,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "speaker-invite-club-select",
+					children: ["Hosting organization", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						id: "deanSpeakerInviteClub",
+						required: true,
+						ref: selectRef,
+						onChange: () => {
+							setReady(false);
+							say("");
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: clubs ? "Choose MIU or a club" : "Choose a club"
+						}), clubs?.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: String(club.id),
+							children: club.name
+						}, club.id))]
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "deanGenerateSpeakerInvite",
+					className: "primary-btn",
+					type: "button",
+					disabled: busy === "generate",
+					onClick: () => create(false),
+					children: "Generate link and QR"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "deanSpeakerInviteMessage",
+			className: "speaker-message" + (message.error ? " is-error" : message.text ? " is-success" : ""),
+			role: "status",
+			"aria-live": "polite",
+			children: message.text
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			id: "deanSpeakerInviteResult",
+			className: "speaker-invite-result",
+			hidden: !ready,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Permanent speaker form link", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					id: "deanSpeakerInviteUrl",
+					type: "url",
+					readOnly: true,
+					ref: urlRef
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "speaker-form-actions",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "deanCopySpeakerInvite",
+							className: "secondary-btn",
+							type: "button",
+							onClick: copy,
+							children: "Copy link"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "deanDownloadSpeakerInviteQr",
+							className: "secondary-btn",
+							type: "button",
+							onClick: downloadQr,
+							children: "Download QR"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "deanRotateSpeakerInvite",
+							className: "secondary-btn",
+							type: "button",
+							disabled: busy === "rotate",
+							onClick: () => create(true),
+							children: "Revoke and create a new link"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "deanSpeakerInviteQr",
+					className: "speaker-invite-qr",
+					"aria-label": "QR code for speaker form link",
+					ref: qrRef
+				})
+			]
+		})
+	] });
+}
+// client/components/speaker-review.jsx
+var el$1 = (id) => document.getElementById(id);
+async function api$5(url, options = {}) {
+	const response = await fetch(url, {
+		cache: "no-store",
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(data.message || "Request failed.");
+	return data;
+}
+var attachmentsOf = (item) => Array.isArray(item.attachments) && item.attachments.length ? item.attachments : item.cvAvailable ? [{
+	index: 0,
+	name: item.cvName || "Speaker material"
+}] : [];
+var searchable = (item) => [
+	item.speakerName,
+	item.speakerEmail,
+	item.jobTitleCompany,
+	item.linkedinProfile,
+	item.proposedTopic,
+	item.speakerSelectionReason,
+	item.expectedStudentBenefit,
+	item.shortBio,
+	item.sessionFormat,
+	item.availability,
+	item.specialRequirements,
+	item.clubName
+];
+var plain$1 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
+function SpeakerCard({ item, hidden, feedback, reload }) {
+	const [busy, setBusy] = (0, import_react.useState)("");
+	const comment = (0, import_react.useRef)(null);
+	const attachments = attachmentsOf(item);
+	const names = attachments.map((attachment) => attachment.name).filter(Boolean);
+	const line = (value, className) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className,
+		children: value || ""
+	});
+	async function download(attachment) {
+		setBusy("cv" + attachment.index);
+		try {
+			const result = await api$5(`/api/speaker-requests/${encodeURIComponent(item.id)}/cv?${new URLSearchParams({ attachmentIndex: String(attachment.index) })}`);
+			window.location.assign(result.url);
+		} catch (error) {
+			feedback(error.message, true);
+		} finally {
+			setBusy("");
+		}
+	}
+	async function decide(action) {
+		if (item.workflow) {
+			window.location.assign(`/pages/workflow.html?kind=speaker&id=${encodeURIComponent(item.id)}`);
+			return;
+		}
+		setBusy(action);
+		try {
+			await api$5(`/api/dean/speaker-requests/${encodeURIComponent(item.id)}/decision`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					action,
+					comment: comment.current.value
+				})
+			});
+			await reload();
+		} catch (error) {
+			feedback(error.message, true);
+			setBusy("");
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "speaker-request-card",
+		"data-speaker-request-id": item.id,
+		hidden,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: item.speakerName || "" }),
+			line(`${item.clubName} · Requested by ${item.requesterType === "student" ? "student" : item.requesterType === "speaker" ? "external speaker" : "club representative"} · ${item.requesterEmail}`, "speaker-request-meta"),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: `speaker-status ${item.status}`,
+				children: plain$1(item.status)
+			}),
+			item.clubReviewedAt && line(`Accepted by the club ${new Date(item.clubReviewedAt).toLocaleString()}${item.clubReviewerEmail ? ` · ${item.clubReviewerEmail}` : ""}${item.clubReviewerComment ? ` · Note: ${item.clubReviewerComment}` : ""}`, "speaker-request-meta"),
+			line(`Current position & company: ${item.jobTitleCompany || item.professionalDetails}`),
+			item.speakerSelectionReason && line(`Why this speaker was chosen: ${item.speakerSelectionReason}`),
+			item.expectedStudentBenefit && line(`Expected benefit to students: ${item.expectedStudentBenefit}`),
+			item.shortBio && line(`Short bio: ${item.shortBio}`),
+			item.linkedinProfile && line(`LinkedIn profile: ${item.linkedinProfile}`),
+			item.speakerEmail && line(`Speaker email: ${item.speakerEmail}`),
+			line(`Proposed topic: ${item.proposedTopic}`),
+			item.eventPurpose && line(`Event purpose: ${item.eventPurpose}`),
+			item.sessionFormat && line(`Preferred session format: ${item.sessionFormat}`),
+			item.availability && line(`Availability: ${item.availability}`),
+			item.specialRequirements && line(`Special requirements: ${item.specialRequirements}`),
+			item.proposedDate && line(`Proposed date: ${new Date(item.proposedDate).toLocaleDateString()}`),
+			line(`Submitted ${new Date(item.submittedAt).toLocaleString()}${item.decidedAt ? ` · Last decision ${new Date(item.decidedAt).toLocaleString()}` : ""}`, "speaker-request-meta"),
+			item.reviewerComment && line(`Previous Dean feedback: ${item.reviewerComment}`),
+			names.length > 0 && line(`Attached material: ${names.join(", ")}`, "speaker-request-meta"),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "speaker-form-actions",
+				children: [attachments.map((attachment) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "secondary-btn",
+					disabled: busy === "cv" + attachment.index,
+					onClick: () => download(attachment),
+					children: `Download ${attachment.name || "private attachment"}`
+				}, attachment.index)), item.status === "pending_dean" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					ref: comment,
+					maxLength: 2e3,
+					rows: 2,
+					placeholder: "Reviewer comment (required when requesting changes)",
+					"aria-label": `Reviewer comment for ${item.speakerName}`
+				}), [
+					[
+						"approve",
+						"Approve",
+						"primary-btn"
+					],
+					[
+						"reject",
+						"Reject",
+						"secondary-btn"
+					],
+					[
+						"request_changes",
+						"Request changes",
+						"secondary-btn"
+					]
+				].map(([action, label, className]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className,
+					disabled: busy === action,
+					onClick: () => decide(action),
+					children: label
+				}, action))] })]
+			})
+		]
+	});
+}
+function SpeakerReview() {
+	const [records, setRecords] = (0, import_react.useState)(null);
+	const [filter, setFilter] = (0, import_react.useState)({
+		query: "",
+		status: "all"
+	});
+	const s = (0, import_react.useRef)({
+		loaded: false,
+		keys: 0,
+		items: []
+	}).current;
+	const feedback = (value, error = false) => {
+		const message = el$1("speakerReviewMessage");
+		message.textContent = value;
+		message.classList.toggle("is-error", error);
+	};
+	const visible = (items) => items.filter((item) => (filter.status === "all" || item.status === filter.status) && window.MiuSearch.matchesSearch(filter.query, ...searchable(item)));
+	async function load() {
+		feedback("Loading speaker requests…");
+		setRecords(null);
+		try {
+			if ((await api$5("/api/club-auth/session")).club?.role !== "dean") throw new Error("Sign in with the Dean committee account to review these requests.");
+			const items = await api$5("/api/dean/speaker-requests");
+			s.items = items;
+			el$1("speakerReviewTools").hidden = false;
+			el$1("speakerReviewExport").disabled = !items.length;
+			feedback(items.length ? `${items.filter((record) => record.status === "pending_dean").length} waiting for Dean review · ${items.length} total` : "No speaker requests are waiting for Dean review.");
+			if (items.length) setRecords({
+				items,
+				key: ++s.keys
+			});
+		} catch (error) {
+			s.loaded = false;
+			feedback(error.message, true);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		const search = el$1("speakerReviewSearch"), status = el$1("speakerReviewFilter"), exportButton = el$1("speakerReviewExport");
+		const onFilter = () => setFilter({
+			query: search.value.trim().toLowerCase(),
+			status: status.value
+		});
+		const onExport = () => {
+			const query = search.value.trim().toLowerCase(), chosen = status.value;
+			const columns = [
+				["Name", "speakerName"],
+				["Current position and company", "jobTitleCompany"],
+				["LinkedIn", "linkedinProfile"],
+				["Topic", "proposedTopic"],
+				["Why this speaker was chosen", "speakerSelectionReason"],
+				["Expected benefit to students", "expectedStudentBenefit"],
+				["Email", "speakerEmail"],
+				["Short bio", "shortBio"],
+				["Session format", "sessionFormat"],
+				["Availability", "availability"],
+				["Special requirements", "specialRequirements"],
+				["Hosting club", "clubName"],
+				["Status", "status"],
+				["Submitted at", "submittedAt"],
+				["Attachments", "attachmentNames"]
+			];
+			const rows = s.items.filter((item) => (chosen === "all" || item.status === chosen) && window.MiuSearch.matchesSearch(query, ...searchable(item)));
+			window.downloadFormattedExcel([columns.map(([label]) => label), ...rows.map((item) => columns.map(([, key]) => key === "attachmentNames" ? attachmentsOf(item).map((attachment) => attachment.name).join("; ") : item[key]))], "university-speaker-requests.xlsx").catch((error) => window.alert(error.message));
+		};
+		const preload = () => {
+			if (s.loaded) return void 0;
+			s.loaded = true;
+			return load();
+		};
+		const onPanel = (event) => {
+			if (event.detail?.panelId === "speakerReviewPanel") preload();
+		};
+		search.addEventListener("input", onFilter);
+		status.addEventListener("change", onFilter);
+		exportButton.addEventListener("click", onExport);
+		window.addEventListener("dashboard:panel-change", onPanel);
+		if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(preload);
+		else preload();
+		return () => {
+			search.removeEventListener("input", onFilter);
+			status.removeEventListener("change", onFilter);
+			exportButton.removeEventListener("click", onExport);
+			window.removeEventListener("dashboard:panel-change", onPanel);
+		};
+	}, []);
+	if (!records) return null;
+	const shown = new Set(visible(records.items).map((item) => item.id));
+	return (0, import_react_dom.createPortal)(records.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerCard, {
+		item,
+		hidden: !shown.has(item.id),
+		feedback,
+		reload: load
+	}, `${records.key}:${item.id}`)), el$1("speakerReviewList"));
 }
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
@@ -7496,98 +7944,9 @@ function Body$42() {
 							className: "committee-inline-panel speaker-dashboard-panel",
 							hidden: true,
 							"aria-labelledby": "deanSpeakerInviteTitle",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 								id: "deanSpeakerInvitePanel",
-								className: "speaker-panel",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "committee-label",
-										children: "SPEAKER INVITATIONS"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-										id: "deanSpeakerInviteTitle",
-										children: "Create a speaker form link"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "speaker-help",
-										children: "Choose MIU or the hosting club, then share its permanent link or QR code with the speaker."
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "speaker-form-actions speaker-invite-setup-actions",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-												className: "speaker-invite-club-select",
-												children: ["Hosting organization", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-													id: "deanSpeakerInviteClub",
-													required: true,
-													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-														value: "",
-														children: "Choose a club"
-													})
-												})]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												id: "deanGenerateSpeakerInvite",
-												className: "primary-btn",
-												type: "button",
-												children: "Generate link and QR"
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										id: "deanSpeakerInviteMessage",
-										className: "speaker-message",
-										role: "status",
-										"aria-live": "polite"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										id: "deanSpeakerInviteResult",
-										className: "speaker-invite-result",
-										hidden: true,
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Permanent speaker form link", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "deanSpeakerInviteUrl",
-												type: "url",
-												readOnly: true
-											})] }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "speaker-form-actions",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														id: "deanCopySpeakerInvite",
-														className: "secondary-btn",
-														type: "button",
-														children: "Copy link"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														id: "deanDownloadSpeakerInviteQr",
-														className: "secondary-btn",
-														type: "button",
-														children: "Download QR"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-														id: "deanRotateSpeakerInvite",
-														className: "secondary-btn",
-														type: "button",
-														children: "Revoke and create a new link"
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-												id: "deanSpeakerInviteQr",
-												className: "speaker-invite-qr",
-												"aria-label": "QR code for speaker form link"
-											})
-										]
-									})
-								]
+								className: "speaker-panel"
 							})
 						}),
 						" ",
@@ -8018,10 +8377,6 @@ function Body$42() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/speaker-review.js?v=20261202save1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/committee-sidebar.js?v=20261013lighter1",
 			defer: true
 		}),
@@ -8047,7 +8402,13 @@ function App$36() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerReview, {}),
+		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerInvitations, {
+			base: "/api/dean/speaker-invites",
+			setupClassName: "speaker-form-actions speaker-invite-setup-actions",
+			lazyPanel: "deanSpeakerInviteSection"
+		}), document.getElementById("deanSpeakerInvitePanel"))
 	] });
 }
 // client/views/dashboards/english-dashboard.jsx
@@ -13819,188 +14180,6 @@ function RequestDialog({ open, ctl }) {
 		]
 	});
 }
-function SpeakerInvitations({ api }) {
-	const [clubs, setClubs] = (0, import_react.useState)(null);
-	const [message, setMessage] = (0, import_react.useState)({
-		text: "",
-		error: false
-	});
-	const [ready, setReady] = (0, import_react.useState)(false);
-	const [busy, setBusy] = (0, import_react.useState)("");
-	const selectRef = (0, import_react.useRef)(null), urlRef = (0, import_react.useRef)(null), qrRef = (0, import_react.useRef)(null);
-	const say = (text, error = false) => setMessage({
-		text,
-		error
-	});
-	(0, import_react.useEffect)(() => {
-		api("/api/supervisor/speaker-invites/clubs").then(setClubs, (error) => say(error.message, true));
-	}, []);
-	async function create(rotate) {
-		const select = selectRef.current, clubId = Number(select.value);
-		if (select.value === "" || !Number.isSafeInteger(clubId) || clubId < 0) {
-			say("Choose MIU or a hosting club first.", true);
-			select.focus();
-			return;
-		}
-		setBusy(rotate ? "rotate" : "generate");
-		say(rotate ? "Creating a new permanent link…" : "Preparing the permanent link…");
-		try {
-			const invite = await api("/api/supervisor/speaker-invites", json({
-				clubId,
-				rotate
-			}));
-			const fullUrl = new URL(invite.url, location.origin).href;
-			urlRef.current.value = fullUrl;
-			const qr = qrRef.current;
-			qr.replaceChildren();
-			try {
-				await window.ensureQRCode();
-				new window.QRCode(qr, {
-					text: fullUrl,
-					width: 180,
-					height: 180,
-					correctLevel: window.QRCode.CorrectLevel.M
-				});
-			} catch {
-				const note = document.createElement("p");
-				note.className = "speaker-help";
-				note.textContent = "QR generation is unavailable in this browser. Copy and share the link above.";
-				qr.append(note);
-			}
-			setReady(true);
-			say(invite.reused ? "The existing permanent link is ready." : "Permanent link created. It stays the same unless you revoke it.", false);
-		} catch (error) {
-			say(error.message, true);
-		} finally {
-			setBusy("");
-		}
-	}
-	async function copy() {
-		try {
-			await navigator.clipboard.writeText(urlRef.current.value);
-			say("Permanent link copied.", false);
-		} catch {
-			urlRef.current.focus();
-			urlRef.current.select();
-			say("Select and copy the link above.", true);
-		}
-	}
-	function downloadQr() {
-		const canvas = qrRef.current.querySelector("canvas"), picture = qrRef.current.querySelector("img");
-		const dataUrl = canvas?.toDataURL("image/png") || picture?.src;
-		if (!dataUrl || !dataUrl.startsWith("data:image/")) return say("Generate the QR code before downloading it.", true);
-		const link = document.createElement("a");
-		link.href = dataUrl;
-		link.download = "miu-speaker-invitation-qr.png";
-		link.click();
-	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "committee-label",
-			children: "SPEAKER INVITATIONS"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-			id: "deanSpeakerInviteTitle",
-			children: "Create a speaker form link"
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			className: "speaker-help",
-			children: "Choose MIU or the hosting club, then share its permanent link or QR code with the speaker."
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "speaker-form-actions",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					className: "speaker-invite-club-select",
-					children: ["Hosting organization", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						id: "deanSpeakerInviteClub",
-						required: true,
-						ref: selectRef,
-						onChange: () => {
-							setReady(false);
-							say("");
-						},
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: clubs ? "Choose MIU or a club" : "Choose a club"
-						}), clubs?.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: String(club.id),
-							children: club.name
-						}, club.id))]
-					})]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					id: "deanGenerateSpeakerInvite",
-					className: "primary-btn",
-					type: "button",
-					disabled: busy === "generate",
-					onClick: () => create(false),
-					children: "Generate link and QR"
-				})
-			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			id: "deanSpeakerInviteMessage",
-			className: "speaker-message" + (message.error ? " is-error" : message.text ? " is-success" : ""),
-			role: "status",
-			"aria-live": "polite",
-			children: message.text
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			id: "deanSpeakerInviteResult",
-			className: "speaker-invite-result",
-			hidden: !ready,
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Permanent speaker form link", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					id: "deanSpeakerInviteUrl",
-					type: "url",
-					readOnly: true,
-					ref: urlRef
-				})] }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "speaker-form-actions",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: "deanCopySpeakerInvite",
-							className: "secondary-btn",
-							type: "button",
-							onClick: copy,
-							children: "Copy link"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: "deanDownloadSpeakerInviteQr",
-							className: "secondary-btn",
-							type: "button",
-							onClick: downloadQr,
-							children: "Download QR"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: "deanRotateSpeakerInvite",
-							className: "secondary-btn",
-							type: "button",
-							disabled: busy === "rotate",
-							onClick: () => create(true),
-							children: "Revoke and create a new link"
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					id: "deanSpeakerInviteQr",
-					className: "speaker-invite-qr",
-					"aria-label": "QR code for speaker form link",
-					ref: qrRef
-				})
-			]
-		})
-	] });
-}
 function App$29() {
 	const [shown, setShown] = (0, import_react.useState)(null);
 	const [dialog, setDialog] = (0, import_react.useState)(null);
@@ -14227,7 +14406,7 @@ function App$29() {
 			panel: shown.panel,
 			ctl
 		}, shown.key), content()),
-		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerInvitations, { api: st.api }), el("deanSpeakerInvitePanel")),
+		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerInvitations, { base: "/api/supervisor/speaker-invites" }), el("deanSpeakerInvitePanel")),
 		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog, {
 			open: dialog,
 			ctl
@@ -36509,7 +36688,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=bf21e20a19",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=29b503db40",
 		"preloads": [],
 		"spa": false
 	},
@@ -36551,7 +36730,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=6422023cf8",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=02a7e96402",
 		"preloads": [],
 		"spa": false
 	},
@@ -36823,14 +37002,14 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=29faec5c8a",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=bf21e20a19",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=29b503db40",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=1597826389",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=a095c7658b",
 	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=2d4b6a270b",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=cf0faed427",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=66b8751636",
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=04f2530905",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=6422023cf8",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=02a7e96402",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=807afcef7f",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=7e5b59ef84",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=de5e52d033",

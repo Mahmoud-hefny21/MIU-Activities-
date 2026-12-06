@@ -2,6 +2,9 @@
 import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
 import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
 import { CommitteeReview } from '../../components/committee-review.jsx';
+import { SpeakerInvitations } from '../../components/speaker-invitations.jsx';
+import { SpeakerReview } from '../../components/speaker-review.jsx';
+import { createPortal } from 'react-dom';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 
@@ -172,44 +175,7 @@ export function Body() {
           </section>
           {' '}
           <section id="deanSpeakerInviteSection" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="deanSpeakerInviteTitle">
-            <div id="deanSpeakerInvitePanel" className="speaker-panel">
-              <span className="committee-label">SPEAKER INVITATIONS</span>
-              <h2 id="deanSpeakerInviteTitle">Create a speaker form link</h2>
-              {' '}
-              <p className="speaker-help">
-                Choose MIU or the hosting club, then share its permanent link or QR code with the speaker.
-              </p>
-              {' '}
-              <div className="speaker-form-actions speaker-invite-setup-actions">
-                <label className="speaker-invite-club-select">
-                  Hosting organization
-                  <select id="deanSpeakerInviteClub" required><option value="">Choose a club</option></select>
-                </label>
-                {' '}
-                <button id="deanGenerateSpeakerInvite" className="primary-btn" type="button">
-                  Generate link and QR
-                </button>
-              </div>
-              {' '}
-              <p id="deanSpeakerInviteMessage" className="speaker-message" role="status" aria-live="polite"></p>
-              {' '}
-              <div id="deanSpeakerInviteResult" className="speaker-invite-result" hidden>
-                <label>
-                  Permanent speaker form link
-                  <input id="deanSpeakerInviteUrl" type="url" readOnly />
-                </label>
-                {' '}
-                <div className="speaker-form-actions">
-                  <button id="deanCopySpeakerInvite" className="secondary-btn" type="button">Copy link</button>
-                  <button id="deanDownloadSpeakerInviteQr" className="secondary-btn" type="button">Download QR</button>
-                  <button id="deanRotateSpeakerInvite" className="secondary-btn" type="button">
-                    Revoke and create a new link
-                  </button>
-                </div>
-                {' '}
-                <div id="deanSpeakerInviteQr" className="speaker-invite-qr" aria-label="QR code for speaker form link"></div>
-              </div>
-            </div>
+            <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
           </section>
           {' '}
           <section id="speakerReviewPanel" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="speakerReviewTitle">
@@ -392,7 +358,6 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/speaker-review.js?v=20261202save1" defer></script>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
@@ -405,5 +370,10 @@ export function Body() {
 // Request review and attendance panels are React (client/components); the sidebar, overview and dialog
 // frames stay server-rendered for committee-sidebar.js and the page's other scripts.
 export function App() {
-  return <><CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /></>;
+  return (
+    <>
+      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview />
+      {createPortal(<SpeakerInvitations base="/api/dean/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" lazyPanel="deanSpeakerInviteSection" />, document.getElementById('deanSpeakerInvitePanel'))}
+    </>
+  );
 }

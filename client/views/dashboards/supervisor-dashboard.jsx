@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/public-content.jsx';
+import { SpeakerInvitations } from '../../components/speaker-invitations.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 
@@ -568,91 +569,6 @@ function RequestDialog({ open, ctl }) {
   );
 }
 
-function SpeakerInvitations({ api }) {
-  const [clubs, setClubs] = useState(null);
-  const [message, setMessage] = useState({ text: '', error: false });
-  const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState('');
-  const selectRef = useRef(null), urlRef = useRef(null), qrRef = useRef(null);
-  const say = (text, error = false) => setMessage({ text, error });
-  useEffect(() => { api('/api/supervisor/speaker-invites/clubs').then(setClubs, error => say(error.message, true)); }, []);
-  async function create(rotate) {
-    const select = selectRef.current, clubId = Number(select.value);
-    if (select.value === '' || !Number.isSafeInteger(clubId) || clubId < 0) { say('Choose MIU or a hosting club first.', true); select.focus(); return; }
-    setBusy(rotate ? 'rotate' : 'generate');
-    say(rotate ? 'Creating a new permanent link…' : 'Preparing the permanent link…');
-    try {
-      const invite = await api('/api/supervisor/speaker-invites', json({ clubId, rotate }));
-      const fullUrl = new URL(invite.url, location.origin).href;
-      urlRef.current.value = fullUrl;
-      const qr = qrRef.current; qr.replaceChildren();
-      try {
-        await window.ensureQRCode();
-        new window.QRCode(qr, { text: fullUrl, width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M });
-      } catch {
-        const note = document.createElement('p'); note.className = 'speaker-help';
-        note.textContent = 'QR generation is unavailable in this browser. Copy and share the link above.'; qr.append(note);
-      }
-      setReady(true);
-      say(invite.reused ? 'The existing permanent link is ready.' : 'Permanent link created. It stays the same unless you revoke it.', false);
-    } catch (error) { say(error.message, true); }
-    finally { setBusy(''); }
-  }
-  async function copy() {
-    try { await navigator.clipboard.writeText(urlRef.current.value); say('Permanent link copied.', false); }
-    catch { urlRef.current.focus(); urlRef.current.select(); say('Select and copy the link above.', true); }
-  }
-  function downloadQr() {
-    const canvas = qrRef.current.querySelector('canvas'), picture = qrRef.current.querySelector('img');
-    const dataUrl = canvas?.toDataURL('image/png') || picture?.src;
-    if (!dataUrl || !dataUrl.startsWith('data:image/')) return say('Generate the QR code before downloading it.', true);
-    const link = document.createElement('a'); link.href = dataUrl; link.download = 'miu-speaker-invitation-qr.png'; link.click();
-  }
-  return (
-    <>
-      <span className="committee-label">SPEAKER INVITATIONS</span>
-      <h2 id="deanSpeakerInviteTitle">Create a speaker form link</h2>
-      {' '}
-      <p className="speaker-help">
-        Choose MIU or the hosting club, then share its permanent link or QR code with the speaker.
-      </p>
-      {' '}
-      <div className="speaker-form-actions">
-        <label className="speaker-invite-club-select">
-          Hosting organization
-          <select id="deanSpeakerInviteClub" required ref={selectRef} onChange={() => { setReady(false); say(''); }}>
-            <option value="">{clubs ? 'Choose MIU or a club' : 'Choose a club'}</option>
-            {clubs?.map(club => <option key={club.id} value={String(club.id)}>{club.name}</option>)}
-          </select>
-        </label>
-        {' '}
-        <button id="deanGenerateSpeakerInvite" className="primary-btn" type="button" disabled={busy === 'generate'} onClick={() => create(false)}>
-          Generate link and QR
-        </button>
-      </div>
-      {' '}
-      <p id="deanSpeakerInviteMessage" className={'speaker-message' + (message.error ? ' is-error' : message.text ? ' is-success' : '')} role="status" aria-live="polite">{message.text}</p>
-      {' '}
-      <div id="deanSpeakerInviteResult" className="speaker-invite-result" hidden={!ready}>
-        <label>
-          Permanent speaker form link
-          <input id="deanSpeakerInviteUrl" type="url" readOnly ref={urlRef} />
-        </label>
-        {' '}
-        <div className="speaker-form-actions">
-          <button id="deanCopySpeakerInvite" className="secondary-btn" type="button" onClick={copy}>Copy link</button>
-          <button id="deanDownloadSpeakerInviteQr" className="secondary-btn" type="button" onClick={downloadQr}>Download QR</button>
-          <button id="deanRotateSpeakerInvite" className="secondary-btn" type="button" disabled={busy === 'rotate'} onClick={() => create(true)}>
-            Revoke and create a new link
-          </button>
-        </div>
-        {' '}
-        <div id="deanSpeakerInviteQr" className="speaker-invite-qr" aria-label="QR code for speaker form link" ref={qrRef}></div>
-      </div>
-    </>
-  );
-}
-
 export function App() {
   const [shown, setShown] = useState(null); // { panel, key }: what #supervisorContent shows (null = empty)
   const [dialog, setDialog] = useState(null); // { item, comment, key }
@@ -784,7 +700,7 @@ export function App() {
   return (
     <>
       {createPortal(shown && <PanelContent key={shown.key} panel={shown.panel} ctl={ctl} />, content())}
-      {createPortal(<SpeakerInvitations api={st.api} />, el('deanSpeakerInvitePanel'))}
+      {createPortal(<SpeakerInvitations base="/api/supervisor/speaker-invites" />, el('deanSpeakerInvitePanel'))}
       {createPortal(<RequestDialog open={dialog} ctl={ctl} />, el('supervisorRequestDialog'))}
     </>
   );

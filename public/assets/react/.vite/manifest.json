@@ -18,6 +18,7 @@
       "_attendance-approvals-BAoax_hF.js",
       "_committee-attendance-CaTmBwOy.js",
       "_committee-review-wQ5KYKD1.js",
+      "_speaker-invitations-D_s7byrh.js",
       "_jsx-runtime-DOrUsTKM.js",
       "_mount-CvyP2Ce2.js"
     ]
@@ -98,6 +99,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_public-content-CPnhZsWf.js",
+      "_speaker-invitations-D_s7byrh.js",
       "_mount-CvyP2Ce2.js"
     ]
   },
@@ -345,6 +347,13 @@
   "_reverse-attendance-D-knDBuJ.js": {
     "file": "chunks/reverse-attendance-D-knDBuJ.js",
     "name": "reverse-attendance",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
+  },
+  "_speaker-invitations-D_s7byrh.js": {
+    "file": "chunks/speaker-invitations-D_s7byrh.js",
+    "name": "speaker-invitations",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
     ]
