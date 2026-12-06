@@ -291,7 +291,8 @@
       "client/views/pages/feed-form.jsx",
       "client/views/pages/sponsor-form.jsx",
       "client/views/pages/booth-form.jsx",
-      "client/views/pages/entry-permit-form.jsx"
+      "client/views/pages/entry-permit-form.jsx",
+      "client/views/dashboards/custom-role.jsx"
     ]
   },
   "client/entries/workflow.jsx": {
@@ -299,6 +300,16 @@
     "name": "workflow",
     "src": "client/entries/workflow.jsx",
     "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_workflow-f9fRxk-G.js"
+    ]
+  },
+  "client/views/dashboards/custom-role.jsx": {
+    "file": "chunks/custom-role-CINFXnKG.js",
+    "name": "custom-role",
+    "src": "client/views/dashboards/custom-role.jsx",
+    "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_workflow-f9fRxk-G.js"

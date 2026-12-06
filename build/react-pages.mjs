@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$30,
+	App: () => App$31,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$30() {
+function App$31() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -2994,8 +2994,1303 @@ function Body$44() {
 		})
 	}) });
 }
+// client/components/workflow.jsx
+async function request$2(url, options = {}) {
+	const response = await fetch(url, {
+		credentials: "same-origin",
+		cache: "no-store",
+		...options,
+		headers: {
+			"Content-Type": "application/json",
+			...options.headers
+		}
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(data.message || "The operation could not be confirmed. Refresh and try again.");
+	return data;
+}
+var roleLabels = {
+	admin: "Admin",
+	software_development: "Developer",
+	president: "President",
+	vice_president: "Vice President",
+	head: "Committee Head",
+	supervisor: "Faculty Advisor",
+	pr: "PR",
+	english: "English",
+	security: "Security",
+	sso: "SSO",
+	dean: "Dean",
+	miu_events: "MIU Events"
+};
+var roleName = (role) => roleLabels[role] || role;
+var stateLabels = {
+	new: "New",
+	review: "Awaiting review",
+	changes_requested: "Needs corrections",
+	resubmitted: "Resubmitted",
+	approved: "Approved",
+	rejected: "Rejected",
+	published: "Published"
+};
+var plainWords$1 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
+var stateLabel = (state) => stateLabels[state] || plainWords$1(state);
+var typeLabels = {
+	event: "Event",
+	feed: "Feed post",
+	sponsor: "Sponsor",
+	booth: "Booth",
+	entry_permit: "Entry permit",
+	year_plan: "Year plan",
+	speaker: "Club speaker",
+	speaker_miu: "MIU speaker",
+	speaker_public: "External speaker"
+};
+var historyLabels = {
+	remove_media: "Photo or video removed",
+	submitted: "Submitted",
+	approve: "Approved",
+	approved: "Approved",
+	reject: "Rejected",
+	request_changes: "Corrections requested",
+	resubmit: "Corrections resubmitted",
+	resubmitted: "Corrections resubmitted",
+	comment: "Comment added",
+	forward: "Escalated",
+	assign: "Reviewers assigned",
+	automatic_forward: "Moved on automatically"
+};
+var when$2 = (value) => {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("en-GB", {
+		day: "numeric",
+		month: "short",
+		year: "numeric",
+		hour: "2-digit",
+		minute: "2-digit"
+	});
+};
+var blockedReason = (blocked) => blocked.reason === "no_reviewers" ? "No eligible reviewers are available. An administrator can review on behalf of this role, or assign staff." : blocked.assignedEmails?.length ? "The assigned reviewers cannot complete this stage. An administrator can review on behalf of the role, or reassign reviewers." : "Not enough eligible reviewers for this request. An administrator can review on behalf of the required role, or repair staff assignments.";
+var StateBadge = ({ state, extra = "" }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+	className: `workflow-badge workflow-state-${state}`,
+	children: stateLabel(state) + extra
+});
+var Feedback = ({ value }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+	"data-workflow-feedback": "",
+	role: "status",
+	"aria-live": "polite",
+	className: value.error ? "workflow-error" : void 0,
+	children: value.text
+});
+var useFeedback = () => {
+	const [value, set] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	return [value, (text, error = false) => set({
+		text,
+		error
+	})];
+};
+var Options = ({ items }) => items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+	value: item.id ?? item,
+	children: item.name ?? item
+}, item.id ?? item));
+function Checks({ items, selected, onChange, name }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "workflow-checks",
+		children: items.map((item) => {
+			const value = item.id ?? item;
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "checkbox",
+				name,
+				value,
+				checked: selected.includes(value),
+				onChange: (event) => onChange(event.target.checked ? [...selected, value] : selected.filter((entry) => entry !== value))
+			}), item.label ?? item] }, value);
+		})
+	});
+}
+function MessageComposer({ onSent }) {
+	const [recipients, setRecipients] = (0, import_react.useState)([]);
+	const [channel, setChannel] = (0, import_react.useState)("email");
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = useFeedback();
+	const requestId = (0, import_react.useRef)(crypto.randomUUID());
+	(0, import_react.useEffect)(() => {
+		request$2("/api/admin/workflows/message-recipients").then((data) => setRecipients(data.recipients)).catch(() => {});
+	}, []);
+	async function submit(event) {
+		event.preventDefault();
+		if (busy) return;
+		const form = event.currentTarget;
+		const payload = {
+			...Object.fromEntries(new FormData(form)),
+			requestId: requestId.current
+		};
+		if (payload.channel !== "email" && recipients.length && !recipients.some((item) => item.email === payload.email.trim().toLowerCase() && item.canNotify)) {
+			setFeedback("Choose Email for this address. In-app notifications require a registered staff account with notification access.", true);
+			return;
+		}
+		setBusy(true);
+		setFeedback("Submitting message…");
+		try {
+			const result = await request$2("/api/admin/workflows/messages", {
+				method: "POST",
+				body: JSON.stringify(payload)
+			});
+			form.reset();
+			setChannel("email");
+			requestId.current = crypto.randomUUID();
+			setFeedback(result.channel === "notification" ? "In-app notification saved for the recipient." : result.emailStatus === "unconfigured" ? `Message saved. Email delivery is waiting for email configuration.${result.channel === "both" ? " The in-app notification is available now." : ""}` : `Email queued for delivery.${result.channel === "both" ? " The in-app notification is available now." : ""}`);
+			try {
+				await onSent();
+			} catch {}
+		} catch (error) {
+			setFeedback(error.message, true);
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "workflow-panel workflow-message-composer",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "workflow-section-heading",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Send a message" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "workflow-badge",
+					children: "Direct message"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "workflow-note",
+				children: "Email any address, or notify a registered staff member inside the site."
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				"data-workflow-message": "",
+				onSubmit: submit,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "workflow-grid",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+							"Recipient email",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								name: "email",
+								type: "email",
+								required: true,
+								maxLength: "254",
+								list: "workflow-message-recipients",
+								placeholder: "name@example.com",
+								autoComplete: "off"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", {
+								id: "workflow-message-recipients",
+								children: recipients.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: item.email,
+									children: item.roles.map(roleName).join(", ")
+								}, item.email))
+							})
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Send via", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							name: "channel",
+							value: channel,
+							onChange: (event) => setChannel(event.target.value),
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "email",
+									children: "Email"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "notification",
+									children: "In-app notification"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "both",
+									children: "Email and in-app notification"
+								})
+							]
+						})] })]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "workflow-note",
+						"data-message-channel-hint": "",
+						children: channel === "email" ? "Emails can be sent to any valid address." : "In-app notifications require a registered staff account with notification access."
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Subject", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						name: "title",
+						required: true,
+						maxLength: "160",
+						placeholder: "Message subject"
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Message", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						name: "message",
+						required: true,
+						maxLength: "5000",
+						rows: "5",
+						placeholder: "Write your message"
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "workflow-actions",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							disabled: busy,
+							children: "Send message"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "workflow-note",
+							children: "One recipient per message."
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback })
+				]
+			})
+		]
+	});
+}
+function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
+	const [items, setItems] = (0, import_react.useState)(null);
+	const [failures, setFailures] = (0, import_react.useState)({});
+	const [busy, setBusy] = (0, import_react.useState)("");
+	const load = async () => setItems(await request$2(admin ? "/api/admin/workflows/notifications" : "/api/workflow/notifications"));
+	if (reloadRef) reloadRef.current = load;
+	(0, import_react.useEffect)(() => {
+		load().catch(() => {}).finally(() => onReady?.());
+	}, []);
+	async function act(action, id) {
+		setBusy(action + id);
+		try {
+			await request$2(`/api/workflow/notifications/${id}/${action}`, {
+				method: "POST",
+				body: "{}"
+			});
+			await load();
+			setBusy("");
+		} catch (error) {
+			setFailures((current) => ({
+				...current,
+				[action + id]: error.message
+			}));
+			setBusy("");
+		}
+	}
+	const actionButton = (label, action, id) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		type: "button",
+		className: "secondary-btn",
+		"data-workflow-action": `${action}-${id}`,
+		disabled: busy === action + id,
+		onClick: () => act(action, id),
+		children: failures[action + id] || label
+	});
+	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Notifications and delivery" }), items && (items.length ? items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "workflow-row",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "workflow-message-body",
+				children: item.message
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${admin ? item.recipientEmail + " · " : ""}${item.delivery?.channel === "notification" ? "In-app notification" : "Email: " + item.emailStatus}${item.delivery?.channel === "both" ? " · In-app notification available" : ""} · ${new Date(item.createdAt).toLocaleString()}` })
+		] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "workflow-actions",
+			children: [
+				item.kind !== "message" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "secondary-btn",
+					href: item.link,
+					children: "Open request"
+				}),
+				!item.readAt && !admin && actionButton("Mark read", "read", item._id),
+				item.delivery?.channel !== "notification" && ["failed", "unconfigured"].includes(item.emailStatus) && actionButton("Retry email", "retry", item._id)
+			]
+		})]
+	}, item._id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "No notifications yet." }))] });
+	return wrap ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+		className: "workflow-panel",
+		"data-workflow-notifications": "",
+		children: content
+	}) : content;
+}
+var STATE_FILTERS = [
+	{
+		id: "",
+		name: "All statuses"
+	},
+	{
+		id: "new",
+		name: "New requests"
+	},
+	{
+		id: "review",
+		name: "Awaiting review"
+	},
+	{
+		id: "changes_requested",
+		name: "Awaiting corrections"
+	},
+	{
+		id: "resubmitted",
+		name: "Resubmitted"
+	},
+	{
+		id: "approved",
+		name: "Approved"
+	},
+	{
+		id: "rejected",
+		name: "Rejected"
+	}
+];
+var TYPE_FILTERS = [
+	{
+		id: "",
+		name: "All types"
+	},
+	{
+		id: "event",
+		name: "Events"
+	},
+	{
+		id: "feed",
+		name: "Feed posts"
+	},
+	{
+		id: "sponsor",
+		name: "Sponsors"
+	},
+	{
+		id: "booth",
+		name: "Booths"
+	},
+	{
+		id: "entry_permit",
+		name: "Entry permits"
+	},
+	{
+		id: "speaker",
+		name: "Club speakers"
+	},
+	{
+		id: "speaker_miu",
+		name: "MIU speakers"
+	},
+	{
+		id: "speaker_public",
+		name: "External speakers"
+	}
+];
+var QUICK_TABS = [
+	["review", "Waiting for review"],
+	["changes_requested", "Needs corrections"],
+	["approved", "Approved"],
+	["rejected", "Rejected"],
+	["", "All"]
+];
+function Board({ context = {}, onReady }) {
+	const [filters, setFilters] = (0, import_react.useState)({
+		state: "",
+		type: "",
+		clubId: "",
+		stage: "",
+		reviewer: ""
+	});
+	const [page, setPage] = (0, import_react.useState)(1);
+	const [data, setData] = (0, import_react.useState)(null);
+	const [choices, setChoices] = (0, import_react.useState)({
+		clubs: [],
+		stages: []
+	});
+	const [feedback, setFeedback] = useFeedback();
+	const reloadNotifications = (0, import_react.useRef)(null);
+	const showNotifications = context.embedNotifications !== false && (!context.modules || context.modules.includes("notifications"));
+	const types = TYPE_FILTERS.filter((option) => !option.id || !Array.isArray(context.types) || context.types.includes(option.id));
+	async function load(nextFilters = filters, nextPage = page) {
+		setFeedback("Loading requests…");
+		try {
+			const params = new URLSearchParams(nextFilters);
+			params.set("page", nextPage);
+			const result = await request$2("/api/workflow/requests?" + params);
+			setChoices((current) => ({
+				clubs: Array.isArray(result.filters?.clubs) ? result.filters.clubs : current.clubs,
+				stages: Array.isArray(result.filters?.stages) ? result.filters.stages : current.stages
+			}));
+			setData(result);
+			setFeedback(`${result.total} request${result.total === 1 ? "" : "s"}${result.total > 50 ? ` · Page ${nextPage}` : ""}`);
+		} catch (error) {
+			setFeedback(error.message, true);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		load().finally(() => onReady?.());
+	}, []);
+	const applied = (0, import_react.useRef)("");
+	function change(patch) {
+		const next = {
+			...filters,
+			...patch
+		};
+		applied.current = next.reviewer;
+		setFilters(next);
+		setPage(1);
+		load(next, 1);
+	}
+	const turn = (nextPage) => {
+		setPage(nextPage);
+		load(filters, nextPage);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "workflow-panel",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Approval requests" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "workflow-tabs",
+					role: "group",
+					"aria-label": "Quick status filters",
+					children: QUICK_TABS.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "workflow-tab" + (filters.state === value ? " is-active" : ""),
+						"data-state": value,
+						"aria-pressed": String(filters.state === value),
+						onClick: () => change({ state: value }),
+						children: label
+					}, label))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					className: "workflow-toolbar",
+					onSubmit: (event) => {
+						event.preventDefault();
+						change({});
+					},
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Status", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							name: "state",
+							value: filters.state,
+							onChange: (event) => change({ state: event.target.value }),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: STATE_FILTERS })
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Type", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							name: "type",
+							value: filters.type,
+							onChange: (event) => change({ type: event.target.value }),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: types })
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							name: "clubId",
+							value: filters.clubId,
+							onChange: (event) => change({ clubId: event.target.value }),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: [{
+								id: "",
+								name: "All clubs"
+							}, ...choices.clubs] })
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Review stage", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							name: "stage",
+							value: filters.stage,
+							onChange: (event) => change({ stage: event.target.value }),
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: [{
+								id: "",
+								name: "All stages"
+							}, ...choices.stages] })
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Assigned reviewer", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							name: "reviewer",
+							type: "email",
+							value: filters.reviewer,
+							onChange: (event) => setFilters((current) => ({
+								...current,
+								reviewer: event.target.value
+							})),
+							onBlur: (event) => {
+								if (event.target.value !== applied.current) change({ reviewer: event.target.value });
+							}
+						})] }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "secondary-btn",
+							hidden: true,
+							children: "Apply filters"
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					"data-workflow-results": "",
+					children: data && (data.items.length ? data.items.map((item) => {
+						const waiting = item.roles.length ? `Waiting for: ${item.roles.map(roleName).join(", ")}` : "";
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+							className: `workflow-row workflow-row-${item.state}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "workflow-row-main",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "workflow-row-head",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StateBadge, {
+											state: item.state,
+											extra: item.resubmitted ? " · Resubmitted" : ""
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.clubName} · ${typeLabels[item.type] || item.type} · Stage: ${item.stage}` }),
+									(waiting || item.assignedEmails.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "workflow-note",
+										children: waiting + (item.assignedEmails.length ? " · " + item.assignedEmails.join(", ") : "")
+									})
+								]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+								className: "primary-btn",
+								href: `/pages/workflow.html?kind=${item.kind}&id=${encodeURIComponent(item.id)}`,
+								children: "Open"
+							})]
+						}, item.kind + item.id);
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "workflow-empty",
+						children: "No requests match these filters."
+					}))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "workflow-actions",
+					hidden: !data || data.total <= 50,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "secondary-btn",
+						"data-workflow-action": "previous",
+						disabled: page <= 1,
+						onClick: () => turn(page - 1),
+						children: "Previous page"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "secondary-btn",
+						"data-workflow-action": "next",
+						disabled: !data || page * 50 >= data.total,
+						onClick: () => turn(page + 1),
+						children: "Next page"
+					})]
+				})
+			]
+		}),
+		context.admin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageComposer, { onSent: () => showNotifications ? reloadNotifications.current?.() : Promise.resolve() }),
+		showNotifications && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, {
+			admin: Boolean(context.admin),
+			reloadRef: reloadNotifications
+		})
+	] });
+}
+function readableValue(field, value) {
+	if (field.kind === "boolean") return value ? "Yes" : "No";
+	if (field.kind === "audience") return value === "members" ? "Club members only" : value === "all_students" ? "All students" : "Not set";
+	if (value === void 0 || value === null || value === "") return "Not provided";
+	if (field.kind === "date" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+		const [y, m, d] = value.split("-").map(Number);
+		return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
+			weekday: "short",
+			day: "numeric",
+			month: "short",
+			year: "numeric"
+		});
+	}
+	if (field.kind === "time" && /^\d{2}:\d{2}/.test(value)) {
+		const [h, min] = value.split(":").map(Number);
+		return new Date(2e3, 0, 1, h, min).toLocaleTimeString("en-US", {
+			hour: "numeric",
+			minute: "2-digit"
+		});
+	}
+	return String(value);
+}
+var isVideoUrl = (url) => /\/video\/(upload|authenticated|private)\//i.test(String(url));
+var safeMedia = (url) => typeof url === "string" && /^(https:\/\/|\/(api\/public-club-media|assets)\/)/.test(url);
+var fileData = (file) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => resolve(reader.result);
+	reader.onerror = () => reject(/* @__PURE__ */ new Error("Could not read the attachment."));
+	reader.readAsDataURL(file);
+});
+function MediaTile({ url, review, onReviewRemove, onDrop }) {
+	const [confirming, setConfirming] = (0, import_react.useState)(false);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		if (!confirming) return void 0;
+		const timer = setTimeout(() => setConfirming(false), 4e3);
+		return () => clearTimeout(timer);
+	}, [confirming]);
+	if (!safeMedia(url)) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("figure", {
+		className: "workflow-media-tile",
+		"data-media-url": url,
+		children: [
+			isVideoUrl(url) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+				className: "workflow-image",
+				src: url,
+				controls: true,
+				preload: "metadata",
+				playsInline: true
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "workflow-image-link",
+				href: url,
+				target: "_blank",
+				rel: "noopener",
+				"aria-label": "Open photo full size",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					className: "workflow-image",
+					src: url,
+					alt: ""
+				})
+			}),
+			review && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "secondary-btn is-danger",
+				"data-review-remove": url,
+				disabled: busy,
+				onClick: async () => {
+					if (!confirming) {
+						setConfirming(true);
+						return;
+					}
+					setBusy(true);
+					if (!await onReviewRemove(url)) setBusy(false);
+				},
+				children: confirming ? "Press again to remove" : "Remove"
+			}),
+			onDrop && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "secondary-btn",
+				"data-media-drop": "",
+				onClick: () => onDrop(url),
+				children: "Remove"
+			})
+		]
+	});
+}
+function PermitRow({ row = {}, editable, onRemove }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "workflow-permit-row",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "number",
+				min: "1",
+				"data-permit-quantity": "",
+				"aria-label": "Quantity",
+				defaultValue: row.quantity || 1,
+				required: editable,
+				readOnly: !editable
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				"data-permit-number": "",
+				"aria-label": "Number or ID",
+				maxLength: "80",
+				defaultValue: row.number || "",
+				required: editable,
+				readOnly: !editable
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				"data-permit-details": "",
+				"aria-label": "Item details",
+				maxLength: "1000",
+				defaultValue: row.details || "",
+				required: editable,
+				readOnly: !editable
+			}),
+			editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "secondary-btn",
+				"data-permit-remove": "",
+				onClick: onRemove,
+				children: "Remove"
+			})
+		]
+	});
+}
+var permitKey = 1;
+function FieldControl({ field, value, editable, reviewRemove, media, setMedia, permits, setPermits, onDownload }) {
+	if (field.kind === "media") {
+		const items = editable ? media : Array.isArray(value) ? value : [];
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "workflow-media",
+				"data-field": field.id,
+				children: items.map((url) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MediaTile, {
+					url,
+					review: reviewRemove && !editable,
+					onReviewRemove: reviewRemove,
+					onDrop: editable ? (drop) => setMedia((current) => current.filter((item) => item !== drop)) : null
+				}, url))
+			}),
+			editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "file",
+				"data-media-add": "",
+				multiple: true,
+				accept: "image/png,image/jpeg,image/webp,video/mp4,video/webm",
+				"aria-label": "Add photos or videos"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "workflow-note",
+				children: items.length ? `${items.length} more ${items.length === 1 ? "item" : "items"} after the cover.` : "No other photos or videos."
+			})
+		] });
+	}
+	if (field.kind === "image" && field.id === "image" && isVideoUrl(value) || field.kind === "image" && reviewRemove && !editable && safeMedia(value)) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "workflow-media",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MediaTile, {
+			url: value,
+			review: Boolean(reviewRemove) && !editable,
+			onReviewRemove: reviewRemove
+		})
+	}), editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		type: "file",
+		"data-field": field.id,
+		accept: "image/png,image/jpeg,image/webp"
+	})] });
+	if (!editable && [
+		"text",
+		"textarea",
+		"date",
+		"time",
+		"boolean",
+		"audience"
+	].includes(field.kind)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "workflow-value" + (field.kind === "textarea" ? " is-long" : ""),
+		"data-field": field.id,
+		children: readableValue(field, value)
+	});
+	const attributes = {
+		"data-field": field.id,
+		...editable ? { required: Boolean(field.required) } : {
+			readOnly: true,
+			"aria-readonly": "true"
+		},
+		...field.maxLength ? { maxLength: field.maxLength } : {}
+	};
+	if (field.kind === "boolean") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		type: "checkbox",
+		"data-field": field.id,
+		defaultChecked: Boolean(value),
+		disabled: !editable
+	});
+	if (field.kind === "audience") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+		"data-field": field.id,
+		defaultValue: value,
+		disabled: !editable,
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: [{
+			id: "members",
+			name: "Club members"
+		}, {
+			id: "all_students",
+			name: "All students"
+		}] })
+	});
+	if ([
+		"image",
+		"file",
+		"speaker_files"
+	].includes(field.kind)) {
+		const preview = field.kind === "image" && typeof value === "string" && /^(data:image\/(png|jpeg|jpg|webp|gif|avif);base64,|https:\/\/|\/(api\/public-club-media|assets)\/)/.test(value);
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			preview && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "workflow-image-link",
+				href: value,
+				target: "_blank",
+				rel: "noopener",
+				"aria-label": `Open ${field.label} full size`,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					className: "workflow-image",
+					src: value,
+					alt: field.label
+				})
+			}),
+			field.kind === "speaker_files" && Array.isArray(value) && value.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "secondary-btn",
+				"data-workflow-download": index,
+				onClick: (event) => onDownload(index, event.currentTarget),
+				children: item.name || "Download attachment"
+			}, index)),
+			field.kind === "file" && typeof value === "string" && /^data:application\//.test(value) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "secondary-btn",
+				href: value,
+				download: "supporting-document",
+				children: "Download supporting document"
+			}),
+			editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "file",
+				"data-field": field.id,
+				multiple: field.kind === "speaker_files",
+				accept: field.kind === "image" ? "image/png,image/jpeg,image/webp" : ".pdf,.doc,.docx,.ppt,.pptx"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "workflow-note",
+				children: Array.isArray(value) ? value.map((item) => item.name).join(", ") : value ? "An attachment is saved with this request." : "No attachment."
+			})
+		] });
+	}
+	if (field.kind === "permit") {
+		const rows = editable ? permits : (Array.isArray(value) ? value : []).map((row) => ({
+			key: permitKey++,
+			row
+		}));
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "workflow-permit",
+			"data-field": field.id,
+			children: [rows.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PermitRow, {
+				row: item.row,
+				editable,
+				onRemove: () => setPermits((current) => current.filter((entry) => entry !== item))
+			}, item.key)), editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "secondary-btn",
+				type: "button",
+				"data-permit-add": "",
+				onClick: () => setPermits((current) => [...current, {
+					key: permitKey++,
+					row: {}
+				}]),
+				children: "Add item"
+			})]
+		});
+	}
+	if (field.kind === "textarea") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+		...attributes,
+		defaultValue: value ?? ""
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		...attributes,
+		type: ["date", "time"].includes(field.kind) ? field.kind : "text",
+		defaultValue: value ?? ""
+	});
+}
+function StageTracker({ flow }) {
+	const stages = (flow.definition?.stages || []).filter((item) => item.enabled !== false);
+	if (stages.length < 2) return null;
+	const currentIndex = stages.findIndex((item) => item.id === flow.stageId);
+	const finished = ["approved", "published"].includes(flow.state);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+		className: "workflow-stages",
+		"aria-label": "Approval progress",
+		children: stages.map((item, index) => {
+			const state = finished || currentIndex > -1 && index < currentIndex ? "is-done" : index === currentIndex ? flow.state === "changes_requested" ? "is-waiting" : "is-current" : "";
+			const hint = state === "is-done" ? "done" : state === "is-current" ? "reviewing now" : state === "is-waiting" ? "waiting for corrections" : "next";
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+				className: state,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "workflow-stage-dot",
+						"aria-hidden": "true"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.name }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "visually-hidden",
+						children: ` (${hint})`
+					})
+				]
+			}, item.id);
+		})
+	});
+}
+function HistoryValues({ values, fields = [] }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+		className: "workflow-history-values",
+		children: Object.entries(values || {}).map(([key, value]) => {
+			const field = fields.find((item) => item.id === key) || {
+				id: key,
+				label: plainWords$1(key),
+				kind: typeof value === "boolean" ? "boolean" : "text"
+			};
+			let shown;
+			if (typeof value === "string" && (value.startsWith("data:") || /^https?:\/\//.test(value) && ["image", "file"].includes(field.kind))) shown = "Attachment saved";
+			else if (Array.isArray(value)) shown = value.length ? value.map((item) => typeof item === "object" && item ? [
+				item.quantity,
+				item.number,
+				item.details,
+				item.name
+			].filter(Boolean).join(" · ") : String(item)).join("; ") : "None";
+			else if (value && typeof value === "object") shown = Object.values(value).filter((item) => ["string", "number"].includes(typeof item)).join(" · ") || "—";
+			else shown = readableValue(field, value);
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: field.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: shown })] }, key);
+		})
+	});
+}
+function Decision({ data, flow, stage, base, reload }) {
+	const [comment, setComment] = (0, import_react.useState)("");
+	const [revisionFields, setRevisionFields] = (0, import_react.useState)([]);
+	const [fieldComments, setFieldComments] = (0, import_react.useState)({});
+	const [reviewers, setReviewers] = (0, import_react.useState)(flow.assignedEmails || []);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = useFeedback();
+	const editable = data.fields.filter((field) => stage.editableFields.includes(field.id));
+	const targets = flow.definition.stages.filter((item) => stage.escalationTargets.includes(item.id));
+	const [target, setTarget] = (0, import_react.useState)(targets[0]?.id ?? "");
+	const adminRoles = data.adminReviewRoles || [];
+	const [reviewRole, setReviewRole] = (0, import_react.useState)(() => adminRoles.find((role) => !flow.approvals?.some((approval) => approval.role === role.id))?.id || adminRoles[0]?.id);
+	const roleActions = adminRoles.length ? adminRoles.find((role) => role.id === reviewRole)?.actions || [] : null;
+	const firstFieldRef = (0, import_react.useRef)(null);
+	async function decide(action) {
+		if (action === "request_changes" && !revisionFields.length) {
+			setFeedback("Select at least one field to correct before requesting changes.", true);
+			firstFieldRef.current?.querySelector("input[name=\"revisionFields\"]")?.focus();
+			return;
+		}
+		setBusy(true);
+		try {
+			const payload = {
+				revision: flow.revision,
+				action,
+				reviewRole: adminRoles.length ? reviewRole : void 0,
+				comment,
+				fields: revisionFields,
+				fieldComments: Object.fromEntries(editable.map((field) => [field.id, fieldComments[field.id] || ""])),
+				emails: data.actions.includes("assign") ? reviewers : [],
+				target: data.actions.includes("forward") ? target : void 0
+			};
+			await request$2(`${base}/decision`, {
+				method: "POST",
+				body: JSON.stringify(payload)
+			});
+			await reload();
+		} catch (error) {
+			setFeedback(error.message, true);
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "workflow-panel",
+		"data-workflow-decision": "",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Review decision" }),
+			adminRoles.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Review on behalf of role", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+				name: "reviewRole",
+				value: reviewRole,
+				onChange: (event) => setReviewRole(event.target.value),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: adminRoles.map((role) => ({
+					id: role.id,
+					name: roleName(role.id)
+				})) })
+			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "workflow-note",
+				children: "Your decision is recorded as Administrator, on behalf of the selected role."
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Comment and instructions", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+				name: "comment",
+				maxLength: "2000",
+				value: comment,
+				onChange: (event) => setComment(event.target.value)
+			})] }),
+			data.actions.includes("request_changes") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Select fields to correct" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					ref: firstFieldRef,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checks, {
+						items: editable,
+						selected: revisionFields,
+						name: "revisionFields",
+						onChange: setRevisionFields
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: editable.map((field) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					hidden: !revisionFields.includes(field.id),
+					children: [field.label + " instructions", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						"data-field-comment": field.id,
+						maxLength: "2000",
+						value: fieldComments[field.id] || "",
+						onChange: (event) => setFieldComments((current) => ({
+							...current,
+							[field.id]: event.target.value
+						}))
+					})]
+				}, field.id)) })
+			] }),
+			data.actions.includes("forward") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Forward to", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+				name: "target",
+				value: target,
+				onChange: (event) => setTarget(event.target.value),
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: targets })
+			})] }),
+			data.actions.includes("assign") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Assign reviewers" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checks, {
+				items: data.eligibleReviewers,
+				selected: reviewers,
+				name: "reviewerEmails",
+				onChange: setReviewers
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "workflow-actions",
+				children: [
+					["approve", "Approve"],
+					["request_changes", "Request changes"],
+					["reject", "Reject"],
+					["comment", "Add comment"],
+					["forward", "Forward"],
+					["assign", "Assign reviewers"]
+				].filter(([action]) => data.actions.includes(action)).map(([action, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: action === "approve" ? "primary-btn" : "secondary-btn",
+					"data-workflow-action": action,
+					hidden: roleActions ? !roleActions.includes(action) : false,
+					disabled: busy,
+					onClick: () => decide(action),
+					children: label
+				}, action))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback })
+		]
+	});
+}
+function RequestView({ data, kind, id, reload }) {
+	const flow = data.workflow;
+	const stage = flow.definition.stages.find((item) => item.id === flow.stageId);
+	const editable = data.canResubmit ? flow.revisionFields : [];
+	const base = `/api/workflow/requests/${kind}/${encodeURIComponent(id)}`;
+	const [feedback, setFeedback] = useFeedback();
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const mediaField = data.fields.find((field) => field.kind === "media" && editable.includes(field.id));
+	const [media, setMedia] = (0, import_react.useState)(() => mediaField && Array.isArray(data.values[mediaField.id]) ? data.values[mediaField.id] : []);
+	const [permits, setPermits] = (0, import_react.useState)(() => {
+		const field = data.fields.find((item) => item.kind === "permit" && editable.includes(item.id));
+		return (field && Array.isArray(data.values[field.id]) ? data.values[field.id] : []).map((row) => ({
+			key: permitKey++,
+			row
+		}));
+	});
+	const formRef = (0, import_react.useRef)(null);
+	const reviewRemove = data.actions.includes("remove_media") ? async (url) => {
+		try {
+			await request$2(`${base}/decision`, {
+				method: "POST",
+				body: JSON.stringify({
+					revision: flow.revision,
+					action: "remove_media",
+					mediaUrl: url,
+					reviewRole: document.querySelector("[data-workflow-decision] [name=reviewRole]")?.value,
+					comment: ""
+				})
+			});
+			await reload();
+			return true;
+		} catch (error) {
+			setFeedback(error.message, true);
+			return false;
+		}
+	} : null;
+	async function download(index, button) {
+		button.disabled = true;
+		try {
+			const result = await request$2(`/api/workflow/requests/${kind}/${id}/attachments/${index}`);
+			window.location.assign(result.url);
+		} catch (error) {
+			setFeedback(error.message, true);
+		} finally {
+			button.disabled = false;
+		}
+	}
+	async function resubmit(event) {
+		event.preventDefault();
+		const form = formRef.current;
+		setBusy(true);
+		setFeedback("Saving corrections…");
+		try {
+			const changes = {};
+			for (const field of data.fields.filter((item) => editable.includes(item.id))) {
+				const control = form.querySelector(`[data-field="${field.id}"]`);
+				let value;
+				if (field.kind === "media") {
+					value = [...media];
+					for (const file of form.querySelector("[data-media-add]")?.files || []) {
+						const video = ["video/mp4", "video/webm"].includes(file.type);
+						const uploaded = video ? await window.uploadFeedVideo(file) : await window.uploadImageToCloudinary(file, "feed");
+						value.push(video ? {
+							url: uploaded.url,
+							publicId: uploaded.publicId
+						} : uploaded.url);
+					}
+				} else if ([
+					"image",
+					"file",
+					"speaker_files"
+				].includes(field.kind)) {
+					if (!control?.files?.length) continue;
+					if (field.kind === "speaker_files") {
+						value = [];
+						for (const file of control.files) {
+							const upload = await request$2(`/api/workflow/requests/${kind}/${id}/upload`, {
+								method: "POST",
+								body: JSON.stringify({ fileData: await fileData(file) })
+							});
+							value.push({
+								uploadId: upload.uploadId,
+								name: file.name
+							});
+						}
+					} else if (field.kind === "image" && window.uploadImageToCloudinary) value = (await window.uploadImageToCloudinary(control.files[0], "feed")).url;
+					else value = await fileData(control.files[0]);
+				} else value = field.kind === "boolean" ? control.checked : field.kind === "permit" ? [...control.querySelectorAll(".workflow-permit-row")].map((row) => ({
+					quantity: Number(row.querySelector("[data-permit-quantity]").value),
+					number: row.querySelector("[data-permit-number]").value,
+					details: row.querySelector("[data-permit-details]").value
+				})) : control.value;
+				if (JSON.stringify(value) !== JSON.stringify(data.values[field.id])) changes[field.id] = value;
+			}
+			await request$2(`/api/workflow/requests/${kind}/${id}/resubmit`, {
+				method: "POST",
+				body: JSON.stringify({
+					revision: flow.revision,
+					changes
+				})
+			});
+			await reload();
+		} catch (error) {
+			setFeedback(error.message, true);
+			setBusy(false);
+		}
+	}
+	const lock = data.canResubmit ? ["is-open", "The approval team asked for corrections. Only the highlighted fields can be changed; then press Resubmit corrections."] : ["approved", "published"].includes(flow.state) ? ["is-done", "Approved — this request can no longer be changed."] : flow.state === "rejected" ? ["", "Rejected — this request is closed and cannot be changed."] : ["", "Locked while under review. You can edit it only if the approval team requests corrections."];
+	const reviewing = data.actions.some((action) => [
+		"approve",
+		"reject",
+		"request_changes",
+		"comment",
+		"forward",
+		"assign"
+	].includes(action));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "workflow-panel",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: data.title }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "workflow-detail-meta",
+					children: [
+						data.clubName + " · ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StateBadge, { state: flow.state }),
+						" · " + (stage ? "Now with: " + stage.name : "Completed")
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StageTracker, { flow }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "workflow-note",
+					children: `Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "workflow-lock" + (lock[0] ? " " + lock[0] : ""),
+					role: "status",
+					children: lock[1]
+				}),
+				flow.blocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "workflow-instruction",
+					role: "status",
+					children: blockedReason(flow.blocked)
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					"data-workflow-revision": "",
+					ref: formRef,
+					onSubmit: resubmit,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "workflow-grid",
+							children: data.fields.map((field) => {
+								const canEdit = editable.includes(field.id);
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: canEdit ? "workflow-editable" : "",
+									children: [
+										field.label,
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "workflow-locked",
+											children: canEdit ? "Correction requested" : "Read-only"
+										}),
+										flow.fieldComments?.[field.id] && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "workflow-instruction",
+											children: flow.fieldComments[field.id]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldControl, {
+											field,
+											value: data.values[field.id],
+											editable: canEdit,
+											reviewRemove,
+											media,
+											setMedia,
+											permits,
+											setPermits,
+											onDownload: download
+										})
+									]
+								}, field.id);
+							})
+						}),
+						data.canResubmit && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							disabled: busy,
+							children: "Resubmit corrections"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback })
+					]
+				})
+			]
+		}),
+		reviewing && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Decision, {
+			data,
+			flow,
+			stage,
+			base,
+			reload
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "workflow-panel",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Approval and revision history" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+				className: "workflow-history",
+				children: flow.history.map((event, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+					className: `workflow-history-${event.action}`,
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: historyLabels[event.action] || plainWords$1(event.action) }),
+						" · " + event.actorEmail,
+						event.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: event.comment }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: (flow.definition.stages.find((item) => item.id === event.stageId)?.name || event.stageId || "") + (event.stageId ? " · " : "") + when$2(event.at) }),
+						event.fields && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Fields: " + event.fields.join(", ") }),
+						(event.before || event.values) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: event.before ? "Values before the change" : "Submitted details" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HistoryValues, {
+							values: event.before || event.values,
+							fields: data.fields
+						})] }),
+						event.after && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Values after the change" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HistoryValues, {
+							values: event.after,
+							fields: data.fields
+						})] }),
+						event.onBehalfOfRole && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "workflow-note",
+							children: "Administrator on behalf of " + roleName(event.onBehalfOfRole)
+						})
+					]
+				}, index))
+			})]
+		})
+	] });
+}
+function Detail$1({ kind, id, onReady, onError }) {
+	const [state, setState] = (0, import_react.useState)({
+		data: null,
+		version: 0,
+		error: ""
+	});
+	async function load() {
+		const data = await request$2(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}`);
+		setState((current) => ({
+			data,
+			version: current.version + 1,
+			error: ""
+		}));
+	}
+	(0, import_react.useEffect)(() => {
+		load().catch((error) => {
+			if (onError) onError(error);
+			else setState((current) => ({
+				...current,
+				error: error.message
+			}));
+		}).finally(() => onReady?.());
+	}, [kind, id]);
+	if (state.error) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: state.error });
+	if (!state.data) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestView, {
+		data: state.data,
+		kind,
+		id,
+		reload: load
+	}, state.version);
+}
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$30,
 	Body: () => Body$43,
 	Head: () => Head$43,
 	bodyProps: () => bodyProps$11,
@@ -3046,14 +4341,6 @@ function Head$43() {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			type: "module",
-			src: "/assets/react/workflow.js?v=20261206react1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/custom-role-dashboard.js?v=20261018customRoles1",
-			defer: true
-		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/site-polish.css?v=20261202undo1"
@@ -3075,98 +4362,184 @@ function Head$43() {
 function Body$43() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "app-container committee-dashboard-layout",
+			"data-react-root": true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
+	] });
+}
+var LABELS = {
+	requests: "Approval requests",
+	notifications: "Notifications"
+};
+var HELP = {
+	requests: "Review requests and requested corrections",
+	notifications: "Open your workflow updates"
+};
+async function api$5(url) {
+	const response = await fetch(url, {
+		credentials: "same-origin",
+		cache: "no-store"
+	});
+	const data = await response.json();
+	if (!response.ok) throw Error(data.message || "Dashboard access could not be confirmed.");
+	return data;
+}
+function App$30() {
+	const [role, setRole] = (0, import_react.useState)(null);
+	const [total, setTotal] = (0, import_react.useState)(null);
+	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
+	const [panel, setPanel] = (0, import_react.useState)("overview");
+	const [opened, setOpened] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
+	(0, import_react.useEffect)(() => {
+		let live = true;
+		(async () => {
+			const data = await api$5("/api/custom-dashboard/" + encodeURIComponent(new URLSearchParams(location.search).get("role")));
+			if (!live) return;
+			document.title = data.name + " · MIU Activities";
+			setRole(data);
+			if (data.modules.includes("requests")) {
+				const listing = await api$5("/api/workflow/requests");
+				if (live) setTotal(listing.total);
+			}
+			if (live) setFeedback("");
+		})().catch((error) => {
+			if (live) setFeedback(error.message);
+		});
+		return () => {
+			live = false;
+		};
+	}, []);
+	const modules = role?.modules || [];
+	const show = (name) => {
+		if (name !== "overview" && !modules.includes(name)) return;
+		setPanel(name);
+		setFeedback("");
+		if (name !== "overview") setOpened((current) => new Set(current).add(name));
+	};
+	const link = (name) => ({
+		"data-role-panel": name,
+		onClick: () => show(name),
+		...panel === name ? { "aria-current": "page" } : {}
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+			className: "visually-hidden",
+			children: "Staff dashboard"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+			className: "committee-sidebar",
+			"aria-label": "Staff dashboard navigation",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "visually-hidden",
-					children: "Staff dashboard"
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "DASHBOARD" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "committee-sidebar-link" + (panel === "overview" ? " is-active" : ""),
+					type: "button",
+					...link("overview"),
+					children: "Overview"
 				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-					className: "committee-sidebar",
-					"aria-label": "Staff dashboard navigation",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "DASHBOARD" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "committee-sidebar-link is-active",
-							type: "button",
-							"data-role-panel": "overview",
-							"aria-current": "page",
-							children: "Overview"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "customRoleNavigation" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							className: "committee-sidebar-link",
-							href: "/",
-							children: "View website"
-						})
-					]
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "customRoleNavigation",
+					children: modules.map((name) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "committee-sidebar-link" + (panel === name ? " is-active" : ""),
+						...link(name),
+						children: LABELS[name]
+					}, name))
 				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					className: "committee-card",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "committee-top miu-ref-hero",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "miu-ref-hero-copy",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "committee-label admin-eyebrow",
-										children: "STAFF DASHBOARD"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-										id: "customRoleTitle",
-										className: "miu-ref-hero-title",
-										children: "Your dashboard"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										id: "customRoleDescription",
-										className: "miu-ref-hero-sub"
-									})
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								id: "customRoleRefresh",
-								type: "button",
-								className: "secondary-btn",
-								children: "Refresh"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							id: "customRoleFeedback",
-							role: "status",
-							children: "Loading your assigned tools…"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							id: "customOverviewPanel",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Overview" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "customRoleScope",
-									className: "workflow-note"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "customRoleStats",
-									className: "committee-overview-stats overview-grid-4"
-								})
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-							id: "customRequestsPanel",
-							hidden: true
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-							id: "customNotificationsPanel",
-							hidden: true
-						})
-					]
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "committee-sidebar-link",
+					href: "/",
+					children: "View website"
 				})
 			]
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "committee-card",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "committee-top miu-ref-hero",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "miu-ref-hero-copy",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "committee-label admin-eyebrow",
+								children: "STAFF DASHBOARD"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+								id: "customRoleTitle",
+								className: "miu-ref-hero-title",
+								children: role ? role.name : "Your dashboard"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								id: "customRoleDescription",
+								className: "miu-ref-hero-sub",
+								children: role?.description
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						id: "customRoleRefresh",
+						type: "button",
+						className: "secondary-btn",
+						onClick: () => location.reload(),
+						children: "Refresh"
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "customRoleFeedback",
+					role: "status",
+					children: feedback
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					id: "customOverviewPanel",
+					hidden: panel !== "overview",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Overview" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "customRoleScope",
+							className: "workflow-note",
+							children: role && (role.scope === "global" ? "Review tools for all clubs, within this role’s permissions." : "Review tools for your assigned clubs.")
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							id: "customRoleStats",
+							className: "committee-overview-stats overview-grid-4",
+							children: [total !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+								className: "overview-stat-card",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accessible requests" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: total }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Open Approval requests to filter and review." })
+								]
+							}), total !== null || !modules.includes("requests") ? modules.map((name) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "overview-stat-card" + (panel === name ? " is-active" : ""),
+								...link(name),
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: LABELS[name] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: HELP[name] })]
+							}, name)) : null]
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+					id: "customRequestsPanel",
+					hidden: panel !== "requests",
+					children: opened.has("requests") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Board, { context: {
+						modules: role.modules,
+						types: role.types,
+						embedNotifications: false
+					} })
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+					id: "customNotificationsPanel",
+					hidden: panel !== "notifications",
+					children: opened.has("notifications") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, { wrap: false })
+				})
+			]
+		})
 	] });
 }
 // client/views/dashboards/dean-dashboard.jsx
@@ -17196,7 +18569,7 @@ var MODULES = [
 		"All content"
 	]
 ];
-var plainWords$1 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
+var plainWords = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
 var GROUPS = [
 	{
 		key: "action",
@@ -17386,7 +18759,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: `status-badge status-${item.status}`,
 					title: "Request status",
-					children: plainWords$1(item.status)
+					children: plainWords(item.status)
 				}) }),
 				item.clubNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
 					className: "content-review-update",
@@ -20055,7 +21428,7 @@ var FIELDS$1 = {
 	lessonsLearned: "Lessons learned"
 };
 var count = (value) => value === null ? "Unavailable" : String(value);
-var when$2 = (value) => new Date(value).toLocaleString();
+var when$1 = (value) => new Date(value).toLocaleString();
 async function api$1(path, options) {
 	const response = await fetch("/api/event-reports" + path, {
 		credentials: "same-origin",
@@ -20100,13 +21473,13 @@ function EventReport({ event, role, onSave }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Verified attendance counts recorded check-ins; it does not imply final administrative approval. Figures are calculated from existing records and cannot be entered manually." }),
 			report && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
 				"Submitted: ",
-				report.submittedAt ? when$2(report.submittedAt) : "Not submitted",
+				report.submittedAt ? when$1(report.submittedAt) : "Not submitted",
 				" · Updated: ",
-				when$2(report.updatedAt)
+				when$1(report.updatedAt)
 			] }),
 			!editable && Object.entries(FIELDS$1).map(([key, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: report?.[key] || "No report supplied" })] }, key)),
 			report?.history?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Report history" }), report.history.map((h, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-				when$2(h.at),
+				when$1(h.at),
 				" · ",
 				h.action,
 				" · ",
@@ -21827,7 +23200,7 @@ function App$15() {
 	});
 }
 // client/components/story-share-panel.jsx
-async function request$2(url, options = {}) {
+async function request$1(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		cache: "no-store",
@@ -21853,7 +23226,7 @@ function StorySharePanel({ mode = "club" }) {
 		try {
 			setData({
 				canPost: mode === "club",
-				...await request$2(base)
+				...await request$1(base)
 			});
 		} catch {
 			setData(null);
@@ -21878,7 +23251,7 @@ function StorySharePanel({ mode = "club" }) {
 			index: item?.index
 		};
 		window.MiuStoryLayoutEditor.open(item, data.author || "", async (layout) => {
-			await request$2(mode === "miu" ? base : `${base}/share`, {
+			await request$1(mode === "miu" ? base : `${base}/share`, {
 				method: "POST",
 				body: JSON.stringify({
 					...payload,
@@ -21895,7 +23268,7 @@ function StorySharePanel({ mode = "club" }) {
 			return;
 		}
 		setBusy("remove" + id);
-		await request$2(`${base}/${id}`, { method: "DELETE" });
+		await request$1(`${base}/${id}`, { method: "DELETE" });
 		await load();
 		setStatus("Story removed.");
 	});
@@ -21916,7 +23289,7 @@ function StorySharePanel({ mode = "club" }) {
 				publicId: uploaded.publicId
 			} : { url: uploaded.url });
 		}
-		await request$2(base, {
+		await request$1(base, {
 			method: "POST",
 			body: JSON.stringify({
 				media,
@@ -22426,7 +23799,7 @@ function App$14() {
 }
 // client/components/feed-engagement.jsx
 var endpoint = "/api/feed-interactions";
-async function request$1(url, options) {
+async function request(url, options) {
 	const response = await fetch(url, {
 		cache: "no-store",
 		credentials: "same-origin",
@@ -22465,7 +23838,7 @@ function useFeedSummaries(keys) {
 		const generation = ++refreshId.current;
 		if (!keyList) return;
 		try {
-			const data = await request$1(`${endpoint}?entries=${encodeURIComponent(keyList)}`);
+			const data = await request(`${endpoint}?entries=${encodeURIComponent(keyList)}`);
 			if (generation === refreshId.current) setSummaries((map) => {
 				const next = new Map(map);
 				Object.entries(data.entries).forEach(([key, value]) => next.set(key, value));
@@ -22525,7 +23898,7 @@ function FeedShare({ post, onClose, onStatus, onStoryPublished }) {
 		ref.current.showModal();
 		if (!window.MiuStoryLayoutEditor) return void 0;
 		let live = true;
-		request$1("/api/story-share-target?" + new URLSearchParams(post.universityId ? { universityId: post.universityId } : { entry: post.feedKey })).then((result) => {
+		request("/api/story-share-target?" + new URLSearchParams(post.universityId ? { universityId: post.universityId } : { entry: post.feedKey })).then((result) => {
 			if (live && result.item) setTarget(result);
 		}).catch(() => {});
 		return () => {
@@ -22570,7 +23943,7 @@ function FeedShare({ post, onClose, onStatus, onStoryPublished }) {
 								entry: post.feedKey,
 								layout
 							};
-							await request$1(post.universityId ? "/api/miu-events/stories" : "/api/club/stories/share", {
+							await request(post.universityId ? "/api/miu-events/stories" : "/api/club/stories/share", {
 								method: "POST",
 								headers: { "Content-Type": "application/json" },
 								body: JSON.stringify(payload)
@@ -22612,7 +23985,7 @@ function FeedShare({ post, onClose, onStatus, onStoryPublished }) {
 	});
 }
 var initials = (name) => String(name || "MIU").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "M";
-function when$1(value) {
+function when(value) {
 	const time = new Date(value);
 	if (Number.isNaN(time.getTime())) return "";
 	const seconds = Math.round((Date.now() - time) / 1e3);
@@ -22752,7 +24125,7 @@ function Comment({ comment, parentId, api }) {
 							created && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", {
 								dateTime: created.toISOString(),
 								title: created.toLocaleString(),
-								children: when$1(comment.createdAt)
+								children: when(comment.createdAt)
 							}),
 							state.edited && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "feed-comment-edited",
@@ -22924,7 +24297,7 @@ function FeedComments({ feedKey, onClose, onSummary }) {
 	const load = (0, import_react.useCallback)(async (target = 1) => {
 		setLoadingMore(true);
 		try {
-			const data = await request$1(`${endpoint}/${feedKey}/comments?page=${target}`);
+			const data = await request(`${endpoint}/${feedKey}/comments?page=${target}`);
 			if (!alive.current) return;
 			setComments((list) => {
 				const next = target === 1 ? data.comments : [...list, ...data.comments];
@@ -22970,7 +24343,7 @@ function FeedComments({ feedKey, onClose, onSummary }) {
 		});
 	};
 	const api = {
-		call: (path, options) => request$1(`${endpoint}/${feedKey}${path}`, options),
+		call: (path, options) => request(`${endpoint}/${feedKey}${path}`, options),
 		fail,
 		status: setStatus,
 		reply(target) {
@@ -22985,7 +24358,7 @@ function FeedComments({ feedKey, onClose, onSummary }) {
 			});
 		},
 		async remove(id, parentId) {
-			onSummary(feedKey, await request$1(`${endpoint}/${feedKey}/comments/${id}`, { method: "DELETE" }));
+			onSummary(feedKey, await request(`${endpoint}/${feedKey}/comments/${id}`, { method: "DELETE" }));
 			if (!alive.current) return;
 			setComments((list) => {
 				const next = parentId ? list.map((item) => item.id === parentId ? {
@@ -23013,7 +24386,7 @@ function FeedComments({ feedKey, onClose, onSummary }) {
 		setPosting(true);
 		setStatus(null);
 		try {
-			onSummary(feedKey, await request$1(`${endpoint}/${feedKey}/comments`, {
+			onSummary(feedKey, await request(`${endpoint}/${feedKey}/comments`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(draft.current)
@@ -24576,7 +25949,7 @@ function App$13() {
 		if (!sharedKey || !SHARED_KEY.test(sharedKey) || !pager.rows || sharedEntry) return;
 		if (entries.some((entry) => entry.feedKey === sharedKey)) return;
 		const key = sharedKey;
-		request$1("/api/feed-interactions/" + key + "/post").then((row) => {
+		request("/api/feed-interactions/" + key + "/post").then((row) => {
 			if (key === sharedKey) setSharedEntry(describe(row));
 		}).catch((error) => {
 			if (!focused.current) setSharedError(error.message);
@@ -24626,7 +25999,7 @@ function App$13() {
 			},
 			status: statuses[key],
 			setStatus: setStatus(key),
-			onLike: async (liked) => engagement.update(entry.feedKey, await request$1(`/api/feed-interactions/${entry.feedKey}/like`, {
+			onLike: async (liked) => engagement.update(entry.feedKey, await request(`/api/feed-interactions/${entry.feedKey}/like`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ liked })
@@ -27471,7 +28844,7 @@ function DecisionForm({ data, onSaved }) {
 		]
 	});
 }
-function Detail$1({ data, version, onBack, onOpenPhoto, onSaved }) {
+function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
 	const { event } = data;
 	const report = event.report;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -27685,7 +29058,7 @@ function App$8() {
 				overview: view.data,
 				onOpen: openDetail
 			}, view.version),
-			view?.kind === "detail" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$1, {
+			view?.kind === "detail" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail, {
 				data: view.data,
 				version: view.version,
 				onOpenPhoto: openPhoto,
@@ -29627,1300 +31000,6 @@ function App$3() {
 		]
 	});
 }
-// client/components/workflow.jsx
-async function request(url, options = {}) {
-	const response = await fetch(url, {
-		credentials: "same-origin",
-		cache: "no-store",
-		...options,
-		headers: {
-			"Content-Type": "application/json",
-			...options.headers
-		}
-	});
-	const data = await response.json().catch(() => ({}));
-	if (!response.ok) throw new Error(data.message || "The operation could not be confirmed. Refresh and try again.");
-	return data;
-}
-var roleLabels = {
-	admin: "Admin",
-	software_development: "Developer",
-	president: "President",
-	vice_president: "Vice President",
-	head: "Committee Head",
-	supervisor: "Faculty Advisor",
-	pr: "PR",
-	english: "English",
-	security: "Security",
-	sso: "SSO",
-	dean: "Dean",
-	miu_events: "MIU Events"
-};
-var roleName = (role) => roleLabels[role] || role;
-var stateLabels = {
-	new: "New",
-	review: "Awaiting review",
-	changes_requested: "Needs corrections",
-	resubmitted: "Resubmitted",
-	approved: "Approved",
-	rejected: "Rejected",
-	published: "Published"
-};
-var plainWords = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
-var stateLabel = (state) => stateLabels[state] || plainWords(state);
-var typeLabels = {
-	event: "Event",
-	feed: "Feed post",
-	sponsor: "Sponsor",
-	booth: "Booth",
-	entry_permit: "Entry permit",
-	year_plan: "Year plan",
-	speaker: "Club speaker",
-	speaker_miu: "MIU speaker",
-	speaker_public: "External speaker"
-};
-var historyLabels = {
-	remove_media: "Photo or video removed",
-	submitted: "Submitted",
-	approve: "Approved",
-	approved: "Approved",
-	reject: "Rejected",
-	request_changes: "Corrections requested",
-	resubmit: "Corrections resubmitted",
-	resubmitted: "Corrections resubmitted",
-	comment: "Comment added",
-	forward: "Escalated",
-	assign: "Reviewers assigned",
-	automatic_forward: "Moved on automatically"
-};
-var when = (value) => {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("en-GB", {
-		day: "numeric",
-		month: "short",
-		year: "numeric",
-		hour: "2-digit",
-		minute: "2-digit"
-	});
-};
-var blockedReason = (blocked) => blocked.reason === "no_reviewers" ? "No eligible reviewers are available. An administrator can review on behalf of this role, or assign staff." : blocked.assignedEmails?.length ? "The assigned reviewers cannot complete this stage. An administrator can review on behalf of the role, or reassign reviewers." : "Not enough eligible reviewers for this request. An administrator can review on behalf of the required role, or repair staff assignments.";
-var StateBadge = ({ state, extra = "" }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-	className: `workflow-badge workflow-state-${state}`,
-	children: stateLabel(state) + extra
-});
-var Feedback = ({ value }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-	"data-workflow-feedback": "",
-	role: "status",
-	"aria-live": "polite",
-	className: value.error ? "workflow-error" : void 0,
-	children: value.text
-});
-var useFeedback = () => {
-	const [value, set] = (0, import_react.useState)({
-		text: "",
-		error: false
-	});
-	return [value, (text, error = false) => set({
-		text,
-		error
-	})];
-};
-var Options = ({ items }) => items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-	value: item.id ?? item,
-	children: item.name ?? item
-}, item.id ?? item));
-function Checks({ items, selected, onChange, name }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "workflow-checks",
-		children: items.map((item) => {
-			const value = item.id ?? item;
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-				type: "checkbox",
-				name,
-				value,
-				checked: selected.includes(value),
-				onChange: (event) => onChange(event.target.checked ? [...selected, value] : selected.filter((entry) => entry !== value))
-			}), item.label ?? item] }, value);
-		})
-	});
-}
-function MessageComposer({ onSent }) {
-	const [recipients, setRecipients] = (0, import_react.useState)([]);
-	const [channel, setChannel] = (0, import_react.useState)("email");
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const [feedback, setFeedback] = useFeedback();
-	const requestId = (0, import_react.useRef)(crypto.randomUUID());
-	(0, import_react.useEffect)(() => {
-		request("/api/admin/workflows/message-recipients").then((data) => setRecipients(data.recipients)).catch(() => {});
-	}, []);
-	async function submit(event) {
-		event.preventDefault();
-		if (busy) return;
-		const form = event.currentTarget;
-		const payload = {
-			...Object.fromEntries(new FormData(form)),
-			requestId: requestId.current
-		};
-		if (payload.channel !== "email" && recipients.length && !recipients.some((item) => item.email === payload.email.trim().toLowerCase() && item.canNotify)) {
-			setFeedback("Choose Email for this address. In-app notifications require a registered staff account with notification access.", true);
-			return;
-		}
-		setBusy(true);
-		setFeedback("Submitting message…");
-		try {
-			const result = await request("/api/admin/workflows/messages", {
-				method: "POST",
-				body: JSON.stringify(payload)
-			});
-			form.reset();
-			setChannel("email");
-			requestId.current = crypto.randomUUID();
-			setFeedback(result.channel === "notification" ? "In-app notification saved for the recipient." : result.emailStatus === "unconfigured" ? `Message saved. Email delivery is waiting for email configuration.${result.channel === "both" ? " The in-app notification is available now." : ""}` : `Email queued for delivery.${result.channel === "both" ? " The in-app notification is available now." : ""}`);
-			try {
-				await onSent();
-			} catch {}
-		} catch (error) {
-			setFeedback(error.message, true);
-		} finally {
-			setBusy(false);
-		}
-	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "workflow-panel workflow-message-composer",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "workflow-section-heading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Send a message" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "workflow-badge",
-					children: "Direct message"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "workflow-note",
-				children: "Email any address, or notify a registered staff member inside the site."
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				"data-workflow-message": "",
-				onSubmit: submit,
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "workflow-grid",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-							"Recipient email",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								name: "email",
-								type: "email",
-								required: true,
-								maxLength: "254",
-								list: "workflow-message-recipients",
-								placeholder: "name@example.com",
-								autoComplete: "off"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", {
-								id: "workflow-message-recipients",
-								children: recipients.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: item.email,
-									children: item.roles.map(roleName).join(", ")
-								}, item.email))
-							})
-						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Send via", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							name: "channel",
-							value: channel,
-							onChange: (event) => setChannel(event.target.value),
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "email",
-									children: "Email"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "notification",
-									children: "In-app notification"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "both",
-									children: "Email and in-app notification"
-								})
-							]
-						})] })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "workflow-note",
-						"data-message-channel-hint": "",
-						children: channel === "email" ? "Emails can be sent to any valid address." : "In-app notifications require a registered staff account with notification access."
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Subject", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						name: "title",
-						required: true,
-						maxLength: "160",
-						placeholder: "Message subject"
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Message", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-						name: "message",
-						required: true,
-						maxLength: "5000",
-						rows: "5",
-						placeholder: "Write your message"
-					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "workflow-actions",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "primary-btn",
-							type: "submit",
-							disabled: busy,
-							children: "Send message"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "workflow-note",
-							children: "One recipient per message."
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback })
-				]
-			})
-		]
-	});
-}
-function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
-	const [items, setItems] = (0, import_react.useState)(null);
-	const [failures, setFailures] = (0, import_react.useState)({});
-	const [busy, setBusy] = (0, import_react.useState)("");
-	const load = async () => setItems(await request(admin ? "/api/admin/workflows/notifications" : "/api/workflow/notifications"));
-	if (reloadRef) reloadRef.current = load;
-	(0, import_react.useEffect)(() => {
-		load().catch(() => {}).finally(() => onReady?.());
-	}, []);
-	async function act(action, id) {
-		setBusy(action + id);
-		try {
-			await request(`/api/workflow/notifications/${id}/${action}`, {
-				method: "POST",
-				body: "{}"
-			});
-			await load();
-			setBusy("");
-		} catch (error) {
-			setFailures((current) => ({
-				...current,
-				[action + id]: error.message
-			}));
-			setBusy("");
-		}
-	}
-	const actionButton = (label, action, id) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-		type: "button",
-		className: "secondary-btn",
-		"data-workflow-action": `${action}-${id}`,
-		disabled: busy === action + id,
-		onClick: () => act(action, id),
-		children: failures[action + id] || label
-	});
-	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Notifications and delivery" }), items && (items.length ? items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: "workflow-row",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "workflow-message-body",
-				children: item.message
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${admin ? item.recipientEmail + " · " : ""}${item.delivery?.channel === "notification" ? "In-app notification" : "Email: " + item.emailStatus}${item.delivery?.channel === "both" ? " · In-app notification available" : ""} · ${new Date(item.createdAt).toLocaleString()}` })
-		] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "workflow-actions",
-			children: [
-				item.kind !== "message" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "secondary-btn",
-					href: item.link,
-					children: "Open request"
-				}),
-				!item.readAt && !admin && actionButton("Mark read", "read", item._id),
-				item.delivery?.channel !== "notification" && ["failed", "unconfigured"].includes(item.emailStatus) && actionButton("Retry email", "retry", item._id)
-			]
-		})]
-	}, item._id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "No notifications yet." }))] });
-	return wrap ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-		className: "workflow-panel",
-		"data-workflow-notifications": "",
-		children: content
-	}) : content;
-}
-var STATE_FILTERS = [
-	{
-		id: "",
-		name: "All statuses"
-	},
-	{
-		id: "new",
-		name: "New requests"
-	},
-	{
-		id: "review",
-		name: "Awaiting review"
-	},
-	{
-		id: "changes_requested",
-		name: "Awaiting corrections"
-	},
-	{
-		id: "resubmitted",
-		name: "Resubmitted"
-	},
-	{
-		id: "approved",
-		name: "Approved"
-	},
-	{
-		id: "rejected",
-		name: "Rejected"
-	}
-];
-var TYPE_FILTERS = [
-	{
-		id: "",
-		name: "All types"
-	},
-	{
-		id: "event",
-		name: "Events"
-	},
-	{
-		id: "feed",
-		name: "Feed posts"
-	},
-	{
-		id: "sponsor",
-		name: "Sponsors"
-	},
-	{
-		id: "booth",
-		name: "Booths"
-	},
-	{
-		id: "entry_permit",
-		name: "Entry permits"
-	},
-	{
-		id: "speaker",
-		name: "Club speakers"
-	},
-	{
-		id: "speaker_miu",
-		name: "MIU speakers"
-	},
-	{
-		id: "speaker_public",
-		name: "External speakers"
-	}
-];
-var QUICK_TABS = [
-	["review", "Waiting for review"],
-	["changes_requested", "Needs corrections"],
-	["approved", "Approved"],
-	["rejected", "Rejected"],
-	["", "All"]
-];
-function Board({ context = {}, onReady }) {
-	const [filters, setFilters] = (0, import_react.useState)({
-		state: "",
-		type: "",
-		clubId: "",
-		stage: "",
-		reviewer: ""
-	});
-	const [page, setPage] = (0, import_react.useState)(1);
-	const [data, setData] = (0, import_react.useState)(null);
-	const [choices, setChoices] = (0, import_react.useState)({
-		clubs: [],
-		stages: []
-	});
-	const [feedback, setFeedback] = useFeedback();
-	const reloadNotifications = (0, import_react.useRef)(null);
-	const showNotifications = context.embedNotifications !== false && (!context.modules || context.modules.includes("notifications"));
-	const types = TYPE_FILTERS.filter((option) => !option.id || !Array.isArray(context.types) || context.types.includes(option.id));
-	async function load(nextFilters = filters, nextPage = page) {
-		setFeedback("Loading requests…");
-		try {
-			const params = new URLSearchParams(nextFilters);
-			params.set("page", nextPage);
-			const result = await request("/api/workflow/requests?" + params);
-			setChoices((current) => ({
-				clubs: Array.isArray(result.filters?.clubs) ? result.filters.clubs : current.clubs,
-				stages: Array.isArray(result.filters?.stages) ? result.filters.stages : current.stages
-			}));
-			setData(result);
-			setFeedback(`${result.total} request${result.total === 1 ? "" : "s"}${result.total > 50 ? ` · Page ${nextPage}` : ""}`);
-		} catch (error) {
-			setFeedback(error.message, true);
-		}
-	}
-	(0, import_react.useEffect)(() => {
-		load().finally(() => onReady?.());
-	}, []);
-	const applied = (0, import_react.useRef)("");
-	function change(patch) {
-		const next = {
-			...filters,
-			...patch
-		};
-		applied.current = next.reviewer;
-		setFilters(next);
-		setPage(1);
-		load(next, 1);
-	}
-	const turn = (nextPage) => {
-		setPage(nextPage);
-		load(filters, nextPage);
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "workflow-panel",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Approval requests" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "workflow-tabs",
-					role: "group",
-					"aria-label": "Quick status filters",
-					children: QUICK_TABS.map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "workflow-tab" + (filters.state === value ? " is-active" : ""),
-						"data-state": value,
-						"aria-pressed": String(filters.state === value),
-						onClick: () => change({ state: value }),
-						children: label
-					}, label))
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					className: "workflow-toolbar",
-					onSubmit: (event) => {
-						event.preventDefault();
-						change({});
-					},
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Status", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							name: "state",
-							value: filters.state,
-							onChange: (event) => change({ state: event.target.value }),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: STATE_FILTERS })
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Type", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							name: "type",
-							value: filters.type,
-							onChange: (event) => change({ type: event.target.value }),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: types })
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							name: "clubId",
-							value: filters.clubId,
-							onChange: (event) => change({ clubId: event.target.value }),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: [{
-								id: "",
-								name: "All clubs"
-							}, ...choices.clubs] })
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Review stage", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							name: "stage",
-							value: filters.stage,
-							onChange: (event) => change({ stage: event.target.value }),
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: [{
-								id: "",
-								name: "All stages"
-							}, ...choices.stages] })
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Assigned reviewer", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "reviewer",
-							type: "email",
-							value: filters.reviewer,
-							onChange: (event) => setFilters((current) => ({
-								...current,
-								reviewer: event.target.value
-							})),
-							onBlur: (event) => {
-								if (event.target.value !== applied.current) change({ reviewer: event.target.value });
-							}
-						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "secondary-btn",
-							hidden: true,
-							children: "Apply filters"
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					"data-workflow-results": "",
-					children: data && (data.items.length ? data.items.map((item) => {
-						const waiting = item.roles.length ? `Waiting for: ${item.roles.map(roleName).join(", ")}` : "";
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							className: `workflow-row workflow-row-${item.state}`,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "workflow-row-main",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "workflow-row-head",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StateBadge, {
-											state: item.state,
-											extra: item.resubmitted ? " · Resubmitted" : ""
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.clubName} · ${typeLabels[item.type] || item.type} · Stage: ${item.stage}` }),
-									(waiting || item.assignedEmails.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										className: "workflow-note",
-										children: waiting + (item.assignedEmails.length ? " · " + item.assignedEmails.join(", ") : "")
-									})
-								]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-								className: "primary-btn",
-								href: `/pages/workflow.html?kind=${item.kind}&id=${encodeURIComponent(item.id)}`,
-								children: "Open"
-							})]
-						}, item.kind + item.id);
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "workflow-empty",
-						children: "No requests match these filters."
-					}))
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "workflow-actions",
-					hidden: !data || data.total <= 50,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "secondary-btn",
-						"data-workflow-action": "previous",
-						disabled: page <= 1,
-						onClick: () => turn(page - 1),
-						children: "Previous page"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "secondary-btn",
-						"data-workflow-action": "next",
-						disabled: !data || page * 50 >= data.total,
-						onClick: () => turn(page + 1),
-						children: "Next page"
-					})]
-				})
-			]
-		}),
-		context.admin && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MessageComposer, { onSent: () => showNotifications ? reloadNotifications.current?.() : Promise.resolve() }),
-		showNotifications && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, {
-			admin: Boolean(context.admin),
-			reloadRef: reloadNotifications
-		})
-	] });
-}
-function readableValue(field, value) {
-	if (field.kind === "boolean") return value ? "Yes" : "No";
-	if (field.kind === "audience") return value === "members" ? "Club members only" : value === "all_students" ? "All students" : "Not set";
-	if (value === void 0 || value === null || value === "") return "Not provided";
-	if (field.kind === "date" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-		const [y, m, d] = value.split("-").map(Number);
-		return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
-			weekday: "short",
-			day: "numeric",
-			month: "short",
-			year: "numeric"
-		});
-	}
-	if (field.kind === "time" && /^\d{2}:\d{2}/.test(value)) {
-		const [h, min] = value.split(":").map(Number);
-		return new Date(2e3, 0, 1, h, min).toLocaleTimeString("en-US", {
-			hour: "numeric",
-			minute: "2-digit"
-		});
-	}
-	return String(value);
-}
-var isVideoUrl = (url) => /\/video\/(upload|authenticated|private)\//i.test(String(url));
-var safeMedia = (url) => typeof url === "string" && /^(https:\/\/|\/(api\/public-club-media|assets)\/)/.test(url);
-var fileData = (file) => new Promise((resolve, reject) => {
-	const reader = new FileReader();
-	reader.onload = () => resolve(reader.result);
-	reader.onerror = () => reject(/* @__PURE__ */ new Error("Could not read the attachment."));
-	reader.readAsDataURL(file);
-});
-function MediaTile({ url, review, onReviewRemove, onDrop }) {
-	const [confirming, setConfirming] = (0, import_react.useState)(false);
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	(0, import_react.useEffect)(() => {
-		if (!confirming) return void 0;
-		const timer = setTimeout(() => setConfirming(false), 4e3);
-		return () => clearTimeout(timer);
-	}, [confirming]);
-	if (!safeMedia(url)) return null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("figure", {
-		className: "workflow-media-tile",
-		"data-media-url": url,
-		children: [
-			isVideoUrl(url) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
-				className: "workflow-image",
-				src: url,
-				controls: true,
-				preload: "metadata",
-				playsInline: true
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-				className: "workflow-image-link",
-				href: url,
-				target: "_blank",
-				rel: "noopener",
-				"aria-label": "Open photo full size",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					className: "workflow-image",
-					src: url,
-					alt: ""
-				})
-			}),
-			review && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				className: "secondary-btn is-danger",
-				"data-review-remove": url,
-				disabled: busy,
-				onClick: async () => {
-					if (!confirming) {
-						setConfirming(true);
-						return;
-					}
-					setBusy(true);
-					if (!await onReviewRemove(url)) setBusy(false);
-				},
-				children: confirming ? "Press again to remove" : "Remove"
-			}),
-			onDrop && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				className: "secondary-btn",
-				"data-media-drop": "",
-				onClick: () => onDrop(url),
-				children: "Remove"
-			})
-		]
-	});
-}
-function PermitRow({ row = {}, editable, onRemove }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "workflow-permit-row",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-				type: "number",
-				min: "1",
-				"data-permit-quantity": "",
-				"aria-label": "Quantity",
-				defaultValue: row.quantity || 1,
-				required: editable,
-				readOnly: !editable
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-				"data-permit-number": "",
-				"aria-label": "Number or ID",
-				maxLength: "80",
-				defaultValue: row.number || "",
-				required: editable,
-				readOnly: !editable
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-				"data-permit-details": "",
-				"aria-label": "Item details",
-				maxLength: "1000",
-				defaultValue: row.details || "",
-				required: editable,
-				readOnly: !editable
-			}),
-			editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				className: "secondary-btn",
-				"data-permit-remove": "",
-				onClick: onRemove,
-				children: "Remove"
-			})
-		]
-	});
-}
-var permitKey = 1;
-function FieldControl({ field, value, editable, reviewRemove, media, setMedia, permits, setPermits, onDownload }) {
-	if (field.kind === "media") {
-		const items = editable ? media : Array.isArray(value) ? value : [];
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "workflow-media",
-				"data-field": field.id,
-				children: items.map((url) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MediaTile, {
-					url,
-					review: reviewRemove && !editable,
-					onReviewRemove: reviewRemove,
-					onDrop: editable ? (drop) => setMedia((current) => current.filter((item) => item !== drop)) : null
-				}, url))
-			}),
-			editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-				type: "file",
-				"data-media-add": "",
-				multiple: true,
-				accept: "image/png,image/jpeg,image/webp,video/mp4,video/webm",
-				"aria-label": "Add photos or videos"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "workflow-note",
-				children: items.length ? `${items.length} more ${items.length === 1 ? "item" : "items"} after the cover.` : "No other photos or videos."
-			})
-		] });
-	}
-	if (field.kind === "image" && field.id === "image" && isVideoUrl(value) || field.kind === "image" && reviewRemove && !editable && safeMedia(value)) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "workflow-media",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MediaTile, {
-			url: value,
-			review: Boolean(reviewRemove) && !editable,
-			onReviewRemove: reviewRemove
-		})
-	}), editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-		type: "file",
-		"data-field": field.id,
-		accept: "image/png,image/jpeg,image/webp"
-	})] });
-	if (!editable && [
-		"text",
-		"textarea",
-		"date",
-		"time",
-		"boolean",
-		"audience"
-	].includes(field.kind)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-		className: "workflow-value" + (field.kind === "textarea" ? " is-long" : ""),
-		"data-field": field.id,
-		children: readableValue(field, value)
-	});
-	const attributes = {
-		"data-field": field.id,
-		...editable ? { required: Boolean(field.required) } : {
-			readOnly: true,
-			"aria-readonly": "true"
-		},
-		...field.maxLength ? { maxLength: field.maxLength } : {}
-	};
-	if (field.kind === "boolean") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-		type: "checkbox",
-		"data-field": field.id,
-		defaultChecked: Boolean(value),
-		disabled: !editable
-	});
-	if (field.kind === "audience") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-		"data-field": field.id,
-		defaultValue: value,
-		disabled: !editable,
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: [{
-			id: "members",
-			name: "Club members"
-		}, {
-			id: "all_students",
-			name: "All students"
-		}] })
-	});
-	if ([
-		"image",
-		"file",
-		"speaker_files"
-	].includes(field.kind)) {
-		const preview = field.kind === "image" && typeof value === "string" && /^(data:image\/(png|jpeg|jpg|webp|gif|avif);base64,|https:\/\/|\/(api\/public-club-media|assets)\/)/.test(value);
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-			preview && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-				className: "workflow-image-link",
-				href: value,
-				target: "_blank",
-				rel: "noopener",
-				"aria-label": `Open ${field.label} full size`,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					className: "workflow-image",
-					src: value,
-					alt: field.label
-				})
-			}),
-			field.kind === "speaker_files" && Array.isArray(value) && value.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				type: "button",
-				className: "secondary-btn",
-				"data-workflow-download": index,
-				onClick: (event) => onDownload(index, event.currentTarget),
-				children: item.name || "Download attachment"
-			}, index)),
-			field.kind === "file" && typeof value === "string" && /^data:application\//.test(value) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-				className: "secondary-btn",
-				href: value,
-				download: "supporting-document",
-				children: "Download supporting document"
-			}),
-			editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-				type: "file",
-				"data-field": field.id,
-				multiple: field.kind === "speaker_files",
-				accept: field.kind === "image" ? "image/png,image/jpeg,image/webp" : ".pdf,.doc,.docx,.ppt,.pptx"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "workflow-note",
-				children: Array.isArray(value) ? value.map((item) => item.name).join(", ") : value ? "An attachment is saved with this request." : "No attachment."
-			})
-		] });
-	}
-	if (field.kind === "permit") {
-		const rows = editable ? permits : (Array.isArray(value) ? value : []).map((row) => ({
-			key: permitKey++,
-			row
-		}));
-		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "workflow-permit",
-			"data-field": field.id,
-			children: [rows.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PermitRow, {
-				row: item.row,
-				editable,
-				onRemove: () => setPermits((current) => current.filter((entry) => entry !== item))
-			}, item.key)), editable && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				className: "secondary-btn",
-				type: "button",
-				"data-permit-add": "",
-				onClick: () => setPermits((current) => [...current, {
-					key: permitKey++,
-					row: {}
-				}]),
-				children: "Add item"
-			})]
-		});
-	}
-	if (field.kind === "textarea") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-		...attributes,
-		defaultValue: value ?? ""
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-		...attributes,
-		type: ["date", "time"].includes(field.kind) ? field.kind : "text",
-		defaultValue: value ?? ""
-	});
-}
-function StageTracker({ flow }) {
-	const stages = (flow.definition?.stages || []).filter((item) => item.enabled !== false);
-	if (stages.length < 2) return null;
-	const currentIndex = stages.findIndex((item) => item.id === flow.stageId);
-	const finished = ["approved", "published"].includes(flow.state);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
-		className: "workflow-stages",
-		"aria-label": "Approval progress",
-		children: stages.map((item, index) => {
-			const state = finished || currentIndex > -1 && index < currentIndex ? "is-done" : index === currentIndex ? flow.state === "changes_requested" ? "is-waiting" : "is-current" : "";
-			const hint = state === "is-done" ? "done" : state === "is-current" ? "reviewing now" : state === "is-waiting" ? "waiting for corrections" : "next";
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-				className: state,
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "workflow-stage-dot",
-						"aria-hidden": "true"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.name }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "visually-hidden",
-						children: ` (${hint})`
-					})
-				]
-			}, item.id);
-		})
-	});
-}
-function HistoryValues({ values, fields = [] }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
-		className: "workflow-history-values",
-		children: Object.entries(values || {}).map(([key, value]) => {
-			const field = fields.find((item) => item.id === key) || {
-				id: key,
-				label: plainWords(key),
-				kind: typeof value === "boolean" ? "boolean" : "text"
-			};
-			let shown;
-			if (typeof value === "string" && (value.startsWith("data:") || /^https?:\/\//.test(value) && ["image", "file"].includes(field.kind))) shown = "Attachment saved";
-			else if (Array.isArray(value)) shown = value.length ? value.map((item) => typeof item === "object" && item ? [
-				item.quantity,
-				item.number,
-				item.details,
-				item.name
-			].filter(Boolean).join(" · ") : String(item)).join("; ") : "None";
-			else if (value && typeof value === "object") shown = Object.values(value).filter((item) => ["string", "number"].includes(typeof item)).join(" · ") || "—";
-			else shown = readableValue(field, value);
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: field.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: shown })] }, key);
-		})
-	});
-}
-function Decision({ data, flow, stage, base, reload }) {
-	const [comment, setComment] = (0, import_react.useState)("");
-	const [revisionFields, setRevisionFields] = (0, import_react.useState)([]);
-	const [fieldComments, setFieldComments] = (0, import_react.useState)({});
-	const [reviewers, setReviewers] = (0, import_react.useState)(flow.assignedEmails || []);
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const [feedback, setFeedback] = useFeedback();
-	const editable = data.fields.filter((field) => stage.editableFields.includes(field.id));
-	const targets = flow.definition.stages.filter((item) => stage.escalationTargets.includes(item.id));
-	const [target, setTarget] = (0, import_react.useState)(targets[0]?.id ?? "");
-	const adminRoles = data.adminReviewRoles || [];
-	const [reviewRole, setReviewRole] = (0, import_react.useState)(() => adminRoles.find((role) => !flow.approvals?.some((approval) => approval.role === role.id))?.id || adminRoles[0]?.id);
-	const roleActions = adminRoles.length ? adminRoles.find((role) => role.id === reviewRole)?.actions || [] : null;
-	const firstFieldRef = (0, import_react.useRef)(null);
-	async function decide(action) {
-		if (action === "request_changes" && !revisionFields.length) {
-			setFeedback("Select at least one field to correct before requesting changes.", true);
-			firstFieldRef.current?.querySelector("input[name=\"revisionFields\"]")?.focus();
-			return;
-		}
-		setBusy(true);
-		try {
-			const payload = {
-				revision: flow.revision,
-				action,
-				reviewRole: adminRoles.length ? reviewRole : void 0,
-				comment,
-				fields: revisionFields,
-				fieldComments: Object.fromEntries(editable.map((field) => [field.id, fieldComments[field.id] || ""])),
-				emails: data.actions.includes("assign") ? reviewers : [],
-				target: data.actions.includes("forward") ? target : void 0
-			};
-			await request(`${base}/decision`, {
-				method: "POST",
-				body: JSON.stringify(payload)
-			});
-			await reload();
-		} catch (error) {
-			setFeedback(error.message, true);
-			setBusy(false);
-		}
-	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "workflow-panel",
-		"data-workflow-decision": "",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Review decision" }),
-			adminRoles.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Review on behalf of role", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-				name: "reviewRole",
-				value: reviewRole,
-				onChange: (event) => setReviewRole(event.target.value),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: adminRoles.map((role) => ({
-					id: role.id,
-					name: roleName(role.id)
-				})) })
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "workflow-note",
-				children: "Your decision is recorded as Administrator, on behalf of the selected role."
-			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Comment and instructions", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-				name: "comment",
-				maxLength: "2000",
-				value: comment,
-				onChange: (event) => setComment(event.target.value)
-			})] }),
-			data.actions.includes("request_changes") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Select fields to correct" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					ref: firstFieldRef,
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checks, {
-						items: editable,
-						selected: revisionFields,
-						name: "revisionFields",
-						onChange: setRevisionFields
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: editable.map((field) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					hidden: !revisionFields.includes(field.id),
-					children: [field.label + " instructions", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						"data-field-comment": field.id,
-						maxLength: "2000",
-						value: fieldComments[field.id] || "",
-						onChange: (event) => setFieldComments((current) => ({
-							...current,
-							[field.id]: event.target.value
-						}))
-					})]
-				}, field.id)) })
-			] }),
-			data.actions.includes("forward") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Forward to", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-				name: "target",
-				value: target,
-				onChange: (event) => setTarget(event.target.value),
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Options, { items: targets })
-			})] }),
-			data.actions.includes("assign") && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Assign reviewers" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Checks, {
-				items: data.eligibleReviewers,
-				selected: reviewers,
-				name: "reviewerEmails",
-				onChange: setReviewers
-			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "workflow-actions",
-				children: [
-					["approve", "Approve"],
-					["request_changes", "Request changes"],
-					["reject", "Reject"],
-					["comment", "Add comment"],
-					["forward", "Forward"],
-					["assign", "Assign reviewers"]
-				].filter(([action]) => data.actions.includes(action)).map(([action, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: action === "approve" ? "primary-btn" : "secondary-btn",
-					"data-workflow-action": action,
-					hidden: roleActions ? !roleActions.includes(action) : false,
-					disabled: busy,
-					onClick: () => decide(action),
-					children: label
-				}, action))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback })
-		]
-	});
-}
-function RequestView({ data, kind, id, reload }) {
-	const flow = data.workflow;
-	const stage = flow.definition.stages.find((item) => item.id === flow.stageId);
-	const editable = data.canResubmit ? flow.revisionFields : [];
-	const base = `/api/workflow/requests/${kind}/${encodeURIComponent(id)}`;
-	const [feedback, setFeedback] = useFeedback();
-	const [busy, setBusy] = (0, import_react.useState)(false);
-	const mediaField = data.fields.find((field) => field.kind === "media" && editable.includes(field.id));
-	const [media, setMedia] = (0, import_react.useState)(() => mediaField && Array.isArray(data.values[mediaField.id]) ? data.values[mediaField.id] : []);
-	const [permits, setPermits] = (0, import_react.useState)(() => {
-		const field = data.fields.find((item) => item.kind === "permit" && editable.includes(item.id));
-		return (field && Array.isArray(data.values[field.id]) ? data.values[field.id] : []).map((row) => ({
-			key: permitKey++,
-			row
-		}));
-	});
-	const formRef = (0, import_react.useRef)(null);
-	const reviewRemove = data.actions.includes("remove_media") ? async (url) => {
-		try {
-			await request(`${base}/decision`, {
-				method: "POST",
-				body: JSON.stringify({
-					revision: flow.revision,
-					action: "remove_media",
-					mediaUrl: url,
-					reviewRole: document.querySelector("[data-workflow-decision] [name=reviewRole]")?.value,
-					comment: ""
-				})
-			});
-			await reload();
-			return true;
-		} catch (error) {
-			setFeedback(error.message, true);
-			return false;
-		}
-	} : null;
-	async function download(index, button) {
-		button.disabled = true;
-		try {
-			const result = await request(`/api/workflow/requests/${kind}/${id}/attachments/${index}`);
-			window.location.assign(result.url);
-		} catch (error) {
-			setFeedback(error.message, true);
-		} finally {
-			button.disabled = false;
-		}
-	}
-	async function resubmit(event) {
-		event.preventDefault();
-		const form = formRef.current;
-		setBusy(true);
-		setFeedback("Saving corrections…");
-		try {
-			const changes = {};
-			for (const field of data.fields.filter((item) => editable.includes(item.id))) {
-				const control = form.querySelector(`[data-field="${field.id}"]`);
-				let value;
-				if (field.kind === "media") {
-					value = [...media];
-					for (const file of form.querySelector("[data-media-add]")?.files || []) {
-						const video = ["video/mp4", "video/webm"].includes(file.type);
-						const uploaded = video ? await window.uploadFeedVideo(file) : await window.uploadImageToCloudinary(file, "feed");
-						value.push(video ? {
-							url: uploaded.url,
-							publicId: uploaded.publicId
-						} : uploaded.url);
-					}
-				} else if ([
-					"image",
-					"file",
-					"speaker_files"
-				].includes(field.kind)) {
-					if (!control?.files?.length) continue;
-					if (field.kind === "speaker_files") {
-						value = [];
-						for (const file of control.files) {
-							const upload = await request(`/api/workflow/requests/${kind}/${id}/upload`, {
-								method: "POST",
-								body: JSON.stringify({ fileData: await fileData(file) })
-							});
-							value.push({
-								uploadId: upload.uploadId,
-								name: file.name
-							});
-						}
-					} else if (field.kind === "image" && window.uploadImageToCloudinary) value = (await window.uploadImageToCloudinary(control.files[0], "feed")).url;
-					else value = await fileData(control.files[0]);
-				} else value = field.kind === "boolean" ? control.checked : field.kind === "permit" ? [...control.querySelectorAll(".workflow-permit-row")].map((row) => ({
-					quantity: Number(row.querySelector("[data-permit-quantity]").value),
-					number: row.querySelector("[data-permit-number]").value,
-					details: row.querySelector("[data-permit-details]").value
-				})) : control.value;
-				if (JSON.stringify(value) !== JSON.stringify(data.values[field.id])) changes[field.id] = value;
-			}
-			await request(`/api/workflow/requests/${kind}/${id}/resubmit`, {
-				method: "POST",
-				body: JSON.stringify({
-					revision: flow.revision,
-					changes
-				})
-			});
-			await reload();
-		} catch (error) {
-			setFeedback(error.message, true);
-			setBusy(false);
-		}
-	}
-	const lock = data.canResubmit ? ["is-open", "The approval team asked for corrections. Only the highlighted fields can be changed; then press Resubmit corrections."] : ["approved", "published"].includes(flow.state) ? ["is-done", "Approved — this request can no longer be changed."] : flow.state === "rejected" ? ["", "Rejected — this request is closed and cannot be changed."] : ["", "Locked while under review. You can edit it only if the approval team requests corrections."];
-	const reviewing = data.actions.some((action) => [
-		"approve",
-		"reject",
-		"request_changes",
-		"comment",
-		"forward",
-		"assign"
-	].includes(action));
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "workflow-panel",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: data.title }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "workflow-detail-meta",
-					children: [
-						data.clubName + " · ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StateBadge, { state: flow.state }),
-						" · " + (stage ? "Now with: " + stage.name : "Completed")
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StageTracker, { flow }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "workflow-note",
-					children: `Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "workflow-lock" + (lock[0] ? " " + lock[0] : ""),
-					role: "status",
-					children: lock[1]
-				}),
-				flow.blocked && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "workflow-instruction",
-					role: "status",
-					children: blockedReason(flow.blocked)
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					"data-workflow-revision": "",
-					ref: formRef,
-					onSubmit: resubmit,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "workflow-grid",
-							children: data.fields.map((field) => {
-								const canEdit = editable.includes(field.id);
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-									className: canEdit ? "workflow-editable" : "",
-									children: [
-										field.label,
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "workflow-locked",
-											children: canEdit ? "Correction requested" : "Read-only"
-										}),
-										flow.fieldComments?.[field.id] && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "workflow-instruction",
-											children: flow.fieldComments[field.id]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FieldControl, {
-											field,
-											value: data.values[field.id],
-											editable: canEdit,
-											reviewRemove,
-											media,
-											setMedia,
-											permits,
-											setPermits,
-											onDownload: download
-										})
-									]
-								}, field.id);
-							})
-						}),
-						data.canResubmit && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "primary-btn",
-							type: "submit",
-							disabled: busy,
-							children: "Resubmit corrections"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback })
-					]
-				})
-			]
-		}),
-		reviewing && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Decision, {
-			data,
-			flow,
-			stage,
-			base,
-			reload
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "workflow-panel",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Approval and revision history" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
-				className: "workflow-history",
-				children: flow.history.map((event, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: `workflow-history-${event.action}`,
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: historyLabels[event.action] || plainWords(event.action) }),
-						" · " + event.actorEmail,
-						event.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: event.comment }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: (flow.definition.stages.find((item) => item.id === event.stageId)?.name || event.stageId || "") + (event.stageId ? " · " : "") + when(event.at) }),
-						event.fields && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Fields: " + event.fields.join(", ") }),
-						(event.before || event.values) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: event.before ? "Values before the change" : "Submitted details" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HistoryValues, {
-							values: event.before || event.values,
-							fields: data.fields
-						})] }),
-						event.after && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Values after the change" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HistoryValues, {
-							values: event.after,
-							fields: data.fields
-						})] }),
-						event.onBehalfOfRole && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "workflow-note",
-							children: "Administrator on behalf of " + roleName(event.onBehalfOfRole)
-						})
-					]
-				}, index))
-			})]
-		})
-	] });
-}
-function Detail({ kind, id, onReady, onError }) {
-	const [state, setState] = (0, import_react.useState)({
-		data: null,
-		version: 0,
-		error: ""
-	});
-	async function load() {
-		const data = await request(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}`);
-		setState((current) => ({
-			data,
-			version: current.version + 1,
-			error: ""
-		}));
-	}
-	(0, import_react.useEffect)(() => {
-		load().catch((error) => {
-			if (onError) onError(error);
-			else setState((current) => ({
-				...current,
-				error: error.message
-			}));
-		}).finally(() => onReady?.());
-	}, [kind, id]);
-	if (state.error) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: state.error });
-	if (!state.data) return null;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestView, {
-		data: state.data,
-		kind,
-		id,
-		reload: load
-	}, state.version);
-}
 // client/views/pages/workflow.jsx
 var workflow_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$2,
@@ -30992,7 +31071,7 @@ function App$2() {
 	const [context, setContext] = (0, import_react.useState)(null);
 	const [error, setError] = (0, import_react.useState)("");
 	(0, import_react.useEffect)(() => {
-		request("/api/workflow/context").then(setContext).catch((failure) => setError(failure.message));
+		request$2("/api/workflow/context").then(setContext).catch((failure) => setError(failure.message));
 	}, []);
 	const params = new URLSearchParams(location.search);
 	const showDetail = params.has("kind") && params.has("id");
@@ -31008,7 +31087,7 @@ function App$2() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			id: "workflowWorkspace",
 			"aria-live": "polite",
-			children: error ? error : !context ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading your requests…" }) : showDetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail, {
+			children: error ? error : !context ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading your requests…" }) : showDetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$1, {
 				kind: params.get("kind"),
 				id: params.get("id"),
 				onError: (failure) => setError(failure.message)
@@ -32575,9 +32654,13 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": null,
-		"preloads": [],
-		"spa": false
+		"script": "/assets/react/app.js?v=9054e75a55",
+		"preloads": [
+			"/assets/react/chunks/custom-role-CINFXnKG.js",
+			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
+			"/assets/react/chunks/workflow-f9fRxk-G.js"
+		],
+		"spa": true
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
@@ -32617,7 +32700,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [],
 		"spa": true
 	},
@@ -32629,7 +32712,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [],
 		"spa": true
 	},
@@ -32677,7 +32760,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/booth-form-Dtj3qZ5P.js",
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
@@ -32688,7 +32771,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/booths-BBga3YmX.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32698,7 +32781,7 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/club-content-DzKYE7eE.js",
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
@@ -32709,7 +32792,7 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/entry-permit-form-Gjb2j742.js",
@@ -32720,7 +32803,7 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/event-form-DywdM7KC.js",
@@ -32731,13 +32814,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/event-M7CchYZ3.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32747,7 +32830,7 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/events-Xm1riki2.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32757,7 +32840,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/feed-form-CUfdLWbp.js",
@@ -32768,7 +32851,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/feed-aK5NTkeY.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32790,13 +32873,13 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/miu-hub-DdtnRGPO.js",
@@ -32806,7 +32889,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/my-attendance-task-B6DwRmA1.js"],
 		"spa": true
 	},
@@ -32836,13 +32919,13 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/saved-Ck9bIRpI.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -32853,7 +32936,7 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=ec83fc4af2",
+		"script": "/assets/react/app.js?v=9054e75a55",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/public-content-CPnhZsWf.js",

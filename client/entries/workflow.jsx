@@ -1,5 +1,5 @@
 // window.MiuWorkflow for the dashboards that are not React yet (the admin dashboard's workflow
-// tools, the custom-role dashboard): the same functions as the old workflow-ui.js, each rendering
+// tools): the same functions as the old workflow-ui.js, each rendering
 // the React components of client/components/workflow.jsx into the host element and resolving
 // once the first data has loaded. Built as /assets/react/workflow.js (scripts/react-site/build.mjs).
 import { createRoot } from 'react-dom/client';
