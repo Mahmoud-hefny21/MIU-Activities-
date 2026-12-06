@@ -9856,7 +9856,7 @@ async function request$2(url, options = {}) {
 	}
 	return response.status === 204 ? null : response.json();
 }
-var Message$1 = ({ id, message, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+var Message$2 = ({ id, message, children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 	id,
 	className: "message" + (message.error ? " error" : ""),
 	role: "status",
@@ -10362,7 +10362,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 							children: "Cancel editing"
 						}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$2, {
 							id: "universityPostMessage",
 							message
 						})
@@ -10403,7 +10403,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 			className: "miu-post-records",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Published MIU updates" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, {
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$2, {
 					id: "universityPostListMessage",
 					message: listMessage,
 					children: "Loading updates"
@@ -10518,7 +10518,7 @@ function RegistrationsPanel({ openRef }) {
 			})]
 		}),
 		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, {
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$2, {
 			id: "miuRegistrationsMessage",
 			message,
 			children: "Loading registrations"
@@ -16595,6 +16595,474 @@ function InterviewSlots() {
 		children: "No interview times yet. Applicants will not see a time choice until you add one."
 	}), list);
 }
+// client/components/member-assignments.jsx
+var todayInCairo = () => {
+	const parts = new Intl.DateTimeFormat("en", {
+		timeZone: "Africa/Cairo",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit"
+	}).formatToParts(/* @__PURE__ */ new Date());
+	const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+	return `${values.year}-${values.month}-${values.day}`;
+};
+var client;
+var apiJson = (...args) => {
+	client ||= window.MiuUI.createJsonClient({
+		defaults: { cache: "no-store" },
+		fallbackMessage: "Could not complete this request.",
+		tolerateInvalidJson: true,
+		includeStatus: false
+	});
+	return client(...args);
+};
+var loader = null;
+var waiting = [];
+if (typeof window !== "undefined") window.loadMemberAttendanceAssignments = (force) => loader ? loader(force) : new Promise((resolve) => {
+	waiting.push([force, resolve]);
+});
+var toScanner = () => {
+	location.href = "/pages/attendance-scanner.html";
+};
+var Message$1 = ({ message }) => message ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+	className: "member-assignment-meta" + (message.error ? " is-error" : ""),
+	role: message.role,
+	children: message.text
+}) : null;
+function UsherCard({ task, reload }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [message, setMessage] = (0, import_react.useState)({
+		text: "",
+		error: false,
+		role: "status"
+	});
+	const fields = (0, import_react.useRef)({});
+	const run = async (work) => {
+		setBusy(true);
+		try {
+			await work();
+			await reload(true);
+		} catch (error) {
+			setMessage({
+				text: error.message,
+				error: true,
+				role: "status"
+			});
+			setBusy(false);
+		}
+	};
+	const missing = [
+		[
+			"name",
+			"Full name",
+			160
+		],
+		[
+			"universityId",
+			"MIU ID (e.g. 2024/06700)",
+			12
+		],
+		[
+			"major",
+			"Major",
+			120
+		]
+	].filter(([key]) => !String(task.profile?.[key] || "").trim());
+	const checkIn = () => run(async () => {
+		const details = Object.fromEntries([
+			"name",
+			"universityId",
+			"major"
+		].map((key) => [key, task.profile?.[key] || ""]));
+		const inputs = missing.map(([key]) => fields.current[key]);
+		inputs.forEach((input) => {
+			details[input.name] = input.value.trim();
+		});
+		if (inputs.some((input) => !input.value.trim())) throw new Error("Enter your full name, MIU ID and major first.");
+		setMessage({
+			text: "Recording your attendance from this account and device…",
+			error: false,
+			role: "status"
+		});
+		if ((await apiJson("/api/miu-attendance-task/check-in", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(details)
+		})).savedToDatabase !== true) throw new Error("Your attendance was not confirmed in the database.");
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "member-assignment-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: task.eventTitle || "MIU event attendance" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: [
+					"MIU event",
+					task.eventDate,
+					task.eventTime
+				].filter(Boolean).join(" · ") }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "member-assignment-meta",
+					children: "Usher · Assigned by the university events team"
+				})
+			] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: `member-assignment-status${task.accepted ? "" : " is-new"}`,
+				children: task.attendanceAsUsher ? "Attendance recorded" : task.accepted ? "Accepted" : "New request"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "member-assignment-actions",
+				children: [!task.accepted ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "primary-btn",
+					disabled: busy,
+					onClick: () => run(() => apiJson("/api/miu-attendance-task/accept", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: "{}"
+					})),
+					children: "Accept request"
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [!task.attendanceAsUsher && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [missing.map(([key, label, max]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					name: key,
+					placeholder: label,
+					maxLength: max,
+					required: true,
+					"aria-label": label,
+					ref: (node) => {
+						fields.current[key] = node;
+					}
+				}, key)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "primary-btn",
+					disabled: busy,
+					onClick: checkIn,
+					children: "Take my attendance"
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: task.attendanceAsUsher ? "primary-btn" : "secondary-btn",
+					disabled: busy,
+					onClick: toScanner,
+					children: "Open attendance scanner"
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "member-assignment-meta" + (message.error ? " is-error" : ""),
+					role: "status",
+					children: message.text
+				})]
+			})
+		]
+	});
+}
+function AssignmentCard({ assignment, qrApi, reload }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [message, setMessage] = (0, import_react.useState)(null);
+	const qr = (0, import_react.useRef)(null);
+	const today = todayInCairo(), day = String(assignment.eventDate || "").slice(0, 10);
+	const isToday = day === today, isPast = day < today;
+	(0, import_react.useEffect)(() => {
+		qrApi.resume(assignment, qr.current);
+	}, []);
+	async function accept() {
+		try {
+			if ((await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/accept`, { method: "POST" })).savedToDatabase !== true) throw new Error("Your response was not confirmed in the database.");
+			await reload(true);
+		} catch (error) {
+			window.alert(error.message);
+		}
+	}
+	async function checkIn() {
+		setBusy(true);
+		setMessage({
+			text: "Recording your attendance from this account and device…",
+			error: false
+		});
+		try {
+			if ((await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/check-in`, { method: "POST" })).savedToDatabase !== true) throw new Error("Your attendance was not confirmed in the database.");
+			await reload(true);
+		} catch (error) {
+			setMessage({
+				text: error.message,
+				error: true
+			});
+			setBusy(false);
+		}
+	}
+	const takeMine = !assignment.attendanceRecorded || assignment.attendanceRole !== "organizer";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "member-assignment-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: assignment.eventTitle || "Event attendance" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: [
+					assignment.clubName,
+					assignment.itemType === "booth" ? "Booth" : "Event",
+					assignment.eventDate,
+					assignment.eventTime
+				].filter(Boolean).join(" · ") }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "member-assignment-meta",
+					children: `Organizer · ${assignment.committee} · Assigned by ${assignment.assignedBy}`
+				})
+			] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: `member-assignment-status${assignment.status === "assigned" ? " is-new" : ""}`,
+				children: assignment.attendanceRecorded ? "Attendance recorded" : isPast ? "Event date passed" : assignment.status === "accepted" ? "Accepted" : "New request"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "member-assignment-actions",
+				children: [assignment.status === "assigned" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "primary-btn",
+					onClick: accept,
+					children: "Accept request"
+				}) : !isPast && isToday ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [takeMine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "primary-btn",
+					disabled: busy,
+					onClick: checkIn,
+					children: "Take my attendance"
+				}), assignment.itemType === "event" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: assignment.attendanceRecorded ? "primary-btn" : "secondary-btn",
+					disabled: busy,
+					onClick: toScanner,
+					children: "Open attendance scanner"
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "secondary-btn",
+					disabled: busy,
+					onClick: () => qrApi.open(assignment, qr.current),
+					children: "Open attendance QR"
+				})] }) : !isPast ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "member-assignment-meta",
+					children: "The QR button becomes available on the event date."
+				}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, { message })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "member-assignment-qr hidden",
+				"aria-live": "polite",
+				ref: qr
+			})
+		]
+	});
+}
+function MemberAssignments() {
+	const [view, setView] = (0, import_react.useState)(null);
+	const s = (0, import_react.useRef)(null);
+	if (!s.current) {
+		let saved = {};
+		try {
+			saved = JSON.parse(window.sessionStorage.getItem("memberAttendanceQr") || "{}") || {};
+		} catch {}
+		s.current = {
+			token: String(saved.token || ""),
+			assignmentId: String(saved.assignmentId || ""),
+			date: String(saved.eventDate || ""),
+			logo: String(saved.logo || ""),
+			label: String(saved.logoLabel || "MIU"),
+			timer: 0,
+			countdown: 0,
+			loading: null,
+			loadedAt: 0,
+			draws: 0,
+			cleared: false
+		};
+	}
+	const state = s.current;
+	const forget = () => {
+		state.token = "";
+		state.assignmentId = "";
+		state.date = "";
+		window.sessionStorage.removeItem("memberAttendanceQr");
+	};
+	function load(force = false) {
+		if (state.loading) return state.loading;
+		if (!force && state.loadedAt && Date.now() - state.loadedAt < 25e3) return Promise.resolve();
+		const operation = (async () => {
+			if (!state.cleared) {
+				state.cleared = true;
+				document.getElementById("memberAssignmentsList").replaceChildren();
+			}
+			setView({ loading: true });
+			try {
+				const usherRequest = fetch("/api/miu-attendance-task", {
+					cache: "no-store",
+					credentials: "same-origin"
+				}).then((reply) => reply.ok ? reply.json() : null).then((value) => value?.task || null).catch(() => null);
+				const response = await fetch("/api/member/attendance-assignments", { cache: "no-store" });
+				if (response.status === 401) throw new Error("Sign in with your MIU Google account to view member tasks.");
+				const payload = await response.json();
+				if (!response.ok) throw new Error(payload.message || "Could not load member attendance requests.");
+				const assignments = Array.isArray(payload) ? payload : [];
+				const usherTask = await usherRequest;
+				state.loadedAt = Date.now();
+				if (state.date && state.date !== todayInCairo()) forget();
+				setView({
+					assignments,
+					usherTask,
+					draw: ++state.draws
+				});
+			} catch (error) {
+				state.loadedAt = 0;
+				setView({ error: error.message });
+			}
+		})();
+		state.loading = operation;
+		return operation.finally(() => {
+			if (state.loading === operation) state.loading = null;
+		});
+	}
+	async function refreshQr(qr, token, eventDate) {
+		if (state.token !== token || !qr.isConnected) return;
+		window.clearInterval(state.countdown);
+		const ended = async () => {
+			forget();
+			window.clearTimeout(state.timer);
+			qr.classList.add("hidden");
+			await load(true);
+		};
+		if (String(eventDate || "").slice(0, 10) !== todayInCairo()) {
+			await ended();
+			return;
+		}
+		try {
+			const challenge = await apiJson("/api/member/attendance-qr-challenge", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ token })
+			});
+			if (state.token !== token || !qr.isConnected) return;
+			window.clearInterval(state.countdown);
+			const scanUrl = new URL("/attendance", window.location.origin);
+			scanUrl.searchParams.set("token", token);
+			scanUrl.searchParams.set("code", challenge.code);
+			qr.replaceChildren();
+			await window.renderAttendanceQr(qr, scanUrl.toString(), {
+				size: 300,
+				logo: state.logo,
+				label: state.label,
+				alt: `Rotating attendance QR for ${state.label}`
+			});
+			const note = document.createElement("p");
+			const updateCountdown = () => {
+				const expiresAt = typeof challenge.expiresAt === "number" ? challenge.expiresAt : Date.parse(challenge.expiresAt);
+				const secondsRemaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1e3));
+				note.textContent = `This check-in code refreshes in ${secondsRemaining} seconds. It is tied to your MIU account; keep this account signed in on this device.`;
+			};
+			qr.append(note);
+			updateCountdown();
+			state.countdown = window.setInterval(updateCountdown, 250);
+			window.clearTimeout(state.timer);
+			state.timer = window.setTimeout(() => refreshQr(qr, token, eventDate), Math.max(500, challenge.expiresAt - Date.now() + 100));
+		} catch (error) {
+			if (String(eventDate || "").slice(0, 10) !== todayInCairo()) {
+				await ended();
+				return;
+			}
+			if (/attendance has ended|event day is over|no longer available/i.test(error.message)) {
+				window.clearTimeout(state.timer);
+				forget();
+				await load(true);
+				return;
+			}
+			qr.textContent = `${error.message} Retrying shortly…`;
+			window.clearTimeout(state.timer);
+			state.timer = window.setTimeout(() => refreshQr(qr, token, eventDate), 2500);
+		}
+	}
+	const qrApi = {
+		resume(assignment, qr) {
+			if (assignment.id !== state.assignmentId || !state.token) return;
+			state.logo = assignment.logo || "";
+			state.label = assignment.logoLabel || assignment.clubName || "MIU";
+			qr.classList.remove("hidden");
+			refreshQr(qr, state.token, state.date);
+		},
+		async open(assignment, qr) {
+			qr.classList.remove("hidden");
+			qr.textContent = "Creating an attendance session…";
+			window.clearTimeout(state.timer);
+			window.clearInterval(state.countdown);
+			state.token = "";
+			state.assignmentId = assignment.id;
+			try {
+				await window.ensureQRCode();
+				const result = await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/session`, { method: "POST" });
+				if (!result.token) throw new Error("The database did not return a saved QR session.");
+				Object.assign(state, {
+					token: result.token,
+					assignmentId: assignment.id,
+					date: assignment.eventDate,
+					logo: assignment.logo || "",
+					label: assignment.clubName || "MIU"
+				});
+				window.sessionStorage.setItem("memberAttendanceQr", JSON.stringify({
+					token: state.token,
+					assignmentId: state.assignmentId,
+					eventDate: state.date,
+					logo: state.logo,
+					logoLabel: state.label
+				}));
+				await refreshQr(qr, state.token, state.date);
+			} catch (error) {
+				qr.textContent = error.message;
+			}
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		if (!view?.assignments) return;
+		const count = String(view.assignments.length + (view.usherTask ? 1 : 0));
+		for (const id of ["studentDashboardAttendanceCount", "studentSidebarAttendanceCount"]) {
+			const node = document.getElementById(id);
+			if (node) node.textContent = count;
+		}
+		document.querySelectorAll("#myFormsView [data-task-entry]").forEach((entry) => {
+			entry.hidden = !view.assignments.length && !view.usherTask;
+		});
+	}, [view]);
+	(0, import_react.useEffect)(() => {
+		if (!document.getElementById("memberAssignmentsList")) return void 0;
+		loader = load;
+		waiting.splice(0).forEach(([force, resolve]) => resolve(load(force)));
+		const refresh = document.getElementById("refreshMemberAssignmentsBtn");
+		const onRefresh = () => load(true);
+		let timer = 0, live = true;
+		whenReady(() => {
+			if (!live) return;
+			refresh?.addEventListener("click", onRefresh);
+			timer = window.setInterval(() => {
+				if (!state.token && document.visibilityState === "visible" && document.getElementById("myFormsView")?.classList.contains("active")) load(true);
+			}, 3e4);
+		});
+		return () => {
+			live = false;
+			loader = null;
+			refresh?.removeEventListener("click", onRefresh);
+			window.clearInterval(timer);
+		};
+	}, []);
+	const list = document.getElementById("memberAssignmentsList");
+	if (!view || !list) return null;
+	let content;
+	if (view.loading) content = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "member-assignment-empty",
+		children: "Loading your attendance requests from the database…"
+	});
+	else if (view.error !== void 0) content = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "member-assignment-empty is-error",
+		children: view.error
+	});
+	else content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [view.usherTask && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsherCard, {
+		task: view.usherTask,
+		reload: load
+	}, `${view.draw}:usher`), !view.assignments.length ? view.usherTask ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "member-assignment-empty",
+		children: "No attendance task is assigned to your account for today."
+	}) : view.assignments.map((assignment) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AssignmentCard, {
+		assignment,
+		qrApi,
+		reload: load
+	}, `${view.draw}:${assignment.id}`))] });
+	return (0, import_react_dom.createPortal)(content, list);
+}
 // client/components/president-overview.jsx
 var clubAccount = () => typeof state !== "undefined" ? state.clubAccount : null;
 var openSection = (id) => {
@@ -22183,10 +22651,6 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/member-dashboard.js?v=20261123task2",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/app-home.js?v=20261203advisor1",
 			defer: true
 		}),
@@ -22293,7 +22757,8 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InterviewSlots, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubQr, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventModal, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventInfoPopup, {})
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventInfoPopup, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberAssignments, {})
 	] });
 }
 // client/views/offline.jsx
@@ -38286,7 +38751,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=7d5a371825",
+		"script": "/assets/react/index.js?v=a300118c53",
 		"preloads": [],
 		"spa": false
 	},
@@ -38556,7 +39021,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=e9330b4570",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=14d4d3b3f4",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=f56a5077cb",
-	"index": "/assets/react/index.js?v=7d5a371825",
+	"index": "/assets/react/index.js?v=a300118c53",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=0a48e71f36",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5718997442",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=295a6e7fe0",

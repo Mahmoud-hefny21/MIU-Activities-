@@ -131,3 +131,38 @@ test('interview times: load when the section opens, empty line, seats and remove
   expect(puts.at(-1)).toEqual({ slots: [] });
   expect($('#interviewSlotFeedback').textContent).toBe('Interview time removed.');
 });
+
+test('member tasks: loads into the list, counts, accept, and the usher task asks for missing details', async () => {
+  const { MemberAssignments } = await import('../../client/components/member-assignments.jsx');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  let assignments = [{ id: 'a1', eventTitle: 'Expo', clubName: 'Chess', itemType: 'event', eventDate: today, eventTime: '10:00', committee: 'HR', assignedBy: 'Ada', status: 'assigned' }];
+  const posts = [];
+  window.MiuUI = { createJsonClient: () => async (url, init) => { posts.push(url); if (url.endsWith('/accept')) assignments = [{ ...assignments[0], status: 'accepted' }]; return { savedToDatabase: true }; } };
+  window.fetch = async url => {
+    if (url === '/api/miu-attendance-task') return reply({ task: { eventTitle: 'MIU Day', eventDate: today, accepted: true, attendanceAsUsher: false, profile: { name: 'Bo', universityId: '', major: 'CS' } } });
+    if (url === '/api/member/attendance-assignments') return reply(assignments);
+    return reply({}, 404);
+  };
+  render(<Body />); render(<MemberAssignments />);
+  expect($('#memberAssignmentsList').textContent).toBe('Sign in to load your member assignments.');
+  await act(async () => { await window.loadMemberAttendanceAssignments(); });
+  await settle();
+  const cards = () => [...document.querySelectorAll('#memberAssignmentsList .member-assignment-card')];
+  expect(cards().length).toBe(2);
+  expect($('#studentDashboardAttendanceCount').textContent).toBe('2');
+  expect([...document.querySelectorAll('#myFormsView [data-task-entry]')].every(node => !node.hidden)).toBe(true);
+  const usher = cards()[0];
+  expect(usher.textContent).toContain('Usher · Assigned by the university events team');
+  expect([...usher.querySelectorAll('input')].map(input => input.name)).toEqual(['universityId']);
+  await act(async () => { [...usher.querySelectorAll('button')].find(button => button.textContent === 'Take my attendance').click(); });
+  expect(usher.querySelector('[role="status"]').textContent).toBe('Enter your full name, MIU ID and major first.');
+  const club = cards()[1];
+  expect(club.querySelector('.member-assignment-status').textContent).toBe('New request');
+  expect(club.querySelector('p').textContent).toBe(`Chess · Event · ${today} · 10:00`);
+  await act(async () => { club.querySelector('.member-assignment-actions button').click(); });
+  await settle();
+  expect(posts).toContain('/api/member/attendance-assignments/a1/accept');
+  const accepted = cards()[1];
+  expect(accepted.querySelector('.member-assignment-status').textContent).toBe('Accepted');
+  expect([...accepted.querySelectorAll('.member-assignment-actions button')].map(button => button.textContent)).toEqual(['Take my attendance', 'Open attendance scanner']);
+});
