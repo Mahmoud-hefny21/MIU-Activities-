@@ -1,3 +1,4 @@
+import { loadApplicationSlots } from '../components/application-slots.jsx';
 import { ApplicationFields } from '../components/application-fields.jsx';
 import { ClubProfile } from '../components/club-profile.jsx';
 import { mountInHost } from '../mount.jsx';
@@ -25,3 +26,4 @@ window.updateEventsSlideshow = updateEventsSlideshow;
 document.addEventListener('DOMContentLoaded', initializeHomeCalendar, { once: true });
 window.mountClubProfile = (host, club) => mountInHost(host, <ClubProfile club={club} />);
 window.mountApplicationFields = (host, fields) => mountInHost(host, <ApplicationFields fields={fields} />);
+window.loadApplicationSlots = loadApplicationSlots;

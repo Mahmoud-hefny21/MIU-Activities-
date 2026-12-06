@@ -1008,34 +1008,7 @@ applicationForm.addEventListener('submit', async (event) => {
   }
 });
 
-// Small social icons beside the club name, from the links saved by the clubs Excel import.
 // Interview times published by the club president, with seats left. Shown only when the club has times.
 async function loadInterviewSlots(clubId, currentId = '', currentLabel = '') {
-  const group = document.getElementById('applicationSlotGroup'), select = document.getElementById('applicationSlot'), hint = document.getElementById('applicationSlotHint');
-  if (!group || !select) return;
-  group.hidden = true; select.required = false;
-  select.replaceChildren(new Option('Choose an interview time', ''));
-  let slots = [];
-  try {
-    const response = await fetch(`/api/clubs/${encodeURIComponent(clubId)}/interview-slots`, { cache: 'no-store' });
-    if (response.ok) slots = (await response.json()).slots || [];
-  } catch { /* The application still works; the club arranges interviews directly. */ }
-  if (state.selectedClub?.id !== clubId) return;
-  if (currentId && !slots.some((slot) => slot.id === currentId) && currentLabel) {
-    const kept = new Option(`${currentLabel} (your current time)`, currentId); select.append(kept);
-  }
-  for (const slot of slots) {
-    const own = slot.id === currentId;
-    const seats = own ? 'your current time' : slot.seatsLeft > 0 ? `${slot.seatsLeft} seat${slot.seatsLeft === 1 ? '' : 's'} left` : 'full';
-    const option = new Option(`${slot.label}${slot.location ? ` · ${slot.location}` : ''} — ${seats}`, slot.id);
-    option.disabled = !own && slot.seatsLeft <= 0;
-    select.append(option);
-  }
-  if (select.options.length <= 1) return;
-  group.hidden = false;
-  select.required = true;
-  select.value = currentId || '';
-  if (hint) hint.textContent = slots.every((slot) => slot.seatsLeft <= 0) && !currentId
-    ? 'All interview times are full right now. Check back later or contact the club.'
-    : 'Times set by the club president. Full times cannot be chosen.';
+  await window.loadApplicationSlots(clubId, currentId, currentLabel);
 }
