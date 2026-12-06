@@ -2,19 +2,11 @@
 // tools): the same functions as the old workflow-ui.js, each rendering
 // the React components of client/components/workflow.jsx into the host element and resolving
 // once the first data has loaded. Built as /assets/react/workflow.js (scripts/react-site/build.mjs).
-import { createRoot } from 'react-dom/client';
+import { mountInHost } from '../mount.jsx';
 import { AdminWorkflows, BlockedRequests, Board, Detail, Notifications } from '../components/workflow.jsx';
 
-const roots = new WeakMap();
-function mountInto(host, render) {
-  roots.get(host)?.unmount();
-  host.replaceChildren();
-  return new Promise((resolve, reject) => {
-    const root = createRoot(host);
-    roots.set(host, root);
-    root.render(render(resolve, reject));
-  });
-}
+// Drawing into the same host again (the admin page refreshing its data) replaces the earlier tool cleanly.
+const mountInto = (host, render) => new Promise((resolve, reject) => { mountInHost(host, render(resolve, reject)); });
 
 window.MiuWorkflow = {
   mountAdmin: host => mountInto(host, done => <AdminWorkflows onReady={done} />),

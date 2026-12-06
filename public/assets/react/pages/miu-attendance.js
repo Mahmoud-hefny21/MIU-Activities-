@@ -1,1 +1,1 @@
-import{t as e}from"../chunks/miu-attendance-BuDvRG7b.js";import{t}from"../chunks/mount-CvyP2Ce2.js";t(e);
+import{t as e}from"../chunks/miu-attendance-BuDvRG7b.js";import{n as t}from"../chunks/mount-Cm0x5gbL.js";t(e);

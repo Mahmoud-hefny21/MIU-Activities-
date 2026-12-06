@@ -6,7 +6,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/dean-dashboard.jsx": {
@@ -20,7 +20,7 @@
       "_committee-review-wQ5KYKD1.js",
       "_speaker-invitations-D_s7byrh.js",
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/english-dashboard.jsx": {
@@ -31,7 +31,7 @@
     "imports": [
       "_committee-review-wQ5KYKD1.js",
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/miu-events-dashboard.jsx": {
@@ -42,7 +42,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_story-share-panel-DAKwwV6-.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/pr-dashboard.jsx": {
@@ -55,7 +55,8 @@
       "_committee-attendance-CaTmBwOy.js",
       "_committee-review-wQ5KYKD1.js",
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_student-attendance-WG4aIcyl.js",
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/security-dashboard.jsx": {
@@ -66,7 +67,7 @@
     "imports": [
       "_committee-review-wQ5KYKD1.js",
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/sso-dashboard.jsx": {
@@ -78,7 +79,7 @@
       "_attendance-approvals-BAoax_hF.js",
       "_committee-attendance-CaTmBwOy.js",
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/staff-management.jsx": {
@@ -88,7 +89,7 @@
     "isEntry": true,
     "imports": [
       "_staff-management-CpGSIfWw.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/supervisor-dashboard.jsx": {
@@ -100,7 +101,7 @@
       "_jsx-runtime-DOrUsTKM.js",
       "_public-content-CPnhZsWf.js",
       "_speaker-invitations-D_s7byrh.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/dashboards/supervisor-management.jsx": {
@@ -110,7 +111,7 @@
     "isEntry": true,
     "imports": [
       "_supervisor-management-Zuo3TlEE.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/admin-login.jsx": {
@@ -122,7 +123,7 @@
       "_jsx-runtime-DOrUsTKM.js",
       "_return-target-CIi0QBWS.js",
       "_password-input-CuqfF9wV.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/applicant-login.jsx": {
@@ -134,7 +135,7 @@
       "_jsx-runtime-DOrUsTKM.js",
       "_return-target-CIi0QBWS.js",
       "_password-input-CuqfF9wV.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/ask-ai.jsx": {
@@ -144,7 +145,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/attendance-qr.jsx": {
@@ -155,7 +156,7 @@
     "imports": [
       "_reverse-attendance-D-knDBuJ.js",
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/attendance-scanner.jsx": {
@@ -166,7 +167,7 @@
     "imports": [
       "_reverse-attendance-D-knDBuJ.js",
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/event-reports.jsx": {
@@ -176,7 +177,7 @@
     "isEntry": true,
     "imports": [
       "_event-reports-t1M78L4Q.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/forgot-password.jsx": {
@@ -186,7 +187,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/miu-attendance.jsx": {
@@ -196,7 +197,7 @@
     "isEntry": true,
     "imports": [
       "_miu-attendance-BuDvRG7b.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/post-event-reports.jsx": {
@@ -206,7 +207,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/report-downloads.jsx": {
@@ -216,7 +217,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/reset-password.jsx": {
@@ -227,7 +228,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_password-input-CuqfF9wV.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/pages/workflow.jsx": {
@@ -238,7 +239,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_workflow-f9fRxk-G.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/speaker-intake.jsx": {
@@ -249,7 +250,7 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_floating-back-z9dvHJNV.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   ".tmp-react-entries/speaker-request.jsx": {
@@ -259,7 +260,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_mount-CvyP2Ce2.js"
+      "_mount-Cm0x5gbL.js"
     ]
   },
   "_attendance-approvals-BAoax_hF.js": {
@@ -319,8 +320,8 @@
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "_mount-CvyP2Ce2.js": {
-    "file": "chunks/mount-CvyP2Ce2.js",
+  "_mount-Cm0x5gbL.js": {
+    "file": "chunks/mount-Cm0x5gbL.js",
     "name": "mount",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
@@ -373,6 +374,13 @@
       "_public-content-CPnhZsWf.js"
     ]
   },
+  "_student-attendance-WG4aIcyl.js": {
+    "file": "chunks/student-attendance-WG4aIcyl.js",
+    "name": "student-attendance",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
+  },
   "_supervisor-management-Zuo3TlEE.js": {
     "file": "chunks/supervisor-management-Zuo3TlEE.js",
     "name": "supervisor-management",
@@ -417,14 +425,26 @@
       "client/views/dashboards/custom-role.jsx"
     ]
   },
+  "client/entries/student-attendance.jsx": {
+    "file": "student-attendance.js",
+    "name": "student-attendance",
+    "src": "client/entries/student-attendance.jsx",
+    "isEntry": true,
+    "imports": [
+      "_mount-Cm0x5gbL.js",
+      "_student-attendance-WG4aIcyl.js",
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
+  },
   "client/entries/workflow.jsx": {
     "file": "workflow.js",
     "name": "workflow",
     "src": "client/entries/workflow.jsx",
     "isEntry": true,
     "imports": [
-      "_jsx-runtime-DOrUsTKM.js",
-      "_workflow-f9fRxk-G.js"
+      "_mount-Cm0x5gbL.js",
+      "_workflow-f9fRxk-G.js",
+      "_jsx-runtime-DOrUsTKM.js"
     ]
   },
   "client/views/dashboards/custom-role.jsx": {

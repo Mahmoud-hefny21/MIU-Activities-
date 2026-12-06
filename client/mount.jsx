@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
 export function mount(target, element) {
@@ -27,4 +28,23 @@ export function startPage({ App, panel, panelProps, pageProps }) {
     });
   }
   if (root) mount(root, <App onReady={() => {}} {...(pageProps ? pageProps({ standalone }) : { standalone })} />);
+}
+
+// For the window.* mount functions that pages not yet React call (client/entries): renders element
+// into host, replacing what host shows. Drawing into the same host again first gives React back the
+// nodes it drew (the page may have refilled host with a "Loading…" line meanwhile), so the old root
+// unmounts cleanly instead of failing.
+const hosted = new WeakMap();
+export function mountInHost(host, element) {
+  const previous = hosted.get(host);
+  if (previous) {
+    host.replaceChildren(...previous.nodes);
+    previous.root.unmount();
+  }
+  host.replaceChildren();
+  const root = createRoot(host);
+  flushSync(() => root.render(element));
+  const entry = { root, nodes: [...host.childNodes] };
+  hosted.set(host, entry);
+  return entry;
 }
