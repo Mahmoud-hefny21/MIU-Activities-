@@ -527,6 +527,16 @@
     "src": "client/entries/admin-dashboard-tools.jsx",
     "isEntry": true
   },
+  "client/entries/admin-event-analytics.jsx": {
+    "file": "admin-event-analytics.js",
+    "name": "admin-event-analytics",
+    "src": "client/entries/admin-event-analytics.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DU-12f7g.js",
+      "_mount-Bs13u76v.js"
+    ]
+  },
   "client/entries/admin-head-editor.jsx": {
     "file": "admin-head-editor.js",
     "name": "admin-head-editor",
