@@ -8683,9 +8683,10 @@ function Body$42() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/staff-dashboard-polish.js?v=20261202perf2",
+			src: "/assets/js/staff-dashboard-polish.js?v=20261207reports1",
 			defer: true
-		})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
 function App$37() {
@@ -9126,9 +9127,10 @@ function Body$41() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/staff-dashboard-polish.js?v=20261202perf2",
+			src: "/assets/js/staff-dashboard-polish.js?v=20261207reports1",
 			defer: true
-		})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
 function App$36() {
@@ -12256,9 +12258,10 @@ function Body$39() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/staff-dashboard-polish.js?v=20261202perf2",
+			src: "/assets/js/staff-dashboard-polish.js?v=20261207reports1",
 			defer: true
-		})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
 function App$34() {
@@ -12647,7 +12650,7 @@ function Body$38() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/staff-dashboard-polish.js?v=20261202perf2",
+			src: "/assets/js/staff-dashboard-polish.js?v=20261207reports1",
 			defer: true
 		})
 	] });
@@ -12972,7 +12975,7 @@ function Body$37() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/staff-dashboard-polish.js?v=20261202perf2",
+			src: "/assets/js/staff-dashboard-polish.js?v=20261207reports1",
 			defer: true
 		})
 	] });
@@ -13973,9 +13976,10 @@ function Body$35() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/staff-dashboard-polish.js?v=20261202perf2",
+			src: "/assets/js/staff-dashboard-polish.js?v=20261207reports1",
 			defer: true
-		})
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
 var FRESH_MS = 25e3;
@@ -42026,13 +42030,13 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=cf43f747cf",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=63eef54dfa",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=fd02aa41d9",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=8a08523f4b",
 		"preloads": [],
 		"spa": false
 	},
@@ -42044,7 +42048,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=2cc1e25285",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=d818132eec",
 		"preloads": [],
 		"spa": false
 	},
@@ -42068,7 +42072,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=ad4f5a216a",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=8607949343",
 		"preloads": [],
 		"spa": false
 	},
@@ -42080,7 +42084,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=84c77c3368",
+		"script": "/assets/react/index.js?v=e6664f0f1f",
 		"preloads": [],
 		"spa": false
 	},
@@ -42353,16 +42357,16 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=962410af30",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=cf43f747cf",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=fd02aa41d9",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=63eef54dfa",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=8a08523f4b",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=53f7313d21",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=2cc1e25285",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=d818132eec",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=fd02aa41d9",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=42038354ea",
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=c7f14f0f6c",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=ad4f5a216a",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=8607949343",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=ed5513a0ff",
-	"index": "/assets/react/index.js?v=84c77c3368",
+	"index": "/assets/react/index.js?v=e6664f0f1f",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -42380,6 +42384,7 @@ var bundles = {
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
 	"homepage-copy": "/assets/react/homepage-copy.js?v=55e2bd24c5",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
+	"staff-overview-card": "/assets/react/staff-overview-card.js?v=6b55bd3f48",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"

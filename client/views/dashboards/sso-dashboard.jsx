@@ -135,7 +135,7 @@ export function Body() {
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
-      <script src="/assets/js/staff-dashboard-polish.js?v=20261202perf2" defer></script>
+      <script src="/assets/js/staff-dashboard-polish.js?v=20261207reports1" defer></script>
     </>
   );
 }

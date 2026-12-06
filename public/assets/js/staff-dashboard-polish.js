@@ -101,30 +101,6 @@
   arrange();
   observer.takeRecords();
 
-  // Overview card: post-event reports waiting for this reviewer.
-  let reportCardStarted = false;
-  async function addReportCard() {
-    const stats = document.querySelector('.committee-overview-stats');
-    // Claim the slot before fetching so overlapping calls cannot add a second card.
-    if (!stats || reportCardStarted) return;
-    reportCardStarted = true;
-    let data;
-    try {
-      const response = await fetch('/api/post-event-reports/overview', { cache: 'no-store', siteStartupNonBlocking: true });
-      if (!response.ok) return;
-      data = await response.json();
-    } catch { return; }
-    const waiting = (data.reports || []).filter((report) => report.awaitingYou).length;
-    const card = document.createElement('a');
-    card.className = `overview-stat-card${waiting ? ' has-items' : ''}`;
-    card.href = '/pages/post-event-reports.html';
-    card.dataset.postEventCard = '';
-    const title = document.createElement('span'); title.textContent = 'Post-event reports';
-    const count = document.createElement('strong'); count.textContent = String(waiting);
-    const hint = document.createElement('small'); hint.textContent = waiting ? 'Waiting for your decision' : 'Nothing waiting for you';
-    card.append(title, count, hint);
-    stats.append(card);
-  }
   // Overview cards: mark the ones waiting for this reviewer so phones and tablets show them first.
   const markCards = () => document.querySelectorAll('.committee-overview-stats .overview-stat-card').forEach((card) => {
     const count = Number((card.querySelector('strong')?.textContent || '').replace(/[^0-9]/g, '')) || 0;
@@ -145,16 +121,6 @@
     });
   }).observe(document.querySelector('main') || document.body, { subtree: true, childList: true, characterData: true });
   markCards();
-
-  const role = sidebar.dataset.unreadScope;
-  if (['pr', 'english', 'dean', 'supervisor'].includes(role)) {
-    const tryAdd = () => { void addReportCard(); };
-    tryAdd();
-    // The overview can render after this script; retry once it appears.
-    const observer = new MutationObserver(() => { if (document.querySelector('.committee-overview-stats')) { observer.disconnect(); tryAdd(); } });
-    observer.observe(document.body, { childList: true, subtree: true });
-    setTimeout(() => observer.disconnect(), 15000);
-  }
 
   // "Needs your attention", the same list as the club dashboard: one line per overview tile with work waiting.
   const mountTodo = () => {

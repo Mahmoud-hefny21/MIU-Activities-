@@ -1,4 +1,5 @@
 // The page at /dashboards/english-dashboard.html, served by Express (services/react-pages.js) from this file.
+import { Slot } from '../../lib/slot.js';
 import { CommitteeReview } from '../../components/committee-review.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
@@ -177,7 +178,8 @@ export function Body() {
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1"></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/staff-dashboard-polish.js?v=20261202perf2" defer></script>
+      <script src="/assets/js/staff-dashboard-polish.js?v=20261207reports1" defer></script>
+      <Slot name="BUNDLE:staff-overview-card" />
     </>
   );
 }

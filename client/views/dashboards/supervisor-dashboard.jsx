@@ -1,4 +1,5 @@
 // The page at /dashboards/supervisor-dashboard.html, served by Express (services/react-pages.js) from this file.
+import { Slot } from '../../lib/slot.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/public-content.jsx';
@@ -121,7 +122,8 @@ export function Body() {
       <div id="site-footer"></div>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <script src="/assets/js/committee-sidebar.js?v=20261018unreadcards1" defer></script>
-      <script src="/assets/js/staff-dashboard-polish.js?v=20261202perf2" defer></script>
+      <script src="/assets/js/staff-dashboard-polish.js?v=20261207reports1" defer></script>
+      <Slot name="BUNDLE:staff-overview-card" />
     </>
   );
 }
