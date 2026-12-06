@@ -166,3 +166,46 @@ test('member tasks: loads into the list, counts, accept, and the usher task asks
   expect(accepted.querySelector('.member-assignment-status').textContent).toBe('Accepted');
   expect([...accepted.querySelectorAll('.member-assignment-actions button')].map(button => button.textContent)).toEqual(['Take my attendance', 'Open attendance scanner']);
 });
+
+test('event attendance dialog: options, activities, records filter and ending attendance', async () => {
+  const { AttendanceManager } = await import('../../client/components/attendance-manager.jsx');
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
+  window.formatSiteTime = value => (value ? String(value) : '');
+  window.ensureQRCode = async () => {};
+  window.confirm = () => true;
+  let events = [{ clubId: 4, clubName: 'Chess', itemType: 'booth', eventRequestId: 7, title: 'Stand', date: '2026-12-06', time: '10:00', attendanceAudience: 'members' }];
+  const records = [{ clubId: 4, itemType: 'booth', eventRequestId: 7, name: 'Ada', email: 'ada@x', approvalStatus: 'pending_pr', attendedAt: '2026-12-06T08:00:00Z', eventTitle: 'Stand' },
+    { clubId: 4, itemType: 'event', eventRequestId: 3, name: 'Bo', email: 'bo@x', approvalStatus: 'approved', attendedAt: '2026-12-01T08:00:00Z', eventTitle: 'Old talk', eventDate: '2026-12-01' }];
+  const posts = [];
+  window.MiuUI = { attendanceEventRoleLabel: () => 'Attendee', createJsonClient: () => async (url, init) => {
+    if (init?.method === 'POST') { posts.push(url); events = events.map(event => ({ ...event, attendanceEnded: true })); return {}; }
+    if (url === '/api/club/attendance-events') return structuredClone(events);
+    if (url === '/api/club/attendance-records') return structuredClone(records);
+    return {};
+  } };
+  render(<Body />); render(<AttendanceManager />);
+  $('#attendanceQrDialog').dataset.clubId = '4';
+  await act(async () => { $('#openAttendanceManagerBtn').click(); });
+  await settle();
+  expect([...$('#attendanceEventSelect').options].map(option => option.textContent)).toEqual(['Choose an event or booth happening today', 'Booth · Chess · Stand · 2026-12-06 · 10:00']);
+  expect($('#attendanceEventSelect').options[1].dataset.attendanceAudience).toBe('members');
+  expect($('#createAttendanceQrBtn').disabled).toBe(false);
+  expect($('#attendanceActivityList .attendance-activity-status').textContent).toBe('Attendance open');
+  expect([...$('#attendanceRecordsActivityFilter').options].map(option => option.textContent)).toEqual(['All event and booth history', 'Booth · Chess · Stand · 2026-12-06 · 10:00', 'Event · Old talk · 2026-12-01']);
+  expect(document.querySelectorAll('#attendanceRecordsList tbody tr').length).toBe(2);
+  expect($('#attendanceRecordsList tbody tr td:nth-child(12)').textContent).toBe('Waiting for PR');
+  const filter = $('#attendanceRecordsActivityFilter');
+  filter.value = '4:event:3';
+  await act(async () => { filter.dispatchEvent(new Event('change')); });
+  expect([...document.querySelectorAll('#attendanceRecordsList tbody tr td:first-child')].map(cell => cell.textContent)).toEqual(['Bo']);
+  await act(async () => { $('.attendance-activity-end').click(); });
+  await settle();
+  expect(posts).toEqual(['/api/club/attendance-events/4/booth/7/end']);
+  expect($('#attendanceManagerFeedback').textContent).toBe('Stand: attendance ended. The list is waiting for the Faculty Advisor.');
+  expect($('#attendanceActivityList .attendance-activity-status').textContent).toBe('Attendance closed · Review in progress');
+  expect([...$('#attendanceEventSelect').options].map(option => option.textContent)).toEqual(['No open events or booths today']);
+  expect($('#createAttendanceQrBtn').disabled).toBe(true);
+  expect(filter.value).toBe('4:event:3');
+  $('#attendanceQrDialog').close();
+});

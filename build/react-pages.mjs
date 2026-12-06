@@ -4925,7 +4925,7 @@ function openSheet$1(group) {
 	});
 	window.MiuUI.openListDialog("Attendance sheet", group.eventTitle, people);
 }
-function ActivityCard({ group, role, decide }) {
+function ActivityCard$1({ group, role, decide }) {
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	const noteRef = (0, import_react.useRef)(null);
 	const status = statusFor(group);
@@ -5166,7 +5166,7 @@ function CommitteeAttendance() {
 	const groups = makeGroups(records).filter((group) => window.MiuSearch.matchesSearch(text, group.clubName, group.eventTitle, group.itemType, ...group.records.flatMap((record) => [record.name, record.email])));
 	return (0, import_react_dom.createPortal)(groups.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "attendance-activity-list",
-		children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityCard, {
+		children: groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityCard$1, {
 			group,
 			role,
 			decide
@@ -5534,7 +5534,7 @@ var ACTIONS = {
 	deleted: "Deleted the request"
 };
 var plain$3 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
-var el$5 = (id) => document.getElementById(id);
+var el$6 = (id) => document.getElementById(id);
 var isActive = (item) => !CLOSED.has(item?.status);
 var isPending = (item) => /^pending_/.test(item?.status || "");
 var typeLabel = (type) => TYPE_LABELS$1[type] || type || "Content";
@@ -6096,7 +6096,7 @@ function RequestDetails$1({ open, r }) {
 							"returnToEnglishBtn",
 							"returnToSecurityBtn"
 						].forEach((id) => {
-							if (el$5(id)) el$5(id).disabled = !event.currentTarget.value.trim();
+							if (el$6(id)) el$6(id).disabled = !event.currentTarget.value.trim();
 						});
 					}
 				}),
@@ -6288,7 +6288,7 @@ function CommitteeReview() {
 		keys: 0
 	};
 	const st = s.current;
-	const statusDialog = () => el$5("statusOverviewDialog");
+	const statusDialog = () => el$6("statusOverviewDialog");
 	const statusKey = () => `miu:committee-status:${st.clubId}:${st.role}`;
 	const requestsKey = () => `miu:committee-requests:${st.clubId}:${st.role}`;
 	const showQueue = (value) => setQueue(value);
@@ -6338,7 +6338,7 @@ function CommitteeReview() {
 	}
 	const sync = (section, state, detail) => window.dashboardSync?.report(section, state, detail);
 	async function ensureSession() {
-		const session = el$5("sessionMessage");
+		const session = el$6("sessionMessage");
 		const fail = (message, detail) => {
 			session.textContent = message;
 			sync("requests", "error", detail);
@@ -6357,16 +6357,16 @@ function CommitteeReview() {
 			st.role = data.club.role;
 			st.clubId = String(data.club.id || "");
 			restoreCache();
-			const directory = el$5("prMemberDirectoryBtn");
+			const directory = el$6("prMemberDirectoryBtn");
 			if (directory) directory.hidden = st.role !== "pr";
-			el$5("committeeTitle").textContent = {
+			el$6("committeeTitle").textContent = {
 				pr: "PR Department — Approvals",
 				english: "English Department — Preview & Approve",
 				security: "Security Office — Entry Permits",
 				dean: "Dean — Final Approval"
 			}[st.role];
-			el$5("hintText").textContent = st.role === "pr" ? "Pending requests from clubs. Approve, reject, or comment." : st.role === "english" ? "Requests approved by PR. Preview, approve, reject, or request changes." : st.role === "security" ? "Entry Permits approved by PR. Approve or return them with requested edits." : "Requests approved by the previous review stage. Final approve or reject.";
-			el$5("requestChangesBtn").hidden = ![
+			el$6("hintText").textContent = st.role === "pr" ? "Pending requests from clubs. Approve, reject, or comment." : st.role === "english" ? "Requests approved by PR. Preview, approve, reject, or request changes." : st.role === "security" ? "Entry Permits approved by PR. Approve or return them with requested edits." : "Requests approved by the previous review stage. Final approve or reject.";
+			el$6("requestChangesBtn").hidden = ![
 				"pr",
 				"english",
 				"security"
@@ -6464,7 +6464,7 @@ function CommitteeReview() {
 	}
 	async function openOverview(mode, title, loadingText) {
 		st.statusMode = mode;
-		el$5("statusOverviewTitle").textContent = title;
+		el$6("statusOverviewTitle").textContent = title;
 		window.dashboardPanels?.show("statusOverviewDialog");
 		if (Array.isArray(st.statusCache)) {
 			await loadStatusOverview(st.statusCache);
@@ -6492,7 +6492,7 @@ function CommitteeReview() {
 		} catch {}
 	}
 	async function loadStatusOverview(snapshot = null) {
-		const list = el$5("statusOverviewList");
+		const list = el$6("statusOverviewList");
 		if (!list) return;
 		try {
 			if (!sortHost && !document.getElementById("statusOverviewSort") && !st.sortLabel) {
@@ -6525,7 +6525,7 @@ function CommitteeReview() {
 		}
 	}
 	function openAttachmentPreview(src, alt) {
-		const dialog = el$5("attachmentPreviewDialog"), picture = el$5("attachmentPreviewImage");
+		const dialog = el$6("attachmentPreviewDialog"), picture = el$6("attachmentPreviewImage");
 		if (!dialog || !picture || !src) return;
 		dialog.querySelector("[data-video-attachment]")?.remove();
 		picture.hidden = window.FeedMedia.isVideo(src);
@@ -6551,7 +6551,7 @@ function CommitteeReview() {
 		st.context = context;
 		const canRestart = statusContext && canRestartFor(item, role);
 		const canReturn = role === "dean" && item.type !== "entry_permit" && ["pending_dean", "published"].includes(item.status);
-		const approve = el$5("dialogApproveBtn");
+		const approve = el$6("dialogApproveBtn");
 		approve.hidden = statusContext;
 		if (item.type === "entry_permit" && role === "security") approve.textContent = "Approve & Send back to PR";
 		else if (item.type === "entry_permit" && role === "pr") approve.textContent = [...item.workflowHistory || []].reverse().find((event) => event.role === "security" && [
@@ -6561,8 +6561,8 @@ function CommitteeReview() {
 			"restarted_review"
 		].includes(event.action))?.action === "approve" ? "Final approve · Send to Dean view" : "Approve & Send to Security";
 		else approve.textContent = "Accept";
-		el$5("dialogRejectBtn").hidden = statusContext;
-		const changes = el$5("requestChangesBtn");
+		el$6("dialogRejectBtn").hidden = statusContext;
+		const changes = el$6("requestChangesBtn");
 		changes.hidden = statusContext || ![
 			"pr",
 			"english",
@@ -6570,14 +6570,14 @@ function CommitteeReview() {
 		].includes(role);
 		changes.textContent = "Request Edit";
 		changes.dataset.dialogAction = "request_edit";
-		el$5("reopenRequestBtn").hidden = !canRestart;
-		el$5("reopenRequestBtn").textContent = `Restart ${RESTART_NAME[role] || ""}Review`;
-		const remove = el$5("deleteRequestBtn");
+		el$6("reopenRequestBtn").hidden = !canRestart;
+		el$6("reopenRequestBtn").textContent = `Restart ${RESTART_NAME[role] || ""}Review`;
+		const remove = el$6("deleteRequestBtn");
 		if (remove) {
 			remove.hidden = role !== "dean" || item.type === "entry_permit" || item.status === "deleted";
 			remove.textContent = `Delete ${typeLabel(item.type)}`;
 		}
-		const toPr = el$5("returnToPrBtn"), toEnglish = el$5("returnToEnglishBtn"), toSecurity = el$5("returnToSecurityBtn");
+		const toPr = el$6("returnToPrBtn"), toEnglish = el$6("returnToEnglishBtn"), toSecurity = el$6("returnToSecurityBtn");
 		if (toPr) {
 			toPr.hidden = !canReturn;
 			toPr.disabled = canReturn;
@@ -6590,9 +6590,9 @@ function CommitteeReview() {
 			toSecurity.hidden = role !== "dean" || !canReturn || item.type !== "entry_permit";
 			toSecurity.disabled = canReturn;
 		}
-		el$5("detailTitle").textContent = item.title || "Untitled request";
-		el$5("requestDialog").querySelector(".request-details-hero")?.classList.toggle("no-image", !image);
-		const wrap = el$5("requestDetailImageWrap"), picture = el$5("requestDetailImage");
+		el$6("detailTitle").textContent = item.title || "Untitled request";
+		el$6("requestDialog").querySelector(".request-details-hero")?.classList.toggle("no-image", !image);
+		const wrap = el$6("requestDetailImageWrap"), picture = el$6("requestDetailImage");
 		if (wrap && picture) {
 			wrap.hidden = !image;
 			picture.alt = `${item.clubName || "Club"} ${item.image || item.sponsorLogo ? "request image" : "logo"}`;
@@ -6605,7 +6605,7 @@ function CommitteeReview() {
 			canRestart,
 			key: ++st.keys
 		}));
-		el$5("requestDialog").showModal();
+		el$6("requestDialog").showModal();
 	}
 	async function deleteOwnComment(item) {
 		if (!confirm("Delete your comment from this request?")) return;
@@ -6613,7 +6613,7 @@ function CommitteeReview() {
 			const response = await fetch(`/api/committee/requests/${item.id}/comment`, { method: "DELETE" });
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not delete comment.");
-			el$5("requestDialog").close();
+			el$6("requestDialog").close();
 			if (st.context === "status") {
 				await loadStatusOverview();
 				await loadStatusDetails(item.id);
@@ -6637,7 +6637,7 @@ function CommitteeReview() {
 		}
 	}
 	async function act(item, action, { fromDialog = false, source = "queue", comment: typed = "", setBusy } = {}) {
-		const comment = fromDialog ? el$5("dialogComment")?.value || "" : typed;
+		const comment = fromDialog ? el$6("dialogComment")?.value || "" : typed;
 		if (item.workflow && action === "request_edit") {
 			openDetails(item);
 			return;
@@ -6654,7 +6654,7 @@ function CommitteeReview() {
 			alert("Add a comment explaining why you are rejecting this request.");
 			return;
 		}
-		const dialogButtons = fromDialog ? [...el$5("requestDialog").querySelectorAll("[data-dialog-action], #sendCommentBtn")] : [];
+		const dialogButtons = fromDialog ? [...el$6("requestDialog").querySelectorAll("[data-dialog-action], #sendCommentBtn")] : [];
 		const busy = (value) => {
 			setBusy?.(value);
 			dialogButtons.forEach((button) => {
@@ -6674,7 +6674,7 @@ function CommitteeReview() {
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Action failed.");
 			if (fromDialog && action === "comment") {
-				el$5("requestDialog").close();
+				el$6("requestDialog").close();
 				if (source === "status") {
 					await loadStatusDetails(item.id);
 					return;
@@ -6683,7 +6683,7 @@ function CommitteeReview() {
 				const refreshed = st.requests.find((request) => Number(request.id) === Number(item.id));
 				if (refreshed) openDetails(refreshed);
 			} else if (fromDialog) {
-				el$5("requestDialog").close();
+				el$6("requestDialog").close();
 				st.active = null;
 				await loadRequests();
 			} else {
@@ -6697,9 +6697,9 @@ function CommitteeReview() {
 			busy(false);
 		}
 	}
-	async function restartReview(item = st.active, typed = "", fromDialog = true, button = el$5("reopenRequestBtn")) {
+	async function restartReview(item = st.active, typed = "", fromDialog = true, button = el$6("reopenRequestBtn")) {
 		if (!item) return;
-		const comment = fromDialog ? el$5("dialogComment")?.value.trim() : typed.trim();
+		const comment = fromDialog ? el$6("dialogComment")?.value.trim() : typed.trim();
 		if (!comment) {
 			alert("Add a comment before restarting review.");
 			return;
@@ -6710,7 +6710,7 @@ function CommitteeReview() {
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not restart review.");
 			if (fromDialog) {
-				el$5("requestDialog").close();
+				el$6("requestDialog").close();
 				st.active = null;
 			}
 			await loadRequests();
@@ -6735,7 +6735,7 @@ function CommitteeReview() {
 	}
 	async function returnToCommittee(target, button) {
 		if (!st.active) return;
-		const comment = el$5("dialogComment")?.value.trim() || "";
+		const comment = el$6("dialogComment")?.value.trim() || "";
 		if (!comment) {
 			alert("Add a comment explaining why the request is being returned.");
 			return;
@@ -6748,7 +6748,7 @@ function CommitteeReview() {
 			}));
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not return the request.");
-			el$5("requestDialog").close();
+			el$6("requestDialog").close();
 			st.active = null;
 			await loadRequests();
 			if (statusDialog()?.open) await loadStatusOverview();
@@ -6762,13 +6762,13 @@ function CommitteeReview() {
 		if (!st.active) return;
 		const item = st.active, label = itemLabel(item);
 		if (!confirm(item.type === "entry_permit" ? `Delete this ${label}? Its review history will be kept.` : `Delete this ${label}? It will be removed from the published content, and its review history will be kept.`)) return;
-		const button = el$5("deleteRequestBtn");
+		const button = el$6("deleteRequestBtn");
 		button.disabled = true;
 		try {
 			const response = await fetch(`/api/committee/requests/${item.id}`, { method: "DELETE" });
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not delete this content.");
-			el$5("requestDialog").close();
+			el$6("requestDialog").close();
 			st.active = null;
 			await loadRequests();
 			if (statusDialog()?.open) await loadStatusOverview();
@@ -6779,18 +6779,18 @@ function CommitteeReview() {
 		}
 	}
 	async function loadReviewHistory(id) {
-		const dialog = el$5("reviewHistoryDialog");
-		if (!dialog || !el$5("reviewHistoryList")) return;
+		const dialog = el$6("reviewHistoryDialog");
+		if (!dialog || !el$6("reviewHistoryList")) return;
 		setHistory({ text: "Loading review history…" });
-		el$5("reviewHistoryTitle").textContent = "Review All Edits";
+		el$6("reviewHistoryTitle").textContent = "Review All Edits";
 		dialog.showModal();
 		try {
 			const response = await fetch(`/api/committee/status/${id}`, { cache: "no-store" });
 			const item = await response.json();
 			if (!response.ok) throw new Error(item.message || "Could not load review history.");
 			st.historyItem = item;
-			el$5("historyReturnPanel").hidden = true;
-			el$5("reviewHistoryTitle").textContent = `Review All Edits · ${item.title || "Untitled request"}`;
+			el$6("historyReturnPanel").hidden = true;
+			el$6("reviewHistoryTitle").textContent = `Review All Edits · ${item.title || "Untitled request"}`;
 			setHistory({
 				item,
 				focus: ""
@@ -6805,7 +6805,7 @@ function CommitteeReview() {
 			...current,
 			focus: target
 		} : current));
-		el$5("reviewHistoryList").querySelector(`.review-history-entry[data-role="${target}"]`)?.scrollIntoView({
+		el$6("reviewHistoryList").querySelector(`.review-history-entry[data-role="${target}"]`)?.scrollIntoView({
 			behavior: "smooth",
 			block: "center"
 		});
@@ -6815,12 +6815,12 @@ function CommitteeReview() {
 			"published",
 			"approved"
 		].includes(st.historyItem?.status);
-		el$5("historyReturnTitle").textContent = `Return request to ${name}`;
-		el$5("historyReturnHelp").textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : "The request can be returned after it reaches Dean review.";
-		el$5("historyReturnComment").value = "";
-		el$5("submitHistoryReturnBtn").textContent = `Send back to ${name}`;
-		el$5("submitHistoryReturnBtn").disabled = true;
-		const panel = el$5("historyReturnPanel");
+		el$6("historyReturnTitle").textContent = `Return request to ${name}`;
+		el$6("historyReturnHelp").textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : "The request can be returned after it reaches Dean review.";
+		el$6("historyReturnComment").value = "";
+		el$6("submitHistoryReturnBtn").textContent = `Send back to ${name}`;
+		el$6("submitHistoryReturnBtn").disabled = true;
+		const panel = el$6("historyReturnPanel");
 		panel.hidden = false;
 		panel.scrollIntoView({
 			behavior: "smooth",
@@ -6828,13 +6828,13 @@ function CommitteeReview() {
 		});
 	}
 	async function submitHistoryReturn() {
-		const item = st.historyItem, comment = el$5("historyReturnComment")?.value.trim() || "";
+		const item = st.historyItem, comment = el$6("historyReturnComment")?.value.trim() || "";
 		if (!item || !st.historyTarget) return;
 		if (!comment) {
 			alert("Write why the request is being returned to the department.");
 			return;
 		}
-		const button = el$5("submitHistoryReturnBtn");
+		const button = el$6("submitHistoryReturnBtn");
 		button.disabled = true;
 		try {
 			const response = await fetch(`/api/committee/requests/${item.id}/return-to-committee`, post({
@@ -6843,7 +6843,7 @@ function CommitteeReview() {
 			}));
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not return the request.");
-			el$5("reviewHistoryDialog").close();
+			el$6("reviewHistoryDialog").close();
 			st.historyItem = null;
 			st.historyTarget = "";
 			await loadRequests();
@@ -6873,8 +6873,8 @@ function CommitteeReview() {
 			target.addEventListener(type, handler);
 			listeners.push(() => target.removeEventListener(type, handler));
 		};
-		const dialog = el$5("requestDialog"), preview = el$5("attachmentPreviewDialog");
-		on(el$5("detailsCancelBtn"), "click", () => dialog.close());
+		const dialog = el$6("requestDialog"), preview = el$6("attachmentPreviewDialog");
+		on(el$6("detailsCancelBtn"), "click", () => dialog.close());
 		on(preview, "click", (event) => {
 			if (event.target === preview) preview.close();
 		});
@@ -6886,32 +6886,32 @@ function CommitteeReview() {
 		dialog.querySelectorAll("[data-dialog-action]").forEach((button) => on(button, "click", () => {
 			if (st.active) act(st.active, button.dataset.dialogAction, { fromDialog: true });
 		}));
-		on(el$5("reopenRequestBtn"), "click", () => restartReview(st.active));
-		on(el$5("returnToPrBtn"), "click", (event) => returnToCommittee("pr", event.currentTarget));
-		on(el$5("returnToEnglishBtn"), "click", (event) => returnToCommittee("english", event.currentTarget));
-		on(el$5("returnToSecurityBtn"), "click", (event) => returnToCommittee("security", event.currentTarget));
-		on(el$5("deleteRequestBtn"), "click", deleteDeanContent);
-		on(el$5("openStatusOverviewBtn"), "click", () => {
+		on(el$6("reopenRequestBtn"), "click", () => restartReview(st.active));
+		on(el$6("returnToPrBtn"), "click", (event) => returnToCommittee("pr", event.currentTarget));
+		on(el$6("returnToEnglishBtn"), "click", (event) => returnToCommittee("english", event.currentTarget));
+		on(el$6("returnToSecurityBtn"), "click", (event) => returnToCommittee("security", event.currentTarget));
+		on(el$6("deleteRequestBtn"), "click", deleteDeanContent);
+		on(el$6("openStatusOverviewBtn"), "click", () => {
 			if (st.role === "security") window.dashboardUnread?.activate("entryPermits");
 			return openOverview("all", "All Requests", "Loading request statuses…");
 		});
-		on(el$5("openRestartOverviewBtn"), "click", () => openOverview("restartable", "Restart Review", "Loading requests…"));
+		on(el$6("openRestartOverviewBtn"), "click", () => openOverview("restartable", "Restart Review", "Loading requests…"));
 		document.querySelectorAll("[data-entry-permit-overview]").forEach((button) => on(button, "click", () => {
 			window.dashboardUnread?.activate("entryPermits");
 			const nav = document.querySelector(".committee-sidebar [data-entry-permit-overview]");
 			document.querySelectorAll(".committee-sidebar-link").forEach((link) => link.classList.toggle("is-active", link === nav));
 			return openOverview("entry_permits", "Entry Permits", "Loading Entry Permits…");
 		}));
-		on(el$5("overviewRestartsBtn"), "click", () => el$5("openRestartOverviewBtn")?.click());
-		on(el$5("closeStatusOverviewBtn"), "click", () => window.dashboardPanels?.showOverview());
-		on(el$5("closeReviewHistoryXBtn"), "click", () => el$5("reviewHistoryDialog")?.close());
-		on(el$5("cancelHistoryReturnBtn"), "click", () => {
-			el$5("historyReturnPanel").hidden = true;
+		on(el$6("overviewRestartsBtn"), "click", () => el$6("openRestartOverviewBtn")?.click());
+		on(el$6("closeStatusOverviewBtn"), "click", () => window.dashboardPanels?.showOverview());
+		on(el$6("closeReviewHistoryXBtn"), "click", () => el$6("reviewHistoryDialog")?.close());
+		on(el$6("cancelHistoryReturnBtn"), "click", () => {
+			el$6("historyReturnPanel").hidden = true;
 			st.historyTarget = "";
 		});
-		on(el$5("submitHistoryReturnBtn"), "click", submitHistoryReturn);
-		on(el$5("historyReturnComment"), "input", (event) => {
-			el$5("submitHistoryReturnBtn").disabled = ![
+		on(el$6("submitHistoryReturnBtn"), "click", submitHistoryReturn);
+		on(el$6("historyReturnComment"), "input", (event) => {
+			el$6("submitHistoryReturnBtn").disabled = ![
 				"pending_dean",
 				"published",
 				"approved"
@@ -6943,7 +6943,7 @@ function CommitteeReview() {
 		setSort(st.sort);
 		loadStatusOverview(st.lastStatusItems);
 	};
-	const target = (id) => el$5(id);
+	const target = (id) => el$6(id);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		queue && target("requestsList") && (0, import_react_dom.createPortal)(queue.items ? queue.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueueCard, {
 			item,
@@ -7200,7 +7200,7 @@ function SpeakerInvitations({ base, setupClassName = "speaker-form-actions", laz
 	] });
 }
 // client/components/speaker-review.jsx
-var el$4 = (id) => document.getElementById(id);
+var el$5 = (id) => document.getElementById(id);
 async function api$5(url, options = {}) {
 	const response = await fetch(url, {
 		cache: "no-store",
@@ -7350,7 +7350,7 @@ function SpeakerReview() {
 		items: []
 	}).current;
 	const feedback = (value, error = false) => {
-		const message = el$4("speakerReviewMessage");
+		const message = el$5("speakerReviewMessage");
 		message.textContent = value;
 		message.classList.toggle("is-error", error);
 	};
@@ -7362,8 +7362,8 @@ function SpeakerReview() {
 			if ((await api$5("/api/club-auth/session")).club?.role !== "dean") throw new Error("Sign in with the Dean committee account to review these requests.");
 			const items = await api$5("/api/dean/speaker-requests");
 			s.items = items;
-			el$4("speakerReviewTools").hidden = false;
-			el$4("speakerReviewExport").disabled = !items.length;
+			el$5("speakerReviewTools").hidden = false;
+			el$5("speakerReviewExport").disabled = !items.length;
 			feedback(items.length ? `${items.filter((record) => record.status === "pending_dean").length} waiting for Dean review · ${items.length} total` : "No speaker requests are waiting for Dean review.");
 			if (items.length) setRecords({
 				items,
@@ -7375,7 +7375,7 @@ function SpeakerReview() {
 		}
 	}
 	(0, import_react.useEffect)(() => {
-		const search = el$4("speakerReviewSearch"), status = el$4("speakerReviewFilter"), exportButton = el$4("speakerReviewExport");
+		const search = el$5("speakerReviewSearch"), status = el$5("speakerReviewFilter"), exportButton = el$5("speakerReviewExport");
 		const onFilter = () => setFilter({
 			query: search.value.trim().toLowerCase(),
 			status: status.value
@@ -7430,7 +7430,7 @@ function SpeakerReview() {
 		hidden: !shown.has(item.id),
 		feedback,
 		reload: load
-	}, `${records.key}:${item.id}`)), el$4("speakerReviewList"));
+	}, `${records.key}:${item.id}`)), el$5("speakerReviewList"));
 }
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
@@ -10627,7 +10627,7 @@ function App$35({ standalone = true }) {
 	] });
 }
 // client/components/member-directory.jsx
-var el$3 = (id) => document.getElementById(id);
+var el$4 = (id) => document.getElementById(id);
 var FRESH = 25e3;
 function updateUnread(clubs) {
 	const keys = [];
@@ -10713,12 +10713,12 @@ function MemberDirectory() {
 	}
 	const draw = () => setView({
 		clubs: s.clubs,
-		selected: el$3("memberDirectoryClubSelect").value,
+		selected: el$4("memberDirectoryClubSelect").value,
 		draw: ++s.draws
 	});
 	async function open() {
-		const dialog = el$3("memberDirectoryDialog"), select = el$3("memberDirectoryClubSelect");
-		el$3("memberDirectoryDescription").textContent = "Choose a club to view its member roster.";
+		const dialog = el$4("memberDirectoryDialog"), select = el$4("memberDirectoryClubSelect");
+		el$4("memberDirectoryDescription").textContent = "Choose a club to view its member roster.";
 		const filter = select.closest(".member-directory-filter");
 		if (filter) {
 			filter.hidden = false;
@@ -10759,9 +10759,9 @@ function MemberDirectory() {
 	(0, import_react.useEffect)(() => {
 		const openers = [...document.querySelectorAll("[data-open-member-directory]")];
 		const closers = [...document.querySelectorAll("[data-close-member-directory]")];
-		const select = el$3("memberDirectoryClubSelect");
+		const select = el$4("memberDirectoryClubSelect");
 		const onClose = () => {
-			const dialog = el$3("memberDirectoryDialog");
+			const dialog = el$4("memberDirectoryDialog");
 			if (dialog.classList.contains("committee-inline-panel") && window.dashboardPanels) window.dashboardPanels.showOverview();
 			else dialog.close();
 		};
@@ -10803,7 +10803,7 @@ function MemberDirectory() {
 		const clubs = view.selected === "all" ? view.clubs : view.clubs.filter((club) => String(club.id) === view.selected);
 		content = clubs.length ? clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Club, { club }, `${view.draw}:${club.id}`)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty$1, { text: "No clubs are available." });
 	}
-	return (0, import_react_dom.createPortal)(content, el$3("memberDirectoryList"));
+	return (0, import_react_dom.createPortal)(content, el$4("memberDirectoryList"));
 }
 // client/components/student-attendance.jsx
 var PAGE$1 = 40;
@@ -13620,7 +13620,7 @@ var TYPES = {
 };
 var str = (value) => String(value ?? "");
 var plain$1 = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
-var el$2 = (id) => document.getElementById(id);
+var el$3 = (id) => document.getElementById(id);
 var json = (body) => ({
 	method: "POST",
 	headers: { "Content-Type": "application/json" },
@@ -14425,7 +14425,7 @@ function DialogActions({ item, comment, ctl }) {
 					fields
 				} : {}
 			}));
-			el$2("supervisorRequestDialog").close();
+			el$3("supervisorRequestDialog").close();
 			if (ctl.data()?.club.id === clubId) await ctl.loadClub();
 		} catch (error) {
 			setStatus(error.message);
@@ -14490,7 +14490,7 @@ function DialogActions({ item, comment, ctl }) {
 }
 function RequestDialog({ open, ctl }) {
 	(0, import_react.useEffect)(() => {
-		const dialog = el$2("supervisorRequestDialog");
+		const dialog = el$3("supervisorRequestDialog");
 		if (open && !dialog.open) dialog.showModal();
 	}, [open]);
 	const item = open?.item;
@@ -14504,7 +14504,7 @@ function RequestDialog({ open, ctl }) {
 					className: "request-dialog-close",
 					"data-close-supervisor-request": "",
 					"aria-label": "Close request details",
-					onClick: () => el$2("supervisorRequestDialog").close(),
+					onClick: () => el$3("supervisorRequestDialog").close(),
 					children: "×"
 				})
 			}),
@@ -14578,20 +14578,20 @@ function App$30() {
 		dialogs: 0
 	};
 	const st = s.current;
-	const content = () => el$2("supervisorContent");
+	const content = () => el$3("supervisorContent");
 	const feedback = (text) => {
-		el$2("supervisorFeedback").textContent = text;
+		el$3("supervisorFeedback").textContent = text;
 	};
 	const busy = (value) => content().setAttribute("aria-busy", String(value));
 	const refreshButton = (disabled) => {
-		el$2("supervisorRefresh").disabled = disabled;
+		el$3("supervisorRefresh").disabled = disabled;
 	};
 	const show = (panel) => setShown({
 		panel,
 		key: ++st.key
 	});
 	const panelsVisible = () => {
-		el$2("deanSpeakerInvitePanel").hidden = st.panel !== "speakerInvite";
+		el$3("deanSpeakerInvitePanel").hidden = st.panel !== "speakerInvite";
 		content().hidden = st.panel === "speakerInvite";
 	};
 	function render() {
@@ -14609,7 +14609,7 @@ function App$30() {
 		const waiting = (list) => list.filter((item) => item.status === "pending_supervisor").map((item) => `${data.club.id}:${item.id}:${item.updatedAt || item.status}`);
 		window.dashboardUnread?.update("requests", waiting(data.requests));
 		window.dashboardUnread?.update("speakerRequests", waiting(data.speakers));
-		el$2("supervisorTitle").textContent = `${data.club.name} · Faculty Advisor Dashboard`;
+		el$3("supervisorTitle").textContent = `${data.club.name} · Faculty Advisor Dashboard`;
 		show(st.panel);
 	}
 	async function loadMiuAttendance(force = false, quiet = false) {
@@ -14676,7 +14676,7 @@ function App$30() {
 		try {
 			const requestedClub = st.url.searchParams.get("club");
 			const result = await st.api("/api/supervisor/clubs" + (requestedClub === null ? "" : "?" + new URLSearchParams({ club: requestedClub })));
-			const profile = el$2("facultyAdvisorProfile");
+			const profile = el$3("facultyAdvisorProfile");
 			if (profile && result.profile) {
 				const { name, email, phone } = result.profile;
 				profile.textContent = [
@@ -14749,7 +14749,7 @@ function App$30() {
 		const buttons = [...document.querySelectorAll(".committee-sidebar [data-panel]")];
 		const onClick = (event) => selectPanel(event.currentTarget.dataset.panel);
 		buttons.forEach((button) => button.addEventListener("click", onClick));
-		const refresh = el$2("supervisorRefresh");
+		const refresh = el$3("supervisorRefresh");
 		const onRefresh = () => {
 			if (st.panel === "miuAttendance") return loadMiuAttendance(true);
 			if (st.panel === "registrations" && st.data) {
@@ -14778,11 +14778,11 @@ function App$30() {
 			panel: shown.panel,
 			ctl
 		}, shown.key), content()),
-		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerInvitations, { base: "/api/supervisor/speaker-invites" }), el$2("deanSpeakerInvitePanel")),
+		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerInvitations, { base: "/api/supervisor/speaker-invites" }), el$3("deanSpeakerInvitePanel")),
 		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog, {
 			open: dialog,
 			ctl
-		}), el$2("supervisorRequestDialog"))
+		}), el$3("supervisorRequestDialog"))
 	] });
 }
 // client/views/dashboards/supervisor-management.jsx
@@ -15141,6 +15141,666 @@ function App$29({ standalone = true, onReady }) {
 			})
 		]
 	});
+}
+// client/components/attendance-manager.jsx
+var el$2 = (id) => document.getElementById(id);
+var formatDate$2 = (value) => {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+};
+var formatTime$1 = (value) => {
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "—" : window.formatSiteTime(date);
+};
+var approvalLabel = (status) => ({
+	pending_supervisor: "Waiting for Faculty Advisor",
+	pending_pr: "Waiting for PR",
+	pending_sso: "Waiting for SSO",
+	pending_dean: "SSO approved · Waiting for Dean",
+	approved: "Dean approved · Internal",
+	rejected: "Rejected"
+})[status] || "Waiting for PR";
+var activityKey = (activity) => `${activity.clubId}:${activity.itemType || "event"}:${activity.eventRequestId}`;
+var optionValue = (activity) => `${activity.clubId}:${activity.itemType}:${activity.eventRequestId}`;
+var kindOf = (activity) => activity.itemType === "booth" ? "Booth" : "Event";
+function cairoTodayKey() {
+	const parts = new Intl.DateTimeFormat("en", {
+		timeZone: "Africa/Cairo",
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit"
+	}).formatToParts(/* @__PURE__ */ new Date());
+	const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+	return `${values.year}-${values.month}-${values.day}`;
+}
+var client$1;
+var apiJson$1 = (...args) => {
+	client$1 ||= window.MiuUI.createJsonClient({
+		defaults: { cache: "no-store" },
+		fallbackMessage: "The request failed.",
+		tolerateInvalidJson: true,
+		includeStatus: false
+	});
+	return client$1(...args);
+};
+var say$1 = (node, text, error = false) => {
+	if (!node) return;
+	node.textContent = text;
+	node.classList.toggle("is-error", error);
+};
+var cleared = /* @__PURE__ */ new WeakSet();
+var host = (id) => {
+	const node = el$2(id);
+	if (node && !cleared.has(node)) {
+		cleared.add(node);
+		node.replaceChildren();
+	}
+	return node;
+};
+function ActivityCard({ activity, onEnd }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "attendance-activity-card",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "attendance-activity-content",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: activity.title }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "attendance-activity-meta",
+					children: [
+						activity.clubName,
+						kindOf(activity),
+						activity.date,
+						window.formatSiteTime(activity.time)
+					].filter(Boolean).join(" · ")
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: `attendance-activity-status${activity.attendanceEnded ? " is-processing" : " is-pending"}`,
+					children: activity.attendanceEnded ? "Attendance closed · Review in progress" : "Attendance open"
+				})
+			]
+		}), !activity.attendanceEnded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "attendance-activity-end",
+			disabled: busy,
+			onClick: () => onEnd(activity, setBusy),
+			children: "End attendance"
+		})]
+	});
+}
+function RecordsTable({ records }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+		className: "attendance-records-table",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: [
+			"Name",
+			"Email",
+			"Event role",
+			"Membership",
+			"Member clubs",
+			"Activity",
+			"Activity date",
+			"Activity time",
+			"Club",
+			"Check-in date",
+			"Check-in time",
+			"Approval status",
+			"Note"
+		].map((label) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+			scope: "col",
+			children: label
+		}, label)) }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: records.map((record, index) => {
+			const membership = record.membershipStatus === "member" ? "Member" : record.membershipStatus === "non_member" ? "Non-member" : "Club member";
+			const values = [
+				record.name,
+				record.email,
+				window.MiuUI.attendanceEventRoleLabel(record),
+				membership,
+				(record.memberClubNames || []).join(", "),
+				`${kindOf(record)}: ${record.eventTitle || ""}`,
+				record.eventDate,
+				window.formatSiteTime(record.eventTime),
+				record.clubName,
+				formatDate$2(record.attendedAt),
+				formatTime$1(record.attendedAt)
+			];
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+				values.map((value, cell) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: value || "—" }, cell)),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "attendance-approval-status",
+					children: record.approvalStatus === "pending_pr" && record.attendanceEnded ? "Processing · PR review" : approvalLabel(record.approvalStatus)
+				}) }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: record.note || "—" })
+			] }, index);
+		}) })]
+	});
+}
+function AttendanceManager() {
+	const [, setTick] = (0, import_react.useState)(0);
+	const rerender = () => setTick((value) => value + 1);
+	const s = (0, import_react.useRef)({
+		events: null,
+		eventsDraw: 0,
+		eventsLoading: false,
+		records: [],
+		recordsReady: false,
+		filter: "all",
+		delegation: null,
+		delegationLoaded: false,
+		delegationDate: "",
+		dataDate: "",
+		qrToken: "",
+		qrActivity: "",
+		qrLogo: "",
+		qrLabel: "MIU",
+		qrTimeout: 0,
+		qrCountdown: 0,
+		pollTimeout: 0,
+		polling: false
+	}).current;
+	const dialog = () => el$2("attendanceQrDialog");
+	const feedback = () => el$2("attendanceManagerFeedback");
+	const stopQr = () => {
+		window.clearTimeout(s.qrTimeout);
+		window.clearInterval(s.qrCountdown);
+		s.qrTimeout = 0;
+		s.qrCountdown = 0;
+		s.qrToken = "";
+	};
+	async function refreshQr(token) {
+		const canvas = el$2("attendanceQrCanvas"), status = el$2("attendanceQrRefreshStatus");
+		try {
+			const challenge = await apiJson$1("/api/club/attendance-qr-challenge", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ token })
+			});
+			if (!dialog().open || s.qrToken !== token) return;
+			const scanUrl = new URL("/attendance", window.location.origin);
+			scanUrl.searchParams.set("token", token);
+			scanUrl.searchParams.set("code", challenge.code);
+			canvas.replaceChildren();
+			await window.renderAttendanceQr(canvas, scanUrl.toString(), {
+				size: 320,
+				logo: s.qrLogo,
+				label: s.qrLabel,
+				alt: `Rotating attendance QR for ${el$2("attendanceQrEventTitle").textContent}`
+			});
+			window.clearInterval(s.qrCountdown);
+			const updateCountdown = () => {
+				status.textContent = `A new QR code will appear automatically in ${Math.max(0, Math.ceil((challenge.expiresAt - Date.now()) / 1e3))} seconds. Attendees need a verified MIU account.`;
+			};
+			updateCountdown();
+			s.qrCountdown = window.setInterval(updateCountdown, 250);
+			s.qrTimeout = window.setTimeout(() => refreshQr(token), Math.max(250, challenge.expiresAt - Date.now() + 100));
+		} catch (error) {
+			if (s.qrToken !== token) return;
+			window.clearInterval(s.qrCountdown);
+			canvas.replaceChildren();
+			if (/event day is over|has expired/i.test(error.message)) {
+				stopQr();
+				status.textContent = "This attendance QR expired when the event day ended.";
+				feedback().textContent = "Attendance is closed for this event.";
+				return;
+			}
+			status.textContent = `${error.message} Retrying shortly…`;
+			s.qrTimeout = window.setTimeout(() => refreshQr(token), 2500);
+		}
+	}
+	async function loadEvents() {
+		s.eventsLoading = true;
+		rerender();
+		s.events = await apiJson$1("/api/club/attendance-events");
+		s.eventsDraw += 1;
+		s.eventsLoading = false;
+		rerender();
+		const open = s.events.filter((activity) => !activity.attendanceEnded);
+		const own = open.filter((activity) => String(activity.clubId) === String(dialog().dataset.clubId));
+		const selfEvent = el$2("attendanceSelfCheckinEvent");
+		if (selfEvent) {
+			selfEvent.disabled = own.length === 0;
+			el$2("attendanceSelfCheckinBtn").disabled = own.length === 0;
+		}
+		el$2("attendanceEventSelect").disabled = open.length === 0;
+		el$2("createAttendanceQrBtn").disabled = open.length === 0;
+	}
+	async function loadRecords() {
+		s.records = await apiJson$1("/api/club/attendance-records");
+		s.recordsReady = true;
+		window.dashboardUnread?.update("eventAttendance", s.records.map((record) => `${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`));
+		rerender();
+	}
+	async function loadDelegation() {
+		const panel = el$2("attendanceDelegationPanel");
+		if (!panel || panel.classList.contains("hidden") || !panel.open) return;
+		s.delegationLoaded = false;
+		s.delegation = { loading: true };
+		rerender();
+		try {
+			const options = await apiJson$1("/api/club/attendance-assignment-options");
+			s.delegation = {
+				members: options.members,
+				events: options.events,
+				draw: (s.delegation?.draw || 0) + 1
+			};
+			s.delegationLoaded = true;
+			s.delegationDate = cairoTodayKey();
+		} catch (error) {
+			s.delegation = { error: true };
+			say$1(el$2("attendanceDelegationFeedback"), error.message, true);
+		}
+		rerender();
+	}
+	async function refreshDashboard() {
+		say$1(feedback(), "Loading attendance data…");
+		try {
+			const historyOnly = dialog().dataset.historyOnly === "true", selfCheckin = dialog().dataset.selfCheckin === "true";
+			await Promise.all([...historyOnly && !selfCheckin ? [] : [loadEvents()], loadRecords()]);
+			s.dataDate = cairoTodayKey();
+			feedback().textContent = "";
+		} catch (error) {
+			say$1(feedback(), error.message, true);
+		}
+	}
+	async function poll() {
+		if (!dialog().open) return;
+		if (!s.polling && document.visibilityState === "visible") {
+			s.polling = true;
+			try {
+				if (s.dataDate && s.dataDate !== cairoTodayKey()) {
+					await refreshDashboard();
+					if (el$2("attendanceDelegationPanel")?.open) await loadDelegation();
+				} else await loadRecords();
+			} catch {}
+			s.polling = false;
+		}
+		if (dialog().open) s.pollTimeout = window.setTimeout(poll, 2e3);
+	}
+	async function endActivity(activity, setBusy) {
+		if (!window.confirm(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor.`)) return;
+		setBusy(true);
+		say$1(feedback(), "Ending attendance and sending the list to the Faculty Advisor…");
+		try {
+			await apiJson$1(`/api/club/attendance-events/${encodeURIComponent(activity.clubId)}/${encodeURIComponent(activity.itemType)}/${encodeURIComponent(activity.eventRequestId)}/end`, { method: "POST" });
+			if (s.qrActivity === activityKey(activity)) {
+				stopQr();
+				s.qrActivity = "";
+				el$2("attendanceQrCanvas").replaceChildren();
+				el$2("attendanceQrResult").classList.add("hidden");
+			}
+			feedback().textContent = `${activity.title}: attendance ended. The list is waiting for the Faculty Advisor.`;
+			await Promise.all([loadEvents(), loadRecords()]);
+		} catch (error) {
+			setBusy(false);
+			say$1(feedback(), error.message, true);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		const openButton = el$2("openAttendanceManagerBtn");
+		if (!openButton || !dialog()) return void 0;
+		const delegationPanel = el$2("attendanceDelegationPanel"), delegationForm = el$2("attendanceDelegationForm");
+		const selfForm = el$2("attendanceSelfCheckinForm"), qrForm = el$2("attendanceQrForm"), eventSelect = el$2("attendanceEventSelect");
+		const filter = el$2("attendanceRecordsActivityFilter"), closeButton = el$2("closeAttendanceQrBtn"), refreshButton = el$2("refreshAttendanceBtn");
+		const delegationStale = () => !s.delegationLoaded || s.delegationDate !== cairoTodayKey();
+		const onOpen = () => {
+			stopQr();
+			el$2("attendanceQrResult").classList.add("hidden");
+			el$2("attendanceQrCanvas").replaceChildren();
+			const historyOnly = dialog().dataset.historyOnly === "true";
+			qrForm.hidden = historyOnly;
+			selfForm?.classList.toggle("hidden", dialog().dataset.selfCheckin !== "true");
+			say$1(el$2("attendanceSelfCheckinFeedback"), "");
+			delegationPanel?.classList.toggle("hidden", historyOnly || delegationPanel.classList.contains("hidden"));
+			const details = el$2("attendanceRecordsDetails");
+			if (details) details.open = historyOnly;
+			dialog().showModal();
+			if (delegationPanel?.open && delegationStale()) loadDelegation();
+			if (!historyOnly) window.ensureQRCode().catch((error) => {
+				if (dialog().open) say$1(feedback(), error.message, true);
+			});
+			refreshDashboard().finally(() => {
+				if (dialog().open) s.pollTimeout = window.setTimeout(poll, 2e3);
+			});
+		};
+		const onClose = () => {
+			stopQr();
+			dialog().close();
+		};
+		const onDialogClose = () => {
+			stopQr();
+			window.clearTimeout(s.pollTimeout);
+			s.pollTimeout = 0;
+		};
+		const onVisible = () => {
+			if (document.visibilityState !== "visible" || !dialog().open) return;
+			if (s.qrToken) {
+				window.clearTimeout(s.qrTimeout);
+				refreshQr(s.qrToken);
+			}
+			if (!s.polling) {
+				window.clearTimeout(s.pollTimeout);
+				poll();
+			}
+		};
+		const onFilter = () => {
+			s.filter = filter.value;
+			rerender();
+		};
+		const onSelfCheckin = async (event) => {
+			event.preventDefault();
+			const select = el$2("attendanceSelfCheckinEvent"), option = select.selectedOptions[0];
+			if (option?.dataset.itemType === "event") {
+				window.location.href = "/pages/attendance-qr.html";
+				return;
+			}
+			const name = el$2("attendanceSelfCheckinName").value.trim();
+			if (!name || !option?.dataset.clubId || String(option.dataset.clubId) !== String(dialog().dataset.clubId)) return;
+			const button = el$2("attendanceSelfCheckinBtn"), message = el$2("attendanceSelfCheckinFeedback");
+			button.disabled = true;
+			say$1(message, "Recording your attendance…");
+			try {
+				const result = await apiJson$1("/api/attendance/admin-self-checkin", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						name,
+						universityId: el$2("attendanceSelfCheckinId").value.trim(),
+						major: el$2("attendanceSelfCheckinMajor").value.trim(),
+						clubId: Number(option.dataset.clubId),
+						itemType: option.dataset.itemType,
+						eventRequestId: Number(option.dataset.eventRequestId)
+					})
+				});
+				if (result.savedToDatabase !== true) throw new Error("The database did not confirm your attendance.");
+				message.textContent = result.message || "Your attendance was recorded.";
+				selfForm.reset();
+				await loadRecords();
+			} catch (error) {
+				say$1(message, error.message, true);
+			} finally {
+				button.disabled = select.disabled;
+			}
+		};
+		const onToggle = () => {
+			if (delegationPanel.open && delegationStale()) loadDelegation();
+		};
+		const onDelegate = async (event) => {
+			event.preventDefault();
+			const memberEmail = el$2("attendanceDelegationMember").value, activity = el$2("attendanceDelegationEvent").selectedOptions[0];
+			if (!memberEmail || !activity?.dataset.clubId) return;
+			const button = el$2("sendAttendanceDelegationBtn"), message = el$2("attendanceDelegationFeedback");
+			button.disabled = true;
+			say$1(message, "Saving request to the database…");
+			try {
+				const result = await apiJson$1("/api/club/attendance-assignments", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						memberEmail,
+						clubId: Number(activity.dataset.clubId),
+						itemType: activity.dataset.itemType,
+						eventRequestId: Number(activity.dataset.eventRequestId)
+					})
+				});
+				if (result.savedToDatabase !== true) throw new Error("The database did not confirm this request.");
+				message.textContent = `Request sent to ${result.assignment.memberName} for ${result.assignment.eventTitle}.`;
+				delegationForm.reset();
+				s.delegationLoaded = false;
+				await loadDelegation();
+			} catch (error) {
+				say$1(message, error.message, true);
+			} finally {
+				button.disabled = false;
+			}
+		};
+		const onCreateQr = async (event) => {
+			event.preventDefault();
+			const option = eventSelect.selectedOptions[0];
+			if (!option?.dataset.clubId) return;
+			if (option.dataset.itemType === "event") {
+				window.location.href = "/pages/attendance-scanner.html";
+				return;
+			}
+			const audience = el$2("attendanceAllStudents");
+			if (audience && option.dataset.attendanceAudience) audience.checked = option.dataset.attendanceAudience === "all_students";
+			const button = el$2("createAttendanceQrBtn"), result = el$2("attendanceQrResult");
+			stopQr();
+			button.disabled = true;
+			say$1(feedback(), "Creating QR code…");
+			el$2("attendanceQrCanvas").replaceChildren();
+			try {
+				await window.ensureQRCode();
+				const session = await apiJson$1("/api/club/attendance-sessions", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						clubId: Number(option.dataset.clubId),
+						itemType: option.dataset.itemType,
+						eventRequestId: Number(option.dataset.eventRequestId),
+						audience: option.dataset.attendanceAudience || (audience?.checked ? "all_students" : "members")
+					})
+				});
+				s.qrToken = session.token;
+				s.qrLogo = option.dataset.logo || "";
+				s.qrLabel = option.dataset.logoLabel || "MIU";
+				s.qrActivity = activityKey({
+					clubId: option.dataset.clubId,
+					itemType: option.dataset.itemType,
+					eventRequestId: option.dataset.eventRequestId
+				});
+				el$2("attendanceQrEventTitle").textContent = `${option.dataset.itemType === "booth" ? "Booth" : "Event"}: ${option.dataset.title}${option.dataset.clubName ? ` — ${option.dataset.clubName}` : ""}`;
+				result.classList.remove("hidden");
+				feedback().textContent = "Attendance session saved. Starting the rotating QR code…";
+				result.scrollIntoView({
+					block: "nearest",
+					behavior: "smooth"
+				});
+				await refreshQr(s.qrToken);
+				await loadRecords();
+			} catch (error) {
+				say$1(feedback(), error.message, true);
+			} finally {
+				button.disabled = eventSelect.disabled;
+			}
+		};
+		const onEventChoice = () => {
+			const option = eventSelect.selectedOptions[0], control = el$2("attendanceAllStudents");
+			if (!control) return;
+			const configured = option?.dataset.attendanceAudience || "";
+			control.disabled = Boolean(configured);
+			if (configured) control.checked = configured === "all_students";
+		};
+		const listeners = [
+			[
+				openButton,
+				"click",
+				onOpen
+			],
+			[
+				closeButton,
+				"click",
+				onClose
+			],
+			[
+				dialog(),
+				"close",
+				onDialogClose
+			],
+			[
+				document,
+				"visibilitychange",
+				onVisible
+			],
+			[
+				refreshButton,
+				"click",
+				refreshDashboard
+			],
+			[
+				filter,
+				"change",
+				onFilter
+			],
+			[
+				selfForm,
+				"submit",
+				onSelfCheckin
+			],
+			[
+				delegationPanel,
+				"toggle",
+				onToggle
+			],
+			[
+				delegationForm,
+				"submit",
+				onDelegate
+			],
+			[
+				qrForm,
+				"submit",
+				onCreateQr
+			],
+			[
+				eventSelect,
+				"change",
+				onEventChoice
+			]
+		].filter(([target]) => target);
+		let live = true;
+		whenReady(() => {
+			if (live) listeners.forEach(([target, type, listener]) => target.addEventListener(type, listener));
+		});
+		return () => {
+			live = false;
+			listeners.forEach(([target, type, listener]) => target.removeEventListener(type, listener));
+			stopQr();
+			window.clearTimeout(s.pollTimeout);
+		};
+	}, []);
+	if (!el$2("openAttendanceManagerBtn") || !dialog()) return null;
+	const portals = [];
+	const loadingOption = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+		value: "",
+		children: "Loading today’s events…"
+	}, "loading");
+	if (s.eventsLoading || s.events) {
+		const open = (s.events || []).filter((activity) => !activity.attendanceEnded);
+		const own = open.filter((activity) => String(activity.clubId) === String(dialog().dataset.clubId));
+		const draw = s.eventsDraw;
+		portals.push((0, import_react_dom.createPortal)(s.eventsLoading ? loadingOption : [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: open.length ? "Choose an event or booth happening today" : "No open events or booths today"
+		}, `${draw}:`), ...open.map((activity) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: optionValue(activity),
+			"data-club-id": String(activity.clubId),
+			"data-club-name": activity.clubName || "",
+			"data-item-type": activity.itemType || "event",
+			"data-event-request-id": String(activity.eventRequestId),
+			"data-title": activity.title,
+			"data-logo": activity.logo || "",
+			"data-logo-label": activity.clubName || "MIU",
+			"data-attendance-audience": activity.attendanceAudience || "",
+			children: [
+				kindOf(activity),
+				activity.clubName,
+				activity.title,
+				activity.date,
+				window.formatSiteTime(activity.time)
+			].filter(Boolean).join(" · ")
+		}, `${draw}:${optionValue(activity)}`))], host("attendanceEventSelect"), "events"));
+		if (el$2("attendanceSelfCheckinEvent")) portals.push((0, import_react_dom.createPortal)(s.eventsLoading ? loadingOption : [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: own.length ? "Choose your club’s event or booth" : "No open events or booths for your club today"
+		}, `${draw}:`), ...own.map((activity) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: optionValue(activity),
+			"data-club-id": String(activity.clubId),
+			"data-item-type": activity.itemType,
+			"data-event-request-id": String(activity.eventRequestId),
+			"data-title": activity.title,
+			children: `${kindOf(activity)} · ${activity.title} · ${activity.date} · ${window.formatSiteTime(activity.time)}`
+		}, `${draw}:${optionValue(activity)}`))], host("attendanceSelfCheckinEvent"), "self"));
+	}
+	if (s.events && el$2("attendanceActivityList")) {
+		const managed = s.events.filter((activity) => String(activity.clubId) === String(dialog().dataset.clubId));
+		portals.push((0, import_react_dom.createPortal)(managed.length ? managed.map((activity) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityCard, {
+			activity,
+			onEnd: endActivity
+		}, `${s.eventsDraw}:${activityKey(activity)}`)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "committee-head-empty",
+			children: "No events or booths are scheduled for today."
+		}), host("attendanceActivityList"), "activities"));
+	}
+	if (s.recordsReady || s.events) {
+		const activities = /* @__PURE__ */ new Map();
+		(s.events || []).forEach((activity) => activities.set(optionValue(activity), activity));
+		s.records.forEach((record) => {
+			const key = activityKey(record);
+			if (!activities.has(key)) activities.set(key, {
+				clubId: record.clubId,
+				clubName: record.clubName || "",
+				itemType: record.itemType || "event",
+				eventRequestId: record.eventRequestId,
+				title: record.eventTitle || "Archived activity",
+				date: record.eventDate || "",
+				time: record.eventTime || ""
+			});
+		});
+		const choices = [...activities.values()].sort((left, right) => String(right.date).localeCompare(String(left.date)) || left.title.localeCompare(right.title));
+		if (!choices.some((activity) => optionValue(activity) === s.filter)) s.filter = "all";
+		portals.push((0, import_react_dom.createPortal)([/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "all",
+			children: "All event and booth history"
+		}, "all"), ...choices.map((activity) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: optionValue(activity),
+			children: [
+				kindOf(activity),
+				activity.clubName,
+				activity.title,
+				activity.date,
+				window.formatSiteTime(activity.time)
+			].filter(Boolean).join(" · ")
+		}, optionValue(activity)))], host("attendanceRecordsActivityFilter"), "filter"));
+	}
+	if (s.recordsReady) {
+		const records = s.records.filter((record) => s.filter === "all" || activityKey(record) === s.filter);
+		portals.push((0, import_react_dom.createPortal)(records.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RecordsTable, { records }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "committee-head-empty",
+			children: s.filter === "all" ? "No one has checked in yet." : "No attendance has been recorded for this activity yet."
+		}), host("attendanceRecordsList"), "records"));
+	}
+	if (s.delegation) {
+		const { loading, error, members = [], events = [], draw } = s.delegation;
+		portals.push((0, import_react_dom.createPortal)(loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: "Loading members…"
+		}) : error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: "Could not load members"
+		}) : [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: members.length ? "Choose a member" : "No eligible members"
+		}, `${draw}:`), ...members.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: member.email,
+			children: member.name
+		}, `${draw}:${member.email}`))], host("attendanceDelegationMember"), "members"));
+		portals.push((0, import_react_dom.createPortal)(loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: "Loading today’s activities…"
+		}) : error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: "Could not load activities"
+		}) : [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "",
+			children: events.length ? "Choose today’s event or booth" : "No events or booths today"
+		}, `${draw}:`), ...events.map((activity) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: optionValue(activity),
+			"data-club-id": String(activity.clubId),
+			"data-item-type": activity.itemType,
+			"data-event-request-id": String(activity.eventRequestId),
+			children: `${activity.date} · ${kindOf(activity)} · ${activity.title} · ${activity.clubName}`
+		}, `${draw}:${optionValue(activity)}`))], host("attendanceDelegationEvent"), "delegation"));
+	}
+	return portals;
 }
 // client/components/club-qr.jsx
 var SIZE = 1e3;
@@ -22679,10 +23339,6 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/attendance-dashboard.js?v=20261203advisor1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206react1",
 			defer: true
 		}),
@@ -22758,7 +23414,8 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubQr, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventModal, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventInfoPopup, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberAssignments, {})
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberAssignments, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceManager, {})
 	] });
 }
 // client/views/offline.jsx
@@ -38751,7 +39408,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=a300118c53",
+		"script": "/assets/react/index.js?v=e03a741bfe",
 		"preloads": [],
 		"spa": false
 	},
@@ -39021,7 +39678,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=e9330b4570",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=14d4d3b3f4",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=f56a5077cb",
-	"index": "/assets/react/index.js?v=a300118c53",
+	"index": "/assets/react/index.js?v=e03a741bfe",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=0a48e71f36",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5718997442",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=295a6e7fe0",

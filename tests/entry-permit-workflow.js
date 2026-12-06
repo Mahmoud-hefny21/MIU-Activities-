@@ -70,7 +70,7 @@ assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewe
 const securityPage = pageHtml('/dashboards/security-dashboard.html');
 assert.ok(securityPage.includes('Entry Permit Review'));
 assert.ok(securityPage.includes('Approve &amp; Send back to PR'));
-const attendanceDashboard = fs.readFileSync(path.join(root, 'public/assets/js/attendance-dashboard.js'), 'utf8');
+const attendanceDashboard = fs.readFileSync(path.join(root, 'client/components/attendance-manager.jsx'), 'utf8');
 assert.ok(attendanceDashboard.includes('SSO approved · Waiting for Dean'));
 assert.ok(attendanceDashboard.includes('Dean approved · Internal'));
 console.log('Workflow checks passed: public content retains PR → English → Dean; Entry Permits follow PR → Security Office → PR final approval and remain read-only for the Dean; attendance approvals remain internal.');

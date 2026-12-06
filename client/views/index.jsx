@@ -1,4 +1,5 @@
 // The page at /index.html, served by Express (services/react-pages.js) from this file.
+import { AttendanceManager } from '../components/attendance-manager.jsx';
 import { ClubQr } from '../components/club-qr.jsx';
 import { EventInfoPopup } from '../components/event-info-popup.jsx';
 import { EventModal } from '../components/event-modal.jsx';
@@ -2257,7 +2258,6 @@ export function Body() {
       <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
       <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
-      <script src="/assets/js/attendance-dashboard.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
@@ -2284,5 +2284,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /></>;
+  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /></>;
 }

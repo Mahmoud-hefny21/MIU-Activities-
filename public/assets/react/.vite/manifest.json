@@ -119,8 +119,8 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_event-modal-Dc2rKwJJ.js",
       "_when-ready-BJ12tVp0.js",
+      "_event-modal-Dc2rKwJJ.js",
       "_mount-Cm0x5gbL.js"
     ]
   },
