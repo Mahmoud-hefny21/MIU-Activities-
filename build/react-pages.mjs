@@ -17154,7 +17154,7 @@ function getStoredMyForms() {
 		return [];
 	}
 }
-async function loadMyForms(state) {
+async function loadMyForms$1(state) {
 	const storedResults = await Promise.all(getStoredMyForms().map(async (entry) => {
 		try {
 			const response = await fetch("/api/my-forms/" + encodeURIComponent(entry.id), {
@@ -17225,7 +17225,7 @@ async function removeMyForm(item, state) {
 		message: "Your form was removed.",
 		error: false
 	} });
-	await loadMyForms(state);
+	await loadMyForms$1(state);
 }
 function MyFormCard({ record, state }) {
 	const { item, club, logo } = record;
@@ -17771,6 +17771,142 @@ function ApplicantPhoto() {
 		claimedFrames.add(frame);
 	}
 	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhotoPreview, { image }), frame);
+}
+// client/components/application-submission.jsx
+var submission = {
+	pending: false,
+	version: 0,
+	autoCloseTimer: null
+};
+async function submitApplication(event) {
+	event.preventDefault();
+	const submitButton = applicationForm.querySelector("[type=\"submit\"]");
+	if (submission.pending || submitButton?.disabled || state.applicationQuestionsReady === false) return;
+	const formVersion = submission.version;
+	const editing = state.editingMyForm;
+	const clubName = state.selectedClub.name;
+	let closingAfterSuccess = false;
+	const formData = new FormData(applicationForm);
+	const applicantPhoto = applicantPhotoInput.files[0];
+	if (!applicantPhoto && !state.editingMyForm && !state.defaultApplicantPhoto) {
+		applicationFeedback.textContent = "Upload your photo before submitting.";
+		applicationFeedback.classList.add("is-error");
+		return;
+	}
+	if (applicantPhoto && (![
+		"image/png",
+		"image/jpeg",
+		"image/webp"
+	].includes(applicantPhoto.type) || applicantPhoto.size > 0xa00000)) {
+		applicationFeedback.textContent = "Choose a PNG, JPG, or WebP photo up to 10 MB.";
+		applicationFeedback.classList.add("is-error");
+		return;
+	}
+	submission.pending = true;
+	const submitButtonText = submitButton?.textContent || "";
+	if (submitButton) {
+		submitButton.disabled = true;
+		submitButton.textContent = state.editingMyForm ? "Saving..." : "Submitting...";
+	}
+	const payload = {
+		clubId: state.selectedClub?.id || 1,
+		committee: formData.get("committee"),
+		firstName: formData.get("firstName"),
+		lastName: formData.get("lastName"),
+		studentName: `${formData.get("firstName")} ${formData.get("lastName")}`,
+		universityId: formData.get("universityId"),
+		major: formData.get("major"),
+		email: formData.get("email"),
+		phone: formData.get("phone"),
+		...document.getElementById("applicationSlotGroup")?.hidden ? {} : { interviewSlotId: formData.get("interviewSlotId") || "" },
+		age: formData.get("age") || "20",
+		motivation: formData.get("motivation") || "Interested in joining this committee.",
+		notes: formData.get("notes") || "",
+		answers: (state.activeApplicationFields || state.selectedClub?.applicationFields || []).map((field) => ({
+			key: field.key,
+			value: formData.get(`club-answer-${field.key}`) || ""
+		})),
+		rating: 4
+	};
+	try {
+		if (!state.editingMyForm && state.studentProfile) {
+			clearTimeout(studentProfileSaveTimer);
+			await saveStudentProfileFromForm();
+		}
+		if (applicantPhoto) {
+			const uploadedPhoto = await window.uploadImageToCloudinary(applicantPhoto, "applicant");
+			payload.photo = uploadedPhoto.url;
+			payload.photoPublicId = uploadedPhoto.publicId;
+			payload.photoUploadSignature = uploadedPhoto.signature;
+			payload.photoVersion = uploadedPhoto.version;
+		} else if (!state.editingMyForm && state.defaultApplicantPhoto) {
+			payload.photo = state.defaultApplicantPhoto.url;
+			payload.photoPublicId = state.defaultApplicantPhoto.publicId;
+		}
+		if (!state.editingMyForm && !payload.photo) throw new Error("Upload your photo before submitting.");
+		const response = await fetch(editing ? `/api/my-forms/${encodeURIComponent(editing.id)}` : "/api/applications", {
+			method: editing ? "PATCH" : "POST",
+			headers: {
+				"Content-Type": "application/json",
+				...editing?.token ? { Authorization: `Bearer ${editing.token}` } : {}
+			},
+			body: JSON.stringify(payload)
+		});
+		const result = await response.json();
+		if (!response.ok) throw new Error(result.message || (editing ? "Could not save your changes." : "Could not submit the application."));
+		if (!editing && (response.status !== 201 || !result.application?.id || Number(result.application.clubId) !== Number(payload.clubId) || typeof result.managementToken !== "string" || !result.managementToken.trim())) throw new Error("The server accepted the form but could not link it to My Forms. Check with the club before submitting again to avoid a duplicate application.");
+		if (!editing) rememberMyForm(result.application.id, result.managementToken);
+		if (formVersion !== submission.version || !views.application.classList.contains("active")) return;
+		if (editing) {
+			editing.application = result;
+			state.myForms = state.myForms.map((item) => item.id === editing.id ? {
+				...item,
+				application: result
+			} : item);
+			applicationFeedback.textContent = "Your changes were saved.";
+			if (applicantPhoto) {
+				clearApplicantPhotoPreview();
+				window.showApplicantPhoto(result.photo);
+				applicationForm.querySelector(".applicant-photo-field small").textContent = "Current photo is kept. Upload a new photo only if you want to replace it.";
+			}
+			await loadMyForms();
+		} else {
+			applicationForm.reset();
+			clearApplicantPhotoPreview();
+			applicationFeedback.textContent = `Your application to ${clubName} was submitted.`;
+			closingAfterSuccess = true;
+			submission.autoCloseTimer = setTimeout(() => {
+				if (formVersion === submission.version && views.application.classList.contains("active")) document.getElementById("applicationBackHomeBtn").click();
+			}, 1200);
+		}
+		applicationFeedback.classList.remove("is-error");
+	} catch (error) {
+		if (formVersion === submission.version) {
+			applicationFeedback.textContent = error.message;
+			applicationFeedback.classList.add("is-error");
+		}
+	} finally {
+		submission.pending = false;
+		if (submitButton) {
+			submitButton.disabled = closingAfterSuccess && formVersion === submission.version;
+			if (formVersion === submission.version) submitButton.textContent = submitButtonText;
+		}
+	}
+}
+function ApplicationSubmission() {
+	(0, import_react.useLayoutEffect)(() => {
+		const form = document.getElementById("applicationForm");
+		const close = document.getElementById("applicationBackHomeBtn");
+		const stopAutoClose = () => clearTimeout(submission.autoCloseTimer);
+		form?.addEventListener("submit", submitApplication);
+		close?.addEventListener("click", stopAutoClose);
+		return () => {
+			form?.removeEventListener("submit", submitApplication);
+			close?.removeEventListener("click", stopAutoClose);
+			stopAutoClose();
+		};
+	}, []);
+	return null;
 }
 // client/components/club-qr.jsx
 var SIZE = 1e3;
@@ -25477,7 +25613,7 @@ function Body$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:student-feedback" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/app-forms.js?v=20261207photo1",
+			src: "/assets/js/app-forms.js?v=20261207submit1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:homepage-copy" }),
@@ -25568,6 +25704,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomeCalendar, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MyForms, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhoto, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicationSubmission, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentNextEvent, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {}),
@@ -41566,7 +41703,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=d4fad303ed",
+		"script": "/assets/react/index.js?v=4c3b2819fc",
 		"preloads": [],
 		"spa": false
 	},
@@ -41848,7 +41985,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=c7f14f0f6c",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=ad4f5a216a",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=ed5513a0ff",
-	"index": "/assets/react/index.js?v=d4fad303ed",
+	"index": "/assets/react/index.js?v=4c3b2819fc",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
@@ -41864,7 +42001,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=d32349cd39",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=71a7a84472",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
 	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
 	"workflow": "/assets/react/workflow.js?v=2be47f524d"

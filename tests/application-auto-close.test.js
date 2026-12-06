@@ -2,17 +2,17 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const frontend = fs.readFileSync(require.resolve('../public/assets/js/app-forms.js'), 'utf8');
+const frontend = fs.readFileSync(require.resolve('../client/components/application-submission.jsx'), 'utf8');
 function harness({ status = 201, result, photo = true, networkError = false, deferred = false } = {}) {
-  let submit, resolveRequest, calls = 0, closes = 0, resets = 0, active = true, remembered = 0;
+  let resolveRequest, calls = 0, closes = 0, resets = 0, active = true, remembered = 0;
   const button = { disabled: false, textContent: 'Submit Application' }, timers = new Map();
   const feedback = { textContent: '', classList: { add() {}, remove() {} } };
   const values = { committee: 'IT', firstName: 'Test', lastName: 'Student', email: 'student@example.test' };
   const response = { ok: status >= 200 && status < 300, status, json: async () => result || { application: { id: 123, clubId: 1 }, managementToken: 'fixture-token' } };
   const context = { require: name => require(require('node:path').resolve(__dirname, '..', name)),
-    applicationSubmissionPending: false, applicationFormVersion: 1, applicationAutoCloseTimer: null,
+    submission: { pending: false, version: 1, autoCloseTimer: null },
     state: { selectedClub: { id: 1, name: 'Test Club', applicationFields: [] }, editingMyForm: null, defaultApplicantPhoto: photo ? { url: '/fixture.png' } : null },
-    applicationForm: { addEventListener: (_event, handler) => { submit = handler; }, querySelector: () => button, reset: () => { resets++; } },
+    applicationForm: { querySelector: () => button, reset: () => { resets++; } },
     FormData: class { get(key) { return values[key] || ''; } }, applicantPhotoInput: { files: [] }, applicationFeedback: feedback,
     fetch: async () => { calls++; if (networkError) throw new Error('Network unavailable'); if (deferred) return new Promise(resolve => { resolveRequest = resolve; }); return response; },
     rememberMyForm: () => { remembered++; }, clearApplicantPhotoPreview() {},
@@ -21,11 +21,13 @@ function harness({ status = 201, result, photo = true, networkError = false, def
     setTimeout: (callback, delay) => { assert.equal(delay, 1200); timers.set(1, callback); return 1; }, clearTimeout: id => timers.delete(id)
   };
   vm.createContext(context);
-  vm.runInContext(frontend.slice(frontend.indexOf("applicationForm.addEventListener('submit',")), context);
-  return { context, button, feedback, values, submit: () => submit({ preventDefault() {} }),
+  const start = frontend.indexOf('async function submitApplication(');
+  const end = frontend.indexOf('export function ApplicationSubmission(', start);
+  vm.runInContext(frontend.slice(start, end), context);
+  return { context, button, feedback, values, submit: () => context.submitApplication({ preventDefault() {} }),
     resolve: () => resolveRequest(response), tick: () => { for (const callback of [...timers.values()]) callback(); timers.clear(); },
     close: () => { active = false; closes++; timers.clear(); },
-    reopen: () => { active = true; context.applicationFormVersion++; timers.clear(); feedback.textContent = ''; },
+    reopen: () => { active = true; context.submission.version++; timers.clear(); feedback.textContent = ''; },
     snapshot: () => ({ calls, closes, resets, remembered, timers: timers.size }) };
 }
 test('confirmed new application shows the existing success message, then closes through the existing close control', async () => {

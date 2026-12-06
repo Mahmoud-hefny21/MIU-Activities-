@@ -122,7 +122,7 @@
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_when-ready-BJ12tVp0.js",
-      "_homepage-copy-BSRykSzE.js",
+      "_homepage-copy-Dx19pCoV.js",
       "_event-modal-B-iAsQzz.js",
       "_mount-Bs13u76v.js"
     ]
@@ -337,8 +337,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_homepage-copy-BSRykSzE.js": {
-    "file": "chunks/homepage-copy-BSRykSzE.js",
+  "_homepage-copy-Dx19pCoV.js": {
+    "file": "chunks/homepage-copy-Dx19pCoV.js",
     "name": "homepage-copy",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -491,7 +491,7 @@
     "src": "client/entries/homepage-copy.jsx",
     "isEntry": true,
     "imports": [
-      "_homepage-copy-BSRykSzE.js",
+      "_homepage-copy-Dx19pCoV.js",
       "_mount-Bs13u76v.js",
       "_jsx-runtime-DU-12f7g.js",
       "_public-content-S-YBN-w6.js",

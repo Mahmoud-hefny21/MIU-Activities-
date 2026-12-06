@@ -26,12 +26,12 @@ test('public application questions render for the selected committee and preserv
     .mockResolvedValueOnce(ok([required, common, hidden]))
     .mockResolvedValueOnce(ok([]));
   const source = readFileSync('public/assets/js/app-forms.js', 'utf8').replaceAll('\r', '');
-  const code = source.slice(source.indexOf('let publicQuestionRequest ='), source.indexOf("applicationForm.addEventListener('submit'"));
+  const code = source.slice(source.indexOf('let publicQuestionRequest ='), source.indexOf('// Interview times published'));
   const { loadPublicApplicationQuestions, renderApplicationFields } = runInNewContext(
     code + '\n;({ loadPublicApplicationQuestions, renderApplicationFields })',
-    { document, window, fetch, state, applicationForm: form, applicationCustomFields: fieldHost,
-      applicationFeedback: feedback, applicationCommitteeInput: committee, applicationFormVersion: 1,
-      applicationSubmissionPending: false, applicationFormIntro: container.querySelector('#applicationFormIntro') }
+    { document, window: { mountApplicationFields: window.mountApplicationFields, applicationSubmission: { version: 1, pending: false } }, fetch, state, applicationForm: form, applicationCustomFields: fieldHost,
+      applicationFeedback: feedback, applicationCommitteeInput: committee,
+      applicationFormIntro: container.querySelector('#applicationFormIntro') }
   );
 
   act(() => renderApplicationFields(club));

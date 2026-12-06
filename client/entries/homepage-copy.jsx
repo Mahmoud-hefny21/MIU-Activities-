@@ -1,3 +1,4 @@
+import { submission } from '../components/application-submission.jsx';
 import { showApplicantPhoto } from '../components/applicant-photo.jsx';
 import { loadApplicationSlots } from '../components/application-slots.jsx';
 import { ApplicationFields } from '../components/application-fields.jsx';
@@ -29,3 +30,4 @@ window.mountClubProfile = (host, club) => mountInHost(host, <ClubProfile club={c
 window.mountApplicationFields = (host, fields) => mountInHost(host, <ApplicationFields fields={fields} />);
 window.loadApplicationSlots = loadApplicationSlots;
 window.showApplicantPhoto = showApplicantPhoto;
+window.applicationSubmission = submission;
