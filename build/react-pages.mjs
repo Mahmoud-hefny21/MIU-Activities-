@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$32,
+	App: () => App$33,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1961,8 +1961,8 @@ function Body$47() {
 		})
 	] });
 }
-var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$32() {
+var LOGO$3 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
+function App$33() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -2059,7 +2059,7 @@ function App$32() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 			className: "club-login-miu-logo",
-			src: LOGO$2,
+			src: LOGO$3,
 			width: "1940",
 			height: "800",
 			alt: "MIU logo"
@@ -4256,7 +4256,7 @@ function RequestView({ data, kind, id, reload }) {
 		})
 	] });
 }
-function Detail$1({ kind, id, onReady, onError }) {
+function Detail$2({ kind, id, onReady, onError }) {
 	const [state, setState] = (0, import_react.useState)({
 		data: null,
 		version: 0,
@@ -4290,7 +4290,7 @@ function Detail$1({ kind, id, onReady, onError }) {
 }
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$31,
+	App: () => App$32,
 	Body: () => Body$43,
 	Head: () => Head$43,
 	bodyProps: () => bodyProps$11,
@@ -4386,7 +4386,7 @@ async function api$5(url) {
 	if (!response.ok) throw Error(data.message || "Dashboard access could not be confirmed.");
 	return data;
 }
-function App$31() {
+function App$32() {
 	const [role, setRole] = (0, import_react.useState)(null);
 	const [total, setTotal] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
@@ -7088,7 +7088,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 }
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$30,
+	App: () => App$31,
 	Body: () => Body$40,
 	Head: () => Head$40,
 	bodyProps: () => bodyProps$8,
@@ -8102,7 +8102,7 @@ function RegistrationsPanel({ openRef }) {
 		})
 	] });
 }
-function App$30({ standalone = true }) {
+function App$31({ standalone = true }) {
 	const [posts, setPosts] = (0, import_react.useState)(null);
 	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
 	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
@@ -9685,7 +9685,7 @@ function Body$37() {
 }
 // client/views/dashboards/staff-management.jsx
 var staff_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$29,
+	App: () => App$30,
 	Body: () => Body$36,
 	Head: () => Head$36,
 	htmlProps: () => htmlProps$36,
@@ -9887,7 +9887,7 @@ function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }
 		]
 	});
 }
-function App$29({ standalone = true, onReady }) {
+function App$30({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [rows, setRows] = (0, import_react.useState)([]);
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -10384,6 +10384,7 @@ function App$29({ standalone = true, onReady }) {
 }
 // client/views/dashboards/supervisor-dashboard.jsx
 var supervisor_dashboard_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$29,
 	Body: () => Body$35,
 	Head: () => Head$35,
 	bodyProps: () => bodyProps$4,
@@ -10448,10 +10449,6 @@ function Head$35() {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/supervisor-dashboard.js?v=20261203advisorClub1",
-			defer: true
-		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/modal-controls.css?v=20261202undo1"
@@ -10464,10 +10461,6 @@ function Head$35() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/pages/speaker-requests.css?v=20261202undo1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/supervisor-speaker-invitations.js?v=20261017miuinvites1",
-			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -10648,99 +10641,10 @@ function Body$35() {
 							children: "Loading assigned clubs…"
 						}),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							id: "deanSpeakerInvitePanel",
 							className: "speaker-panel",
-							hidden: true,
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "committee-label",
-									children: "SPEAKER INVITATIONS"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									id: "deanSpeakerInviteTitle",
-									children: "Create a speaker form link"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "speaker-help",
-									children: "Choose MIU or the hosting club, then share its permanent link or QR code with the speaker."
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "speaker-form-actions",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-											className: "speaker-invite-club-select",
-											children: ["Hosting organization", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-												id: "deanSpeakerInviteClub",
-												required: true,
-												children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-													value: "",
-													children: "Choose a club"
-												})
-											})]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											id: "deanGenerateSpeakerInvite",
-											className: "primary-btn",
-											type: "button",
-											children: "Generate link and QR"
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "deanSpeakerInviteMessage",
-									className: "speaker-message",
-									role: "status",
-									"aria-live": "polite"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									id: "deanSpeakerInviteResult",
-									className: "speaker-invite-result",
-									hidden: true,
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Permanent speaker form link", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											id: "deanSpeakerInviteUrl",
-											type: "url",
-											readOnly: true
-										})] }),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "speaker-form-actions",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													id: "deanCopySpeakerInvite",
-													className: "secondary-btn",
-													type: "button",
-													children: "Copy link"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													id: "deanDownloadSpeakerInviteQr",
-													className: "secondary-btn",
-													type: "button",
-													children: "Download QR"
-												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-													id: "deanRotateSpeakerInvite",
-													className: "secondary-btn",
-													type: "button",
-													children: "Revoke and create a new link"
-												})
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											id: "deanSpeakerInviteQr",
-											className: "speaker-invite-qr",
-											"aria-label": "QR code for speaker form link"
-										})
-									]
-								})
-							]
+							hidden: true
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -10755,51 +10659,11 @@ function Body$35() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
 			id: "supervisorRequestDialog",
 			className: "request-dialog supervisor-request-dialog",
-			"aria-labelledby": "supervisorRequestDetailTitle",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "request-dialog-inner",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "request-dialog-close-rail",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							className: "request-dialog-close",
-							"data-close-supervisor-request": "",
-							"aria-label": "Close request details",
-							children: "×"
-						})
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "request-details-hero",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "request-detail-image-wrap",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-									id: "supervisorRequestDetailImage",
-									className: "request-detail-image",
-									alt: "Club logo"
-								})
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "request-dialog-head request-details-head",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "committee-label",
-									children: "REQUEST DETAILS"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: "supervisorRequestDetailTitle" })] })
-							})
-						]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						id: "supervisorRequestDetails",
-						className: "detail-grid supervisor-request-detail-grid"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "supervisorRequestDialogActions" })
-				]
-			})
+			"aria-labelledby": "supervisorRequestDetailTitle"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
@@ -10815,6 +10679,1364 @@ function Body$35() {
 			src: "/assets/js/staff-dashboard-polish.js?v=20261202perf2",
 			defer: true
 		})
+	] });
+}
+var FRESH_MS = 25e3;
+var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png";
+var TYPES = {
+	event: "Event",
+	booth: "Booth",
+	feed: "Feed post",
+	entry_permit: "Entry permit",
+	year_plan: "Year plan"
+};
+var str = (value) => String(value ?? "");
+var plain = (value) => (window.MiuUI?.plainWords || ((text) => String(text || "").replaceAll("_", " ")))(value);
+var el = (id) => document.getElementById(id);
+var json = (body) => ({
+	method: "POST",
+	headers: { "Content-Type": "application/json" },
+	body: JSON.stringify(body)
+});
+var workflowOf = (item) => item.workflowRevision ? {
+	revision: item.workflowRevision,
+	actions: item.workflowActions,
+	editableFields: item.workflowEditableFields
+} : null;
+var submitter = (event) => event.nativeEvent.submitter?.value;
+var checkedFields = (form) => [...form.querySelectorAll("input[name=\"fields\"]:checked")].map((input) => input.value);
+var Empty = ({ children }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+	className: "supervisor-muted",
+	children
+});
+function WorkflowFields({ workflow }) {
+	if (!workflow?.revision || !workflow.actions?.includes("request_changes") || !workflow.editableFields?.length) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+		className: "supervisor-workflow-fields",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Fields to correct" }), workflow.editableFields.map((field) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			type: "checkbox",
+			name: "fields",
+			value: field.id
+		}), " " + str(field.label)] }, field.id))]
+	});
+}
+function DecisionButtons({ workflow, disabled }) {
+	return (workflow?.revision ? workflow.actions : [
+		"approve",
+		"request_edit",
+		"reject"
+	]).map((action) => {
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: action === "approve" ? "approve" : action === "reject" ? "reject" : "changes",
+			name: "action",
+			value: action === "request_changes" ? "request_edit" : action,
+			disabled,
+			children: action === "approve" ? "Approve and forward" : action === "reject" ? "Reject" : "Request changes"
+		}, action);
+	});
+}
+function ReviewForm({ type, id, ctl }) {
+	const previous = ctl.data().reviews.find((item) => item.targetType === type && item.targetId === String(id));
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [status, setStatus] = (0, import_react.useState)("");
+	async function save(event) {
+		event.preventDefault();
+		const clubId = ctl.data().club.id, form = event.currentTarget;
+		setBusy(true);
+		setStatus("Saving…");
+		try {
+			const saved = await ctl.api(`/api/supervisor/clubs/${clubId}/reviews/${type}/${id}`, {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ note: form.elements.note.value })
+			});
+			const current = ctl.data();
+			if (current?.club.id === clubId) {
+				current.reviews = current.reviews.filter((item) => !(item.targetType === saved.targetType && item.targetId === saved.targetId));
+				current.reviews.push(saved);
+			}
+			setStatus("Supervision note saved.");
+		} catch (error) {
+			setStatus(error.message);
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		"data-review-type": type,
+		"data-review-id": str(id),
+		onSubmit: save,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
+				"My review note",
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					required: true,
+					maxLength: "2000",
+					name: "note",
+					defaultValue: previous?.note || ""
+				})
+			] }),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "primary-btn",
+				type: "submit",
+				disabled: busy,
+				children: "Save supervision note"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				role: "status",
+				"aria-live": "polite",
+				children: status
+			})
+		]
+	});
+}
+var DetailsButton = ({ id, ctl }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+	className: "view-details",
+	type: "button",
+	"data-request-details": str(id),
+	onClick: () => ctl.openDetails(ctl.data()?.requests.find((request) => String(request.id) === String(id))),
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		viewBox: "0 0 24 24",
+		fill: "none",
+		stroke: "currentColor",
+		strokeWidth: "2",
+		"aria-hidden": "true",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			cx: "12",
+			cy: "12",
+			r: "3"
+		})]
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View Details" })]
+});
+function DecisionForm$1({ type, id, status: itemStatus, workflow, ctl }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [status, setStatus] = (0, import_react.useState)("");
+	if (itemStatus !== "pending_supervisor") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "req-actions supervisor-request-actions",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DetailsButton, {
+			id,
+			ctl
+		})
+	});
+	async function submit(event) {
+		event.preventDefault();
+		const form = event.currentTarget, action = submitter(event), comment = form.elements.comment.value.trim();
+		if (action === "request_edit" && workflow?.revision && type === "content") {
+			if (!comment) {
+				setStatus("Provide feedback before requesting changes.");
+				form.elements.comment.focus();
+				return;
+			}
+			const item = ctl.data()?.requests.find((request) => String(request.id) === String(id));
+			if (!item) {
+				setStatus("This request is no longer available. Refresh and try again.");
+				return;
+			}
+			ctl.openDetails(item, comment);
+			return;
+		}
+		const fields = checkedFields(form);
+		if (action !== "approve" && !comment) {
+			setStatus("Provide feedback before rejecting or requesting changes.");
+			form.elements.comment.focus();
+			return;
+		}
+		if (action === "request_edit" && workflow?.revision && !fields.length) {
+			setStatus("Select at least one field to correct.");
+			return;
+		}
+		setBusy(true);
+		const clubId = ctl.data().club.id, managed = Boolean(workflow?.revision);
+		const path = managed ? `/api/workflow/requests/${type}/${encodeURIComponent(id)}/decision` : `/api/supervisor/clubs/${clubId}/decisions/${type}/${id}`;
+		try {
+			await ctl.api(path, json({
+				action: managed && action === "request_edit" ? "request_changes" : action,
+				comment,
+				...managed ? {
+					revision: Number(workflow.revision),
+					fields
+				} : {}
+			}));
+			if (ctl.data()?.club.id === clubId) await ctl.loadClub();
+		} catch (error) {
+			setStatus(error.message);
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		className: "req-actions supervisor-request-actions",
+		"data-decision-type": type,
+		"data-decision-id": str(id),
+		"data-workflow-revision": workflow?.revision ? str(workflow.revision) : void 0,
+		onSubmit: submit,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "text",
+				name: "comment",
+				maxLength: "2000",
+				"aria-label": "Review feedback",
+				placeholder: "Comment for changes or rejection"
+			}),
+			type === "speaker" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkflowFields, { workflow }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DecisionButtons, {
+				workflow,
+				disabled: busy
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DetailsButton, {
+				id,
+				ctl
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				role: "status",
+				"aria-live": "polite",
+				children: status
+			})
+		]
+	});
+}
+function AttendanceDecision({ path, miu = false, audience, dataProps, label, placeholder, ctl }) {
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [status, setStatus] = (0, import_react.useState)("");
+	async function submit(event) {
+		event.preventDefault();
+		const form = event.currentTarget, action = submitter(event), comment = form.elements.comment.value.trim();
+		if (miu ? action === "reject" && !comment : action !== "approve" && !comment) {
+			setStatus(miu ? "Add a reason before rejecting." : "Provide feedback before rejecting or requesting changes.");
+			form.elements.comment.focus();
+			return;
+		}
+		setBusy(true);
+		if (miu) {
+			try {
+				await ctl.api(path(), json({
+					action,
+					comment,
+					attendanceAudience: audience
+				}));
+				await ctl.reloadMiuAttendance();
+			} catch (error) {
+				setStatus(error.message);
+				setBusy(false);
+			}
+			return;
+		}
+		const clubId = ctl.data().club.id;
+		try {
+			await ctl.api(path(clubId), json({
+				action,
+				comment
+			}));
+			if (ctl.data()?.club.id === clubId) await ctl.loadClub();
+		} catch (error) {
+			setStatus(error.message);
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		...dataProps,
+		onSubmit: submit,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [label, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+				name: "comment",
+				maxLength: "500",
+				placeholder
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "supervisor-decision-actions",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "primary-btn",
+					name: "action",
+					value: "approve",
+					disabled: busy,
+					children: "Approve and send to PR"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "secondary-btn",
+					name: "action",
+					value: "reject",
+					disabled: busy,
+					children: "Reject"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				role: "status",
+				"aria-live": "polite",
+				children: status
+			})
+		]
+	});
+}
+var SheetButton = ({ index, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+	type: "button",
+	className: "attendance-review-sheet",
+	"data-supervisor-sheet": index,
+	"aria-haspopup": "dialog",
+	onClick,
+	children: "View attendance sheet"
+});
+function openSheet(item, miu) {
+	const escape = window.MiuUI.escapeHtml;
+	const people = item.records || item.people || [];
+	const list = document.createElement("div");
+	list.className = "attendance-review-people";
+	list.innerHTML = people.map((person) => {
+		const membership = person.membershipStatus === "member" ? "Member · " + (person.memberClubNames || []).join(", ") : person.membershipStatus === "non_member" || miu ? "Non-member" : "Club member";
+		return `<div class="attendance-review-person"><strong>${escape(person.name)}</strong><small>${escape(person.email)}</small><small>${escape(window.MiuUI.attendanceEventRoleLabel(person))}</small><small>${escape(membership)}</small></div>`;
+	}).join("") || "<p class=\"supervisor-muted\">No attendees recorded.</p>";
+	window.MiuUI.openListDialog("Attendance sheet", item.eventTitle || item.title || "", list);
+}
+function Registrations({ club, ctl }) {
+	const [state, setState] = (0, import_react.useState)({
+		message: "Loading registrations…",
+		error: false,
+		events: null
+	});
+	(0, import_react.useEffect)(() => {
+		let live = true;
+		ctl.api(`/api/supervisor/clubs/${encodeURIComponent(String(club.id))}/registrations`).then((result) => {
+			if (!live) return;
+			const events = Array.isArray(result.events) ? result.events : [];
+			const total = events.reduce((sum, event) => sum + (event.registrations?.length || 0), 0);
+			setState({
+				message: `${events.length} event${events.length === 1 ? "" : "s"} · ${total} registration${total === 1 ? "" : "s"}.`,
+				error: false,
+				events
+			});
+			ctl.feedback("");
+		}, (error) => {
+			if (live) setState({
+				message: error.message || "Could not load event registrations.",
+				error: true,
+				events: null
+			});
+		});
+		return () => {
+			live = false;
+		};
+	}, []);
+	const time = (value) => window.formatSiteTime?.(value) || value;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Event registrations" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "supervisor-muted",
+			children: `Students registered for ${str(club.name)} events.`
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "supervisor-muted" + (state.error ? " is-error" : ""),
+			"data-registration-message": "",
+			role: "status",
+			"aria-live": "polite",
+			children: state.message
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "club-registrations-list",
+			"data-registration-list": "",
+			children: state.events && (state.events.length ? state.events.map((event, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+				className: "club-registration-event",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: str(event.title) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: [
+					event.date,
+					event.time ? time(event.time) : "",
+					event.location
+				].filter(Boolean).map(str).join(" · ") || "Date and location not set" })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: event.registrations?.length || 0 })] }), event.registrations?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: event.registrations.map((person, at) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: str(person.name) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: `mailto:${str(person.email)}`,
+					children: str(person.email)
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", { children: person.registeredAt ? str(window.formatSiteTime?.(person.registeredAt) || new Date(person.registeredAt).toLocaleString()) : "" })] }, at)) }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "club-registration-empty",
+					children: "No one has registered yet."
+				})]
+			}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty, { children: "No club events are available yet." }))
+		})
+	] });
+}
+function ClubRequest({ item, ctl }) {
+	const type = TYPES[item.type] || plain(item.type);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "supervisor-record req-card supervisor-request-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				src: item.clubImage || LOGO$2,
+				alt: `${item.clubName || "Club"} logo`,
+				loading: "lazy"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "req-summary supervisor-request-heading",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title || "Untitled request" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "req-meta",
+						children: [
+							item.clubName,
+							type,
+							item.date
+						].filter(Boolean).map(str).join(" · ")
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "badge-status",
+						children: plain(item.status)
+					})
+				]
+			}),
+			item.clubNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+				className: "supervisor-request-notice",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", {
+					title: "Open the full review update",
+					children: "Review update"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: window.MiuUI.facultyAdvisorText(item.clubNotice) })]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DecisionForm$1, {
+				type: "content",
+				id: item.id,
+				status: item.status,
+				workflow: workflowOf(item),
+				ctl
+			})
+		]
+	});
+}
+function Speaker({ item, ctl }) {
+	const [downloading, setDownloading] = (0, import_react.useState)(-1);
+	async function download(index) {
+		setDownloading(index);
+		try {
+			const result = await ctl.api(`/api/speaker-requests/${item.id}/cv?attachmentIndex=${index}`);
+			const url = new URL(result.url);
+			if (url.protocol !== "https:") throw new Error("Invalid attachment URL.");
+			window.location.assign(url.href);
+		} catch (error) {
+			ctl.feedback(error.message);
+		} finally {
+			setDownloading(-1);
+		}
+	}
+	const line = (label, value) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: label }), " " + str(value)] });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "supervisor-record",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: str(item.speakerName) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "supervisor-status",
+				children: plain(item.status)
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: str(item.jobTitleCompany || item.professionalDetails) }),
+			line("Talk topic:", item.proposedTopic),
+			line("Selection reason:", item.speakerSelectionReason || item.eventPurpose),
+			line("Student benefit:", item.expectedStudentBenefit),
+			item.speakerEmail && line("Email:", item.speakerEmail),
+			line("LinkedIn:", item.linkedinProfile),
+			line("Session format:", item.sessionFormat),
+			line("Availability:", item.availability),
+			line("Short bio:", item.shortBio),
+			line("Special requirements:", item.specialRequirements),
+			line("Club feedback:", item.clubReviewerComment),
+			line("Reviewer feedback:", item.reviewerComment),
+			(item.attachments || []).map((file, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "secondary-btn",
+				type: "button",
+				"data-attachment": str(item.id),
+				"data-index": index,
+				disabled: downloading === index,
+				onClick: () => download(index),
+				children: `Download ${str(file.name)}`
+			}, index)),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DecisionForm$1, {
+				type: "speaker",
+				id: item.id,
+				status: item.status,
+				workflow: workflowOf(item),
+				ctl
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewForm, {
+				type: "speaker",
+				id: item.id,
+				ctl
+			})
+		]
+	});
+}
+function PanelContent({ panel, ctl }) {
+	if (panel === "miuAttendance") {
+		const reviews = ctl.miuReviews();
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "MIU event attendance" }), reviews.length ? reviews.map((review, index) => {
+			const audience = review.attendanceAudience === "members" ? "members" : "all_students";
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+				className: "supervisor-record",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: str(review.eventTitle) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${str(review.eventDate)} · ${review.records.length} verified check-ins` }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetButton, {
+						index,
+						onClick: () => openSheet(review, true)
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceDecision, {
+						miu: true,
+						audience,
+						label: "Review note",
+						placeholder: "Required if rejecting",
+						ctl,
+						dataProps: {
+							"data-miu-attendance-id": review.eventRequestId,
+							"data-miu-attendance-audience": audience
+						},
+						path: () => `/api/supervisor/miu-attendance/${encodeURIComponent(review.eventRequestId)}/decision`
+					})
+				]
+			}, index);
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty, { children: "No MIU event attendance is waiting for your review." })] });
+	}
+	const data = ctl.data();
+	if (!data) return null;
+	const { club, requests, speakers, attendance } = data;
+	if (panel === "overview") {
+		const stat = (id, label, count, note) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+			className: "overview-stat-card",
+			type: "button",
+			"data-panel": id,
+			onClick: () => {
+				ctl.selectPanel(id);
+				if (id === "requests") ctl.loadClub(true);
+			},
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: count }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: note })
+			]
+		});
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Club overview" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: str(club.description) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "supervisor-status",
+				children: plain(club.status)
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "supervisor-summary",
+				children: [
+					stat("events", "Events", club.events.length, "Open club events"),
+					stat("requests", "Pending club requests", requests.filter((item) => item.status === "pending_supervisor").length, "Review club submissions"),
+					stat("speakers", "Speaker requests", speakers.filter((item) => item.status === "pending_supervisor").length, "Review speaker proposals"),
+					stat("reports", "Check-ins", attendance.reduce((sum, item) => sum + item.count, 0), "Open activity reports")
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "supervisor-muted",
+				children: "Review your clubs and approve their new requests."
+			})
+		] });
+	}
+	if (panel === "events") {
+		const today = /* @__PURE__ */ new Date();
+		today.setHours(0, 0, 0, 0);
+		const groups = {
+			Upcoming: [],
+			Past: [],
+			"Date not confirmed": []
+		};
+		club.events.forEach((event) => {
+			const date = event.date ? new Date(event.date) : /* @__PURE__ */ new Date(NaN);
+			groups[Number.isNaN(date.getTime()) ? "Date not confirmed" : date >= today ? "Upcoming" : "Past"].push(event);
+		});
+		return Object.entries(groups).map(([title, events]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: `${title} events` }), events.length ? events.map((event, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			className: "supervisor-record",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: str(event.title) }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${str(event.date)} ${str(event.time)} · ${str(event.location)}` }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: str(event.description) }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "secondary-btn",
+					href: `/pages/event.html?club=${club.id}&event=${event.index}`,
+					children: "View event"
+				})
+			]
+		}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty, { children: "No events in this category." })] }, title));
+	}
+	if (panel === "registrations") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Registrations, {
+		club,
+		ctl
+	});
+	if (panel === "requests") {
+		const pending = requests.filter((item) => item.status === "pending_supervisor");
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: `Club requests awaiting review (${pending.length})` }), pending.length ? pending.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubRequest, {
+			item,
+			ctl
+		}, item.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty, { children: "No requests are currently awaiting your review." })] });
+	}
+	if (panel === "speakers") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "External speaker requests" }), speakers.length ? speakers.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Speaker, {
+		item,
+		ctl
+	}, item.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty, { children: "No speaker requests have been submitted." })] });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Activity reports" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "supervisor-muted",
+			children: "Attendance for your clubs’ events."
+		}),
+		attendance.length ? attendance.map((item, index) => {
+			const { approvalStatus, itemType, attendanceAudience, eventRequestId } = item._id;
+			const audience = attendanceAudience === "all_students" ? "all_students" : "members";
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+				className: "supervisor-record",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: str(item.title) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "supervisor-status",
+						children: plain(approvalStatus)
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${str(item.date)} · ${plain(itemType)} · ${attendanceAudience === "all_students" ? "Open student attendance" : "Club member attendance"} · ${item.count} check-ins` }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SheetButton, {
+						index,
+						onClick: () => openSheet(item, false)
+					}),
+					approvalStatus === "pending_supervisor" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceDecision, {
+						label: "Review feedback",
+						ctl,
+						dataProps: {
+							"data-attendance-type": itemType,
+							"data-attendance-id": eventRequestId,
+							"data-attendance-audience": audience
+						},
+						path: (clubId) => `/api/supervisor/clubs/${clubId}/attendance/${itemType}/${eventRequestId}/decision?audience=${encodeURIComponent(audience)}`
+					})
+				]
+			}, index);
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Empty, { children: "No attendance reports are available." })
+	] });
+}
+function Detail$1({ label, value, wide = false }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: `detail-item supervisor-request-detail-item${wide ? " detail-wide" : ""}`,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: value || "Not provided" })]
+	});
+}
+function RequestDetails({ item }) {
+	const rows = [
+		["Club", item.clubName],
+		["Type", TYPES[item.type] || item.type],
+		["Status", plain(item.status)]
+	];
+	if (item.type === "booth") rows.push(["Booth name", item.boothName || item.title], [
+		"Purpose",
+		item.boothPurpose,
+		true
+	], [
+		"Description",
+		item.boothDescription || item.description,
+		true
+	], ["Preferred location", item.boothLocation || item.location], ["Size", item.boothSize], [
+		"Required equipment",
+		item.boothEquipment,
+		true
+	], ["Setup date", item.boothSetupDate], ["Opening date", item.boothOpenDate || item.date], ["Closing date", item.boothCloseDate], ["Contact person", item.boothContact], [
+		"Additional notes",
+		item.boothNotes,
+		true
+	]);
+	else if (item.type === "sponsor") rows.push(["Sponsor name", item.sponsorName || item.title], ["Company", item.sponsorCompany], ["Contact person", item.sponsorContact], ["Email", item.sponsorEmail], ["Phone", item.sponsorPhone], ["Sponsorship type", item.sponsorType], ["Amount / value", item.sponsorAmount], [
+		"Benefits",
+		item.sponsorBenefits,
+		true
+	], [
+		"Description",
+		item.sponsorDescription || item.description,
+		true
+	], [
+		"Additional notes",
+		item.sponsorNotes,
+		true
+	]);
+	else rows.push(["Date", item.date], ["Time", window.formatSiteTime?.(item.time) || item.time], ["Location", item.location], ["Budget", item.budget], [
+		"Description",
+		item.description,
+		true
+	]);
+	const other = item.type !== "booth" && item.type !== "sponsor";
+	const permits = other && item.type === "entry_permit" && Array.isArray(item.permitItems) && item.permitItems.length > 0;
+	const after = [];
+	if (other && item.type === "event") {
+		after.push(["Student registration", item.registrationEnabled === true ? "Open" : item.registrationEnabled === false ? "Not enabled" : "Not specified"], ["Attendance tracking", item.attendanceEnabled === true ? "Enabled" : "Not enabled"]);
+		if (item.registrationEnabled || item.attendanceEnabled) after.push(["Attendance audience", item.attendanceAudience === "members" ? "Club members only" : item.attendanceAudience === "all_students" ? "All university students" : "Not specified"]);
+	}
+	if (other && item.type === "feed") after.push(["Post title", item.title]);
+	if (item.clubNotice) after.push([
+		"Latest club update",
+		window.MiuUI.facultyAdvisorText(item.clubNotice),
+		true
+	]);
+	const show = ([label, value, wide], index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$1, {
+		label,
+		value,
+		wide
+	}, index);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		rows.map(show),
+		permits && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "detail-item detail-wide supervisor-request-detail-item",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "People and items requested" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: item.permitItems.map((permit, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: `${permit.quantity || ""} · ${permit.number || ""} · ${permit.details || ""}` }, index)) })]
+		}),
+		after.map(show),
+		item.type === "feed" && item.image && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "detail-item detail-wide supervisor-request-detail-item",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Attachment" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FeedMedia, {
+				source: item.image,
+				title: item.title,
+				className: "feed-review-media"
+			})]
+		})
+	] });
+}
+var HISTORY_ROLES$1 = {
+	club: "Club",
+	supervisor: "Faculty Advisor",
+	pr: "PR Committee",
+	english: "English Committee",
+	security: "Security Office",
+	dean: "Dean",
+	system: "Workflow"
+};
+var HISTORY_ACTIONS = {
+	submitted: "Submitted",
+	resubmitted: "Resubmitted",
+	approve: "Approved",
+	reject: "Rejected",
+	request_edit: "Requested changes",
+	comment: "Comment",
+	deleted: "Deleted",
+	returned_to_pr: "Returned to PR",
+	returned_to_english: "Returned to English",
+	returned_to_security: "Returned to Security"
+};
+function RequestHistory({ item }) {
+	const events = Array.isArray(item.workflowHistory) ? [...item.workflowHistory] : [];
+	if (!events.length && item.submittedAt) {
+		events.push({
+			role: "club",
+			action: "submitted",
+			fromStatus: "draft",
+			toStatus: item.status,
+			createdAt: item.submittedAt
+		});
+		for (const comment of item.commentHistory || []) events.push({
+			role: comment.role,
+			action: "comment",
+			comment: comment.text,
+			createdAt: comment.createdAt
+		});
+		if (item.updatedAt && item.updatedAt !== item.submittedAt) events.push({
+			role: "system",
+			action: `Current status: ${item.status}`,
+			toStatus: item.status,
+			createdAt: item.updatedAt
+		});
+	}
+	events.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+	if (!events.length) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "supervisor-history-empty",
+		children: "No review history is recorded for this request yet."
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "supervisor-history-timeline",
+		children: events.map((entry, index) => {
+			const role = HISTORY_ROLES$1[entry.role] || entry.role || "Workflow";
+			const action = HISTORY_ACTIONS[entry.action] || plain(entry.action || "Workflow");
+			const moment = entry.createdAt ? new Date(entry.createdAt) : null;
+			const valid = moment && !Number.isNaN(moment.getTime());
+			const actor = entry.actorEmail || (entry.role === "club" ? "Club account (legacy record)" : `${role} (legacy record)`);
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+				className: "supervisor-history-entry",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: `${role} · ${action}` }),
+					(entry.fromStatus || entry.toStatus) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Status:" }), ` ${entry.fromStatus ? plain(entry.fromStatus) : "—"} → ${entry.toStatus ? plain(entry.toStatus) : "—"}`] }),
+					entry.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Comment:" }), " " + entry.comment] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "User:" }), " " + actor] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Date:" }),
+						` ${valid ? moment.toLocaleDateString("en-GB") : "Not recorded"} · `,
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Time:" }),
+						" " + (valid ? window.formatSiteTime?.(moment) || moment.toLocaleTimeString() : "Not recorded")
+					] })
+				]
+			}, index);
+		})
+	});
+}
+function DialogActions({ item, comment, ctl }) {
+	const [historyOpen, setHistoryOpen] = (0, import_react.useState)(false);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [status, setStatus] = (0, import_react.useState)("");
+	const formRef = (0, import_react.useRef)(null);
+	const workflow = workflowOf(item);
+	(0, import_react.useEffect)(() => {
+		if (comment === null || !formRef.current) return;
+		formRef.current.elements.comment.value = comment;
+		formRef.current.querySelector("input[name=\"fields\"]")?.focus();
+	}, []);
+	async function submit(event) {
+		event.preventDefault();
+		const form = event.currentTarget, action = submitter(event), text = form.elements.comment.value.trim(), fields = checkedFields(form);
+		if (action !== "approve" && !text) {
+			setStatus("Provide feedback before rejecting or requesting changes.");
+			form.elements.comment.focus();
+			return;
+		}
+		if (action === "request_edit" && workflow && !fields.length) {
+			setStatus("Select at least one field to correct.");
+			return;
+		}
+		setBusy(true);
+		const clubId = ctl.data().club.id, managed = Boolean(workflow);
+		try {
+			await ctl.api(managed ? `/api/workflow/requests/content/${encodeURIComponent(item.id)}/decision` : `/api/supervisor/clubs/${clubId}/decisions/content/${encodeURIComponent(item.id)}`, json({
+				action: managed && action === "request_edit" ? "request_changes" : action,
+				comment: text,
+				...managed ? {
+					revision: Number(workflow.revision),
+					fields
+				} : {}
+			}));
+			el("supervisorRequestDialog").close();
+			if (ctl.data()?.club.id === clubId) await ctl.loadClub();
+		} catch (error) {
+			setStatus(error.message);
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "supervisor-details-review",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: "secondary-btn",
+			type: "button",
+			"data-toggle-review-history": "",
+			"aria-expanded": String(historyOpen),
+			onClick: () => setHistoryOpen((open) => !open),
+			children: historyOpen ? "Hide Review History" : "Review All Edits"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "detail-grid supervisor-history-panel",
+			"data-review-history-panel": "",
+			hidden: !historyOpen,
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "detail-item detail-wide",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Review history" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestHistory, { item })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "detail-item detail-wide",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "My review note" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewForm, {
+					type: "content",
+					id: item.id,
+					ctl
+				})]
+			})]
+		})]
+	}), item.status === "pending_supervisor" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+		ref: formRef,
+		className: "supervisor-dialog-review",
+		"data-modal-decision-id": str(item.id),
+		"data-workflow-revision": workflow ? str(workflow.revision) : void 0,
+		onSubmit: submit,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "detail-item detail-wide",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Review comment" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					name: "comment",
+					maxLength: "2000",
+					placeholder: "Optional for approval; required for requesting changes or rejection"
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WorkflowFields, { workflow }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "dialog-actions",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DecisionButtons, {
+					workflow,
+					disabled: busy
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				role: "status",
+				"aria-live": "polite",
+				children: status
+			})
+		]
+	})] });
+}
+function RequestDialog({ open, ctl }) {
+	(0, import_react.useEffect)(() => {
+		const dialog = el("supervisorRequestDialog");
+		if (open && !dialog.open) dialog.showModal();
+	}, [open]);
+	const item = open?.item;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "request-dialog-inner",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "request-dialog-close-rail",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "request-dialog-close",
+					"data-close-supervisor-request": "",
+					"aria-label": "Close request details",
+					onClick: () => el("supervisorRequestDialog").close(),
+					children: "×"
+				})
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "request-details-hero",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "request-detail-image-wrap",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							id: "supervisorRequestDetailImage",
+							className: "request-detail-image",
+							alt: item ? `${item.clubName || "Club"} logo` : "Club logo",
+							src: item ? item.clubImage || LOGO$2 : void 0
+						})
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "request-dialog-head request-details-head",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "committee-label",
+							children: "REQUEST DETAILS"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							id: "supervisorRequestDetailTitle",
+							children: item ? item.title || "Untitled request" : ""
+						})] })
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				id: "supervisorRequestDetails",
+				className: "detail-grid supervisor-request-detail-grid",
+				children: item && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDetails, { item }, open.key)
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				id: "supervisorRequestDialogActions",
+				children: item && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DialogActions, {
+					item,
+					comment: open.comment,
+					ctl
+				}, open.key)
+			})
+		]
+	});
+}
+function SpeakerInvitations({ api }) {
+	const [clubs, setClubs] = (0, import_react.useState)(null);
+	const [message, setMessage] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	const [ready, setReady] = (0, import_react.useState)(false);
+	const [busy, setBusy] = (0, import_react.useState)("");
+	const selectRef = (0, import_react.useRef)(null), urlRef = (0, import_react.useRef)(null), qrRef = (0, import_react.useRef)(null);
+	const say = (text, error = false) => setMessage({
+		text,
+		error
+	});
+	(0, import_react.useEffect)(() => {
+		api("/api/supervisor/speaker-invites/clubs").then(setClubs, (error) => say(error.message, true));
+	}, []);
+	async function create(rotate) {
+		const select = selectRef.current, clubId = Number(select.value);
+		if (select.value === "" || !Number.isSafeInteger(clubId) || clubId < 0) {
+			say("Choose MIU or a hosting club first.", true);
+			select.focus();
+			return;
+		}
+		setBusy(rotate ? "rotate" : "generate");
+		say(rotate ? "Creating a new permanent link…" : "Preparing the permanent link…");
+		try {
+			const invite = await api("/api/supervisor/speaker-invites", json({
+				clubId,
+				rotate
+			}));
+			const fullUrl = new URL(invite.url, location.origin).href;
+			urlRef.current.value = fullUrl;
+			const qr = qrRef.current;
+			qr.replaceChildren();
+			try {
+				await window.ensureQRCode();
+				new window.QRCode(qr, {
+					text: fullUrl,
+					width: 180,
+					height: 180,
+					correctLevel: window.QRCode.CorrectLevel.M
+				});
+			} catch {
+				const note = document.createElement("p");
+				note.className = "speaker-help";
+				note.textContent = "QR generation is unavailable in this browser. Copy and share the link above.";
+				qr.append(note);
+			}
+			setReady(true);
+			say(invite.reused ? "The existing permanent link is ready." : "Permanent link created. It stays the same unless you revoke it.", false);
+		} catch (error) {
+			say(error.message, true);
+		} finally {
+			setBusy("");
+		}
+	}
+	async function copy() {
+		try {
+			await navigator.clipboard.writeText(urlRef.current.value);
+			say("Permanent link copied.", false);
+		} catch {
+			urlRef.current.focus();
+			urlRef.current.select();
+			say("Select and copy the link above.", true);
+		}
+	}
+	function downloadQr() {
+		const canvas = qrRef.current.querySelector("canvas"), picture = qrRef.current.querySelector("img");
+		const dataUrl = canvas?.toDataURL("image/png") || picture?.src;
+		if (!dataUrl || !dataUrl.startsWith("data:image/")) return say("Generate the QR code before downloading it.", true);
+		const link = document.createElement("a");
+		link.href = dataUrl;
+		link.download = "miu-speaker-invitation-qr.png";
+		link.click();
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "committee-label",
+			children: "SPEAKER INVITATIONS"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			id: "deanSpeakerInviteTitle",
+			children: "Create a speaker form link"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "speaker-help",
+			children: "Choose MIU or the hosting club, then share its permanent link or QR code with the speaker."
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "speaker-form-actions",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					className: "speaker-invite-club-select",
+					children: ["Hosting organization", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						id: "deanSpeakerInviteClub",
+						required: true,
+						ref: selectRef,
+						onChange: () => {
+							setReady(false);
+							say("");
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: clubs ? "Choose MIU or a club" : "Choose a club"
+						}), clubs?.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: String(club.id),
+							children: club.name
+						}, club.id))]
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "deanGenerateSpeakerInvite",
+					className: "primary-btn",
+					type: "button",
+					disabled: busy === "generate",
+					onClick: () => create(false),
+					children: "Generate link and QR"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "deanSpeakerInviteMessage",
+			className: "speaker-message" + (message.error ? " is-error" : message.text ? " is-success" : ""),
+			role: "status",
+			"aria-live": "polite",
+			children: message.text
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			id: "deanSpeakerInviteResult",
+			className: "speaker-invite-result",
+			hidden: !ready,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Permanent speaker form link", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					id: "deanSpeakerInviteUrl",
+					type: "url",
+					readOnly: true,
+					ref: urlRef
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "speaker-form-actions",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "deanCopySpeakerInvite",
+							className: "secondary-btn",
+							type: "button",
+							onClick: copy,
+							children: "Copy link"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "deanDownloadSpeakerInviteQr",
+							className: "secondary-btn",
+							type: "button",
+							onClick: downloadQr,
+							children: "Download QR"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "deanRotateSpeakerInvite",
+							className: "secondary-btn",
+							type: "button",
+							disabled: busy === "rotate",
+							onClick: () => create(true),
+							children: "Revoke and create a new link"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "deanSpeakerInviteQr",
+					className: "speaker-invite-qr",
+					"aria-label": "QR code for speaker form link",
+					ref: qrRef
+				})
+			]
+		})
+	] });
+}
+function App$29() {
+	const [shown, setShown] = (0, import_react.useState)(null);
+	const [dialog, setDialog] = (0, import_react.useState)(null);
+	const s = (0, import_react.useRef)(null);
+	if (!s.current) s.current = {
+		api: window.MiuUI.createJsonClient({
+			defaults: {
+				credentials: "same-origin",
+				cache: "no-store"
+			},
+			fallbackMessage: "Could not load Faculty Advisor data.",
+			tolerateInvalidJson: false,
+			includeStatus: false
+		}),
+		url: new URL(window.location.href),
+		clubId: null,
+		data: null,
+		miuReviews: [],
+		panel: "overview",
+		revision: 0,
+		clubLoadedAt: 0,
+		miuLoadedAt: 0,
+		key: 0,
+		dialogs: 0
+	};
+	const st = s.current;
+	const content = () => el("supervisorContent");
+	const feedback = (text) => {
+		el("supervisorFeedback").textContent = text;
+	};
+	const busy = (value) => content().setAttribute("aria-busy", String(value));
+	const refreshButton = (disabled) => {
+		el("supervisorRefresh").disabled = disabled;
+	};
+	const show = (panel) => setShown({
+		panel,
+		key: ++st.key
+	});
+	const panelsVisible = () => {
+		el("deanSpeakerInvitePanel").hidden = st.panel !== "speakerInvite";
+		content().hidden = st.panel === "speakerInvite";
+	};
+	function render() {
+		panelsVisible();
+		if (st.panel === "speakerInvite") {
+			feedback("");
+			return;
+		}
+		if (st.panel === "miuAttendance") {
+			show("miuAttendance");
+			return;
+		}
+		const data = st.data;
+		if (!data) return;
+		const waiting = (list) => list.filter((item) => item.status === "pending_supervisor").map((item) => `${data.club.id}:${item.id}:${item.updatedAt || item.status}`);
+		window.dashboardUnread?.update("requests", waiting(data.requests));
+		window.dashboardUnread?.update("speakerRequests", waiting(data.speakers));
+		el("supervisorTitle").textContent = `${data.club.name} · Faculty Advisor Dashboard`;
+		show(st.panel);
+	}
+	async function loadMiuAttendance(force = false, quiet = false) {
+		if (!force && st.miuLoadedAt && Date.now() - st.miuLoadedAt < FRESH_MS) {
+			if (st.panel === "miuAttendance") show("miuAttendance");
+			if (!quiet) {
+				busy(false);
+				feedback("");
+			}
+			return;
+		}
+		const hadData = st.miuLoadedAt > 0;
+		if (!quiet) {
+			busy(true);
+			feedback(hadData ? "Refreshing attendance in the background..." : "Loading MIU event attendance...");
+		}
+		try {
+			const result = await st.api("/api/supervisor/miu-attendance");
+			st.miuReviews = result.reviews || [];
+			st.miuLoadedAt = Date.now();
+			window.dashboardUnread?.update("miuAttendance", st.miuReviews.map((item) => `${item.eventRequestId}:${item.attendanceAudience}:${item.eventDate}`));
+			if (st.panel === "miuAttendance") show("miuAttendance");
+			if (!quiet) feedback("");
+		} catch (error) {
+			if (!quiet) feedback(hadData ? `Showing the last loaded attendance. ${error.message}` : error.message);
+		} finally {
+			if (!quiet) busy(false);
+		}
+	}
+	async function loadClub(force = true) {
+		const sameClub = st.data && st.data.club.id === st.clubId;
+		if (!force && sameClub && st.clubLoadedAt && Date.now() - st.clubLoadedAt < FRESH_MS) {
+			render();
+			return;
+		}
+		const current = ++st.revision;
+		const hadData = Boolean(sameClub);
+		if (!hadData) {
+			st.data = null;
+			st.clubLoadedAt = 0;
+			setShown(null);
+		}
+		busy(true);
+		feedback(hadData ? "Refreshing club information in the background..." : "Loading club information...");
+		refreshButton(true);
+		try {
+			const result = await st.api(`/api/supervisor/clubs/${encodeURIComponent(st.clubId)}`);
+			if (current !== st.revision) return;
+			st.data = result;
+			st.clubLoadedAt = Date.now();
+			render();
+			feedback("");
+		} catch (error) {
+			if (current === st.revision) feedback(hadData ? `Showing the last loaded club information. ${error.message}` : error.message);
+		} finally {
+			if (current === st.revision) {
+				busy(false);
+				refreshButton(false);
+			}
+		}
+	}
+	async function initialize() {
+		refreshButton(true);
+		try {
+			const requestedClub = st.url.searchParams.get("club");
+			const result = await st.api("/api/supervisor/clubs" + (requestedClub === null ? "" : "?" + new URLSearchParams({ club: requestedClub })));
+			const profile = el("facultyAdvisorProfile");
+			if (profile && result.profile) {
+				const { name, email, phone } = result.profile;
+				profile.textContent = [
+					name,
+					email,
+					phone
+				].filter(Boolean).join(" · ");
+				profile.hidden = !profile.textContent;
+			}
+			if (!result.clubs.length) {
+				feedback("No club dashboard is available for this account.");
+				busy(false);
+				return;
+			}
+			st.clubId = result.clubs[0].id;
+			st.url.searchParams.set("club", st.clubId);
+			if (window.location.href !== st.url.href) {
+				window.history.replaceState(window.history.state, "", st.url);
+				window.refreshHeaderAccountState?.();
+			}
+			await loadClub();
+			loadMiuAttendance(false, true);
+		} catch (error) {
+			feedback(error.message);
+			busy(false);
+		} finally {
+			refreshButton(false);
+		}
+	}
+	function selectPanel(next) {
+		st.panel = next;
+		panelsVisible();
+		document.querySelectorAll("[data-panel]").forEach((item) => {
+			const active = item.dataset.panel === next;
+			item.classList.toggle("is-active", active);
+			if (active) item.setAttribute("aria-current", "page");
+			else item.removeAttribute("aria-current");
+		});
+		const unreadSection = {
+			requests: "requests",
+			speakers: "speakerRequests",
+			miuAttendance: "miuAttendance"
+		}[next];
+		if (unreadSection) window.dashboardUnread?.activate(unreadSection);
+		if (next === "speakerInvite") render();
+		else if (next === "miuAttendance") loadMiuAttendance();
+		else if (Date.now() - st.clubLoadedAt >= FRESH_MS) loadClub(false);
+		else render();
+	}
+	const ctl = {
+		api: st.api,
+		data: () => st.data,
+		miuReviews: () => st.miuReviews,
+		feedback,
+		loadClub,
+		selectPanel,
+		reloadMiuAttendance: () => {
+			st.miuLoadedAt = 0;
+			return loadMiuAttendance(true);
+		},
+		openDetails: (item, comment = null) => {
+			if (item) setDialog({
+				item,
+				comment,
+				key: ++st.dialogs
+			});
+		}
+	};
+	(0, import_react.useEffect)(() => {
+		const buttons = [...document.querySelectorAll(".committee-sidebar [data-panel]")];
+		const onClick = (event) => selectPanel(event.currentTarget.dataset.panel);
+		buttons.forEach((button) => button.addEventListener("click", onClick));
+		const refresh = el("supervisorRefresh");
+		const onRefresh = () => {
+			if (st.panel === "miuAttendance") return loadMiuAttendance(true);
+			if (st.panel === "registrations" && st.data) {
+				render();
+				return;
+			}
+			return st.clubId === null ? initialize() : loadClub(true);
+		};
+		refresh.addEventListener("click", onRefresh);
+		const onVisible = () => {
+			if (document.visibilityState !== "visible") return;
+			if (st.panel === "miuAttendance") loadMiuAttendance();
+			else loadClub(false);
+		};
+		document.addEventListener("visibilitychange", onVisible);
+		const startup = initialize();
+		window.siteStartup?.track(startup);
+		return () => {
+			buttons.forEach((button) => button.removeEventListener("click", onClick));
+			refresh.removeEventListener("click", onRefresh);
+			document.removeEventListener("visibilitychange", onVisible);
+		};
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		(0, import_react_dom.createPortal)(shown && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PanelContent, {
+			panel: shown.panel,
+			ctl
+		}, shown.key), content()),
+		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SpeakerInvitations, { api: st.api }), el("deanSpeakerInvitePanel")),
+		(0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog, {
+			open: dialog,
+			ctl
+		}), el("supervisorRequestDialog"))
 	] });
 }
 // client/views/dashboards/supervisor-management.jsx
@@ -31515,7 +32737,7 @@ function App$2() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			id: "workflowWorkspace",
 			"aria-live": "polite",
-			children: error ? error : !context ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading your requests…" }) : showDetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$1, {
+			children: error ? error : !context ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Loading your requests…" }) : showDetail ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Detail$2, {
 				kind: params.get("kind"),
 				id: params.get("id"),
 				onError: (failure) => setError(failure.message)
@@ -33134,7 +34356,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": null,
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=6422023cf8",
 		"preloads": [],
 		"spa": false
 	},
@@ -33408,6 +34630,7 @@ var bundles = {
 	"attendance": "/assets/react/attendance.js?v=29faec5c8a",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=a095c7658b",
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=04f2530905",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=6422023cf8",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=807afcef7f",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=7e5b59ef84",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=de5e52d033",
