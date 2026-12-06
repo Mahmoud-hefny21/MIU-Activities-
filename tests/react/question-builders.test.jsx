@@ -1,0 +1,57 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { act, fireEvent, render } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, test, vi } from 'vitest';
+import { Body } from '../../client/views/index.jsx';
+import '../../client/entries/homepage-copy.jsx';
+
+test('both question builders render controls that preserve edits and save the same field data', async () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  const get = id => container.querySelector('#' + id);
+  const appList = get('presidentApplicationFieldList');
+  const interviewList = get('interviewSectionList');
+  const q = { key: 'q_why', label: 'Choose a team', type: 'select', required: true, options: ['A', 'B'] };
+  const appData = { version: 10, committee: 'Design', committees: ['Design'], applicationFields: [q] };
+  const interviewData = { version: 20, committee: 'Design', committees: ['Design'], sections: [{ key: 's_1', title: 'Intro', questions: [q] }] };
+  const emptyData = { ...interviewData, sections: [] };
+  const ok = data => ({ ok: true, json: async () => data });
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(ok(appData))
+    .mockResolvedValueOnce(ok(interviewData))
+    .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Save failed' }) })
+    .mockResolvedValueOnce(ok(emptyData));
+  const state = { clubAccount: { id: 12, role: 'head', committee: 'Design' }, clubs: [] };
+  const source = readFileSync('public/assets/js/app-forms.js', 'utf8').replaceAll('\r', '');
+  const builder = source.slice(source.indexOf('const QUESTION_LIMIT'), source.indexOf('// Shared club application'));
+  const { loadPresidentApplicationForm, loadInterviewForm } = runInNewContext(
+    builder + '\n;({ loadPresidentApplicationForm, loadInterviewForm })',
+    { document, window, state, fetch, Option, crypto, escapeHtml: String }
+  );
+  await act(() => loadPresidentApplicationForm());
+  await act(() => loadInterviewForm());
+  expect(get('presidentQuestionCount').textContent).toBe('1 of 12 questions');
+  expect(appList.querySelector('[data-qp="type"]').value).toBe('select');
+  expect(appList.querySelector('[role="switch"]').checked).toBe(true);
+  expect(appList.querySelector('[data-qb="up"]').disabled).toBe(true);
+  expect(interviewList.querySelector('[data-sp="title"]').value).toBe('Intro');
+
+  fireEvent.input(appList.querySelector('[data-qp="label"]'), { target: { value: 'Choose a team & role' } });
+  fireEvent.click(appList.querySelector('[data-qb="add-option"]'));
+  expect(appList.querySelectorAll('[data-qo]')).toHaveLength(3);
+  expect(document.activeElement.dataset.qo).toBe('2');
+  fireEvent.input(document.activeElement, { target: { value: 'C' } });
+  await act(async () => { fireEvent.submit(get('presidentFormEditor')); });
+  expect(get('presidentFormFeedback').textContent).toBe('Save failed');
+  expect(appList.querySelector('[data-qp="label"]').value).toBe('Choose a team & role');
+  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({
+    applicationIntro: '', committee: 'Design', version: 10,
+    applicationFields: [{ ...q, label: 'Choose a team & role', options: ['A', 'B', 'C'] }]
+  });
+  await act(() => loadInterviewForm());
+  expect(interviewList.textContent).toBe('No interview questions yet. Start from the standard template, or add your own section.');
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+    '/api/club/application-form?committee=Design', '/api/club/interview-form?committee=Design',
+    '/api/club/application-form', '/api/club/interview-form?committee=Design'
+  ]);
+});

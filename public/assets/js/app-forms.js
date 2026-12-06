@@ -11,7 +11,6 @@ if (facultySelect && window.MiuStudentFields?.faculties) {
 const QUESTION_LIMIT = 12;
 const SECTION_LIMIT = 10;
 const OPTION_LIMIT = 20;
-const QUESTION_TYPES = [['text', 'Short answer'], ['textarea', 'Paragraph'], ['select', 'Multiple choice']];
 const RATING = ['Weak', 'Fair', 'Good', 'Excellent'];
 const HOURS = ['1–3 hours', '4–6 hours', '7–10 hours', 'More than 10 hours'];
 // Ready questions for the application form (the standard fields such as motivation are already on every form).
@@ -46,48 +45,6 @@ const newKey = prefix => `${prefix}_${crypto.randomUUID().replaceAll('-', '')}`;
 const newQuestion = (template = {}) => ({ key: newKey('q'), label: template.label || '', type: template.type || 'text',
   required: Boolean(template.required), options: Array.isArray(template.options) ? [...template.options] : [] });
 const cloneQuestion = question => ({ ...question, options: Array.isArray(question.options) ? [...question.options] : [] });
-const QB_ICONS = {
-  up: '<path d="m18 15-6-6-6 6"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
-  remove: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>',
-  close: '<path d="M18 6 6 18M6 6l12 12"/>'
-};
-const qbIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QB_ICONS[name]}</svg>`;
-const qbTool = (action, label, icon, { disabled = false, danger = false } = {}) =>
-  `<button type="button" class="qb-icon-btn${danger ? ' is-danger' : ''}" data-qb="${action}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"${disabled ? ' disabled' : ''}>${qbIcon(icon)}</button>`;
-
-function questionCardHtml(question, index, total, placeholder) {
-  const number = index + 1;
-  const isChoice = question.type === 'select';
-  const options = isChoice && question.options.length ? question.options : (isChoice ? ['', ''] : []);
-  return `
-    <article class="qb-card" data-q="${index}">
-      <header class="qb-card-head">
-        <span class="qb-number">Question ${number}</span>
-        <span class="qb-tools">
-          ${qbTool('up', `Move question ${number} up`, 'up', { disabled: index === 0 })}
-          ${qbTool('down', `Move question ${number} down`, 'down', { disabled: index === total - 1 })}
-          ${qbTool('remove', `Delete question ${number}`, 'remove', { danger: true })}
-        </span>
-      </header>
-      <div class="qb-card-body">
-        <label class="qb-field qb-field-question"><span>Question</span>
-          <input type="text" data-qp="label" maxlength="100" value="${escapeHtml(question.label)}" placeholder="${escapeHtml(placeholder)}"></label>
-        <label class="qb-field"><span>Answer type</span>
-          <select data-qp="type">${QUESTION_TYPES.map(([value, label]) => `<option value="${value}"${question.type === value ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
-        <label class="qb-switch"><input type="checkbox" role="switch" data-qp="required"${question.required ? ' checked' : ''}><span class="qb-switch-track" aria-hidden="true"></span><span>Required</span></label>
-      </div>
-      ${isChoice ? `<div class="qb-options">
-        <span class="qb-options-title">Choices</span>
-        <ol class="qb-option-list">${options.map((option, optionIndex) => `
-          <li><input type="text" data-qo="${optionIndex}" maxlength="100" value="${escapeHtml(option)}" placeholder="Choice ${optionIndex + 1}" aria-label="Question ${number}, choice ${optionIndex + 1}">
-            ${qbTool('remove-option', `Remove choice ${optionIndex + 1}`, 'close', { disabled: options.length <= 2 })}</li>`).join('')}
-        </ol>
-        <button type="button" class="qb-text-btn" data-qb="add-option"${options.length >= OPTION_LIMIT ? ' disabled' : ''}>+ Add choice</button>
-      </div>` : ''}
-    </article>`;
-}
-
 // Turns editor state into the saved shape, or explains the first problem (and which input to focus).
 function cleanQuestions(questions, where = '') {
   const cleaned = [];
@@ -209,9 +166,7 @@ async function loadPresidentApplicationForm() {
 function renderPresidentApplicationFields(focus = null) {
   const list = document.getElementById('presidentApplicationFieldList');
   const fields = state.presidentApplicationFields;
-  list.innerHTML = fields.length
-    ? fields.map((field, index) => questionCardHtml(field, index, fields.length, 'e.g. Which year are you in?')).join('')
-    : '<p class="qb-empty">No extra questions yet. Your form already asks for name, MIU ID, major, email, phone, photo, committee, age and motivation. Add a question below, or pick a ready one.</p>';
+  window.mountApplicationQuestionList(list, fields, OPTION_LIMIT);
   document.getElementById('presidentQuestionCount').textContent = `${fields.length} of ${QUESTION_LIMIT} questions`;
   document.getElementById('addPresidentApplicationFieldBtn').disabled = fields.length >= QUESTION_LIMIT;
   const templates = document.getElementById('presidentQuestionTemplate');
@@ -324,30 +279,7 @@ async function loadInterviewForm() {
 function renderInterviewSections(focus = null) {
   const list = document.getElementById('interviewSectionList');
   const sections = state.interviewSections;
-  list.innerHTML = sections.length ? sections.map((section, sectionIndex) => {
-    const number = sectionIndex + 1;
-    return `
-    <section class="qb-section" data-s="${sectionIndex}">
-      <header class="qb-section-head">
-        <span class="qb-number">Section ${number}</span>
-        <span class="qb-tools">
-          ${qbTool('section-up', `Move section ${number} up`, 'up', { disabled: sectionIndex === 0 })}
-          ${qbTool('section-down', `Move section ${number} down`, 'down', { disabled: sectionIndex === sections.length - 1 })}
-          ${qbTool('remove-section', `Delete section ${number}`, 'remove', { danger: true })}
-        </span>
-        <label class="qb-field qb-section-title"><span>Section name</span>
-          <input type="text" data-sp="title" maxlength="80" value="${escapeHtml(section.title)}" placeholder="e.g. First impression"></label>
-      </header>
-      <div class="qb-question-list">
-        ${section.questions.length ? section.questions.map((question, index) => questionCardHtml(question, index, section.questions.length, 'e.g. Communication skills')).join('')
-          : '<p class="qb-empty">No questions in this section yet.</p>'}
-      </div>
-      <footer class="qb-list-footer">
-        <button type="button" class="secondary-btn qb-add-btn" data-qb="add-question"${section.questions.length >= QUESTION_LIMIT ? ' disabled' : ''}>+ Add question</button>
-        <span class="qb-count">${section.questions.length} of ${QUESTION_LIMIT} questions</span>
-      </footer>
-    </section>`;
-  }).join('') : '<p class="qb-empty">No interview questions yet. Start from the standard template, or add your own section.</p>';
+  window.mountInterviewSectionList(list, sections, QUESTION_LIMIT, OPTION_LIMIT);
   document.getElementById('addInterviewSectionBtn').disabled = sections.length >= SECTION_LIMIT;
   const template = document.getElementById('useInterviewTemplateBtn');
   template.disabled = sections.length + INTERVIEW_TEMPLATE.length > SECTION_LIMIT;

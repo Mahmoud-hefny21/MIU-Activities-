@@ -491,8 +491,8 @@
     "src": "client/entries/homepage-copy.jsx",
     "isEntry": true,
     "imports": [
-      "_homepage-copy-CaCIBYQK.js",
       "_jsx-runtime-DU-12f7g.js",
+      "_homepage-copy-CaCIBYQK.js",
       "_public-content-S-YBN-w6.js",
       "_student-feedback--9nOBDhg.js",
       "_mount-Bs13u76v.js"

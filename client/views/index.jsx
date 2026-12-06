@@ -2265,7 +2265,7 @@ export function Body() {
       <script src="/assets/js/app-home.js?v=20261207editor1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <Slot name="BUNDLE:student-feedback" />
-      <script src="/assets/js/app-forms.js?v=20261207editor1" defer></script>
+      <script src="/assets/js/app-forms.js?v=20261207builders1" defer></script>
       <Slot name="BUNDLE:homepage-copy" />
       <script src="/assets/js/app-dashboard.js?v=20261207attendance1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
