@@ -1,5 +1,6 @@
 // The page at /index.html, served by Express (services/react-pages.js) from this file.
 import { ClubQr } from '../components/club-qr.jsx';
+import { EventModal } from '../components/event-modal.jsx';
 import { EntryPermitDialog } from '../components/entry-permit-dialog.jsx';
 import { InterviewSlots } from '../components/interview-slots.jsx';
 import { PresidentOverview } from '../components/president-overview.jsx';
@@ -2145,43 +2146,7 @@ export function Body() {
         </div>
         {' '}
         <div className="event-modal hidden" id="eventModal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
-          <article className="event-modal-panel">
-            <button id="eventModalClose" className="calendar-close-btn event-modal-close" type="button" aria-label="Close event">
-              ×
-            </button>
-            {' '}
-            <img id="eventModalImage" className="event-modal-image" alt="" />
-            {' '}
-            <div className="event-modal-copy">
-              <span id="eventModalClub" className="event-modal-club"></span>
-              {' '}
-              <h2 id="eventModalTitle"></h2>
-              {' '}
-              <p id="eventModalMeta" className="event-modal-meta"></p>
-              {' '}
-              <p id="eventModalAttendance" className="event-attendance-status" hidden></p>
-              {' '}
-              <p id="eventModalDescription" className="event-modal-description"></p>
-              {' '}
-              <form id="eventModalForm">
-                <div className="field-group">
-                  <label htmlFor="eventModalName">Your Name</label>
-                  {' '}
-                  <input id="eventModalName" name="name" placeholder="Full name" autoComplete="name" required />
-                </div>
-                {' '}
-                <div className="field-group">
-                  <label htmlFor="eventModalEmail">University Email</label>
-                  {' '}
-                  <input id="eventModalEmail" name="email" type="email" placeholder="example@miuegypt.edu.eg" autoComplete="email" required />
-                </div>
-                {' '}
-                <button className="primary-btn" type="submit">Register for event</button>
-              </form>
-              {' '}
-              <p id="eventModalFeedback" className="admin-feedback" aria-live="polite"></p>
-            </div>
-          </article>
+          <article className="event-modal-panel"></article>
         </div>
       </div>
       {' '}
@@ -2282,7 +2247,6 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/event-modal.js?v=20261202registration" defer></script>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
       <script src="/assets/js/member-dashboard.js?v=20261123task2" defer></script>
       <script src="/assets/js/app-home.js?v=20261203advisor1" defer></script>
@@ -2294,7 +2258,7 @@ export function Body() {
       <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
       <script src="/assets/js/attendance-dashboard.js?v=20261203advisor1" defer></script>
-      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <dialog id="clubQrDialog" className="club-qr-dialog" aria-labelledby="clubQrTitle">
@@ -2320,5 +2284,5 @@ export function Body() {
 
 // The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
 export function App() {
-  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /></>;
+  return <><StudentCheckinAuto /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /></>;
 }

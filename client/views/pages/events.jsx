@@ -34,7 +34,7 @@ export function Head() {
       <meta name="application-name" content="MIU Activities" />
       <script src="/assets/js/student-feedback.js?v=20261119checkin1" defer></script>
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
-      <script src="/assets/js/event-popup-loader.js?v=20261202registration" defer></script>
+      <script src="/assets/js/event-popup-loader.js?v=20261206react1" defer></script>
       <script src="/assets/js/saved-content.js?v=20261202toast2" defer></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261202undo1" />
@@ -56,7 +56,7 @@ export function Body() {
       </div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

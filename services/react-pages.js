@@ -3,15 +3,20 @@
 // renders each one once, so requests are answered from memory.
 const { pages, bundles } = require('../build/react-pages.mjs');
 
-const routes = new Map(Object.entries(pages).filter(([key]) => key.startsWith('/')));
-routes.set('/', pages['/index.html']);
+// <Slot name="BUNDLE:event-modal" /> in a page stands for that React bundle's module script, with its ?v= hash.
+const withBundles = html => html.replace(/<!-- BUNDLE:([\w/-]+) -->/g, (_, name) => {
+  if (!bundles[name]) throw new Error(`No React bundle for ${name}`);
+  return `<script type="module" src="${bundles[name]}"></script>`;
+});
+const routes = new Map(Object.entries(pages).filter(([key]) => key.startsWith('/')).map(([key, html]) => [key, withBundles(html)]));
+routes.set('/', routes.get('/index.html'));
 
 // A public page by URL path (/pages/saved.html), or undefined.
 const publicPage = urlPath => routes.get(urlPath);
 
 // A template only the server uses (private:error-page, private:admin-dashboard-v2).
 function privatePage(name) {
-  const html = pages['private:' + name];
+  const html = pages['private:' + name] && withBundles(pages['private:' + name]);
   if (!html) throw new Error(`Unknown private page ${name}`);
   return html;
 }

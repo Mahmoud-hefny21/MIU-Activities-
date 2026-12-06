@@ -1,0 +1,73 @@
+// The event popup (client/components/event-modal.jsx): what event-modal.js did to #eventModal.
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { Body } from '../../client/views/index.jsx';
+import { EventModal } from '../../client/components/event-modal.jsx';
+
+let calls;
+const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => structuredClone(body) });
+beforeEach(() => {
+  calls = [];
+  window.MiuUI = { modals: { open: element => element.classList.remove('hidden'), close: element => element.classList.add('hidden') } };
+  window.miuEventPictures = event => (event.image ? [{ src: event.image }] : []);
+  window.showMiuEventPicture = (image, event, width, frame) => { const [picture] = window.miuEventPictures(event); frame.hidden = !picture; if (picture) image.src = picture.src; };
+  window.formatSiteTime = value => (value ? `${value} PM` : '');
+  delete window.siteStartup;
+  window.fetch = async (url, init = {}) => {
+    calls.push(`${init.method || 'GET'} ${url}`);
+    if (String(url).includes('/registrations')) return reply(String(url).startsWith('/api/university') ? { message: 'Open.', registeredCount: 3, capacity: 50, eligible: true } : { message: 'You can register.', eligible: true, registered: false });
+    return reply({});
+  };
+});
+afterEach(() => { cleanup(); delete window.openEventModal; });
+const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
+const $ = selector => document.querySelector(selector);
+
+test('a club event: booth-sheet layout, facts, members note, student registration and the full page link', async () => {
+  render(<Body />); render(<EventModal />);
+  const panel = $('#eventModal .event-modal-panel');
+  expect(panel.className).toBe('event-modal-panel booth-sheet');
+  await act(async () => { window.openEventModal({ clubId: 4, eventIndex: 2, clubName: 'Chess', title: 'Expo', date: '2026-12-20', time: '18:00', location: 'Hall A', description: 'Bring a friend.', registrationEnabled: true, attendanceAudience: 'members', attendanceEnabled: true, image: '/x.png' }); });
+  await settle();
+  expect($('#eventModal').classList.contains('hidden')).toBe(false);
+  expect(document.body.classList.contains('modal-open')).toBe(true);
+  expect([...panel.children].map(node => node.className)).toEqual(['modal-close-rail', 'booth-sheet-head', 'booth-sheet-body']);
+  expect(document.activeElement.id).toBe('eventModalClose');
+  expect($('#eventModalImage').getAttribute('src')).toBe('/x.png');
+  expect($('#eventModalClub').textContent).toBe('Chess');
+  expect($('#eventModalTitle').textContent).toBe('Expo');
+  expect($('#eventModalAttendance').hidden).toBe(false);
+  expect([...document.querySelectorAll('.booth-sheet-facts > div')].map(row => row.textContent)).toEqual(['DateSun, Dec 20, 2026', 'Time18:00 PM', 'LocationHall A']);
+  expect($('#eventModalDescription').textContent).toBe('Bring a friend.\n\nClub members only.');
+  expect($('#eventModalMeta').hidden).toBe(true);
+  expect($('.booth-sheet-cta').getAttribute('href')).toBe('/pages/event.html?club=4&event=2');
+  expect(calls).toContain('POST /api/events/4/2/view');
+  expect(calls).toContain('GET /api/events/4/2/registrations');
+  expect($('#eventModalForm').className).toBe('student-event-registration-active');
+  expect($('#eventModalFeedback').textContent).toBe('You can register.');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect($('#eventModal').classList.contains('hidden')).toBe(true);
+  expect(document.body.classList.contains('modal-open')).toBe(false);
+});
+
+test('an MIU event open to everyone: capacity line, name/email form posts, and no members note', async () => {
+  render(<Body />); render(<EventModal />);
+  await act(async () => { window.openEventModal({ id: 9, university: true, organization: { name: 'MIU' }, title: 'Fair', registrationEnabled: true, attendanceAudience: 'all', description: '' }); });
+  await settle();
+  expect($('#eventModalClub').textContent).toBe('MIU');
+  expect($('#eventModalDescription').textContent).toBe('\n\nOpen to all university students, including non-members.');
+  expect($('[data-public-capacity]').textContent).toBe('Open. 3 / 50 places.');
+  expect($('.booth-sheet-cta').getAttribute('href')).toBe('/pages/event.html?university=9');
+  expect($('.booth-sheet-logo').hidden).toBe(true);
+  fireEvent.change($('#eventModalName'), { target: { value: 'Ada' } });
+  fireEvent.change($('#eventModalEmail'), { target: { value: 'ada@miuegypt.edu.eg' } });
+  await act(async () => { $('#eventModalForm').requestSubmit(); });
+  await settle();
+  expect(calls).toContain('POST /api/university-content/9/registrations');
+  expect($('#eventModalFeedback a').getAttribute('href')).toBe('/pages/attendance-qr.html?source=miu&clubId=0&eventIndex=9');
+  // Opening another event starts with an empty form.
+  await act(async () => { window.openEventModal({ id: 10, university: true, title: 'Talk', registrationEnabled: false }); });
+  expect($('#eventModalForm').hidden).toBe(true);
+  expect($('#eventModalFeedback').textContent).toBe('');
+  expect($('.booth-sheet-about').hidden).toBe(true);
+});

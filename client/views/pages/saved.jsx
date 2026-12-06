@@ -17,7 +17,7 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261203advisor1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/saved-content.js?v=20261202toast2" defer></script>
     </>
   );

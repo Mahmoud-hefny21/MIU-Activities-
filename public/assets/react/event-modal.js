@@ -1,0 +1,1 @@
+import{t as e}from"./chunks/mount-Cm0x5gbL.js";import{t}from"./chunks/event-modal-Dc2rKwJJ.js";import{t as n}from"./chunks/jsx-runtime-DOrUsTKM.js";var r=n();e(document.createElement(`div`),(0,r.jsx)(t,{}));

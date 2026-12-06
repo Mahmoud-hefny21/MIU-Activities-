@@ -40,7 +40,7 @@ export function Head() {
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
-      <script src="/assets/js/event-popup-loader.js?v=20261202registration" defer></script>
+      <script src="/assets/js/event-popup-loader.js?v=20261206react1" defer></script>
       <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer></script>
       <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer></script>
       <script src="/assets/js/saved-content.js?v=20261202toast2" defer></script>
@@ -61,7 +61,7 @@ export function Body() {
       </div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
+      <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
