@@ -8,7 +8,12 @@ export const spaPages = {
   'pages/miu-attendance': () => import('../views/pages/miu-attendance.jsx'),
   'pages/my-attendance-task': () => import('../views/pages/my-attendance-task.jsx'),
   'dashboards/supervisor-management': () => import('../views/dashboards/supervisor-management.jsx'),
-  'dashboards/staff-management': () => import('../views/dashboards/staff-management.jsx')
+  'dashboards/staff-management': () => import('../views/dashboards/staff-management.jsx'),
+  'pages/events': () => import('../views/pages/events.jsx'),
+  'pages/event': () => import('../views/pages/event.jsx'),
+  'pages/sponsors': () => import('../views/pages/sponsors.jsx'),
+  'pages/booths': () => import('../views/pages/booths.jsx'),
+  'pages/miu-hub': () => import('../views/pages/miu-hub.jsx')
 };
 
 export const pathFor = name => `/${name}.html`;

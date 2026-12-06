@@ -84,6 +84,7 @@
     };
     watchers.add(run);
     if (Object.keys(keys).some(name => dirty(name))) notify();
+    return () => watchers.delete(run);
   };
   const connect = () => {
     if (document.visibilityState !== 'visible' || navigator.onLine === false) { source?.close(); source = null; stopFallback(); return; }

@@ -10,7 +10,7 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261203advisor1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/public-live-data.js?v=20261201dedupe1"></script>
+      <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
       <title>{"Community Feed - MIU Activities"}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

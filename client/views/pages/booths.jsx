@@ -1,4 +1,6 @@
 // The page at /pages/booths.html, served by Express (services/react-pages.js) from this file.
+import { useCallback, useState } from 'react';
+import { DetailSheet, HubCard, Meta, MIU_LOGO, Pagination, SearchBox, FilterPills, image, siteTime, usePagedContent } from '../../components/public-content.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -10,7 +12,7 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261203advisor1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/public-live-data.js?v=20261201dedupe1"></script>
+      <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
       <title>{"Booths - MIU Activities"}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -45,111 +47,107 @@ export function Head() {
 export function Body() {
   return (
     <>
-      <div className="page-shell">
-        <div id="site-header"></div>
-        {' '}
-        <main className="app-container catalog-page miu-hub-page miu-booths-page">
-          <section className="events-page">
-            <div className="miu-ref-hero">
-              <div className="miu-ref-hero-copy">
-                <span className="admin-eyebrow">MIU Hub · Campus booths</span>
-                {' '}
-                <h1 className="miu-ref-hero-title is-burgundy">Booths</h1>
-                {' '}
-                <p className="miu-ref-hero-sub">
-                  Reserved campus booths sorted by date. Pick a booth to see its full schedule and details.
-                </p>
-              </div>
-            </div>
-            {' '}
-            <div className="miu-ref-toolbar">
-              <div className="miu-ref-pills" id="boothFilterPills" role="group" aria-label="Filter booths">
-                <button className="miu-ref-pill is-active" type="button" data-booth-filter="all" aria-pressed="true">
-                  All Booths
-                </button>
-                {' '}
-                <button className="miu-ref-pill" type="button" data-booth-filter="open" aria-pressed="false">
-                  Open Now
-                </button>
-                {' '}
-                <button className="miu-ref-pill" type="button" data-booth-filter="upcoming" aria-pressed="false">
-                  Upcoming
-                </button>
-              </div>
-              {' '}
-              <div className="miu-ref-search-group">
-                <label className="miu-search">
-                  {' '}
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                    <path d="m16 16 4.5 4.5"></path>
-                  </svg>
-                  {' '}
-                  <input id="miuBoothSearch" type="search" aria-label="Search booths" placeholder="Search booths…" maxLength="200" />
-                  {' '}
-                </label>
-              </div>
-            </div>
-            {' '}
-            <header className="miu-ref-section-head">
-              <h2>Available Booths</h2>
-              {' '}
-              <a className="miu-ref-section-meta" href="/#calendar">
-                Calendar
-                {' '}
-                <span aria-hidden="true">→</span>
-              </a>
-            </header>
-            {' '}
-            <div id="boothsList" className="miu-hub-list"></div>
-            {' '}
-            <div id="boothDetail" className="event-modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-              <article className="event-modal-panel booth-sheet">
-                <header className="booth-sheet-head">
-                  <span className="booth-sheet-logo"><img id="detailImg" alt="" /></span>
-                  {' '}
-                  <div className="booth-sheet-heading">
-                    <span className="booth-sheet-club" id="detailClub"></span>
-                    {' '}
-                    <h2 id="detailTitle"></h2>
-                    {' '}
-                    <span id="detailStatus" className="booth-sheet-status"></span>
-                  </div>
-                  {' '}
-                  <button id="boothBack" className="booth-sheet-close" type="button" aria-label="Close booth details">
-                    ×
-                  </button>
-                </header>
-                {' '}
-                <div className="booth-sheet-body">
-                  <p id="detailMeta" hidden></p>
-                  {' '}
-                  <dl id="detailFacts" className="booth-sheet-facts"></dl>
-                  {' '}
-                  <section className="booth-sheet-about" id="detailAbout">
-                    <h3>About this booth</h3>
-                    {' '}
-                    <p id="detailDesc"></p>
-                  </section>
-                  {' '}
-                  <a id="detailClubLink" className="booth-sheet-cta" href="/clubs">
-                    View club
-                    {' '}
-                    <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-              </article>
-            </div>
-          </section>
-        </main>
-      </div>
+      <div id="site-header"></div>
+      {' '}
+      <main className="app-container catalog-page miu-hub-page miu-booths-page" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/public-data-cache.js?v=20261014persistent1"></script>
-      <script src="/assets/js/content-pagination.js?v=20261130nomyclubs1"></script>
-      <script src="/assets/js/pages/booths.js?v=20261203logotile5"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
+  );
+}
+
+// React logic: renders into <main data-react-root>.
+const FILTERS = [['all', 'All Booths'], ['open', 'Open Now'], ['upcoming', 'Upcoming']];
+
+const parseDay = value => {
+  if (!value) return null;
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+const nice = value => { const d = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? new Date(`${value}T00:00:00`) : null; return d ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : (value || ''); };
+const opens = booth => { const date = booth.boothOpenDate || booth.date; return date ? `Opens ${nice(date)}${booth.boothOpenTime ? ` · ${siteTime(booth.boothOpenTime)}` : ''}` : ''; };
+
+function boothStatus(booth) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const start = parseDay(booth.boothOpenDate || booth.date);
+  const end = parseDay(booth.boothCloseDate) || start;
+  if (start && today >= start && (!end || today <= end)) return { key: 'open', label: 'Open Now' };
+  if (start && start > today) return { key: 'upcoming', label: 'Upcoming' };
+  return { key: 'scheduled', label: 'Campus Booth' };
+}
+
+function BoothCard({ booth, onOpen }) {
+  const status = boothStatus(booth);
+  const hasPhoto = booth.image && booth.image !== booth.clubImage;
+  // Same card as MIU Hub and Events. Booth images are usually club logos, so the cover shows
+  // them whole on white, like logo covers there.
+  return (
+    <HubCard className="booth-timeline-item" data-club={booth.clubId} data-idx={booth.index} onOpen={onOpen}
+      cover={<img className={'miu-hub-media' + (hasPhoto ? '' : ' university-brand-image')} src={image(hasPhoto ? booth.image : (booth.clubImage || MIU_LOGO), 900)} alt="" loading="lazy" decoding="async" />}
+      pill="Booth" badge={status.key === 'scheduled' ? '' : status.label} title={booth.title || booth.boothName || 'Booth'}
+      meta={<><Meta icon="calendar">{opens(booth) || 'Date to be announced'}</Meta><Meta icon="place">{booth.boothLocation || 'MIU Campus'}</Meta></>}
+      description={booth.boothDescription || booth.description || ''}
+      publisher={{ image: image(booth.clubImage || MIU_LOGO, 160), name: booth.clubName || 'MIU Club', role: 'Club Booth' }} />
+  );
+}
+
+export function App() {
+  const pager = usePagedContent('booths', { search: true });
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
+  const items = (pager.rows || []).map(row => ({ ...row.item, clubId: row.club.id, clubName: row.club.name, clubImage: row.club.image, index: row.index }));
+  const booths = activeFilter === 'all' ? items : items.filter(b => boothStatus(b).key === activeFilter);
+  const status = open ? boothStatus(open) : null;
+
+  let list;
+  if (!pager.rows) list = pager.error ? pager.error.message : null;
+  else if (!booths.length) list = <p className="events-empty">{pager.searching || activeFilter !== 'all' ? 'No booths match your filter.' : 'No approved booths right now.'}</p>;
+  else list = booths.map(booth => <BoothCard key={`${booth.clubId}-${booth.index}`} booth={booth} onOpen={() => setOpen(booth)} />);
+
+  return (
+    <section className="events-page">
+      <div className="miu-ref-hero">
+        <div className="miu-ref-hero-copy">
+          <span className="admin-eyebrow">MIU Hub · Campus booths</span>
+          {' '}
+          <h1 className="miu-ref-hero-title is-burgundy">Booths</h1>
+          {' '}
+          <p className="miu-ref-hero-sub">
+            Reserved campus booths sorted by date. Pick a booth to see its full schedule and details.
+          </p>
+        </div>
+      </div>
+      {' '}
+      <div className="miu-ref-toolbar">
+        <FilterPills id="boothFilterPills" label="Filter booths" options={FILTERS} value={activeFilter} onChange={setActiveFilter} attr="data-booth-filter" />
+        {' '}
+        <SearchBox id="miuBoothSearch" label="Search booths" placeholder="Search booths…" pager={pager} />
+      </div>
+      {' '}
+      <header className="miu-ref-section-head">
+        <h2>Available Booths</h2>
+        {' '}
+        <a className="miu-ref-section-meta" href="/#calendar">
+          Calendar
+          {' '}
+          <span aria-hidden="true">→</span>
+        </a>
+      </header>
+      {' '}
+      <div id="boothsList" className="miu-hub-list" ref={pager.listRef} aria-busy={String(pager.busy)}>{list}</div>
+      <Pagination pager={pager} label="booths pages" />
+      {' '}
+      <DetailSheet id="boothDetail" item={open} onClose={close} closeId="boothBack" closeLabel="Close booth details"
+        logo={open?.clubImage || ''} club={open?.clubName || ''} title={open?.title || open?.boothName || 'Booth'}
+        status={status?.label || ''} statusClass={'booth-sheet-status' + (status ? ` is-${status.key}` : '')}
+        facts={open ? [['Location', open.boothLocation, 'place'], ['Opens', nice(open.boothOpenDate || open.date), 'calendar'], ['Time', siteTime(open.boothOpenTime), 'time'], ['Closes', nice(open.boothCloseDate), 'closes']].filter(([, value]) => value) : []}
+        aboutTitle="About this booth" about={open ? open.boothDescription || open.description || '' : ''} clubId={open?.clubId} />
+    </section>
   );
 }

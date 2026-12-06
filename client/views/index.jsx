@@ -13,7 +13,7 @@ export function Head() {
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/public-live-data.js?v=20261201dedupe1"></script>
+      <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
       <script src="/assets/js/auth-route-pending.js?v=20261122csp1"></script>
       <script src="/assets/js/clubs-page.js?v=20261130clubs1"></script>
       <title>{"MIU Activities"}</title>

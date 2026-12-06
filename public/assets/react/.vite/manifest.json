@@ -208,6 +208,13 @@
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
+  "_public-content-mVIygRLo.js": {
+    "file": "chunks/public-content-mVIygRLo.js",
+    "name": "public-content",
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js"
+    ]
+  },
   "_return-target-CIi0QBWS.js": {
     "file": "chunks/return-target-CIi0QBWS.js",
     "name": "return-target"
@@ -254,7 +261,12 @@
       "_miu-attendance-BuDvRG7b.js",
       "client/views/pages/my-attendance-task.jsx",
       "_supervisor-management-Zuo3TlEE.js",
-      "_staff-management-CpGSIfWw.js"
+      "_staff-management-CpGSIfWw.js",
+      "client/views/pages/events.jsx",
+      "client/views/pages/event.jsx",
+      "client/views/pages/sponsors.jsx",
+      "client/views/pages/booths.jsx",
+      "client/views/pages/miu-hub.jsx"
     ]
   },
   "client/entries/workflow.jsx": {
@@ -265,6 +277,46 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
       "_workflow-f9fRxk-G.js"
+    ]
+  },
+  "client/views/pages/booths.jsx": {
+    "file": "chunks/booths-DUr9xuhc.js",
+    "name": "booths",
+    "src": "client/views/pages/booths.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_public-content-mVIygRLo.js"
+    ]
+  },
+  "client/views/pages/event.jsx": {
+    "file": "chunks/event-BZlxiEbP.js",
+    "name": "event",
+    "src": "client/views/pages/event.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_public-content-mVIygRLo.js"
+    ]
+  },
+  "client/views/pages/events.jsx": {
+    "file": "chunks/events-CffMSxql.js",
+    "name": "events",
+    "src": "client/views/pages/events.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_public-content-mVIygRLo.js"
+    ]
+  },
+  "client/views/pages/miu-hub.jsx": {
+    "file": "chunks/miu-hub-mhUnIaa2.js",
+    "name": "miu-hub",
+    "src": "client/views/pages/miu-hub.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_public-content-mVIygRLo.js"
     ]
   },
   "client/views/pages/my-attendance-task.jsx": {
@@ -283,6 +335,16 @@
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
+    ]
+  },
+  "client/views/pages/sponsors.jsx": {
+    "file": "chunks/sponsors-BzYxqKwr.js",
+    "name": "sponsors",
+    "src": "client/views/pages/sponsors.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_public-content-mVIygRLo.js"
     ]
   }
 }

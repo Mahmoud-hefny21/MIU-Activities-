@@ -1,4 +1,6 @@
 // The page at /pages/sponsors.html, served by Express (services/react-pages.js) from this file.
+import { useCallback, useState } from 'react';
+import { DetailSheet, HubCard, Meta, MIU_LOGO, Pagination, SearchBox, FilterPills, image, usePagedContent } from '../../components/public-content.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -10,7 +12,7 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261203advisor1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/public-live-data.js?v=20261201dedupe1"></script>
+      <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
       <title>{"Sponsors - MIU Activities"}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -44,109 +46,92 @@ export function Head() {
 export function Body() {
   return (
     <>
-      <div className="page-shell">
-        <div id="site-header"></div>
-        {' '}
-        <main className="app-container catalog-page miu-hub-page miu-sponsors-page">
-          <section className="events-page">
-            <div className="miu-ref-hero">
-              <div className="miu-ref-hero-copy">
-                <span className="admin-eyebrow">MIU Hub · Partners</span>
-                {' '}
-                <h1 className="miu-ref-hero-title is-burgundy">Sponsors</h1>
-                {' '}
-                <p className="miu-ref-hero-sub">
-                  Approved partners and sponsors supporting student activities at MIU.
-                </p>
-              </div>
-            </div>
-            {' '}
-            <div className="miu-ref-toolbar">
-              <div className="miu-ref-pills" id="sponsorFilterPills" role="group" aria-label="Filter sponsors">
-                <button className="miu-ref-pill is-active" type="button" data-sponsor-filter="all" aria-pressed="true">
-                  All
-                </button>
-                {' '}
-                <button className="miu-ref-pill" type="button" data-sponsor-filter="with-logo" aria-pressed="false">
-                  Featured Brands
-                </button>
-                {' '}
-                <button className="miu-ref-pill" type="button" data-sponsor-filter="with-company" aria-pressed="false">
-                  Organizations
-                </button>
-              </div>
-              {' '}
-              <div className="miu-ref-search-group">
-                <label className="miu-search">
-                  {' '}
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                    <path d="m16 16 4.5 4.5"></path>
-                  </svg>
-                  {' '}
-                  <input id="miuSponsorSearch" type="search" aria-label="Search sponsors" placeholder="Search sponsors…" maxLength="200" />
-                  {' '}
-                </label>
-              </div>
-            </div>
-            {' '}
-            <header className="miu-ref-section-head">
-              <h2>Our Sponsors</h2>
-              {' '}
-              <a className="miu-ref-section-meta" href="/clubs">
-                Explore Clubs
-                {' '}
-                <span aria-hidden="true">→</span>
-              </a>
-            </header>
-            {' '}
-            <div id="sponsorsList" className="miu-hub-list"></div>
-            {' '}
-            <div id="sponsorDetail" className="event-modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
-              <article className="event-modal-panel booth-sheet">
-                <header className="booth-sheet-head">
-                  <span className="booth-sheet-logo"><img id="detailImg" alt="" /></span>
-                  {' '}
-                  <div className="booth-sheet-heading">
-                    <span className="booth-sheet-club" id="detailClub"></span>
-                    {' '}
-                    <h2 id="detailTitle"></h2>
-                    {' '}
-                    <span className="booth-sheet-status">Sponsor</span>
-                  </div>
-                  {' '}
-                  <button id="sponsorBack" className="booth-sheet-close" type="button" aria-label="Close sponsor details">
-                    ×
-                  </button>
-                </header>
-                {' '}
-                <div className="booth-sheet-body">
-                  <dl id="detailFacts" className="booth-sheet-facts"></dl>
-                  {' '}
-                  <section className="booth-sheet-about" id="detailAbout">
-                    <h3>About this sponsor</h3>
-                    {' '}
-                    <p id="detailDesc"></p>
-                  </section>
-                  {' '}
-                  <a id="detailClubLink" className="booth-sheet-cta" href="/clubs">
-                    View club
-                    {' '}
-                    <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-              </article>
-            </div>
-          </section>
-        </main>
-      </div>
+      <div id="site-header"></div>
+      {' '}
+      <main className="app-container catalog-page miu-hub-page miu-sponsors-page" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/public-data-cache.js?v=20261014persistent1"></script>
-      <script src="/assets/js/content-pagination.js?v=20261130nomyclubs1"></script>
-      <script src="/assets/js/pages/sponsors.js?v=20261202hubcards1"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
+  );
+}
+
+// React logic: renders into <main data-react-root>.
+const FILTERS = [['all', 'All'], ['with-logo', 'Featured Brands'], ['with-company', 'Organizations']];
+
+function sponsorDescription(sponsor) {
+  const description = sponsor.sponsorDescription || sponsor.description || '';
+  const normalized = description.trim().replace(/\s+/g, ' ').toLowerCase();
+  return /^i don'?t know anyth(?:ing|img) blabla$/.test(normalized) ? '' : description;
+}
+
+function SponsorCard({ sponsor, onOpen }) {
+  const title = sponsor.title || sponsor.sponsorName || 'Sponsor';
+  const desc = sponsorDescription(sponsor);
+  const company = String(sponsor.sponsorCompany || '').trim();
+  // Same card as MIU Hub and Events; the sponsor logo is shown whole.
+  return (
+    <HubCard className="sponsor-timeline-item" data-club={sponsor.clubId} data-idx={sponsor.index} onOpen={onOpen}
+      cover={<img className="miu-hub-media university-brand-image" src={image(sponsor.sponsorLogo || sponsor.clubImage || MIU_LOGO, 900)} alt="" loading="lazy" decoding="async" />}
+      pill="Sponsor" title={title}
+      meta={<><Meta icon="company">{company || 'Company not listed'}</Meta><Meta icon="people">Supports {sponsor.clubName || 'MIU student activities'}</Meta></>}
+      description={desc && desc.trim().toLowerCase() !== company.toLowerCase() ? desc : ''}
+      publisher={{ image: image(sponsor.clubImage || MIU_LOGO, 160), name: sponsor.clubName || 'MIU Club', role: 'Club Sponsor' }} />
+  );
+}
+
+export function App() {
+  const pager = usePagedContent('sponsors', { search: true });
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [open, setOpen] = useState(null);
+  const close = useCallback(() => setOpen(null), []);
+  const items = (pager.rows || []).map(row => ({ ...row.item, clubId: row.club.id, clubName: row.club.name, clubImage: row.club.image, index: row.index }));
+  const sponsors = activeFilter === 'with-logo' ? items.filter(s => Boolean(s.sponsorLogo))
+    : activeFilter === 'with-company' ? items.filter(s => Boolean((s.sponsorCompany || '').trim())) : items;
+
+  let list;
+  if (!pager.rows) list = pager.error ? pager.error.message : null;
+  else if (!sponsors.length) list = <p className="events-empty">{pager.searching || activeFilter !== 'all' ? 'No sponsors match your filter.' : 'No approved sponsors right now.'}</p>;
+  else list = sponsors.map(sponsor => <SponsorCard key={`${sponsor.clubId}-${sponsor.index}`} sponsor={sponsor} onOpen={() => setOpen(sponsor)} />);
+
+  return (
+    <section className="events-page">
+      <div className="miu-ref-hero">
+        <div className="miu-ref-hero-copy">
+          <span className="admin-eyebrow">MIU Hub · Partners</span>
+          {' '}
+          <h1 className="miu-ref-hero-title is-burgundy">Sponsors</h1>
+          {' '}
+          <p className="miu-ref-hero-sub">
+            Approved partners and sponsors supporting student activities at MIU.
+          </p>
+        </div>
+      </div>
+      {' '}
+      <div className="miu-ref-toolbar">
+        <FilterPills id="sponsorFilterPills" label="Filter sponsors" options={FILTERS} value={activeFilter} onChange={setActiveFilter} attr="data-sponsor-filter" />
+        {' '}
+        <SearchBox id="miuSponsorSearch" label="Search sponsors" placeholder="Search sponsors…" pager={pager} />
+      </div>
+      {' '}
+      <header className="miu-ref-section-head">
+        <h2>Our Sponsors</h2>
+        {' '}
+        <a className="miu-ref-section-meta" href="/clubs">
+          Explore Clubs
+          {' '}
+          <span aria-hidden="true">→</span>
+        </a>
+      </header>
+      {' '}
+      <div id="sponsorsList" className="miu-hub-list" ref={pager.listRef} aria-busy={String(pager.busy)}>{list}</div>
+      <Pagination pager={pager} label="sponsors pages" />
+      {' '}
+      <DetailSheet id="sponsorDetail" item={open} onClose={close} closeId="sponsorBack" closeLabel="Close sponsor details"
+        logo={open?.sponsorLogo || open?.clubImage || ''} club={open?.clubName || ''} title={open?.title || open?.sponsorName || 'Sponsor'}
+        status="Sponsor" facts={open ? [['Company', open.sponsorCompany, 'company'], ['Supported club', open.clubName, 'people']].filter(([, value]) => String(value || '').trim()) : []}
+        aboutTitle="About this sponsor" about={open ? sponsorDescription(open) : ''} clubId={open?.clubId} />
+    </section>
   );
 }
