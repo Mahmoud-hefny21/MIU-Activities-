@@ -28,7 +28,7 @@ export function Head() {
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script src="/assets/js/layout.js?v=20261207popup1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207quiz1" defer></script>
       <script src="/assets/js/google-signin-button.js?v=20261201pill2" defer></script>
       <script src="/assets/js/pwa-register.js" defer></script>
       <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261202undo1" />

@@ -18,7 +18,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261207overview1" />
       <link rel="stylesheet" href="/assets/css/pages/supervisor-management.css?v=20261202undo1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207popup1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207quiz1" defer></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />

@@ -1,12 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
 const { scoreSubmission, registerQuizAnalytics } = require('../services/quiz-analytics');
 const { aggregateStream } = require('../database/aggregate-stream');
-const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(require.resolve('../public/assets/js/quiz.js'), 'utf8'), context);
-const engine = context.MiuQuizEngine;
+const engine = require('../client/lib/quiz-engine.mjs');
 const answers = Object.fromEntries(engine.QUESTIONS.map(question => [question.id, question.options[0].id]));
 const CLUBS = [{ id: 1, name: 'Current club name', category: 'Coding and programming', status: 'open' }, { id: 999, name: '<New club>', category: 'Model United Nations debate', status: 'open' }, { id: 5, name: 'Theatre', category: 'Drama and music', status: 'closed' }];
 const first = '00000000-0000-4000-8000-000000000001';

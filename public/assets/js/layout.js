@@ -789,7 +789,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // "Find Your Club" quiz: the launcher icon is drawn here immediately; the quiz itself
   // (questions, matching, dialog) loads in the background and only runs when opened.
-  const quizSrc = '/assets/js/quiz.js?v=20261123csp1';
+  const quizSrc = '/assets/react/quiz.js?v=20261207quiz1';
   // Only on pages students and visitors use (home + student dashboard, hub, feed, events, ...),
   // never on staff dashboards, studios, scanners or sign-in/error screens.
   const studentQuizPages = new Set(['/', '/index.html', '/pages/miu-hub.html', '/pages/feed.html', '/pages/events.html',
@@ -800,6 +800,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let quizPromise = null;
   const loadQuiz = () => quizPromise ||= new Promise((resolve, reject) => {
     const script = document.createElement('script');
+    script.type = 'module';
     script.src = quizSrc;
     script.onload = () => window.MiuQuiz ? resolve(window.MiuQuiz) : reject(new Error('Quiz unavailable'));
     script.onerror = () => { quizPromise = null; reject(new Error('Quiz script failed to load: ' + quizSrc)); };

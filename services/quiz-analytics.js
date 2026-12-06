@@ -1,6 +1,3 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
 const crypto = require('node:crypto');
 const documents = require('../database/document');
 
@@ -10,10 +7,8 @@ const schema = new documents.Schema({
 }, { timestamps: true });
 const QuizSubmission = require('../database').bindModel(documents.models.QuizSubmission || documents.model('QuizSubmission', schema));
 
-// Same quiz engine as the browser (public/assets/js/quiz.js), run on the server so points cannot be faked.
-const context = vm.createContext({ window: undefined });
-vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/assets/js/quiz.js'), 'utf8'), context, { filename: 'quiz.js' });
-const engine = context.MiuQuizEngine;
+// Use the same scoring as the browser and recompute points on the server.
+const engine = require('../client/lib/quiz-engine.mjs');
 
 // Top 3 clubs for these answers get 3, 2 and 1 points.
 function scoreSubmission(body, clubs = []) {

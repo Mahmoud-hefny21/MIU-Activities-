@@ -2266,7 +2266,7 @@ export function Body() {
       <Slot name="BUNDLE:student-feedback" />
       <Slot name="BUNDLE:homepage-copy" />
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
-      <script src="/assets/js/layout.js?v=20261207popup1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207quiz1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <Slot name="BUNDLE:report-dashboard-panels" />
       <dialog id="clubQrDialog" className="club-qr-dialog" aria-labelledby="clubQrTitle">
