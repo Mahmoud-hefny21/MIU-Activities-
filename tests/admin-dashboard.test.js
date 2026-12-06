@@ -35,7 +35,11 @@ test('all-activity and developer-activity logs are separate first-class dashboar
   assert.match(dashboard, /actorRole \|\| ''\)\.toLowerCase\(\) === 'software_development'/);
   assert.match(dashboard, /Edited club information/);
   assert.doesNotMatch(dashboard, /<strong>Request:<\/strong> \$\{escape\(entry\.action/);
-  assert.match(renderDashboardPage(root), /20261018quizpoints1/);
+  const html = renderDashboardPage(root);
+  const dataModule = html.indexOf('/assets/react/admin-dashboard-data.js?v=');
+  assert.ok(dataModule > html.indexOf('/assets/js/site-loading.js'));
+  assert.ok(dataModule < html.indexOf('/assets/react/admin-card-layout.js?v='));
+  assert.doesNotMatch(html, /\/assets\/js\/admin-dashboard-data\.js/);
 });
 test('Excel club import is an admin-only, full-workbook review with an explicit confirmation step', () => {
   assert.ok(toolIds.includes('excel-review'));

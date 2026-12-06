@@ -41001,7 +41001,7 @@ function Head$1() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/admin-dashboard-tools.js?v=20261203textCase1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/admin-dashboard-data.js?v=20261018quizpoints1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-dashboard-data" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
@@ -42325,6 +42325,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
+	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=c2201ffe72",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=542be673d4",
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=cb19e1ca0d",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",

@@ -1,5 +1,5 @@
-(() => {
-  'use strict';
+export function connectAdminDashboardData(environment = globalThis) {
+  const { window, document, navigator, location, URL, Request, Response, EventSource } = environment;
   const nativeFetch = window.fetch.bind(window);
   const rules = [
     [/^\/api\/admin\/security\/audit$/, 'data'],
@@ -25,11 +25,11 @@
     if (!response.ok) throw new Error('Could not verify dashboard data. Reconnect and try again.');
     state = await response.json(); storageKey = `miu:admin-dashboard:v3:${state.cacheKey}`;
     try {
-      for (const key of Object.keys(sessionStorage)) if (key.startsWith('miu:admin-dashboard:v3:') && key !== storageKey) sessionStorage.removeItem(key);
-      const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+      for (const key of Object.keys(environment.sessionStorage)) if (key.startsWith('miu:admin-dashboard:v3:') && key !== storageKey) environment.sessionStorage.removeItem(key);
+      const saved = JSON.parse(environment.sessionStorage.getItem(storageKey) || '[]');
       for (const [url, item] of saved) if (rules.some(([pattern, group]) => pattern.test(url) && item.revision === state.revisions[group])) memory.set(url, item);
     } catch { /* Storage is optional and never used before authorization. */ }
-    token = btoa(JSON.stringify(state.revisions)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+    token = environment.btoa(JSON.stringify(state.revisions)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
     return state;
   }
   function ensureReady() {
@@ -39,7 +39,7 @@
   }
   function persist() {
     if (!storageKey) return;
-    try { sessionStorage.setItem(storageKey, JSON.stringify([...memory].filter(([url]) => !url.startsWith('/api/admin/staff-accounts')))); }
+    try { environment.sessionStorage.setItem(storageKey, JSON.stringify([...memory].filter(([url]) => !url.startsWith('/api/admin/staff-accounts')))); }
     catch { /* Large rosters can remain in memory. */ }
   }
   function invalidate(keys = Object.keys(state?.revisions || {})) {
@@ -101,4 +101,4 @@
   window.addEventListener('online', connect); window.addEventListener('offline', connect);
   window.addEventListener('pagehide', () => { stream?.close(); stream = null; });
   window.addEventListener('pageshow', connect);
-})();
+}

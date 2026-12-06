@@ -1,8 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const source = fs.readFileSync(require.resolve('../public/assets/js/admin-dashboard-data.js'), 'utf8');
+const { connectAdminDashboardData } = require('../client/lib/admin-dashboard-data.mjs');
 function harness(fetcher) {
   const streams = [];
   class EventSource {
@@ -16,7 +14,7 @@ function harness(fetcher) {
     removeItem: { value: key => { delete storage[key]; } }
   });
   const window = { fetch: fetcher, addEventListener() {} };
-  vm.runInNewContext(source, { window, document: { visibilityState: 'visible', addEventListener() {} }, navigator: { onLine: true },
+  connectAdminDashboardData({ window, document: { visibilityState: 'visible', addEventListener() {} }, navigator: { onLine: true },
     location: { href: 'http://localhost/admin', origin: 'http://localhost' }, URL, Request, Response, btoa, EventSource, sessionStorage: storage });
   return { window, storage, streams };
 }

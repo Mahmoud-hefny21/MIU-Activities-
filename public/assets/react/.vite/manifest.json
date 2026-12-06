@@ -504,6 +504,12 @@
       "_client-BqV-FI-Z.js"
     ]
   },
+  "client/entries/admin-dashboard-data.jsx": {
+    "file": "admin-dashboard-data.js",
+    "name": "admin-dashboard-data",
+    "src": "client/entries/admin-dashboard-data.jsx",
+    "isEntry": true
+  },
   "client/entries/calendar-popup.jsx": {
     "file": "calendar-popup.js",
     "name": "calendar-popup",
