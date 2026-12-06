@@ -1,0 +1,298 @@
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { mountInHost } from '../mount.jsx';
+import { DirectMemberQuestions, MemberRoster, normalizeMemberSearch } from './member-roster.jsx';
+
+let clubMembersLoadedAt = 0;
+let clubMembersRequestPending = false;
+let directMemberInterviewSections = [];
+let directMemberInterviewLoaded = false;
+let directMemberInterviewRequestPending = false;
+
+function renderDirectMemberInterviewQuestions() {
+  const container = document.getElementById('directMemberInterviewQuestions');
+  if (container) mountInHost(container, <DirectMemberQuestions sections={directMemberInterviewSections} />);
+}
+
+async function loadDirectMemberInterviewQuestions() {
+  if (directMemberInterviewLoaded || directMemberInterviewRequestPending) return;
+  directMemberInterviewRequestPending = true;
+  const submitButton = document.querySelector('#clubMemberForm button[type="submit"]');
+  if (submitButton) submitButton.disabled = true;
+  const container = document.getElementById('directMemberInterviewQuestions');
+  if (container) mountInHost(container, 'Loading interview questions…');
+  try {
+    const response = await fetch('/api/club/interview-form', { cache: 'no-store' });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.message || 'Could not load interview questions.');
+    directMemberInterviewSections = Array.isArray(result.sections) ? result.sections : [];
+    directMemberInterviewLoaded = true;
+    renderDirectMemberInterviewQuestions();
+  } catch (error) {
+    if (container) mountInHost(container, <p className="member-interview-empty is-error">{error.message}</p>);
+  } finally {
+    directMemberInterviewRequestPending = false;
+    if (submitButton) submitButton.disabled = !directMemberInterviewLoaded;
+  }
+}
+
+// Every typed word must appear somewhere in the member's name, email, ID, committee, position, major or phone.
+function applyMemberSearch() {
+  const input = document.getElementById('memberSearchInput');
+  const status = document.getElementById('memberSearchStatus');
+  const clear = document.getElementById('memberSearchClear');
+  const cards = [...document.querySelectorAll('#clubMemberList .member-roster-card')];
+  if (!input || !status) return;
+  const terms = normalizeMemberSearch(input.value).split(' ').filter(Boolean);
+  let shown = 0;
+  cards.forEach((card) => {
+    const match = terms.every((term) => (card.dataset.memberSearch || '').includes(term));
+    card.hidden = !match;
+    if (match) shown++;
+  });
+  if (clear) clear.hidden = !input.value;
+  status.hidden = !terms.length;
+  status.classList.toggle('is-empty', Boolean(terms.length) && shown === 0);
+  status.textContent = !terms.length ? ''
+    : shown ? `${shown} of ${cards.length} member${cards.length === 1 ? '' : 's'} match`
+      : `No members match “${input.value.trim()}”. Try a name, email or committee.`;
+}
+export async function loadClubMembers(force = false) {
+  if (clubMembersRequestPending) return;
+  if (!force && clubMembersLoadedAt && Date.now() - clubMembersLoadedAt < 25_000) return;
+  clubMembersRequestPending = true;
+  const list = document.getElementById('clubMemberList');
+  const count = document.getElementById('memberRosterCount');
+  const committeeSelect = document.getElementById('clubMemberCommittee');
+  if (!list || !count || !committeeSelect) { clubMembersRequestPending = false; return; }
+  renderRoster(list, null);
+  count.textContent = 'Loading members…';
+  try {
+    const response = await fetch('/api/club/members');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Could not load club members.');
+    const members = Array.isArray(data.members) ? data.members : [];
+    window.dashboardUnread?.update('clubMembers', members.map((member) => `${member.createdAt || `${member.name}:${member.committee}:${member.position}`}`));
+    const committees = Array.isArray(data.committees) ? data.committees : [];
+    // The club's committees and badge names, offered when adding a member or editing a badge.
+    clubMemberOptions = { committees, badges: Array.isArray(data.badges) ? data.badges : ['Member'], canManage: data.canManage === true };
+    const badgeList = document.getElementById('clubBadgeOptions');
+    if (badgeList) badgeList.replaceChildren(...clubMemberOptions.badges.map(name => new Option(name)));
+    const importButton = document.getElementById('importMembersExcelBtn');
+    if (importButton) importButton.hidden = !clubMemberOptions.canManage;
+    count.textContent = state.clubAccount?.role === 'head'
+      ? `${members.length} members in ${data.committee || state.clubAccount.committee}`
+      : `${members.length} listed · ${Number(data.totalCount) || 0} total club members`;
+    const selectedCommittee = committeeSelect.value;
+    committeeSelect.replaceChildren(new Option('Choose a committee', ''));
+    committees.forEach((committee) => committeeSelect.add(new Option(committee, committee)));
+    if (committees.includes(selectedCommittee)) committeeSelect.value = selectedCommittee;
+    document.getElementById('showMemberFormBtn').disabled = committees.length === 0;
+    const excelButton = document.getElementById('downloadMembersExcelBtn');
+    if (excelButton) excelButton.hidden = state.clubAccount?.role !== 'president';
+    const head = state.clubAccount?.role === 'head';
+    let notice = '';
+    if (!committees.length && !head) notice = 'No members yet. Add a member with their MIU email.';
+    else if (!members.length) notice = head
+      ? `No accepted applicants or listed members are available for ${data.committee || state.clubAccount.committee} yet.`
+      : `The club profile tracks ${Number(data.totalCount) || 0} members, but does not have individual names yet. Add a member to start the named roster.`;
+    const memberSearch = document.getElementById('memberSearch');
+    if (memberSearch) memberSearch.hidden = members.length === 0;
+    const reload = () => loadClubMembers(true);
+    renderRoster(list, <MemberRoster members={members} options={clubMemberOptions}
+      president={state.clubAccount?.role === 'president'} notice={notice} reload={reload}
+      reloadAfterRemoval={() => { clubMembersLoadedAt = 0; return reload(); }} />);
+    applyMemberSearch();
+    clubMembersLoadedAt = Date.now();
+    const note = document.getElementById('clubMemberCountNote');
+      if (note) note.textContent = state.clubAccount?.role === 'head'
+        ? `${members.length} members in ${data.committee || state.clubAccount.committee}`
+        : `${Number(data.totalCount) || 0} club members · ${members.length} named profiles`;
+  } catch (error) {
+    clubMembersLoadedAt = 0;
+    count.textContent = 'Members could not be loaded';
+    renderRoster(list, <p className="member-roster-empty">{error.message}</p>);
+  }
+  clubMembersRequestPending = false;
+}
+
+const rosterRoots = new WeakMap();
+function renderRoster(host, content) {
+  let root = rosterRoots.get(host);
+  if (!root) {
+    host.replaceChildren();
+    root = createRoot(host);
+    rosterRoots.set(host, root);
+  }
+  flushSync(() => root.render(content));
+}
+
+let clubMemberOptions = { committees: [], badges: ['Member'], canManage: false };
+
+export function initializeMemberRoster() {
+  const memberSearchInput = document.getElementById('memberSearchInput');
+  if (memberSearchInput && window.matchMedia) {
+    const fullHint = memberSearchInput.placeholder;
+    const narrow = window.matchMedia('(max-width: 700px)');
+    const fitHint = () => { memberSearchInput.placeholder = narrow.matches ? 'Search members' : fullHint; };
+    narrow.addEventListener('change', fitHint);
+    fitHint();
+  }
+  memberSearchInput?.addEventListener('input', applyMemberSearch);
+  memberSearchInput?.addEventListener('keydown', (event) => {
+    // Esc clears the search first; a second Esc closes the window as usual.
+    if (event.key !== 'Escape' || !memberSearchInput.value) return;
+    event.preventDefault();
+    event.stopPropagation();
+    memberSearchInput.value = '';
+    applyMemberSearch();
+  });
+  document.getElementById('memberSearchClear')?.addEventListener('click', () => {
+    memberSearchInput.value = '';
+    applyMemberSearch();
+    memberSearchInput.focus();
+  });
+
+  const memberManagerDialog = document.getElementById('memberManagerDialog');
+  document.getElementById('openMemberManagerBtn')?.addEventListener('click', () => {
+    const isHead = state.clubAccount?.role === 'head';
+    const dialog = document.getElementById('memberManagerDialog');
+    const heading = document.getElementById('memberManagerTitle');
+    const eyebrow = dialog?.querySelector('.admin-eyebrow');
+    const description = dialog?.querySelector('.member-dialog-header p');
+    const addButton = document.getElementById('showMemberFormBtn');
+    if (heading) heading.textContent = isHead ? `${state.clubAccount.committee} members` : 'Club members';
+    if (eyebrow) eyebrow.textContent = isHead ? 'COMMITTEE DASHBOARD' : 'PRESIDENT DASHBOARD';
+    if (description) description.textContent = isHead
+      ? 'Accepted applicants and listed members in your committee.'
+      : 'Add each member’s MIU email so they can receive committee tasks in their student dashboard.';
+    addButton?.classList.toggle('hidden', isHead);
+    document.getElementById('clubMemberForm')?.classList.add('hidden');
+    document.getElementById('clubMemberFeedback')?.classList.toggle('hidden', isHead);
+    document.querySelector('.member-dialog-toolbar')?.classList.toggle('head-member-toolbar', isHead);
+    dialog?.showModal();
+    loadDirectMemberInterviewQuestions();
+    loadClubMembers();
+  });
+  document.getElementById('closeMemberManagerBtn')?.addEventListener('click', () => memberManagerDialog?.close());
+  const membersExcelButton = document.getElementById('downloadMembersExcelBtn');
+  membersExcelButton?.addEventListener('click', async () => {
+    const label = membersExcelButton.textContent;
+    membersExcelButton.disabled = true;
+    membersExcelButton.textContent = 'Preparing Excel…';
+    try {
+      const response = await fetch('/api/club/members.xlsx', { credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || 'Could not create the members Excel file.');
+      const name = /filename="([^"]+)"/.exec(response.headers.get('Content-Disposition') || '')?.[1] || 'club-members.xlsx';
+      const url = URL.createObjectURL(await response.blob());
+      const link = Object.assign(document.createElement('a'), { href: url, download: name });
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch (error) {
+      window.alert(error.message);
+    } finally {
+      membersExcelButton.disabled = false;
+      membersExcelButton.textContent = label;
+    }
+  });
+  // The club's owners import many members at once: the admin's uploader (template, preview, confirm), limited to
+  // their own club. Its scripts load only when it is opened.
+  const loadScriptOnce = src => new Promise((resolve, reject) => {
+    if (document.querySelector(`script[data-lazy-src="${src}"]`)) { resolve(); return; }
+    const script = Object.assign(document.createElement('script'), { src, async: true });
+    script.dataset.lazySrc = src;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('The Excel importer could not be loaded. Check your connection and try again.'));
+    document.head.append(script);
+  });
+  document.getElementById('importMembersExcelBtn')?.addEventListener('click', async () => {
+    const host = document.getElementById('clubMemberImport');
+    host.hidden = !host.hidden;
+    if (host.hidden) return;
+    document.getElementById('clubMemberForm')?.classList.add('hidden');
+    host.textContent = 'Loading the Excel importer…';
+    try {
+      await loadScriptOnce('/assets/js/import-templates.js?v=20261201owner1');
+      await loadScriptOnce('/assets/js/pages/admin-member-import.js?v=20261201owner2');
+      const request = async (url, options = {}) => {
+        const response = await fetch(url, { ...options, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.message || 'The members file could not be checked.');
+        return data;
+      };
+      window.mountAdminMemberImport({
+        request, escape: escapeHtml, host, endpoint: '/api/club/members/import',
+        clubName: document.getElementById('clubDashboardName')?.textContent.trim() || 'your club',
+        refresh: () => { clubMembersLoadedAt = 0; return loadClubMembers(true); }
+      });
+    } catch (error) {
+      host.textContent = error.message;
+    }
+  });
+  document.getElementById('showMemberFormBtn')?.addEventListener('click', () => {
+    document.getElementById('clubMemberImport')?.setAttribute('hidden', '');
+    const form = document.getElementById('clubMemberForm');
+    form.classList.toggle('hidden');
+    if (!form.classList.contains('hidden')) form.querySelector('[name="name"]')?.focus();
+  });
+  document.getElementById('cancelMemberFormBtn')?.addEventListener('click', () => {
+    document.getElementById('clubMemberForm')?.classList.add('hidden');
+  });
+  document.getElementById('clubMemberCommittee')?.addEventListener('change', (event) => {
+    const position = document.getElementById('clubMemberPosition');
+    position.placeholder = event.currentTarget.value ? `Position in ${event.currentTarget.value}` : 'Enter their committee position';
+  });
+  document.getElementById('clubMemberForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (form.dataset.saving === 'true' || !directMemberInterviewLoaded) return;
+    form.dataset.saving = 'true';
+    const feedback = document.getElementById('clubMemberFeedback');
+    feedback.textContent = '';
+    feedback.classList.remove('is-error');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalSubmitText = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.textContent = 'Adding member…';
+    const formData = new FormData(form);
+    const interviewAnswers = [...form.querySelectorAll('[data-direct-member-interview-answer]')].map(input => ({
+      key: input.dataset.directMemberInterviewAnswer,
+      value: input.value
+    }));
+    try {
+      const response = await fetch('/api/club/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.get('name'),
+          email: formData.get('email'),
+          universityId: formData.get('universityId'),
+          major: formData.get('major'),
+          phone: formData.get('phone'),
+          age: formData.get('age'),
+          motivation: formData.get('motivation'),
+          committee: formData.get('committee'),
+          position: formData.get('position'),
+          memberType: formData.get('memberType'),
+          interviewAnswers,
+          interviewNotes: formData.get('interviewNotes'),
+          interviewRating: formData.get('interviewRating')
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not add this member.');
+      form.reset();
+      form.classList.add('hidden');
+      document.getElementById('clubMemberPosition').placeholder = 'Enter their committee position';
+      feedback.textContent = `${result.member.name} was added to ${result.member.committee} as ${result.member.position}. The club now shows on their dashboard when they sign in with ${result.member.email}.`;
+      await loadClubMembers(true);
+    } catch (error) {
+      feedback.textContent = error.message;
+      feedback.classList.add('is-error');
+    } finally {
+      form.dataset.saving = 'false';
+      submitButton.disabled = false;
+      submitButton.textContent = originalSubmitText;
+    }
+  });
+}

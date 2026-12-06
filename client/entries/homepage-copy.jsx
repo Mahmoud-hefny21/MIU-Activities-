@@ -1,3 +1,4 @@
+import { initializeMemberRoster, loadClubMembers } from '../components/member-roster-controls.jsx';
 import { initializeCommitteeHeads, loadCommitteeHeads } from '../components/committee-head-controls.jsx';
 import { initializeInterviewReview, openReviewModal } from '../components/interview-review-controls.jsx';
 import { initializeDashboardApplicants, renderHeadDashboard } from '../components/dashboard-applicant-controls.jsx';
@@ -67,3 +68,5 @@ window.openReviewModal = openReviewModal;
 initializeInterviewReview();
 window.loadCommitteeHeads = loadCommitteeHeads;
 initializeCommitteeHeads();
+window.loadClubMembers = loadClubMembers;
+initializeMemberRoster();

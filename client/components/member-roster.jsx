@@ -1,0 +1,155 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+
+export const normalizeMemberSearch = text => String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const text = value => String(value ?? '');
+
+function MemberDetails({ member }) {
+  const answers = Array.isArray(member.interviewAnswers) ? member.interviewAnswers : [];
+  const profile = [
+    member.universityId && 'MIU ID: ' + (window.MiuStudentFields?.displayMiuId(member.universityId, member.email) ?? member.universityId),
+    member.major && 'Major: ' + member.major, member.phone && 'Phone: ' + member.phone, member.age && 'Age: ' + member.age
+  ].filter(Boolean).join(' \u00b7 ');
+  if (!(profile || member.motivation || answers.length || member.interviewNotes || member.interviewRating)) return null;
+  return <details className="member-intake-details">
+    <summary>Student and interview details</summary>
+    {profile ? <p>{profile}</p> : null}
+    {member.motivation ? <p>Motivation: {text(member.motivation)}</p> : null}
+    {answers.map((answer, index) => <p key={index}>{text(answer.label || 'Interview answer')}: {text(answer.value || '\u2014')}</p>)}
+    {member.interviewNotes ? <p>Interview notes: {text(member.interviewNotes)}</p> : null}
+    {member.interviewRating ? <p>Interview rating: {text(member.interviewRating)}/5</p> : null}
+  </details>;
+}
+
+function EditBadge({ member, options, reload }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const position = useRef(null);
+  const committees = options.canManage && options.committees.length
+    ? [...new Set([member.committee, ...options.committees].filter(Boolean))] : [];
+  useLayoutEffect(() => { position.current?.focus(); }, []);
+
+  return <form className="member-role-edit-form" onSubmit={async event => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    const committee = values.get('committee');
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/club/members/${encodeURIComponent(member.id)}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position: values.get('position'), memberType: values.get('memberType'),
+          ...(committee !== null && committee !== member.committee ? { committee } : {}) })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not update this member.');
+      await reload();
+    } catch (error) {
+      setError(error.message);
+      setBusy(false);
+    }
+  }}>
+    {committees.length ? <label>Committee<select name="committee" defaultValue={member.committee || committees[0] || ''}>
+      {committees.map(committee => <option key={committee} value={committee}>{committee}</option>)}
+    </select></label> : null}
+    <label>Badge<input ref={position} name="position" maxLength={100} required defaultValue={member.position || 'Member'} list="clubBadgeOptions" /></label>
+    <label>Member level<select name="memberType" defaultValue={member.memberType === 'senior' ? 'senior' : 'new'}>
+      <option value="new">New member</option><option value="senior">Senior member</option>
+    </select></label>
+    <div className="member-role-edit-actions">
+      <button type="submit" className="primary-btn" disabled={busy}>Save</button>
+      <button type="button" className="secondary-btn" onClick={reload}>Cancel</button>
+    </div>
+    {error ? <p className="member-role-edit-error">{error}</p> : null}
+  </form>;
+}
+
+function RemoveMember({ member, cancel, reload }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const pending = useRef(false);
+  const cancelButton = useRef(null);
+  useLayoutEffect(() => { cancelButton.current?.focus(); }, []);
+  return <form className="member-removal-confirmation" onSubmit={async event => {
+    event.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/club/members/${encodeURIComponent(member.id)}`, { method: 'DELETE' });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not remove this member.');
+      await reload();
+    } catch (error) {
+      pending.current = false;
+      setError(error.message);
+      setBusy(false);
+    }
+  }}>
+    <p>Remove {text(member.name)} from this club? Their account and history will be kept. Their membership will be marked removed.</p>
+    <div className="member-role-edit-actions">
+      <button type="submit" className="delete-btn" disabled={busy}>{busy ? 'Removing\u2026' : 'Confirm removal'}</button>
+      <button ref={cancelButton} type="button" className="secondary-btn" disabled={busy} onClick={cancel}>Cancel</button>
+    </div>
+    <p className="member-role-edit-error" role="alert">{error}</p>
+  </form>;
+}
+
+function MemberCard({ member, options, president, reload, reloadAfterRemoval }) {
+  const [mode, setMode] = useState('');
+  const focusRemove = useRef(false);
+  const removeButton = useRef(null);
+  useLayoutEffect(() => {
+    if (mode === '' && focusRemove.current) {
+      focusRemove.current = false;
+      removeButton.current?.focus();
+    }
+  }, [mode]);
+  const search = normalizeMemberSearch([member.name, member.email, member.universityId, member.committee,
+    member.position, member.major, member.phone].filter(Boolean).join(' '));
+  const badge = member.source === 'accepted-application' ? 'Accepted applicant' : member.memberType === 'senior' ? 'Senior member' : 'New member';
+  return <article className="member-roster-card" data-member-search={search}>
+    {mode === 'edit' ? <EditBadge member={member} options={options} reload={reload} />
+      : mode === 'remove' ? <RemoveMember member={member} reload={reloadAfterRemoval} cancel={() => {
+        focusRemove.current = true;
+        setMode('');
+      }} /> : <>
+        <div>
+          <strong>{text(member.name)}</strong><p>{String(member.committee)} {'\u00b7'} {String(member.position)}</p>
+          <MemberDetails member={member} />
+        </div>
+        <div className="member-roster-actions">
+          <span className="member-type-pill">{badge}</span>
+          <button type="button" className="secondary-btn member-role-edit-btn"
+            aria-label={`Edit ${member.name}\u2019s committee and badge`} onClick={() => setMode('edit')}>Edit badge</button>
+          {president ? <button ref={removeButton} type="button" className="delete-btn member-role-edit-btn"
+            aria-label={`Remove ${member.name} from this club`} onClick={() => setMode('remove')}>Remove member</button> : null}
+        </div>
+      </>}
+  </article>;
+}
+
+export function MemberRoster({ members, options, president, notice, reload, reloadAfterRemoval }) {
+  return <>
+    {notice ? <p className="member-roster-empty">{notice}</p> : null}
+    {members.map((member, index) => <MemberCard key={index} member={member} options={options} president={president} reload={reload} reloadAfterRemoval={reloadAfterRemoval} />)}
+  </>;
+}
+
+function DirectMemberField({ question }) {
+  const props = { 'data-direct-member-interview-answer': text(question.key), required: Boolean(question.required) };
+  return <div className="modal-field">
+    <label>{text(question.label)}{question.required ? ' *' : ''}</label>
+    {question.type === 'select' ? <select {...props}><option value="">Choose an answer</option>
+      {(question.options || []).map((option, index) => <option key={index} value={text(option)}>{text(option)}</option>)}
+    </select> : question.type === 'textarea' ? <textarea {...props} rows={3} maxLength={2000} />
+      : <input {...props} type="text" maxLength={2000} />}
+  </div>;
+}
+
+export function DirectMemberQuestions({ sections }) {
+  if (!sections.some(section => section.questions?.length)) return <p className="member-interview-empty">No interview questions are configured for this club yet.</p>;
+  return sections.map((section, index) => <section key={index} className="modal-interview-section">
+    <h4>{text(section.title)}</h4>
+    <div className="form-row modal-interview-question-grid">{(section.questions || []).map((question, position) => <DirectMemberField key={position} question={question} />)}</div>
+  </section>);
+}
