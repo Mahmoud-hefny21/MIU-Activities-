@@ -505,6 +505,16 @@
       "_home-calendar-CAvrouhQ.js"
     ]
   },
+  "client/entries/custom-role-admin.jsx": {
+    "file": "custom-role-admin.js",
+    "name": "custom-role-admin",
+    "src": "client/entries/custom-role-admin.jsx",
+    "isEntry": true,
+    "imports": [
+      "_mount-Bs13u76v.js",
+      "_jsx-runtime-DU-12f7g.js"
+    ]
+  },
   "client/entries/dashboard-sidebar.jsx": {
     "file": "dashboard-sidebar.js",
     "name": "dashboard-sidebar",

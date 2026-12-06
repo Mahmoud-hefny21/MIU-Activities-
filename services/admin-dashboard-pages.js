@@ -15,7 +15,7 @@ function renderDashboardPage(root, tool = '') {
   if (tool === 'member-import') scripts.push('import-templates', 'club-names', 'pages/admin-member-import');
   if (tool === 'student-attendance') modules.push(bundleUrl('student-attendance')); // window.MiuStudentAttendance (client/entries/student-attendance.jsx)
   if (['workflows', 'blocked-requests'].includes(tool)) { modules.push(bundleUrl('workflow')); assets.push('workflow'); } // window.MiuWorkflow (client/entries/workflow.jsx)
-  if (tool === 'custom-roles') { scripts.push('custom-role-admin'); assets.push('workflow'); }
+  if (tool === 'custom-roles') { modules.push(bundleUrl('custom-role-admin')); assets.push('workflow'); }
   if (['staff', 'supervisors'].includes(tool)) {
     content = reactTool(`dashboards/${tool === 'staff' ? 'staff' : 'supervisor'}-management`, ' class="supervisor-main supervisor-management v2-management-content"');
     assets.push('supervisor-dashboard', 'supervisor-management');
@@ -36,7 +36,7 @@ function renderDashboardPage(root, tool = '') {
     .replace('<!-- TOOL_CONTENT -->', content)
     .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css${name === 'miu-events-dashboard' ? '?v=20261119hub4' : name === 'workflow' ? '?v=20261019blockedBadge1' : ''}">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
-`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['pages/admin-excel-import', 'import-templates'].includes(name) ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261201owner2' : name === 'miu-events-dashboard' ? '20261123attn1' : name === 'custom-role-admin' ? '20261018customRoles1' : '20261017clubimport2'}" defer></script>`).join('\n'));
+`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['pages/admin-excel-import', 'import-templates'].includes(name) ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261201owner2' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) html = html.replace('id="overviewPage"', 'id="overviewPage" hidden').replace('id="toolPage" hidden', 'id="toolPage"');
   return html;
 }

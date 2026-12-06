@@ -42328,6 +42328,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=542be673d4",
+	"custom-role-admin": "/assets/react/custom-role-admin.js?v=cb19e1ca0d",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
 	"homepage-copy": "/assets/react/homepage-copy.js?v=6d3c18731e",

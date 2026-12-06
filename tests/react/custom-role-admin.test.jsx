@@ -1,0 +1,78 @@
+﻿import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, test, vi } from 'vitest';
+import { Body } from '../../client/templates/admin-dashboard-v2.jsx';
+import '../../client/entries/custom-role-admin.jsx';
+
+const base = { roles: [], modules: ['requests', 'notifications'], types: ['event'], permissions: ['approve', 'reject'],
+  clubs: [{ id: 1, name: 'Coding Club' }] };
+const role = {
+  key: 'custom_review', version: 3, name: 'Review team', description: '', enabled: true,
+  scope: 'clubs', modules: ['requests', 'notifications'], requestTypes: ['event'], permissions: ['approve'],
+  members: [{ email: 'reviewer@example.test', clubIds: [1] }]
+};
+const response = (data, ok = true) => ({ ok, json: async () => data });
+
+let host;
+afterEach(async () => {
+  if (host) {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(base)));
+    await act(() => window.MiuCustomRoles.mount(host));
+  }
+  cleanup();
+  vi.unstubAllGlobals();
+  host = undefined;
+});
+
+async function mount(fetch) {
+  vi.stubGlobal('fetch', fetch);
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  host = container.querySelector('#toolContent');
+  await act(() => window.MiuCustomRoles.mount(host));
+  return selector => host.querySelector(selector);
+}
+
+test('renders the empty tool, saves the same form payload and loads the saved role', async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(response(base))
+    .mockResolvedValueOnce(response({ key: role.key })).mockResolvedValueOnce(response({ ...base, roles: [role] }));
+  const get = await mount(fetch);
+  expect(get('.custom-role-list').textContent).toBe('No custom roles yet. Create the first one below.');
+  fireEvent.change(get('[name="name"]'), { target: { value: 'Review team' } });
+  fireEvent.change(get('[name="email"]'), { target: { value: 'reviewer@example.test' } });
+  fireEvent.click(get('[name="clubIds"]'));
+  await act(async () => { fireEvent.submit(get('[data-role-form]')); });
+
+  expect(fetch.mock.calls.map(([url, options]) => [url, options.method || 'GET'])).toEqual([
+    ['/api/admin/custom-roles', 'GET'], ['/api/admin/custom-roles', 'POST'], ['/api/admin/custom-roles', 'GET']
+  ]);
+  expect(JSON.parse(fetch.mock.calls[1][1].body)).toEqual({
+    name: 'Review team', description: '', scope: 'clubs', enabled: true, modules: ['requests', 'notifications'],
+    requestTypes: ['event'], permissions: ['approve', 'reject'], members: [{ email: 'reviewer@example.test', clubIds: [1] }]
+  });
+  expect(get('[data-role-form] button[type="submit"]').textContent).toBe('Save role');
+  expect(get('[data-role-feedback]').textContent).toContain('Saved. The assigned staff');
+});
+
+test('editing keeps version, hides unused assignments and preserves the server error', async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(response({ ...base, roles: [role] })).mockResolvedValueOnce(response({ message: 'Already changed.' }, false));
+  const get = await mount(fetch);
+  fireEvent.click(get('[data-edit-role="custom_review"]'));
+  fireEvent.change(get('[name="scope"]'), { target: { value: 'global' } });
+  fireEvent.click(get('[name="modules"][value="requests"]'));
+  expect(get('[data-member-clubs]').hidden).toBe(true);
+  expect(get('[data-review-settings]').hidden).toBe(true);
+  fireEvent.click(get('[data-add-member]'));
+  expect(host.querySelectorAll('[data-role-member]')).toHaveLength(2);
+  fireEvent.click(host.querySelectorAll('[data-remove-member]')[1]);
+  expect(host.querySelectorAll('[data-role-member]')).toHaveLength(1);
+  await act(async () => { fireEvent.submit(get('[data-role-form]')); });
+  expect(fetch.mock.calls[1][0]).toBe('/api/admin/custom-roles/custom_review');
+  expect(fetch.mock.calls[1][1].method).toBe('PUT');
+  expect(JSON.parse(fetch.mock.calls[1][1].body)).toMatchObject({
+    version: 3, scope: 'global', modules: ['notifications'], requestTypes: [],
+    permissions: [], members: [{ email: 'reviewer@example.test', clubIds: [] }]
+  });
+  expect(get('[data-role-feedback]').className).toBe('workflow-error');
+  expect(get('[data-role-feedback]').textContent).toBe('Already changed.');
+  expect(get('[data-role-form] button[type="submit"]').disabled).toBe(false);
+});
