@@ -76,9 +76,11 @@ for (const file of files) {
   if (file.endsWith('.js')) { if (!isReactBuild) new vm.Script(source, { filename: relative(file) }); scripts++; }
   for (const match of source.matchAll(/["'](\/(?:assets|components)\/[^"'\s`$]+)["']/g)) checkAsset(match[1], file);
 }
-const homepage = pages['/index.html'];
-const orderedScripts = ['app-home.js', 'app-forms.js', 'app-dashboard.js'];
-const positions = orderedScripts.map((name) => homepage.indexOf(`/assets/js/${name}`));
+const homepage = require('../services/react-pages').publicPage('/index.html');
+const orderedScripts = ['app-home.js', 'app-dashboard.js'];
+const positions = ['/assets/js/app-home.js', '/assets/react/homepage-copy.js', '/assets/js/app-dashboard.js']
+  .map((url) => homepage.indexOf(url));
+assert.ok(!homepage.includes('/assets/js/app-forms.js'), 'The homepage uses the React forms entry');
 assert.ok(positions.every((pos, i) => pos >= 0 && (!i || pos > positions[i - 1])), 'Homepage shared globals must load in the original order');
 new vm.Script(orderedScripts.map((file) => read(path.join(publicRoot, 'assets/js', file))).join('\n'), { filename: 'homepage-shared-scope.js' });
 assert.ok(homepage.indexOf("document.documentElement.classList.add('auth-route-pending')") < homepage.indexOf('<body'), 'Keep the authentication guard before page rendering');

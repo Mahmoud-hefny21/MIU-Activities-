@@ -26,7 +26,25 @@ window.loadStudentForms = loadMyForms;
 window.rememberStudentForm = rememberMyForm;
 window.updateEventsSlideshow = updateEventsSlideshow;
 document.addEventListener('DOMContentLoaded', initializeHomeCalendar, { once: true });
-window.mountClubProfile = (host, club) => mountInHost(host, <ClubProfile club={club} />);
+window.openClubDetail = clubId => {
+  const normalizedClubId = Number(clubId);
+  const club = state.clubs.find(item => Number(item.id) === normalizedClubId);
+  if (!club) return;
+  fetch('/api/clubs/' + encodeURIComponent(normalizedClubId) + '/view', { method: 'POST', cache: 'no-store' }).catch(() => {});
+  state.selectedClub = club;
+  mountInHost(clubDetail, <ClubProfile host={clubDetail} club={club} applyForClub={openApplicationForm} />);
+  showView('club');
+};
+window.openApplicationForm = openApplicationForm;
+const faculty = document.getElementById('applicationMajor');
+if (faculty && window.MiuStudentFields?.faculties) {
+  mountInHost(faculty, <>
+    <option value="">Choose your faculty</option>
+    {window.MiuStudentFields.faculties.map(({ name }) => <option key={name} value={name} title={name}>
+      {name.replace(/^Faculty of /, '').replace(/ and /g, ' & ')}
+    </option>)}
+  </>);
+}
 window.applicationEditor = { open: openApplicationForm, startEdit: startEditingMyForm };
 window.saveStudentProfile = saveStudentProfile;
 window.mountApplicationFields = (host, fields) => mountInHost(host, <ApplicationFields fields={fields} />);

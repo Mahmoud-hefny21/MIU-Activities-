@@ -1,7 +1,7 @@
 // Student feedback, formerly public/assets/js/student-feedback.js:
 // - StudentFeedbackForm: the poll / evaluation form on events, the feed, MIU Hub and club pages.
 // - feedbackFormHtml + submitFeedbackForm: the same form as an HTML string, for the home page's
-//   classic scripts (app-forms.js) until they are React (client/entries/student-feedback.jsx).
+//   legacy form entry (client/entries/student-feedback.jsx).
 // - FeedbackReview: the PR / Dean dashboards' "Club ratings & MIU results" panel.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

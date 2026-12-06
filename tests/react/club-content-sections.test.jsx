@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -32,21 +30,14 @@ test('opening a club mounts the same content sections and preserves the original
   vi.stubGlobal('getClubActionLabel', () => 'Applications Closed');
   vi.stubGlobal('openClubCalendar', calendar);
 
-  const source = readFileSync('public/assets/js/app-forms.js', 'utf8').replaceAll('\r', '');
-  const detailCode = source.slice(source.indexOf('function parseClubContentDate('), source.indexOf("// 'student', 'staff'"));
-  const sandbox = {
-    document, window, fetch,
-    requestAnimationFrame,
-    clubDetail: host,
-    state: { clubs: [club, empty] },
-    escapeHtml: value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('"', '&quot;'),
-    showView: vi.fn()
-  };
-  const { openClubDetail, ...helpers } = runInNewContext(detailCode + '\n;({ openClubDetail, CLUB_CONTENT_SECTIONS, compareClubUpcoming, compareClubNewest, formatClubCardDate, clubBoothLiveStatus })', sandbox);
-  for (const [key, value] of Object.entries(helpers)) vi.stubGlobal(key, value);
+  const showView = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  vi.stubGlobal('clubDetail', host);
+  vi.stubGlobal('state', { clubs: [club, empty] });
+  vi.stubGlobal('showView', showView);
 
-  act(() => openClubDetail(9));
-  expect(sandbox.showView).toHaveBeenCalledWith('club');
+  act(() => window.openClubDetail(9));
+  expect(showView).toHaveBeenCalledWith('club');
   expect(host.querySelector('.detail-title').textContent).toBe('Arts & Design');
   expect(host.querySelector('.club-social-link').getAttribute('href')).toBe('https://instagram.com/arts');
   expect(host.querySelector('.club-rating-dialog form').dataset.feedbackId).toBe('9');
@@ -69,7 +60,7 @@ test('opening a club mounts the same content sections and preserves the original
   await act(async () => { fireEvent.click(host.querySelector('[data-action="show-year-plan"]')); });
   expect(calendar).toHaveBeenCalledWith(club, yearPlan);
 
-  act(() => openClubDetail(10));
+  act(() => window.openClubDetail(10));
   expect(host.querySelector('.detail-content-empty').textContent).toBe('New club has not published any events or posts yet. Check back soon or open the calendar.');
   expect(host.querySelectorAll('[data-club-tab]').length).toBe(2);
   expect(fetch.mock.calls).toEqual([

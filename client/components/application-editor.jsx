@@ -1,3 +1,4 @@
+import { studentSessionState, studentSignInUrl } from '../lib/student-session.js';
 import { useLayoutEffect } from 'react';
 import { showApplicantPhoto } from './applicant-photo.jsx';
 import { loadApplicationSlots } from './application-slots.jsx';
@@ -23,7 +24,7 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
   state.editingMyForm = null;
   state.defaultApplicantPhoto = null;
   applicationForm.reset();
-  facultySelect?.querySelector('option[data-legacy-faculty]')?.remove();
+  applicationForm.elements.namedItem('major')?.querySelector('option[data-legacy-faculty]')?.remove();
   clearApplicantPhotoPreview();
   applicantPhotoInput.required = true;
   applicationForm.querySelector('.applicant-photo-field small').textContent = 'PNG, JPG, or WebP. Maximum size: 10 MB.';

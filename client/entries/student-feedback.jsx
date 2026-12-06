@@ -1,6 +1,4 @@
-// The student feedback form for the home page's classic scripts (app-forms.js builds club
-// details as HTML): window.studentFeedbackForm(...) returns the form's markup, and submits are
-// handled here. React pages use StudentFeedbackForm from client/components/student-feedback.jsx.
+// Compatibility bridge for pages that still use the feedback form's HTML renderer.
 // Built as /assets/react/student-feedback.js (scripts/react-site/build.mjs).
 import { ensureFeedbackStyle, feedbackFormHtml, submitFeedbackForm } from '../components/student-feedback.jsx';
 

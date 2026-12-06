@@ -1,3 +1,6 @@
+import { useLayoutEffect } from 'react';
+import { CLUB_CONTENT_SECTIONS } from '../lib/club-content.js';
+import { bindClubProfileControls } from './club-profile-controls.js';
 import { ClubContentSections } from './club-content-sections.jsx';
 import { StudentFeedbackForm } from './student-feedback.jsx';
 
@@ -40,7 +43,10 @@ function SocialLinks({ club }) {
   </nav>;
 }
 
-export function ClubProfile({ club }) {
+export function ClubProfile({ club, host, applyForClub }) {
+  useLayoutEffect(() => bindClubProfileControls(host, club, applyForClub), [host, club, applyForClub]);
+  const available = CLUB_CONTENT_SECTIONS.filter(section => Array.isArray(club[section.key]) && club[section.key].length);
+  const visibleTabs = available.length ? available.map(section => section.type) : ['event'];
   const canApply = club.status === 'open';
   const name = text(club.name);
   const members = Number(club.members) || 0;
@@ -77,7 +83,7 @@ export function ClubProfile({ club }) {
     </div>
     <nav className="club-profile-tabs" aria-label={name + ' sections'}>
       <a href="#clubOverview" className="is-active" data-club-tab="">Overview</a>
-      {Object.entries(tabs).map(([type, label]) => <a key={type} href="#" data-club-tab={type}>{label}</a>)}
+      {visibleTabs.map(type => <a key={type} href="#" data-club-tab={type}>{tabs[type]}</a>)}
     </nav>
     <div className="club-profile-overview" id="clubOverview">
       <section className="detail-section">

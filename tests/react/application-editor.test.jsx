@@ -35,11 +35,11 @@ test('the application editor opens, prefills, autosaves and reopens an existing 
   });
   for (const [key, value] of Object.entries({
     fetch, state, views: { home: get('homeView') }, showView,
-    persistCurrentViewState: persist, studentSessionState: async () => 'student',
+    persistCurrentViewState: persist,
     applicationForm: form, applicationCustomFields: fieldHost, applicationCommitteeInput: committee,
     applicationFeedback: get('applicationFeedback'), applicationTitle: get('applicationTitle'),
     applicationClubLogo: get('applicationClubLogo'), applicationFormIntro: get('applicationFormIntro'),
-    applicantPhotoInput: get('applicantPhotoInput'), facultySelect: form.elements.namedItem('major'),
+    applicantPhotoInput: get('applicantPhotoInput'),
     loadApplicationCommittees: async () => {
       committee.add(new Option('Design', 'Design', true, true));
       committee.disabled = false;
