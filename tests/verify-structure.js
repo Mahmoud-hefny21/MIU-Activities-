@@ -41,7 +41,9 @@ for (const file of files) {
   if (!/\.(html|css|js)$/.test(file)) continue;
   const source = read(file);
   assert.ok(!/assets\/css\/style\.css|assets\/js\/script\.js/.test(source), `Stale monolith reference in ${relative(file)}`);
-  if (file.endsWith('.js')) { new vm.Script(source, { filename: relative(file) }); scripts++; }
+  // public/assets/react/ is Vite's ES module output (already parsed by the build); vm.Script reads classic scripts only.
+  const isReactBuild = file.includes(`${path.sep}assets${path.sep}react${path.sep}`);
+  if (file.endsWith('.js')) { if (!isReactBuild) new vm.Script(source, { filename: relative(file) }); scripts++; }
   if (file.endsWith('.html')) {
     for (const match of source.matchAll(/<(?:script|link|img)\b[^>]*\b(?:src|href)=["']([^"']+)["'][^>]*>/gi)) checkAsset(match[1], file);
     for (const match of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {

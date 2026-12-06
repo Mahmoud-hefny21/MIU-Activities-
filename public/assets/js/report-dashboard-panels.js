@@ -51,7 +51,7 @@
   let templatePromise, miuAttendancePromise, revision = 0, previousAdminTab = null, previousDashboardPanel = '', previousPresidentSection = '';
   let backgroundPreloadStarted = false;
   const preloadedDownloadPanels = new Map();
-  async function ensureScript(globalName, src, marker) {
+  async function ensureScript(globalName, src, marker, type = '') {
     if (window[globalName]) return;
     const existing = [...document.scripts].find(script => script.dataset[marker] === 'true');
     if (existing) {
@@ -59,7 +59,7 @@
       if (window[globalName]) return;
     }
     await new Promise((resolve, reject) => {
-      const script = document.createElement('script'); script.dataset[marker] = 'true'; script.src = src; script.onload = resolve; script.onerror = reject; document.head.append(script);
+      const script = document.createElement('script'); if (type) script.type = type; script.dataset[marker] = 'true'; script.src = src; script.onload = resolve; script.onerror = reject; document.head.append(script);
     });
     if (!window[globalName]) throw new Error('The dashboard section could not be prepared.');
   }
@@ -85,7 +85,7 @@
       section?.querySelector('[data-history-back]')?.remove();
       if (!section) throw new Error('Could not prepare MIU attendance.');
       const root = document.createElement('div'); root.className = 'miu-attendance-preloaded'; root.hidden = true; root.append(section);
-      await ensureScript('mountMiuAttendance', '/assets/js/pages/miu-attendance.js?v=20261014progressive1', 'inlineMiuAttendance');
+      await ensureScript('mountMiuAttendance', '/assets/react/miu-attendance.js?v=20261206react1', 'inlineMiuAttendance', 'module');
       const ready = window.mountMiuAttendance(root);
       return { root, ready };
     })().catch(error => { miuAttendancePromise = null; throw error; });
@@ -220,7 +220,7 @@
             if (!response.ok) throw new Error('Could not load report editor.');
             const html = new DOMParser().parseFromString(await response.text(), 'text/html');
             if (!window.mountEventReports) await new Promise((resolve, reject) => {
-              const script = document.createElement('script'); script.src = '/assets/js/pages/event-reports.js?v=20261013combinedreports1';
+              const script = document.createElement('script'); script.type = 'module'; script.src = '/assets/react/event-reports.js?v=20261206react1';
               script.onload = resolve; script.onerror = reject; document.head.append(script);
             });
             body.innerHTML = html.querySelector('main > section').innerHTML;

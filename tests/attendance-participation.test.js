@@ -157,33 +157,7 @@ test('legacy event self-check-in stays denied even when a duplicate write was at
   assert.equal((await response.json()).code, 'SUPERVISOR_SCAN_REQUIRED');
 });
 
-test('usher page accepts the task, then offers Take my attendance (self only) and the scanner', async () => {
-  const ids = ['usherTaskMessage', 'usherTask', 'usherTaskTitle', 'usherTaskDate', 'acceptUsherTask', 'openUsherQr', 'usherSelfCheckinForm', 'usherAttendanceStatus', 'usherName', 'usherUniversityId', 'usherMajor', 'recordUsherAttendance', 'usherSelfCheckinFeedback'];
-  const elements = Object.fromEntries(ids.map(id => [id, { hidden: true, value: '', textContent: '', dataset: {}, handlers: {}, addEventListener(type, handler) { this.handlers[type] = handler; } }]));
-  const task = { eventTitle: 'MIU Event', eventDate: 'today', accepted: false, attendanceAsUsher: false, profile: { name: 'Verified Student', universityId: '2024/00012', major: 'Engineering' } };
-  const calls = [];
-  const api = async (url, options = {}) => {
-    calls.push({ url, ...options });
-    if (url.endsWith('/accept')) { task.accepted = true; return { accepted: true }; }
-    if (url.endsWith('/check-in')) { task.attendanceAsUsher = true; return { savedToDatabase: true, message: 'Recorded as an usher.' }; }
-    return { task };
-  };
-  vm.runInNewContext(fs.readFileSync(require.resolve('../public/assets/js/pages/my-attendance-task.js'), 'utf8'), {
-    document: { getElementById: id => elements[id] }, window: { MiuUI: { createJsonClient: () => api }, addEventListener() {} }
-  });
-  await Promise.resolve(); assert.equal(elements.usherSelfCheckinForm.hidden, true);
-  await elements.acceptUsherTask.handlers.click(); assert.equal(elements.usherSelfCheckinForm.hidden, false);
-  assert.equal(elements.usherUniversityId.value, '2024/00012');
-  assert.equal(elements.openUsherQr.textContent, 'Open attendance scanner');
-  assert.equal(elements.recordUsherAttendance.textContent, 'Take my attendance');
-  // A complete verified profile needs no typing: the detail fields stay hidden.
-  assert.equal(elements.usherName.hidden, true);
-  assert.equal(calls.some(call => call.url.endsWith('/check-in')), false, 'nothing is recorded until the usher taps the button');
-  await elements.usherSelfCheckinForm.handlers.submit({ preventDefault() {} });
-  assert.equal(calls.filter(call => call.url.endsWith('/check-in')).length, 1);
-  assert.equal(elements.recordUsherAttendance.textContent, 'Attendance recorded ✓');
-  assert.equal(elements.recordUsherAttendance.disabled, true);
-});
+// The usher page is React now: tests/react/my-attendance-task.test.jsx (npm run test:react).
 
 test('MIU supervisor reviews both audience lanes, preserves event roles and approves only the selected assigned list', async t => {
   const records = ['members', 'all_students'].map((attendanceAudience, index) => ({

@@ -16,6 +16,7 @@ const input = Object.fromEntries(
 export default defineConfig({
   plugins: [react()],
   publicDir: false,
+  test: { environment: 'jsdom', include: ['tests/react/**/*.test.jsx'] },
   build: {
     outDir: 'public/assets/react',
     emptyOutDir: true,

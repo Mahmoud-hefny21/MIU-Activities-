@@ -1,0 +1,95 @@
+import { useEffect, useRef, useState } from 'react';
+import { mount } from '../mount.jsx';
+
+const PROFILE_FIELDS = [
+  ['usherName', 'name', 'Full name', { autoComplete: 'name', maxLength: 160 }],
+  ['usherUniversityId', 'universityId', 'MIU ID', { maxLength: 12, placeholder: 'e.g. 2024/06700', title: 'MIU ID like 2024/06700 (entry year / 5-digit number)' }],
+  ['usherMajor', 'major', 'Major', { maxLength: 120 }]
+];
+
+export function MyAttendanceTask() {
+  const api = useRef(window.MiuUI.createJsonClient({
+    defaults: { credentials: 'same-origin', cache: 'no-store' },
+    fallbackMessage: 'Could not load your task.', tolerateInvalidJson: true, includeStatus: false
+  })).current;
+  const [task, setTask] = useState(null);
+  const [message, setMessage] = useState('Loading your task…');
+  const [profile, setProfile] = useState({ name: '', universityId: '', major: '' });
+  const [accepting, setAccepting] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [feedback, setFeedback] = useState('');
+
+  async function load() {
+    try {
+      const { task: next } = await api('/api/miu-attendance-task');
+      setTask(next || null);
+      if (!next) { setMessage('No MIU attendance task is currently assigned to your account.'); return; }
+      // Keep anything already typed; fill the rest from the profile.
+      setProfile(current => Object.fromEntries(PROFILE_FIELDS.map(([, key]) => [key, current[key] || next.profile?.[key] || ''])));
+      setMessage(next.accepted ? 'Task accepted. Take your attendance, then open the scanner to check in students.' : 'A university event team assigned this attendance task to your account.');
+    } catch (error) { setMessage(error.message); }
+  }
+
+  useEffect(() => { void load(); }, []);
+
+  async function accept() {
+    setAccepting(true);
+    try {
+      const result = await api('/api/miu-attendance-task/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      setMessage(result.message);
+      await load();
+    } catch (error) { setMessage(error.message); }
+    finally { setAccepting(false); }
+  }
+
+  async function checkIn(e) {
+    e.preventDefault();
+    setRecording(true);
+    setFeedback('Recording your attendance…');
+    try {
+      const result = await api('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) });
+      if (result.savedToDatabase !== true) throw new Error('Your attendance was not confirmed. Please try again.');
+      setFeedback(result.message);
+      await load();
+    } catch (error) { setFeedback(error.message); }
+    finally { setRecording(false); }
+  }
+
+  // Assigned staff record only their own attendance. The name, MIU ID and major fields appear only
+  // when the profile is missing one of them; otherwise one tap on "Take my attendance" is enough.
+  const profileComplete = PROFILE_FIELDS.every(([, key]) => String(task?.profile?.[key] || '').trim());
+  const recorded = Boolean(task?.attendanceAsUsher);
+
+  return (
+    <section className="committee-card">
+      <h1>Attendance usher task</h1>
+      <p id="usherTaskMessage" role="status" aria-live="polite">{message}</p>
+      <section id="usherTask" hidden={!task}>
+        <h2 id="usherTaskTitle">{task?.eventTitle}</h2>
+        <p id="usherTaskDate">{task?.eventDate}</p>
+        <p id="usherAttendanceStatus" role="status">
+          {recorded ? 'Your attendance is recorded as an Usher.'
+            : task?.accepted ? 'Tap "Take my attendance" to record your own attendance. It works only for you, on this device, on the event day.' : ''}
+        </p>
+        <form id="usherSelfCheckinForm" hidden={!task?.accepted} data-needs-details={String(!profileComplete)} onSubmit={checkIn}>
+          {PROFILE_FIELDS.map(([id, key, label, attributes]) => [
+            <label key={id + '-label'} htmlFor={id} hidden={profileComplete}>{label}</label>,
+            <input key={id} id={id} name={key} required hidden={profileComplete} {...attributes} value={profile[key]} onChange={e => setProfile(current => ({ ...current, [key]: e.target.value }))} />
+          ])}
+          <button id="recordUsherAttendance" className="primary-btn" type="submit" disabled={recorded || recording}>{recorded ? 'Attendance recorded ✓' : 'Take my attendance'}</button>
+        </form>
+        <div id="usherTaskActions">
+          <button id="acceptUsherTask" className="primary-btn" type="button" hidden={Boolean(task?.accepted)} disabled={accepting} onClick={accept}>Accept task</button>
+          {/* Step 1 is your own attendance; the scanner becomes the main button once it is recorded. */}
+          <button id="openUsherQr" className={recorded ? 'primary-btn' : 'secondary-btn'} type="button" hidden={!task?.accepted} onClick={() => { location.href = '/pages/attendance-scanner.html'; }}>Open attendance scanner</button>
+        </div>
+        <p id="usherSelfCheckinFeedback" role="status" aria-live="polite">{feedback}</p>
+        <div id="usherTaskQr" className="attendance-qr-canvas"></div>
+        <p id="usherTaskCountdown" role="status"></p>
+      </section>
+    </section>
+  );
+}
+
+const page = document.querySelector('main[data-react-page="my-attendance-task"]');
+if (page) mount(page, <MyAttendanceTask />);
