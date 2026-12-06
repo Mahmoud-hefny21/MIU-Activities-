@@ -1,3 +1,5 @@
+import { ApplicationFields } from '../components/application-fields.jsx';
+import { ApplicationSlots } from '../components/application-slots.jsx';
 import { openApplicationForm, saveStudentProfile, startEditingMyForm } from '../components/application-editor.jsx';
 import { ClubProfile } from '../components/club-profile.jsx';
 import { mountInHost } from '../mount.jsx';
@@ -26,3 +28,7 @@ document.addEventListener('DOMContentLoaded', initializeHomeCalendar, { once: tr
 window.mountClubProfile = (host, club) => mountInHost(host, <ClubProfile club={club} />);
 window.applicationEditor = { open: openApplicationForm, startEdit: startEditingMyForm };
 window.saveStudentProfile = saveStudentProfile;
+window.mountApplicationFields = (host, fields) => mountInHost(host, <ApplicationFields fields={fields} />);
+window.mountApplicationSlots = (host, slots, currentId, currentLabel) => mountInHost(host,
+  <ApplicationSlots slots={slots} currentId={currentId} currentLabel={currentLabel} />
+);

@@ -1,6 +1,4 @@
 import { useLayoutEffect } from 'react';
-import { mountInHost } from '../mount.jsx';
-import { ApplicationFields } from './application-fields.jsx';
 import { showApplicantPhoto } from './applicant-photo.jsx';
 import { loadApplicationSlots } from './application-slots.jsx';
 
@@ -165,7 +163,7 @@ export function renderApplicationFields(club) {
   const fields = (club.applicationFields || []).filter(field => !field.committee || field.committee.toLowerCase() === String(applicationCommitteeInput.value || '').toLowerCase());
   state.activeApplicationFields = fields;
   applicationCustomFields.classList.toggle('hidden', fields.length === 0);
-  mountInHost(applicationCustomFields, <ApplicationFields fields={fields} />);
+  window.mountApplicationFields(applicationCustomFields, fields);
 }
 
 export async function startEditingMyForm(item) {

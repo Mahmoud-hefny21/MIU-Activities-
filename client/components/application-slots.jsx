@@ -1,5 +1,3 @@
-import { mountInHost } from '../mount.jsx';
-
 export function ApplicationSlots({ slots, currentId, currentLabel }) {
   const kept = currentId && !slots.some(slot => slot.id === currentId) && currentLabel;
   return <>
@@ -21,14 +19,14 @@ export async function loadApplicationSlots(clubId, currentId = '', currentLabel 
   if (!group || !select) return;
   group.hidden = true;
   select.required = false;
-  mountInHost(select, <ApplicationSlots slots={[]} />);
+  window.mountApplicationSlots(select, []);
   let slots = [];
   try {
     const response = await fetch(`/api/clubs/${encodeURIComponent(clubId)}/interview-slots`, { cache: 'no-store' });
     if (response.ok) slots = (await response.json()).slots || [];
   } catch { /* The application still works; the club arranges interviews directly. */ }
   if (state.selectedClub?.id !== clubId) return;
-  mountInHost(select, <ApplicationSlots slots={slots} currentId={currentId} currentLabel={currentLabel} />);
+  window.mountApplicationSlots(select, slots, currentId, currentLabel);
   if (select.options.length <= 1) return;
   group.hidden = false;
   select.required = true;
