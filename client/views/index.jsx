@@ -1888,35 +1888,6 @@ export function Body() {
           </div>
         </dialog>
         {' '}
-        <dialog id="memberDirectoryDialog" className="member-directory-dialog" aria-labelledby="memberDirectoryTitle">
-          <div className="member-directory-inner">
-            <header className="member-directory-header">
-              <div>
-                <span className="admin-eyebrow">CLUB OPERATIONS</span>
-                {' '}
-                <h2 id="memberDirectoryTitle">Club member directory</h2>
-                {' '}
-                <p id="memberDirectoryDescription">Browse named member profiles by club.</p>
-              </div>
-              {' '}
-              <button className="calendar-close-btn" type="button" data-close-member-directory="" aria-label="Close member directory">
-                ×
-              </button>
-            </header>
-            {' '}
-            <label className="member-directory-filter">
-              Choose a club
-              {' '}
-              <select id="memberDirectoryClubSelect" className="member-directory-native-select">
-                <option value="all">All clubs</option>
-              </select>
-              {' '}
-            </label>
-            {' '}
-            <div id="memberDirectoryList" className="member-directory-list" aria-live="polite"></div>
-          </div>
-        </dialog>
-        {' '}
         <dialog id="attendanceQrDialog" className="member-manager-dialog attendance-qr-dialog" aria-labelledby="attendanceDialogTitle">
           <div className="member-dialog-inner attendance-qr-dialog-inner">
             <header className="member-dialog-header">
@@ -2320,7 +2291,6 @@ export function Body() {
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
       <script src="/assets/js/attendance-dashboard.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/entry-permit-dashboard.js?v=20261014permitmobilecards1" defer></script>
-      <script src="/assets/js/member-directory.js?v=20261013stagedload3" defer></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>

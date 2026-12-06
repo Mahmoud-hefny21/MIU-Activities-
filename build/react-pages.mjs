@@ -19761,69 +19761,6 @@ function Body$33() {
 				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
-					id: "memberDirectoryDialog",
-					className: "member-directory-dialog",
-					"aria-labelledby": "memberDirectoryTitle",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "member-directory-inner",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-								className: "member-directory-header",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "admin-eyebrow",
-											children: "CLUB OPERATIONS"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-											id: "memberDirectoryTitle",
-											children: "Club member directory"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											id: "memberDirectoryDescription",
-											children: "Browse named member profiles by club."
-										})
-									] }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										className: "calendar-close-btn",
-										type: "button",
-										"data-close-member-directory": "",
-										"aria-label": "Close member directory",
-										children: "×"
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "member-directory-filter",
-								children: [
-									"Choose a club",
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-										id: "memberDirectoryClubSelect",
-										className: "member-directory-native-select",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-											value: "all",
-											children: "All clubs"
-										})
-									}),
-									" "
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								id: "memberDirectoryList",
-								className: "member-directory-list",
-								"aria-live": "polite"
-							})
-						]
-					})
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
 					id: "attendanceQrDialog",
 					className: "member-manager-dialog attendance-qr-dialog",
 					"aria-labelledby": "attendanceDialogTitle",
@@ -20761,10 +20698,6 @@ function Body$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/entry-permit-dashboard.js?v=20261014permitmobilecards1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/member-directory.js?v=20261013stagedload3",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
