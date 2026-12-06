@@ -511,3 +511,81 @@
   
   
 }
+
+/* Club application form: the same look as the club page it opens from: burgundy banner
+   (.club-profile-banner), white card (.club-profile-overview), section headings with the burgundy
+   bar (.detail-section h3) and the Apply button (.club-detail-apply). */
+:root body #applicationView .app-form-card {
+  padding: 0;
+  border: 1px solid #f0dfe1;
+  border-radius: 22px;
+  box-shadow: 0 1px 2px rgba(110, 18, 34, .05), 0 8px 24px -10px rgba(110, 18, 34, .16);
+  overflow: clip;
+}
+:root body #applicationView .app-form-card > .application-exit { margin: 14px 14px -58px 8px !important; }
+:root body #applicationView .application-club-heading {
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 28px 70px 26px clamp(18px, 4vw, 32px);
+  background: #3a1226 linear-gradient(160deg, #b52436 0, #7d1426 55%, #5a0e1c 100%);
+  color: #fff;
+}
+:root body #applicationView .application-club-logo-frame {
+  flex: 0 0 auto;
+  width: 76px;
+  height: 76px;
+  padding: 6px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(20, 4, 10, .28);
+}
+:root body #applicationView .application-club-logo { width: 100%; height: 100%; border-radius: 12px; }
+:root body #applicationView .application-club-heading .form-topline {
+  display: inline-flex;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 750;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+:root body #applicationView #applicationTitle { margin: 0 0 4px; color: #fff; font-size: clamp(1.4rem, 3vw, 1.75rem); font-weight: 820; }
+:root body #applicationView #applicationFormIntro { margin: 0; color: rgba(255, 255, 255, .86); }
+:root body #applicationView #applicationForm { padding: 24px clamp(16px, 4vw, 32px) 0; }
+#applicationView .application-section-title {
+  position: relative;
+  margin: 26px 0 14px;
+  padding-left: 12px;
+  color: #1b2340;
+  font-size: 1.15rem;
+  font-weight: 820;
+}
+#applicationView #applicationForm > .application-section-title:first-child { margin-top: 0; }
+#applicationView .application-section-title::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #a8202f 0%, #7d1426 100%);
+  transform: translateY(-50%);
+}
+:root body #applicationView #applicationForm .submit-btn {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #c42a3a, #8e1b2c);
+  box-shadow: 0 5px 14px rgba(185, 27, 31, .2);
+  color: #fff;
+  font-weight: 700;
+}
+:root[data-theme="dark"] body #applicationView .app-form-card { border-color: rgba(255, 255, 255, .08) !important; }
+:root[data-theme="dark"] body #applicationView .application-section-title { color: var(--miu-dark-accent) !important; }
+:root[data-theme="dark"] body #applicationView :is(#applicationTitle, .application-club-heading .form-topline) { color: #fff !important; }
+:root[data-theme="dark"] body #applicationView #applicationFormIntro { color: rgba(255, 255, 255, .86) !important; }
