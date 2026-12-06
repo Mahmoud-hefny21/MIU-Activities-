@@ -1,7 +1,4 @@
-import { submission } from '../components/application-submission.jsx';
-import { showApplicantPhoto } from '../components/applicant-photo.jsx';
-import { loadApplicationSlots } from '../components/application-slots.jsx';
-import { ApplicationFields } from '../components/application-fields.jsx';
+import { openApplicationForm, saveStudentProfile, startEditingMyForm } from '../components/application-editor.jsx';
 import { ClubProfile } from '../components/club-profile.jsx';
 import { mountInHost } from '../mount.jsx';
 import { initializeHomeCalendar } from '../components/home-calendar.jsx';
@@ -27,7 +24,5 @@ window.rememberStudentForm = rememberMyForm;
 window.updateEventsSlideshow = updateEventsSlideshow;
 document.addEventListener('DOMContentLoaded', initializeHomeCalendar, { once: true });
 window.mountClubProfile = (host, club) => mountInHost(host, <ClubProfile club={club} />);
-window.mountApplicationFields = (host, fields) => mountInHost(host, <ApplicationFields fields={fields} />);
-window.loadApplicationSlots = loadApplicationSlots;
-window.showApplicantPhoto = showApplicantPhoto;
-window.applicationSubmission = submission;
+window.applicationEditor = { open: openApplicationForm, startEdit: startEditingMyForm };
+window.saveStudentProfile = saveStudentProfile;

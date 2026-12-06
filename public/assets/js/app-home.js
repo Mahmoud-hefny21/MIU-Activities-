@@ -110,50 +110,7 @@ async function loadMyForms() {
 }
 
 async function startEditingMyForm(item) {
-  const app = item.application;
-  await openApplicationForm(app.clubId, true);
-  // The form can also be restored after a reload; in either case its X returns
-  // to the student's forms dashboard, where editing started.
-  state.applicationReturnView = 'myForms';
-  state.editingMyForm = item;
-  persistCurrentViewState();
-  const currentCommitteeOption = [...applicationCommitteeInput.options]
-    .find((option) => option.value === app.committee);
-  if (currentCommitteeOption) {
-    currentCommitteeOption.disabled = false;
-    applicationCommitteeInput.disabled = false;
-    applicationForm.querySelector('[type="submit"]').disabled = state.applicationQuestionsReady === false;
-  }
-  const nameParts = String(app.studentName || '').trim().split(/\s+/);
-  applicationForm.elements.namedItem('firstName').value = nameParts.shift() || '';
-  applicationForm.elements.namedItem('lastName').value = nameParts.join(' ');
-  const savedFaculty = window.MiuStudentFields?.facultyName(app.major) || app.major;
-  const select = applicationForm.elements.namedItem('major');
-  if (select && savedFaculty && !Array.from(select.options).some(option => option.value === savedFaculty)) {
-    const legacy = new Option(savedFaculty, savedFaculty);
-    legacy.dataset.legacyFaculty = '';
-    select.add(legacy);
-  }
-  for (const [field, value] of Object.entries({
-    universityId: window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId, major: savedFaculty, email: app.email, phone: app.phone,
-    committee: app.committee, age: app.age, motivation: app.motivation, notes: app.notes
-  })) {
-    const input = applicationForm.elements.namedItem(field);
-    if (input) input.value = value || '';
-  }
-  void loadInterviewSlots(state.selectedClub?.id, app.interviewSlotId || '', app.slot || '');
-  renderApplicationFields(state.selectedClub);
-  const answers = new Map((Array.isArray(app.answers) ? app.answers : []).map((answer) => [answer.key, answer.value]));
-  for (const field of state.selectedClub?.applicationFields || []) {
-    const input = applicationForm.elements.namedItem(`club-answer-${field.key}`);
-    if (input) input.value = answers.get(field.key) || '';
-  }
-  applicantPhotoInput.required = false;
-  if (app.photo) {
-    window.showApplicantPhoto(app.photo);
-  }
-  applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo is kept. Upload a new photo only if you want to replace it.';
-  applicationForm.querySelector('[type="submit"]').textContent = 'Save changes';
+  await window.applicationEditor.startEdit(item);
 }
 
 async function loadClubs(force = false) {

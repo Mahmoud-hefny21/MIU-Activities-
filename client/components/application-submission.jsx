@@ -1,6 +1,9 @@
 import { useLayoutEffect } from 'react';
+import { showApplicantPhoto } from './applicant-photo.jsx';
 
-export const submission = { pending: false, version: 0, autoCloseTimer: null };
+import { cancelStudentProfileSave, clearApplicantPhotoPreview, saveStudentProfileFromForm, submission } from './application-editor.jsx';
+
+export { submission };
 
 export async function submitApplication(event) {
   event.preventDefault();
@@ -55,7 +58,7 @@ export async function submitApplication(event) {
 
   try {
     if (!state.editingMyForm && state.studentProfile) {
-      clearTimeout(studentProfileSaveTimer);
+      cancelStudentProfileSave();
       await saveStudentProfileFromForm();
     }
     if (applicantPhoto) {
@@ -90,7 +93,7 @@ export async function submitApplication(event) {
       applicationFeedback.textContent = 'Your changes were saved.';
       if (applicantPhoto) {
         clearApplicantPhotoPreview();
-        window.showApplicantPhoto(result.photo);
+        showApplicantPhoto(result.photo);
         applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo is kept. Upload a new photo only if you want to replace it.';
       }
       await loadMyForms();

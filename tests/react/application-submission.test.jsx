@@ -30,7 +30,6 @@ test('the React application submission listener reports failure and closes after
   vi.stubGlobal('state', { selectedClub: { id: 3, name: 'Art Club' }, defaultApplicantPhoto: { url: '/photo.png' } });
   vi.stubGlobal('views', { application: { classList: { contains: () => true } } });
   vi.stubGlobal('rememberMyForm', remember);
-  vi.stubGlobal('clearApplicantPhotoPreview', vi.fn());
   submission.version = 1;
 
   await act(async () => { fireEvent.submit(form); });

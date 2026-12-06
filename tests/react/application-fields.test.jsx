@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
 import { act, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import '../../client/entries/homepage-copy.jsx';
+import { loadPublicApplicationQuestions, renderApplicationFields, submission } from '../../client/components/application-editor.jsx';
+
+afterEach(() => vi.unstubAllGlobals());
 
 test('public application questions render for the selected committee and preserve answers on reload', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
@@ -25,14 +25,12 @@ test('public application questions render for the selected committee and preserv
     .mockResolvedValueOnce(ok([required, common, hidden]))
     .mockResolvedValueOnce(ok([required, common, hidden]))
     .mockResolvedValueOnce(ok([]));
-  const source = readFileSync('public/assets/js/app-forms.js', 'utf8').replaceAll('\r', '');
-  const code = source.slice(source.indexOf('let publicQuestionRequest ='), source.indexOf('// Interview times published'));
-  const { loadPublicApplicationQuestions, renderApplicationFields } = runInNewContext(
-    code + '\n;({ loadPublicApplicationQuestions, renderApplicationFields })',
-    { document, window: { mountApplicationFields: window.mountApplicationFields, applicationSubmission: { version: 1, pending: false } }, fetch, state, applicationForm: form, applicationCustomFields: fieldHost,
-      applicationFeedback: feedback, applicationCommitteeInput: committee,
-      applicationFormIntro: container.querySelector('#applicationFormIntro') }
-  );
+  for (const [key, value] of Object.entries({
+    fetch, state, applicationForm: form, applicationCustomFields: fieldHost,
+    applicationFeedback: feedback, applicationCommitteeInput: committee,
+    applicationFormIntro: container.querySelector('#applicationFormIntro')
+  })) vi.stubGlobal(key, value);
+  submission.version = 1;
 
   act(() => renderApplicationFields(club));
   expect(fieldHost.classList.contains('hidden')).toBe(true);
