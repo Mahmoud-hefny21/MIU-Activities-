@@ -1,4 +1,36 @@
 {
+  ".tmp-react-entries/attendance.jsx": {
+    "file": "attendance.js",
+    "name": "attendance",
+    "src": ".tmp-react-entries/attendance.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-Bh-9QLld.js"
+    ]
+  },
+  ".tmp-react-entries/pages/admin-login.jsx": {
+    "file": "pages/admin-login.js",
+    "name": "pages/admin-login",
+    "src": ".tmp-react-entries/pages/admin-login.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_return-target-CIi0QBWS.js",
+      "_mount-Bh-9QLld.js"
+    ]
+  },
+  ".tmp-react-entries/pages/applicant-login.jsx": {
+    "file": "pages/applicant-login.js",
+    "name": "pages/applicant-login",
+    "src": ".tmp-react-entries/pages/applicant-login.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_return-target-CIi0QBWS.js",
+      "_mount-Bh-9QLld.js"
+    ]
+  },
   ".tmp-react-entries/pages/event-reports.jsx": {
     "file": "pages/event-reports.js",
     "name": "pages/event-reports",
@@ -9,6 +41,16 @@
       "_mount-Bh-9QLld.js"
     ]
   },
+  ".tmp-react-entries/pages/forgot-password.jsx": {
+    "file": "pages/forgot-password.js",
+    "name": "pages/forgot-password",
+    "src": ".tmp-react-entries/pages/forgot-password.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_mount-Bh-9QLld.js"
+    ]
+  },
   ".tmp-react-entries/pages/miu-attendance.jsx": {
     "file": "pages/miu-attendance.js",
     "name": "pages/miu-attendance",
@@ -16,6 +58,16 @@
     "isEntry": true,
     "imports": [
       "_miu-attendance-BuDvRG7b.js",
+      "_mount-Bh-9QLld.js"
+    ]
+  },
+  ".tmp-react-entries/pages/reset-password.jsx": {
+    "file": "pages/reset-password.js",
+    "name": "pages/reset-password",
+    "src": ".tmp-react-entries/pages/reset-password.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
       "_mount-Bh-9QLld.js"
     ]
   },
@@ -43,6 +95,10 @@
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
     ]
+  },
+  "_return-target-CIi0QBWS.js": {
+    "file": "chunks/return-target-CIi0QBWS.js",
+    "name": "return-target"
   },
   "client/app/main.jsx": {
     "file": "app.js",

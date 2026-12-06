@@ -43,11 +43,9 @@ test('one protected administrator dashboard replaces retired pages and preserves
   assert.match(homepage, /app-forms\.js/);
 });
 test('admin sign-in returns to safe canonical tool links and rejects external and login-loop destinations', () => {
-  const source = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-login.js'), 'utf8');
-  const start = source.indexOf('function getAdminDestination()');
-  const snippet = source.slice(start, source.indexOf('function setAdminLoginFeedback', start));
+  const { adminDestination } = require('../client/lib/return-target.mjs');
   for (const [target, expected] of [['/admin/clubs?club=12', '/admin/clubs?club=12'], ['/admin', '/admin'], ['https://outside.test/admin', '/admin'], ['//outside.test/admin', '/admin'], ['/admin/login', '/admin'], ['/admin/login?returnTo=/admin', '/admin'], ['/admin/global', '/admin']]) {
-    const result = vm.runInNewContext(snippet + ';getAdminDestination()', { URLSearchParams, location: { search: '?returnTo=' + encodeURIComponent(target) } });
+    const result = adminDestination('?returnTo=' + encodeURIComponent(target));
     assert.equal(result, expected);
   }
 });

@@ -1867,6 +1867,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$9,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1945,82 +1946,180 @@ function Head$44() {
 }
 function Body$47() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "club-login-panel attendance-checkin",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					className: "club-login-miu-logo",
-					src: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp",
-					width: "1940",
-					height: "800",
-					alt: "MIU logo"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "admin-eyebrow",
-					children: "EVENT CHECK-IN"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					id: "attendanceTitle",
-					children: "Confirm your attendance"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					id: "attendanceEventDetails",
-					children: "Loading attendance details..."
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					id: "attendanceAccountDetails",
-					className: "hidden"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					id: "attendanceSignInLink",
-					className: "primary-btn hidden",
-					href: "/pages/applicant-login.html",
-					children: "Sign in to check in"
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-					id: "attendanceCheckinForm",
-					className: "hidden",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Note (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-							name: "note",
-							maxLength: "500",
-							placeholder: "Add a note if needed"
-						})] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: "attendanceSubmitButton",
-							className: "primary-btn",
-							type: "submit",
-							children: "Attend"
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					id: "attendanceCheckinFeedback",
-					className: "admin-feedback",
-					role: "status",
-					"aria-live": "polite"
-				})
-			]
+			"data-react-root": true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/attendance-checkin.js?v=20261120signin1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
+		})
+	] });
+}
+var LOGO$2 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
+function App$9() {
+	const { token, qrCode } = (0, import_react.useMemo)(() => {
+		const params = new URLSearchParams(window.location.search);
+		return {
+			token: params.get("token") || "",
+			qrCode: params.get("code") || ""
+		};
+	}, []);
+	const validToken = /^[A-Za-z0-9_-]{40,60}$/.test(token);
+	const api = (0, import_react.useMemo)(() => window.MiuUI.createJsonClient({
+		defaults: { cache: "no-store" },
+		fallbackMessage: "Could not confirm attendance.",
+		tolerateInvalidJson: true,
+		includeStatus: true
+	}), []);
+	const [title, setTitle] = (0, import_react.useState)(validToken ? "Confirm your attendance" : "QR code unavailable");
+	const [details, setDetails] = (0, import_react.useState)(validToken ? "Loading attendance details..." : "This attendance link is invalid. Ask the club for a current QR code.");
+	const [account, setAccount] = (0, import_react.useState)("");
+	const [signInHref, setSignInHref] = (0, import_react.useState)("");
+	const [formOpen, setFormOpen] = (0, import_react.useState)(false);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	const formRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		if (!validToken) return void 0;
+		let timer;
+		let active = true;
+		const scanUrl = new URL(`/api/attendance/${encodeURIComponent(token)}`, window.location.origin);
+		if (qrCode) scanUrl.searchParams.set("code", qrCode);
+		api(scanUrl.toString()).then(async (event) => {
+			if (!active) return;
+			setDetails([
+				event.itemType === "booth" ? "Booth" : "Event",
+				event.eventTitle,
+				event.clubName,
+				event.eventDate,
+				window.formatSiteTime(event.eventTime)
+			].filter(Boolean).join(" · "));
+			const session = await api("/api/student-auth/session");
+			if (!active) return;
+			setAccount(`Signed in as ${session.name} (${session.email})`);
+			setFormOpen(true);
+		}).catch((error) => {
+			if (!active) return;
+			if (error.status === 401) {
+				setTitle("Sign in required");
+				const href = `/pages/applicant-login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+				setSignInHref(href);
+				setDetails("Taking you to sign in with your MIU account…");
+				timer = setTimeout(() => window.location.assign(href), 900);
+				return;
+			}
+			setTitle("Attendance unavailable");
+			setDetails(error.message);
+		});
+		return () => {
+			active = false;
+			clearTimeout(timer);
+		};
+	}, [
+		api,
+		token,
+		qrCode,
+		validToken
+	]);
+	async function submit(event) {
+		event.preventDefault();
+		setFeedback({
+			text: "Saving attendance…",
+			error: false
+		});
+		setBusy(true);
+		try {
+			const result = await api(`/api/attendance/${encodeURIComponent(token)}`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ note: new FormData(formRef.current).get("note") })
+			});
+			setFeedback({
+				text: result.message,
+				error: false
+			});
+			setFormOpen(false);
+		} catch (error) {
+			setFeedback({
+				text: error.message,
+				error: true
+			});
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			className: "club-login-miu-logo",
+			src: LOGO$2,
+			width: "1940",
+			height: "800",
+			alt: "MIU logo"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "admin-eyebrow",
+			children: "EVENT CHECK-IN"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+			id: "attendanceTitle",
+			children: title
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "attendanceEventDetails",
+			children: details
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "attendanceAccountDetails",
+			className: account ? "" : "hidden",
+			children: account
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			id: "attendanceSignInLink",
+			className: "primary-btn" + (signInHref ? "" : " hidden"),
+			href: signInHref || "/pages/applicant-login.html",
+			children: "Sign in to check in"
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			id: "attendanceCheckinForm",
+			className: formOpen ? "" : "hidden",
+			ref: formRef,
+			onSubmit: submit,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Note (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					name: "note",
+					maxLength: "500",
+					placeholder: "Add a note if needed"
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "attendanceSubmitButton",
+					className: "primary-btn",
+					type: "submit",
+					disabled: busy,
+					children: "Attend"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "attendanceCheckinFeedback",
+			className: "admin-feedback" + (feedback.error ? " is-error" : ""),
+			role: "status",
+			"aria-live": "polite",
+			children: feedback.text
 		})
 	] });
 }
@@ -7343,7 +7442,7 @@ function Body$35() {
 }
 // client/views/dashboards/supervisor-management.jsx
 var supervisor_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$4,
+	App: () => App$8,
 	Body: () => Body$34,
 	Head: () => Head$34,
 	htmlProps: () => htmlProps$34
@@ -7450,7 +7549,7 @@ async function api$1(options) {
 	return result;
 }
 var confirmAction$1 = (message) => (window.miuConfirmAction || window.confirm)(message);
-function App$4() {
+function App$8() {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading assignments…");
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -13383,8 +13482,31 @@ function Body$32() {
 		})
 	] }) });
 }
+// client/lib/return-target.mjs
+function studentReturnTarget(search, origin) {
+	const target = new URLSearchParams(search).get("redirect") || "/";
+	try {
+		const parsed = new URL(target, origin);
+		return target.startsWith("/") && parsed.origin === origin ? `${parsed.pathname}${parsed.search}${parsed.hash}` : "/";
+	} catch {
+		return "/";
+	}
+}
+function googleReturnTarget(result, search, origin) {
+	if (!result?.authenticated || result.role === "student" || typeof result.redirect !== "string") return studentReturnTarget(search, origin);
+	try {
+		const target = new URL(result.redirect, origin);
+		if (result.redirect.startsWith("/") && target.origin === origin) return target.pathname + target.search + target.hash;
+	} catch {}
+	return studentReturnTarget(search, origin);
+}
+function adminDestination(search) {
+	const target = new URLSearchParams(search).get("returnTo") || "/admin";
+	return /^\/admin(?:\/(?!login(?:\?|$)|global(?:\?|$))[a-z-]+)?(?:\?[^#]*)?$/.test(target) ? target : "/admin";
+}
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$7,
 	Body: () => Body$31,
 	Head: () => Head$31,
 	htmlProps: () => htmlProps$31
@@ -13465,10 +13587,6 @@ function Head$31() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/admin-login.js?v=20261201pill2",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/pwa-register.js",
 			defer: true
 		}),
@@ -13499,157 +13617,326 @@ function Body$31() {
 		className: "page-shell",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "app-container",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-				id: "adminLoginView",
-				className: "view active",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "login-wrap admin-signin",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							className: "club-login-miu-logo",
-							src: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp",
-							width: "1940",
-							height: "800",
-							alt: "MIU logo"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-							id: "adminLoginTitle",
-							children: "Admin access"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							id: "adminLoginMessage",
-							className: "sub",
-							children: "Sign in with your admin account to manage the website."
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-							id: "adminLoginForm",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "field-group",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											htmlFor: "adminEmailInput",
-											children: "Email"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											id: "adminEmailInput",
-											name: "email",
-											type: "email",
-											autoComplete: "username",
-											maxLength: "254",
-											placeholder: "e.g. name@miuegypt.edu.eg",
-											required: true
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "field-group",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											htmlFor: "adminPasswordInput",
-											children: "Password"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											id: "adminPasswordInput",
-											name: "password",
-											type: "password",
-											autoComplete: "current-password",
-											placeholder: "••••••••",
-											required: true
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									id: "adminConfirmRow",
-									className: "field-group hidden",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											htmlFor: "adminConfirmInput",
-											children: "Confirm password"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											id: "adminConfirmInput",
-											name: "confirmPassword",
-											type: "password",
-											autoComplete: "new-password"
-										})
-									]
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									id: "adminLoginSubmit",
-									className: "primary-btn",
-									type: "submit",
-									children: "Unlock dashboard"
-								})
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							id: "adminLoginForgotWrap",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-								className: "text-button",
-								href: "/pages/forgot-password.html",
-								children: "Forgot Password?"
-							})
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "admin-google-signin",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "login-divider",
-									"aria-hidden": "true",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "OR" })
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									id: "adminGoogleButton",
-									className: "miu-google-button"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									id: "adminGoogleFeedback",
-									className: "admin-feedback",
-									"aria-live": "polite"
-								})
-							]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							id: "adminLoginFeedback",
-							className: "admin-feedback",
-							"aria-live": "polite"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "login-foot",
-							children: [
-								"Back to homepage?",
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-									className: "login-foot-link",
-									href: "/",
-									children: "Click here"
-								})
-							]
-						})
-					]
-				})
-			})
+			"data-react-root": true
 		})]
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })] });
 }
+var LOGO$1 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
+var destination = () => adminDestination(window.location.search);
+var googleSdk;
+var loadGoogleSdk = () => googleSdk ||= new Promise((resolve, reject) => {
+	const script = document.createElement("script");
+	script.src = "https://accounts.google.com/gsi/client";
+	script.async = true;
+	script.onload = resolve;
+	script.onerror = () => {
+		googleSdk = null;
+		reject(/* @__PURE__ */ new Error("Google sign-in could not load. Check your connection and try again."));
+	};
+	document.head.append(script);
+});
+function GoogleSignIn({ start }) {
+	const hostRef = (0, import_react.useRef)(null);
+	const signingIn = (0, import_react.useRef)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	(0, import_react.useEffect)(() => {
+		if (!start) return void 0;
+		let active = true;
+		const show = (text, error = false) => active && setFeedback({
+			text,
+			error
+		});
+		show("Loading Google sign-in...");
+		(async () => {
+			try {
+				const configResponse = await fetch("/api/student-auth/google-config", { cache: "no-store" });
+				const config = await configResponse.json();
+				if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
+					show("Google sign-in is not configured on this server. Use your admin email and password.");
+					return;
+				}
+				if (!window.google?.accounts?.id) await loadGoogleSdk();
+				if (!window.google?.accounts?.id) throw new Error("Google sign-in could not start. Refresh the page and try again.");
+				if (!active) return;
+				window.google.accounts.id.initialize({
+					client_id: config.clientId,
+					nonce: config.nonce,
+					hd: "miuegypt.edu.eg",
+					error_callback: () => show("Google sign-in was closed or could not be opened. Try again or use your email and password.", true),
+					callback: async (credentialResponse) => {
+						if (signingIn.current) return;
+						if (!credentialResponse?.credential) {
+							show("Google did not return a sign-in credential. Try again or use your email and password.", true);
+							return;
+						}
+						signingIn.current = true;
+						show("Checking your authorized MIU account...");
+						try {
+							const response = await fetch("/api/student-auth/google", {
+								method: "POST",
+								headers: { "Content-Type": "application/json" },
+								body: JSON.stringify({ credential: credentialResponse.credential })
+							});
+							const result = await response.json().catch(() => ({}));
+							if (!response.ok || result.authenticated !== true) throw new Error(result.message || "Google sign-in failed.");
+							const target = result.redirect || "/admin";
+							const redirect = new URL(target === "/admin" || ["admin", "software_development"].includes(result.role) ? destination() : target, window.location.origin);
+							if (redirect.origin !== window.location.origin) throw new Error("The sign-in destination is invalid.");
+							window.location.assign(`${redirect.pathname}${redirect.search}${redirect.hash}`);
+						} catch (error) {
+							show(error.message || "Google sign-in failed. Try again.", true);
+							signingIn.current = false;
+						}
+					}
+				});
+				hostRef.current.replaceChildren();
+				window.createMiuGoogleButton(hostRef.current)();
+				show("");
+			} catch (error) {
+				show(error.message || "Google sign-in is temporarily unavailable.", true);
+			}
+		})();
+		return () => {
+			active = false;
+		};
+	}, [start]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "admin-google-signin",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "login-divider",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "OR" })
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				id: "adminGoogleButton",
+				className: "miu-google-button",
+				ref: hostRef
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "adminGoogleFeedback",
+				className: "admin-feedback" + (feedback.error ? " is-error" : ""),
+				"aria-live": "polite",
+				children: feedback.text
+			})
+		]
+	});
+}
+function App$7() {
+	const [mode, setMode] = (0, import_react.useState)(null);
+	const [busy, setBusy] = (0, import_react.useState)(true);
+	const [blocked, setBlocked] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	const formRef = (0, import_react.useRef)(null);
+	const setup = mode === "setup";
+	(0, import_react.useEffect)(() => {
+		let active = true;
+		(async () => {
+			try {
+				const response = await fetch("/api/admin/session", { cache: "no-store" });
+				const session = await response.json();
+				if (!response.ok) throw new Error(session.message || "Admin access is temporarily unavailable. Refresh to try again.");
+				if (!active) return;
+				if (session.authenticated) {
+					window.location.replace(destination());
+					return;
+				}
+				const canSetup = !session.configured && session.localSetupAllowed;
+				setMode(canSetup ? "setup" : "signin");
+				const unavailable = !session.configured && !canSetup;
+				setBlocked(unavailable);
+				setBusy(unavailable);
+				if (unavailable) setFeedback({
+					text: "An administrator must configure access before sign-in is available.",
+					error: true
+				});
+			} catch (error) {
+				if (active) setFeedback({
+					text: error.message || "Could not check admin access. Refresh to try again.",
+					error: true
+				});
+			}
+		})();
+		return () => {
+			active = false;
+		};
+	}, []);
+	async function submit(event) {
+		event.preventDefault();
+		if (busy) return;
+		setBusy(true);
+		setFeedback({
+			text: "Signing in…",
+			error: false
+		});
+		const fields = formRef.current.elements;
+		const payload = {
+			email: fields.email.value.trim(),
+			password: fields.password.value
+		};
+		if (setup) payload.confirmPassword = fields.confirmPassword.value;
+		try {
+			const response = await fetch(setup ? "/api/admin/setup" : "/api/admin/login", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(payload)
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Admin sign-in failed.");
+			if (result.authenticated !== true || setup && result.savedToDatabase !== true) throw new Error("The server did not confirm administrator access.");
+			window.location.replace(destination());
+		} catch (error) {
+			setFeedback({
+				text: error.message,
+				error: true
+			});
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+		id: "adminLoginView",
+		className: "view active",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "login-wrap admin-signin",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					className: "club-login-miu-logo",
+					src: LOGO$1,
+					width: "1940",
+					height: "800",
+					alt: "MIU logo"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					id: "adminLoginTitle",
+					children: mode === null ? "Admin access" : setup ? "Create your admin account" : "Admin access"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "adminLoginMessage",
+					className: "sub",
+					children: mode === null ? "Sign in with your admin account to manage the website." : setup ? "Create the first administrator account on this computer." : "Sign in to the MIU administration workspace."
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					id: "adminLoginForm",
+					ref: formRef,
+					onSubmit: submit,
+					"data-setup": mode === null ? void 0 : String(setup),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "field-group",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "adminEmailInput",
+									children: "Email"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									id: "adminEmailInput",
+									name: "email",
+									type: "email",
+									autoComplete: "username",
+									maxLength: "254",
+									placeholder: "e.g. name@miuegypt.edu.eg",
+									required: true
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "field-group",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "adminPasswordInput",
+									children: "Password"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									id: "adminPasswordInput",
+									name: "password",
+									type: "password",
+									autoComplete: setup ? "new-password" : "current-password",
+									placeholder: "••••••••",
+									required: true
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							id: "adminConfirmRow",
+							className: "field-group" + (setup ? "" : " hidden"),
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									htmlFor: "adminConfirmInput",
+									children: "Confirm password"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									id: "adminConfirmInput",
+									name: "confirmPassword",
+									type: "password",
+									autoComplete: "new-password",
+									required: setup
+								})
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							id: "adminLoginSubmit",
+							className: "primary-btn",
+							type: "submit",
+							disabled: busy || blocked,
+							children: mode === null ? "Unlock dashboard" : setup ? "Create account and continue" : "Sign in"
+						})
+					]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "adminLoginForgotWrap",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+						className: "text-button",
+						href: "/pages/forgot-password.html",
+						children: "Forgot Password?"
+					})
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleSignIn, { start: mode !== null }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					id: "adminLoginFeedback",
+					className: "admin-feedback" + (feedback.error ? " is-error" : ""),
+					"aria-live": "polite",
+					children: feedback.text
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+					className: "login-foot",
+					children: [
+						"Back to homepage?",
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							className: "login-foot-link",
+							href: "/",
+							children: "Click here"
+						})
+					]
+				})
+			]
+		})
+	});
+}
 // client/views/pages/applicant-login.jsx
 var applicant_login_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$6,
 	Body: () => Body$30,
 	Head: () => Head$30,
 	htmlProps: () => htmlProps$30
@@ -13753,163 +14040,13 @@ function Body$30() {
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 					className: "app-container",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "login-wrap",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								className: "club-login-miu-logo",
-								src: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp",
-								width: "1940",
-								height: "800",
-								alt: "MIU logo"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-								id: "loginTitle",
-								children: "Sign In"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "sub",
-								children: "Sign in with your university Google account using the button below."
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								id: "studentLoginForm",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "field-group",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												htmlFor: "uniId",
-												children: "Email"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "uniId",
-												name: "email",
-												type: "email",
-												placeholder: "name@miuegypt.edu.eg",
-												autoComplete: "username",
-												autoCapitalize: "none",
-												spellCheck: "false",
-												required: true
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "field-group",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												htmlFor: "uniPassword",
-												children: "Password"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "uniPassword",
-												name: "password",
-												type: "password",
-												placeholder: "••••••••",
-												autoComplete: "current-password",
-												required: true
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										className: "primary-btn",
-										type: "submit",
-										id: "loginSubmitBtn",
-										children: "Sign In"
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "login-foot u-end-note",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-									href: "/pages/forgot-password.html",
-									children: "Forgot password?"
-								})
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "loginFeedback",
-								className: "admin-feedback",
-								"aria-live": "polite"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								id: "googleLoginArea",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "login-divider",
-										children: "OR"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										id: "googleLoginHint",
-										className: "login-foot",
-										hidden: true
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										id: "googleLoginButton",
-										className: "miu-google-button"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-										id: "googleUnavailableButton",
-										className: "google-btn",
-										type: "button",
-										hidden: true,
-										children: [
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-												viewBox: "0 0 24 24",
-												"aria-hidden": "true",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#4285F4",
-														d: "M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#34A853",
-														d: "M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#FBBC05",
-														d: "M5.27 14.29C5.02 13.57 4.89 12.8 4.89 12s.13-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-														fill: "#EA4335",
-														d: "M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"
-													})
-												]
-											}),
-											" ",
-											"Sign in with Google",
-											" "
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-										id: "googleLoginFeedback",
-										className: "admin-feedback",
-										"aria-live": "polite"
-									})
-								]
-							})
-						]
-					})
+					"data-react-root": true
 				})
 			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/google-signin-button.js?v=20261201pill2" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/pages/applicant-login.js?v=20261203staffroute1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -13919,6 +14056,350 @@ function Body$30() {
 			defer: true
 		})
 	] });
+}
+var LOGO = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
+var returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
+function signedInBefore() {
+	try {
+		return localStorage.getItem("miu:signed-in-before") === "1";
+	} catch {
+		return false;
+	}
+}
+var googleNeedsRedirect = () => /FBAN|FBAV|Instagram|WhatsApp|\bLine\/|; wv\)/.test(navigator.userAgent) || Boolean(window.matchMedia?.("(display-mode: standalone)").matches) || navigator.standalone === true;
+var googleError = null;
+function takeGoogleError() {
+	if (googleError !== null) return googleError;
+	googleError = readGoogleError();
+	return googleError;
+}
+function readGoogleError() {
+	const params = new URLSearchParams(window.location.search);
+	if (!params.has("google_error")) return "";
+	const stored = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("miu_google_error="));
+	let message = "Google sign-in did not finish. Try again or use your email and password.";
+	try {
+		if (stored) message = decodeURIComponent(stored.slice(17)) || message;
+	} catch {}
+	document.cookie = "miu_google_error=; Max-Age=0; Path=/; SameSite=Lax";
+	params.delete("google_error");
+	history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
+	return message;
+}
+function GoogleIcon() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		viewBox: "0 0 24 24",
+		"aria-hidden": "true",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				fill: "#4285F4",
+				d: "M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				fill: "#34A853",
+				d: "M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				fill: "#FBBC05",
+				d: "M5.27 14.29C5.02 13.57 4.89 12.8 4.89 12s.13-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				fill: "#EA4335",
+				d: "M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"
+			})
+		]
+	});
+}
+function App$6() {
+	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
+	const [feedback, setFeedback] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	const [google, setGoogle] = (0, import_react.useState)(() => {
+		const text = takeGoogleError();
+		return {
+			text,
+			error: Boolean(text),
+			busy: false
+		};
+	});
+	const [fallback, setFallback] = (0, import_react.useState)(false);
+	const emailRef = (0, import_react.useRef)(null);
+	const passwordRef = (0, import_react.useRef)(null);
+	const buttonHostRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		if (wording === "Login") document.title = "Login · MIU Activities";
+	}, [wording]);
+	(0, import_react.useEffect)(() => {
+		if (new URLSearchParams(window.location.search).get("google") === "signed-in") {
+			window.location.replace(returnTarget());
+			return;
+		}
+		let active = true;
+		const showGoogleError = (text) => active && setGoogle({
+			text,
+			error: true,
+			busy: false
+		});
+		(async () => {
+			const redirectMode = googleNeedsRedirect();
+			const googleScript = new Promise((resolve, reject) => {
+				if (window.google?.accounts?.id) {
+					resolve();
+					return;
+				}
+				const script = document.createElement("script");
+				script.src = "https://accounts.google.com/gsi/client";
+				script.async = true;
+				script.onload = resolve;
+				script.onerror = reject;
+				document.head.append(script);
+			});
+			googleScript.catch(() => {});
+			try {
+				const [configResponse, sessionResponse] = await Promise.all([fetch(redirectMode ? `/api/student-auth/google-config?${new URLSearchParams({
+					ux: "redirect",
+					returnTo: returnTarget()
+				})}` : "/api/student-auth/google-config", { cache: "no-store" }), fetch("/api/student-auth/session?optional=1", { cache: "no-store" })]);
+				const config = await configResponse.json();
+				if (!active) return;
+				if (!configResponse.ok || !config.enabled) {
+					setFallback(true);
+					return;
+				}
+				const linkExistingAccount = sessionResponse.status === 200;
+				const studentSession = linkExistingAccount ? await sessionResponse.json() : null;
+				const onGoogleReady = () => {
+					if (!active) return;
+					if (!window.google?.accounts?.id) {
+						setFallback(true);
+						return;
+					}
+					const renderGoogleButton = window.createMiuGoogleButton(buttonHostRef.current, linkExistingAccount ? "continue_with" : "signin_with");
+					const initializeGoogle = (googleConfig) => {
+						window.google.accounts.id.initialize({
+							client_id: googleConfig.clientId,
+							nonce: googleConfig.nonce,
+							hd: "miuegypt.edu.eg",
+							...redirectMode && !linkExistingAccount ? {
+								ux_mode: "redirect",
+								login_uri: `${window.location.origin}/api/student-auth/google/redirect`
+							} : {},
+							...studentSession?.email ? { login_hint: studentSession.email } : {},
+							error_callback: () => showGoogleError("Google sign-in was closed or could not be opened. You can try again or use your email and password."),
+							callback: async (credentialResponse) => {
+								if (!credentialResponse?.credential) {
+									showGoogleError("Google did not return a sign-in credential. Try again or use your email and password.");
+									return;
+								}
+								setGoogle({
+									text: "Signing you in…",
+									error: false,
+									busy: true
+								});
+								try {
+									const response = await fetch(linkExistingAccount ? "/api/student-auth/google/link" : "/api/student-auth/google", {
+										method: "POST",
+										headers: { "Content-Type": "application/json" },
+										body: JSON.stringify({ credential: credentialResponse.credential })
+									});
+									const result = await response.json();
+									if (!response.ok) throw new Error(result.message || "Google sign-in failed.");
+									window.location.replace(linkExistingAccount ? returnTarget() : googleReturnTarget(result, window.location.search, window.location.origin));
+								} catch (error) {
+									showGoogleError(error.message);
+									try {
+										const refreshedResponse = await fetch("/api/student-auth/google-config", { cache: "no-store" });
+										const refreshedConfig = await refreshedResponse.json();
+										if (!refreshedResponse.ok || !refreshedConfig.enabled) throw new Error("Google could not prepare another sign-in check. Reload this page to try again.");
+										initializeGoogle(refreshedConfig);
+									} catch (refreshError) {
+										showGoogleError(`${error.message} ${refreshError.message}`);
+									}
+								}
+							}
+						});
+						renderGoogleButton();
+					};
+					initializeGoogle(config);
+				};
+				googleScript.then(onGoogleReady, () => active && setFallback(true));
+			} catch {
+				if (active) setFallback(true);
+			}
+		})();
+		return () => {
+			active = false;
+		};
+	}, []);
+	async function submit(event) {
+		event.preventDefault();
+		setFeedback({
+			text: "",
+			error: false
+		});
+		try {
+			const response = await fetch("/api/auth/login", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					email: emailRef.current.value.trim(),
+					password: passwordRef.current.value
+				})
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Login failed.");
+			window.location.replace(returnTarget());
+		} catch (error) {
+			setFeedback({
+				text: error.message,
+				error: true
+			});
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "login-wrap",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+				className: "club-login-miu-logo",
+				src: LOGO,
+				width: "1940",
+				height: "800",
+				alt: "MIU logo"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				id: "loginTitle",
+				children: wording
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "sub",
+				children: "Sign in with your university Google account using the button below."
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "studentLoginForm",
+				onSubmit: submit,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "uniId",
+								children: "Email"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "uniId",
+								name: "email",
+								type: "email",
+								placeholder: "name@miuegypt.edu.eg",
+								autoComplete: "username",
+								autoCapitalize: "none",
+								spellCheck: "false",
+								required: true,
+								ref: emailRef
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "uniPassword",
+								children: "Password"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "uniPassword",
+								name: "password",
+								type: "password",
+								placeholder: "••••••••",
+								autoComplete: "current-password",
+								required: true,
+								ref: passwordRef
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "primary-btn",
+						type: "submit",
+						id: "loginSubmitBtn",
+						children: wording
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "login-foot u-end-note",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: "/pages/forgot-password.html",
+					children: "Forgot password?"
+				})
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "loginFeedback",
+				className: "admin-feedback" + (feedback.error ? " is-error" : ""),
+				"aria-live": "polite",
+				children: feedback.text
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				id: "googleLoginArea",
+				className: google.busy ? "is-busy" : void 0,
+				"aria-busy": google.busy ? "true" : void 0,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "login-divider",
+						children: "OR"
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "googleLoginHint",
+						className: "login-foot",
+						hidden: true
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "googleLoginButton",
+						className: "miu-google-button",
+						ref: buttonHostRef
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						id: "googleUnavailableButton",
+						className: "google-btn",
+						type: "button",
+						hidden: !fallback,
+						onClick: () => setGoogle({
+							text: "Google sign-in is not configured yet. Ask the site administrator to enable it.",
+							error: true,
+							busy: false
+						}),
+						children: [
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleIcon, {}),
+							" ",
+							"Sign in with Google",
+							" "
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						id: "googleLoginFeedback",
+						className: "admin-feedback" + (google.error ? " is-error" : ""),
+						"aria-live": "polite",
+						children: google.text
+					})
+				]
+			})
+		]
+	});
 }
 // client/views/pages/ask-ai.jsx
 var ask_ai_exports = /* @__PURE__ */ __exportAll({
@@ -16528,7 +17009,7 @@ function Body$22() {
 }
 // client/views/pages/event-reports.jsx
 var event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$3,
+	App: () => App$5,
 	Body: () => Body$21,
 	Head: () => Head$21,
 	htmlProps: () => htmlProps$21,
@@ -16698,7 +17179,7 @@ function EventReport({ event, role, onSave }) {
 		]
 	});
 }
-function App$3({ standalone, onReady }) {
+function App$5({ standalone, onReady }) {
 	const [clubs, setClubs] = (0, import_react.useState)(null);
 	const [role, setRole] = (0, import_react.useState)("");
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading authorized clubs…");
@@ -18384,6 +18865,7 @@ function Body$17() {
 }
 // client/views/pages/forgot-password.jsx
 var forgot_password_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$4,
 	Body: () => Body$16,
 	Head: () => Head$16,
 	htmlProps: () => htmlProps$16
@@ -18473,81 +18955,12 @@ function Body$16() {
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 					className: "app-container",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "recovery-wrap",
-						"aria-labelledby": "forgotTitle",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "admin-eyebrow",
-								children: "CLUB ACCOUNT RECOVERY"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-								id: "forgotTitle",
-								children: "Forgot Password?"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Enter the email for your club or dashboard account. We’ll send a link to create and confirm a new password." }),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								className: "recovery-note",
-								children: "Student accounts use Google sign-in. If you need help with student access, contact the MIU IT Office."
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								id: "forgotPasswordForm",
-								noValidate: true,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "field-group",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												htmlFor: "recoveryEmail",
-												children: "Email address"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "recoveryEmail",
-												name: "email",
-												type: "email",
-												autoComplete: "email",
-												maxLength: "254",
-												required: true
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "recovery-actions",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											className: "primary-btn",
-											id: "sendResetLinkBtn",
-											type: "submit",
-											children: "Send Reset Link"
-										})
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "forgotPasswordFeedback",
-								className: "admin-feedback recovery-feedback",
-								"aria-live": "polite"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-								className: "text-button recovery-back",
-								href: "/club-login",
-								children: "Back to Club Dashboard Login"
-							})
-						]
-					})
+					"data-react-root": true
 				})
 			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/pages/forgot-password.js?v=20261010clubonly1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -18557,6 +18970,123 @@ function Body$16() {
 			defer: true
 		})
 	] });
+}
+function App$4() {
+	const formRef = (0, import_react.useRef)(null);
+	const emailRef = (0, import_react.useRef)(null);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [feedback, setFeedback] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	async function submit(event) {
+		event.preventDefault();
+		setFeedback({
+			text: "",
+			error: false
+		});
+		const emailInput = emailRef.current;
+		if (!emailInput.checkValidity()) {
+			emailInput.reportValidity();
+			return;
+		}
+		setBusy(true);
+		try {
+			const response = await fetch("/api/password-reset/request", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ email: emailInput.value.trim() })
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Password recovery is temporarily unavailable.");
+			setFeedback({
+				text: result.message,
+				error: false
+			});
+			formRef.current.reset();
+		} catch (error) {
+			setFeedback({
+				text: error.message,
+				error: true
+			});
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "recovery-wrap",
+		"aria-labelledby": "forgotTitle",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "admin-eyebrow",
+				children: "CLUB ACCOUNT RECOVERY"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				id: "forgotTitle",
+				children: "Forgot Password?"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Enter the email for your club or dashboard account. We’ll send a link to create and confirm a new password." }),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "recovery-note",
+				children: "Student accounts use Google sign-in. If you need help with student access, contact the MIU IT Office."
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "forgotPasswordForm",
+				noValidate: true,
+				ref: formRef,
+				onSubmit: submit,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "recoveryEmail",
+								children: "Email address"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "recoveryEmail",
+								name: "email",
+								type: "email",
+								autoComplete: "email",
+								maxLength: "254",
+								required: true,
+								ref: emailRef
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "recovery-actions",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							id: "sendResetLinkBtn",
+							type: "submit",
+							disabled: busy,
+							children: "Send Reset Link"
+						})
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "forgotPasswordFeedback",
+				className: "admin-feedback recovery-feedback" + (feedback.error ? " is-error" : ""),
+				"aria-live": "polite",
+				children: feedback.text
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "text-button recovery-back",
+				href: "/club-login",
+				children: "Back to Club Dashboard Login"
+			})
+		]
+	});
 }
 // client/views/pages/help.jsx
 var help_exports = /* @__PURE__ */ __exportAll({
@@ -18928,7 +19458,7 @@ function Body$15() {
 }
 // client/views/pages/miu-attendance.jsx
 var miu_attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$2,
+	App: () => App$3,
 	Body: () => Body$14,
 	Head: () => Head$14,
 	bodyProps: () => bodyProps$1,
@@ -19010,7 +19540,7 @@ var newTeam = () => ({
 	supervisor: "",
 	usher: ""
 });
-function App$2({ standalone, onReady }) {
+function App$3({ standalone, onReady }) {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -19629,7 +20159,7 @@ function Body$13() {
 }
 // client/views/pages/my-attendance-task.jsx
 var my_attendance_task_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$1,
+	App: () => App$2,
 	Body: () => Body$12,
 	Head: () => Head$12,
 	htmlProps: () => htmlProps$12
@@ -19725,7 +20255,7 @@ var PROFILE_FIELDS = [
 		{ maxLength: 120 }
 	]
 ];
-function App$1() {
+function App$2() {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -20637,6 +21167,7 @@ function Body$9() {
 }
 // client/views/pages/reset-password.jsx
 var reset_password_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$1,
 	Body: () => Body$8,
 	Head: () => Head$8,
 	htmlProps: () => htmlProps$8
@@ -20726,107 +21257,12 @@ function Body$8() {
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 					className: "app-container",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-						className: "recovery-wrap",
-						"aria-labelledby": "resetTitle",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "admin-eyebrow",
-								children: "ACCOUNT RECOVERY"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-								id: "resetTitle",
-								children: "Reset Password"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "resetIntro",
-								children: "Choose a new password for your account."
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-								id: "resetPasswordForm",
-								noValidate: true,
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "field-group",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												htmlFor: "newPassword",
-												children: "New Password"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "newPassword",
-												name: "newPassword",
-												type: "password",
-												autoComplete: "new-password",
-												minLength: "12",
-												maxLength: "200",
-												required: true
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "field-group",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-												htmlFor: "confirmNewPassword",
-												children: "Confirm New Password"
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												id: "confirmNewPassword",
-												name: "confirmPassword",
-												type: "password",
-												autoComplete: "new-password",
-												minLength: "12",
-												maxLength: "200",
-												required: true
-											})
-										]
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										className: "recovery-actions",
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											className: "primary-btn",
-											id: "resetPasswordBtn",
-											type: "submit",
-											children: "Reset Password"
-										})
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "resetPasswordFeedback",
-								className: "admin-feedback recovery-feedback",
-								"aria-live": "polite"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-								className: "text-button recovery-back",
-								href: "/pages/forgot-password.html",
-								children: "Request a new reset link"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-								id: "resetBackToLogin",
-								className: "text-button recovery-back hidden",
-								href: "/club-login",
-								children: "Sign in with your new password"
-							})
-						]
-					})
+					"data-react-root": true
 				})
 			]
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/pages/reset-password.js?v=1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/layout.js?v=20261206spa1",
 			defer: true
@@ -20836,6 +21272,172 @@ function Body$8() {
 			defer: true
 		})
 	] });
+}
+var resetToken = null;
+function takeResetToken() {
+	if (resetToken === null) {
+		resetToken = new URL(window.location.href).searchParams.get("token") || "";
+		window.history.replaceState(null, "", window.location.pathname);
+	}
+	return resetToken;
+}
+function App$1() {
+	const [token] = (0, import_react.useState)(takeResetToken);
+	const newRef = (0, import_react.useRef)(null);
+	const confirmRef = (0, import_react.useRef)(null);
+	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [done, setDone] = (0, import_react.useState)("");
+	const [feedback, setFeedback] = (0, import_react.useState)(token ? {
+		text: "",
+		error: false
+	} : {
+		text: "This password reset link is no longer valid. Please request a new one.",
+		error: true
+	});
+	async function submit(event) {
+		event.preventDefault();
+		setFeedback({
+			text: "",
+			error: false
+		});
+		const newPassword = newRef.current;
+		const confirmPassword = confirmRef.current;
+		if (!newPassword.checkValidity()) {
+			newPassword.reportValidity();
+			return;
+		}
+		if (newPassword.value !== confirmPassword.value) {
+			setFeedback({
+				text: "Passwords do not match.",
+				error: true
+			});
+			confirmPassword.focus();
+			return;
+		}
+		setBusy(true);
+		try {
+			const response = await fetch("/api/password-reset/confirm", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					token,
+					newPassword: newPassword.value,
+					confirmPassword: confirmPassword.value
+				})
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not reset the password.");
+			setDone(result.message);
+		} catch (error) {
+			setFeedback({
+				text: error.message,
+				error: true
+			});
+		} finally {
+			setBusy(false);
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "recovery-wrap",
+		"aria-labelledby": "resetTitle",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "admin-eyebrow",
+				children: "ACCOUNT RECOVERY"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				id: "resetTitle",
+				children: "Reset Password"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "resetIntro",
+				children: done || "Choose a new password for your account."
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				id: "resetPasswordForm",
+				noValidate: true,
+				hidden: !token || Boolean(done),
+				onSubmit: submit,
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "newPassword",
+								children: "New Password"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "newPassword",
+								name: "newPassword",
+								type: "password",
+								autoComplete: "new-password",
+								minLength: "12",
+								maxLength: "200",
+								required: true,
+								ref: newRef
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "field-group",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: "confirmNewPassword",
+								children: "Confirm New Password"
+							}),
+							" ",
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id: "confirmNewPassword",
+								name: "confirmPassword",
+								type: "password",
+								autoComplete: "new-password",
+								minLength: "12",
+								maxLength: "200",
+								required: true,
+								ref: confirmRef
+							})
+						]
+					}),
+					" ",
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "recovery-actions",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							id: "resetPasswordBtn",
+							type: "submit",
+							disabled: busy,
+							children: "Reset Password"
+						})
+					})
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				id: "resetPasswordFeedback",
+				className: "admin-feedback recovery-feedback" + (feedback.error ? " is-error" : ""),
+				"aria-live": "polite",
+				children: feedback.text
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "text-button recovery-back",
+				href: "/pages/forgot-password.html",
+				children: "Request a new reset link"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				id: "resetBackToLogin",
+				className: "text-button recovery-back" + (done ? "" : " hidden"),
+				href: "/club-login",
+				children: "Sign in with your new password"
+			})
+		]
+	});
 }
 // client/views/pages/saved.jsx
 var saved_exports = /* @__PURE__ */ __exportAll({
@@ -23298,7 +23900,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": null,
+		"script": "/assets/react/attendance.js?v=fee1ddb254",
 		"preloads": [],
 		"spa": false
 	},
@@ -23394,13 +23996,13 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": null,
+		"script": "/assets/react/pages/admin-login.js?v=56ea1cd83d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": null,
+		"script": "/assets/react/pages/applicant-login.js?v=ea52e3ad2f",
 		"preloads": [],
 		"spa": false
 	},
@@ -23484,7 +24086,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": null,
+		"script": "/assets/react/pages/forgot-password.js?v=5c5b466a4e",
 		"preloads": [],
 		"spa": false
 	},
@@ -23532,7 +24134,7 @@ var info = [
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": null,
+		"script": "/assets/react/pages/reset-password.js?v=601a07834d",
 		"preloads": [],
 		"spa": false
 	},

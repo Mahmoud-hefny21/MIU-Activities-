@@ -1,4 +1,6 @@
 // The page at /pages/applicant-login.html, served by Express (services/react-pages.js) from this file.
+import { useEffect, useRef, useState } from 'react';
+import { googleReturnTarget, studentReturnTarget } from '../../lib/return-target.mjs';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -40,65 +42,199 @@ export function Body() {
       <div className="page-shell">
         <div id="site-header"></div>
         {' '}
-        <main className="app-container">
-          <div className="login-wrap">
-            <img className="club-login-miu-logo" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" width="1940" height="800" alt="MIU logo" />
-            {' '}
-            <h1 id="loginTitle">Sign In</h1>
-            {' '}
-            <p className="sub">Sign in with your university Google account using the button below.</p>
-            {' '}
-            <form id="studentLoginForm">
-              <div className="field-group">
-                <label htmlFor="uniId">Email</label>
-                {' '}
-                <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required />
-              </div>
-              {' '}
-              <div className="field-group">
-                <label htmlFor="uniPassword">Password</label>
-                {' '}
-                <input id="uniPassword" name="password" type="password" placeholder="••••••••" autoComplete="current-password" required />
-              </div>
-              {' '}
-              <button className="primary-btn" type="submit" id="loginSubmitBtn">Sign In</button>
-            </form>
-            {' '}
-            <p className="login-foot u-end-note"><a href="/pages/forgot-password.html">Forgot password?</a></p>
-            {' '}
-            <p id="loginFeedback" className="admin-feedback" aria-live="polite"></p>
-            {' '}
-            <div id="googleLoginArea">
-              <div className="login-divider">OR</div>
-              {' '}
-              <p id="googleLoginHint" className="login-foot" hidden></p>
-              {' '}
-              <div id="googleLoginButton" className="miu-google-button"></div>
-              {' '}
-              <button id="googleUnavailableButton" className="google-btn" type="button" hidden>
-                {' '}
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"></path>
-                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"></path>
-                  <path fill="#FBBC05" d="M5.27 14.29C5.02 13.57 4.89 12.8 4.89 12s.13-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"></path>
-                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"></path>
-                </svg>
-                {' '}
-                Sign in with Google
-                {' '}
-              </button>
-              {' '}
-              <p id="googleLoginFeedback" className="admin-feedback" aria-live="polite"></p>
-            </div>
-          </div>
-        </main>
+        <main className="app-container" data-react-root></main>
       </div>
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/google-signin-button.js?v=20261201pill2"></script>
-      <script src="/assets/js/pages/applicant-login.js?v=20261203staffroute1"></script>
       <script src="/assets/js/layout.js?v=20261206spa1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
+  );
+}
+
+// React logic: renders into <main data-react-root>. Email + password sign-in, and Google sign-in
+// (popup, or full-page in in-app browsers and the installed app). The Google button itself comes
+// from window.createMiuGoogleButton (/assets/js/google-signin-button.js).
+const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
+const returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
+
+// Same wording as the header: "Sign In" the first time, "Login" once this browser has signed in before.
+function signedInBefore() {
+  try { return localStorage.getItem('miu:signed-in-before') === '1'; } catch { return false; }
+}
+
+// Browsers that cannot open Google's popup: in-app browsers (Facebook, Instagram, WhatsApp, LINE,
+// Android WebView) and the installed app. They use Google's full-page sign-in instead.
+const googleNeedsRedirect = () => /FBAN|FBAV|Instagram|WhatsApp|\bLine\/|; wv\)/.test(navigator.userAgent)
+  || Boolean(window.matchMedia?.('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+// Back from Google's full-page sign-in (/api/student-auth/google/redirect) with an error: the
+// server left the message in a short-lived cookie. Read it once and clear it.
+let googleError = null;
+function takeGoogleError() {
+  if (googleError !== null) return googleError;
+  googleError = readGoogleError();
+  return googleError;
+}
+function readGoogleError() {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('google_error')) return '';
+  const stored = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('miu_google_error='));
+  let message = 'Google sign-in did not finish. Try again or use your email and password.';
+  try { if (stored) message = decodeURIComponent(stored.slice('miu_google_error='.length)) || message; } catch { /* keep the default */ }
+  document.cookie = 'miu_google_error=; Max-Age=0; Path=/; SameSite=Lax';
+  params.delete('google_error');
+  history.replaceState(null, '', `${window.location.pathname}${params.size ? `?${params}` : ''}`);
+  return message;
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"></path>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"></path>
+      <path fill="#FBBC05" d="M5.27 14.29C5.02 13.57 4.89 12.8 4.89 12s.13-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"></path>
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09C6.22 6.86 8.87 4.75 12 4.75z"></path>
+    </svg>
+  );
+}
+
+export function App() {
+  const [wording] = useState(() => (signedInBefore() ? 'Login' : 'Sign In'));
+  const [feedback, setFeedback] = useState({ text: '', error: false });
+  const [google, setGoogle] = useState(() => { const text = takeGoogleError(); return { text, error: Boolean(text), busy: false }; });
+  const [fallback, setFallback] = useState(false);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+  const buttonHostRef = useRef(null);
+
+  useEffect(() => { if (wording === 'Login') document.title = 'Login · MIU Activities'; }, [wording]);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('google') === 'signed-in') {
+      window.location.replace(returnTarget());
+      return undefined;
+    }
+    let active = true;
+    const showGoogleError = text => active && setGoogle({ text, error: true, busy: false });
+    (async () => {
+      const redirectMode = googleNeedsRedirect();
+      // Start loading Google's script and both checks at the same time instead of one after another.
+      const googleScript = new Promise((resolve, reject) => {
+        if (window.google?.accounts?.id) { resolve(); return; }
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client'; script.async = true;
+        script.onload = resolve; script.onerror = reject;
+        document.head.append(script);
+      });
+      googleScript.catch(() => {});
+      try {
+        const [configResponse, sessionResponse] = await Promise.all([
+          fetch(redirectMode ? `/api/student-auth/google-config?${new URLSearchParams({ ux: 'redirect', returnTo: returnTarget() })}` : '/api/student-auth/google-config', { cache: 'no-store' }),
+          fetch('/api/student-auth/session?optional=1', { cache: 'no-store' })
+        ]);
+        const config = await configResponse.json();
+        if (!active) return;
+        if (!configResponse.ok || !config.enabled) { setFallback(true); return; }
+        const linkExistingAccount = sessionResponse.status === 200;
+        const studentSession = linkExistingAccount ? await sessionResponse.json() : null;
+        const onGoogleReady = () => {
+          if (!active) return;
+          if (!window.google?.accounts?.id) { setFallback(true); return; }
+          const renderGoogleButton = window.createMiuGoogleButton(buttonHostRef.current, linkExistingAccount ? 'continue_with' : 'signin_with');
+          const initializeGoogle = googleConfig => {
+            window.google.accounts.id.initialize({
+              client_id: googleConfig.clientId,
+              nonce: googleConfig.nonce,
+              hd: 'miuegypt.edu.eg',
+              // Linking an existing account stays popup-only: it needs this page's signed-in session.
+              ...(redirectMode && !linkExistingAccount ? { ux_mode: 'redirect', login_uri: `${window.location.origin}/api/student-auth/google/redirect` } : {}),
+              ...(studentSession?.email ? { login_hint: studentSession.email } : {}),
+              error_callback: () => showGoogleError('Google sign-in was closed or could not be opened. You can try again or use your email and password.'),
+              callback: async credentialResponse => {
+                if (!credentialResponse?.credential) {
+                  showGoogleError('Google did not return a sign-in credential. Try again or use your email and password.');
+                  return;
+                }
+                // Immediate feedback after choosing an account, and no double submit while the server checks it.
+                setGoogle({ text: 'Signing you in…', error: false, busy: true });
+                try {
+                  const endpoint = linkExistingAccount ? '/api/student-auth/google/link' : '/api/student-auth/google';
+                  const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: credentialResponse.credential }) });
+                  const result = await response.json();
+                  if (!response.ok) throw new Error(result.message || 'Google sign-in failed.');
+                  window.location.replace(linkExistingAccount ? returnTarget() : googleReturnTarget(result, window.location.search, window.location.origin));
+                } catch (error) {
+                  showGoogleError(error.message);
+                  try {
+                    const refreshedResponse = await fetch('/api/student-auth/google-config', { cache: 'no-store' });
+                    const refreshedConfig = await refreshedResponse.json();
+                    if (!refreshedResponse.ok || !refreshedConfig.enabled) throw new Error('Google could not prepare another sign-in check. Reload this page to try again.');
+                    initializeGoogle(refreshedConfig);
+                  } catch (refreshError) {
+                    showGoogleError(`${error.message} ${refreshError.message}`);
+                  }
+                }
+              }
+            });
+            renderGoogleButton();
+          };
+          initializeGoogle(config);
+        };
+        googleScript.then(onGoogleReady, () => active && setFallback(true));
+      } catch {
+        if (active) setFallback(true);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  async function submit(event) {
+    event.preventDefault();
+    setFeedback({ text: '', error: false });
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailRef.current.value.trim(), password: passwordRef.current.value })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Login failed.');
+      window.location.replace(returnTarget());
+    } catch (error) {
+      setFeedback({ text: error.message, error: true });
+    }
+  }
+
+  return (
+    <div className="login-wrap">
+      <img className="club-login-miu-logo" src={LOGO} width="1940" height="800" alt="MIU logo" />{' '}
+      <h1 id="loginTitle">{wording}</h1>{' '}
+      <p className="sub">Sign in with your university Google account using the button below.</p>{' '}
+      <form id="studentLoginForm" onSubmit={submit}>
+        <div className="field-group">
+          <label htmlFor="uniId">Email</label>{' '}
+          <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required ref={emailRef} />
+        </div>{' '}
+        <div className="field-group">
+          <label htmlFor="uniPassword">Password</label>{' '}
+          <input id="uniPassword" name="password" type="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
+        </div>{' '}
+        <button className="primary-btn" type="submit" id="loginSubmitBtn">{wording}</button>
+      </form>{' '}
+      <p className="login-foot u-end-note"><a href="/pages/forgot-password.html">Forgot password?</a></p>{' '}
+      <p id="loginFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
+      <div id="googleLoginArea" className={google.busy ? 'is-busy' : undefined} aria-busy={google.busy ? 'true' : undefined}>
+        <div className="login-divider">OR</div>{' '}
+        <p id="googleLoginHint" className="login-foot" hidden></p>{' '}
+        <div id="googleLoginButton" className="miu-google-button" ref={buttonHostRef}></div>{' '}
+        <button id="googleUnavailableButton" className="google-btn" type="button" hidden={!fallback}
+          onClick={() => setGoogle({ text: 'Google sign-in is not configured yet. Ask the site administrator to enable it.', error: true, busy: false })}>
+          {' '}<GoogleIcon />{' '}Sign in with Google{' '}
+        </button>{' '}
+        <p id="googleLoginFeedback" className={'admin-feedback' + (google.error ? ' is-error' : '')} aria-live="polite">{google.text}</p>
+      </div>
+    </div>
   );
 }

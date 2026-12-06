@@ -6,22 +6,16 @@ const vm = require('node:vm');
 const { pageHtml } = require('./page-html');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const loginScript = read('public/assets/js/pages/applicant-login.js');
+const loginPage = read('client/views/pages/applicant-login.jsx');
+const { studentReturnTarget, googleReturnTarget } = require('../client/lib/return-target.mjs');
+const origin = 'https://miu-activities.vercel.app';
 const layoutScript = read('public/assets/js/layout.js');
 
-// Runs the page's real studentReturnTarget() against a given ?redirect= value.
-function returnTargetFor(search) {
-  const start = loginScript.indexOf('const studentReturnTarget = () => {');
-  const end = loginScript.indexOf('\n      };', start) + '\n      };'.length;
-  assert.ok(start > -1 && end > start, 'studentReturnTarget is defined');
-  const origin = 'https://miu-activities.vercel.app';
-  const context = { URL, URLSearchParams, window: { location: { search, origin } } };
-  return vm.runInNewContext(`${loginScript.slice(start, end)}; studentReturnTarget();`, context);
-}
+// The sign-in page's real return rule (client/lib/return-target.mjs) for a given ?redirect= value.
+const returnTargetFor = search => studentReturnTarget(search, origin);
 
 test('after sign-in the default destination is the home page, not the profile', () => {
   assert.equal(returnTargetFor(''), '/');
-  assert.doesNotMatch(loginScript, /\|\| '\/\?myForms=1'/);
 });
 
 test('a same-site redirect is kept', () => {
@@ -44,16 +38,13 @@ test('security: redirect never leaves the site (open redirect)', () => {
 });
 
 test('Google routes verified staff to their dashboard and students to their safe return target', () => {
-  const start = loginScript.indexOf('const googleReturnTarget = result => {');
-  const end = loginScript.indexOf('\n      };', start) + '\n      };'.length;
-  const context = { URL, studentReturnTarget: () => '/?apply=14',
-    window: { location: { origin: 'https://miu-activities.vercel.app' } } };
-  const target = vm.runInNewContext(loginScript.slice(start, end) + '; googleReturnTarget;', context);
+  const search = '?redirect=' + encodeURIComponent('/?apply=14');
+  const target = result => googleReturnTarget(result, search, origin);
   assert.equal(target({ authenticated: true, role: 'vice_president', redirect: '/club-dashboard' }), '/club-dashboard');
   assert.equal(target({ authenticated: true, role: 'student', redirect: '/club-dashboard' }), '/?apply=14');
   assert.equal(target({ authenticated: true, role: 'vice_president', redirect: '//evil.example' }), '/?apply=14');
   assert.equal(target({ authenticated: false, role: 'vice_president', redirect: '/club-dashboard' }), '/?apply=14');
-  assert.match(loginScript, /window\.location\.replace\(googleReturnTarget\(result\)\)/);
+  assert.match(loginPage, /window\.location\.replace\(linkExistingAccount \? returnTarget\(\) : googleReturnTarget\(result, /);
 });
 
 test('header says Sign In the first time and Login after a previous sign-in', () => {
@@ -64,13 +55,14 @@ test('header says Sign In the first time and Login after a previous sign-in', ()
 });
 
 test('login page uses the same Sign In / Login wording', () => {
-  assert.match(loginScript, /getItem\('miu:signed-in-before'\) === '1'/);
-  assert.match(loginScript, /getElementById\('loginTitle'\)\.textContent = 'Login'/);
-  assert.match(loginScript, /getElementById\('loginSubmitBtn'\)\.textContent = 'Login'/);
+  assert.match(loginPage, /getItem\('miu:signed-in-before'\) === '1'/);
+  assert.match(loginPage, /signedInBefore\(\) \? 'Login' : 'Sign In'/);
+  assert.match(loginPage, /<h1 id="loginTitle">\{wording\}<\/h1>/);
+  assert.match(loginPage, /id="loginSubmitBtn">\{wording\}<\/button>/);
 });
 
 test('security: labels are set as plain text, never as HTML', () => {
-  assert.doesNotMatch(loginScript, /loginTitle'\)\.innerHTML|loginSubmitBtn'\)\.innerHTML/);
+  assert.doesNotMatch(loginPage, /dangerouslySetInnerHTML|innerHTML/);
   assert.doesNotMatch(layoutScript, /span\.innerHTML = label/);
 });
 
