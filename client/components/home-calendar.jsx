@@ -16,15 +16,15 @@ function publish(change) {
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const sameDay = (date, year, month, day) => date.getFullYear() === year && date.getMonth() === month && date.getDate() === day;
 
-function CalendarMonth({ month }) {
-  if (month.prompt) return <p className="calendar-month-prompt" role={month.error ? 'status' : undefined}>{month.prompt}</p>;
+export function CalendarMonth({ month, popup = false }) {
+  if (month.prompt) return <p className="calendar-month-prompt" role={month.error || popup ? 'status' : undefined}>{month.prompt}</p>;
 
   const { year, monthIndex, monthDate, days, selected, shift, select, showDay } = month;
   return <>
     <div className="calendar-month-filter">
-      <button type="button" data-calendar-shift="-1" aria-label="Previous month" onClick={() => shift(-1)}>{'\u2039'}</button>
+      <button type="button" {...{ [popup ? 'data-shift' : 'data-calendar-shift']: '-1' }} aria-label="Previous month" onClick={() => shift(-1)}>{'\u2039'}</button>
       <strong aria-live="polite">{monthDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</strong>
-      <button type="button" data-calendar-shift="1" aria-label="Next month" onClick={() => shift(1)}>{'\u203a'}</button>
+      <button type="button" {...{ [popup ? 'data-shift' : 'data-calendar-shift']: '1' }} aria-label="Next month" onClick={() => shift(1)}>{'\u203a'}</button>
     </div>
     <div className="calendar-week">{weekdays.map(day => <span key={day}>{day}</span>)}</div>
     <div className="calendar-days">
@@ -37,7 +37,7 @@ function CalendarMonth({ month }) {
           {picture?.src ? <img className={picture.isLogo ? 'university-brand-image' : ''} src={String(picture.src)} alt="" loading="lazy" decoding="async" /> : null}
           {title}
         </button>)}
-        {events.length > 1 ? <button type="button" className="calendar-more" data-more={events.length - 1} aria-expanded="false"
+        {events.length > 1 ? <button type="button" className="calendar-more" data-day={popup ? day : undefined} data-more={events.length - 1} aria-expanded="false"
           onClick={() => showDay(events.map(row => row.event), year, monthIndex, day)}>See {events.length - 1} more</button> : null}
       </div>)}
     </div>

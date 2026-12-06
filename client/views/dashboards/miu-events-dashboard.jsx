@@ -25,7 +25,7 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261203advisor1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/layout.js?v=20261207drawer1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207popup1" defer></script>
       <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>

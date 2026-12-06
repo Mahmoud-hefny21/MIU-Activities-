@@ -1952,7 +1952,7 @@ function Body$47() {
 			"data-react-root": true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -4248,7 +4248,7 @@ function Head$43() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -8668,7 +8668,7 @@ function Body$42() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -9109,7 +9109,7 @@ function Body$41() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -9966,7 +9966,7 @@ function Head$40() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
@@ -12223,7 +12223,7 @@ function Body$39() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -12612,7 +12612,7 @@ function Body$38() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -12930,7 +12930,7 @@ function Body$37() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -12993,7 +12993,7 @@ function Head$36() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -13707,7 +13707,7 @@ function Head$35() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -15151,7 +15151,7 @@ function Head$34() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -17542,10 +17542,10 @@ var weekdays = [
 	"Fri",
 	"Sat"
 ];
-function CalendarMonth({ month }) {
+function CalendarMonth({ month, popup = false }) {
 	if (month.prompt) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 		className: "calendar-month-prompt",
-		role: month.error ? "status" : void 0,
+		role: month.error || popup ? "status" : void 0,
 		children: month.prompt
 	});
 	const { year, monthIndex, monthDate, days, selected, shift, select, showDay } = month;
@@ -17555,7 +17555,7 @@ function CalendarMonth({ month }) {
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
-					"data-calendar-shift": "-1",
+					[popup ? "data-shift" : "data-calendar-shift"]: "-1",
 					"aria-label": "Previous month",
 					onClick: () => shift(-1),
 					children: "‹"
@@ -17569,7 +17569,7 @@ function CalendarMonth({ month }) {
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
-					"data-calendar-shift": "1",
+					[popup ? "data-shift" : "data-calendar-shift"]: "1",
 					"aria-label": "Next month",
 					onClick: () => shift(1),
 					children: "›"
@@ -17605,6 +17605,7 @@ function CalendarMonth({ month }) {
 					events.length > 1 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
 						className: "calendar-more",
+						"data-day": popup ? day : void 0,
 						"data-more": events.length - 1,
 						"aria-expanded": "false",
 						onClick: () => showDay(events.map((row) => row.event), year, monthIndex, day),
@@ -25968,7 +25969,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -26302,7 +26303,7 @@ function Head$31() {
 			content: "MIU Activities"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -26769,7 +26770,7 @@ function Body$30() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/google-signin-button.js?v=20261201pill2" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -27250,7 +27251,7 @@ function Body$29() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -28704,7 +28705,7 @@ function Head$28() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -28784,7 +28785,7 @@ function Head$27() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -29682,7 +29683,7 @@ function Body$26() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -29934,7 +29935,7 @@ function Body$25() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -30425,7 +30426,7 @@ function Body$24() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -30650,7 +30651,7 @@ function Body$23() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -31035,7 +31036,7 @@ function Body$22() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -31330,7 +31331,7 @@ function Head$21() {
 			href: "/assets/css/redesign.css?v=20261203media6"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		})
 	] });
@@ -31963,7 +31964,7 @@ function Body$20() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -32421,7 +32422,7 @@ function Body$19() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -32866,7 +32867,7 @@ function Body$18() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -34731,7 +34732,7 @@ function Body$17() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -35595,7 +35596,7 @@ function Body$16() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -36080,7 +36081,7 @@ function Body$15() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -36143,7 +36144,7 @@ function Head$14() {
 			href: "/assets/css/redesign.css?v=20261203media6"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		})
 	] });
@@ -36620,7 +36621,7 @@ function Body$13() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -37218,7 +37219,7 @@ function Head$12() {
 			href: "/assets/css/redesign.css?v=20261203media6"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		})
 	] });
@@ -37533,7 +37534,7 @@ function Body$11() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -38790,7 +38791,7 @@ function Body$10() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -38853,7 +38854,7 @@ function Head$9() {
 			href: "/assets/css/redesign.css?v=20261203media6"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		})
 	] });
@@ -39317,7 +39318,7 @@ function Body$8() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -39537,7 +39538,7 @@ function Head$7() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -39820,7 +39821,7 @@ function Body$6() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -40136,7 +40137,7 @@ function Body$5() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -40356,7 +40357,7 @@ function Head$4() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -40914,7 +40915,7 @@ function Body$2() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		})
 	] });
@@ -41010,7 +41011,7 @@ function Head$1() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207drawer1",
+			src: "/assets/js/layout.js?v=20261207popup1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -41965,9 +41966,9 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
-			"/assets/react/chunks/custom-role-DvPd31YL.js",
+			"/assets/react/chunks/custom-role-FDzM4AM3.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/workflow-CviiWETf.js"
 		],
@@ -42011,7 +42012,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [],
 		"spa": true
 	},
@@ -42023,13 +42024,13 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=e6664f0f1f",
+		"script": "/assets/react/index.js?v=5d41cd55bb",
 		"preloads": [],
 		"spa": false
 	},
@@ -42071,9 +42072,9 @@ var info = [
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
-			"/assets/react/chunks/booth-form-cHf7ay1X.js",
+			"/assets/react/chunks/booth-form-CzCvbLJE.js",
 			"/assets/react/chunks/content-studio-DyMbUl1c.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
@@ -42083,9 +42084,9 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
-			"/assets/react/chunks/booths-ZS9mFuf0.js",
+			"/assets/react/chunks/booths-B-hYfUDG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
@@ -42094,9 +42095,9 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
-			"/assets/react/chunks/club-content-CenZdxMp.js",
+			"/assets/react/chunks/club-content-DDP57ocA.js",
 			"/assets/react/chunks/content-studio-DyMbUl1c.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
@@ -42106,10 +42107,10 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DyMbUl1c.js",
-			"/assets/react/chunks/entry-permit-form-Dx6NHcYQ.js",
+			"/assets/react/chunks/entry-permit-form-CUN1w-IM.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
@@ -42118,10 +42119,10 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DyMbUl1c.js",
-			"/assets/react/chunks/event-form-1m_2gPeJ.js",
+			"/assets/react/chunks/event-form-Bf30ptlr.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
@@ -42130,15 +42131,15 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
-			"/assets/react/chunks/event-CUcYsaBP.js",
+			"/assets/react/chunks/event-BsduWdjM.js",
 			"/assets/react/chunks/event-registration-1s4tGk-M.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
@@ -42148,9 +42149,9 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
-			"/assets/react/chunks/events-DQAptC39.js",
+			"/assets/react/chunks/events-B4Q3sCxY.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
@@ -42159,10 +42160,10 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DyMbUl1c.js",
-			"/assets/react/chunks/feed-form-C5q5ixEM.js",
+			"/assets/react/chunks/feed-form-DTElGnLa.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
 			"/assets/react/chunks/story-share-panel-BCUPMjTR.js",
@@ -42172,9 +42173,9 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
-			"/assets/react/chunks/feed-fP4eCu4T.js",
+			"/assets/react/chunks/feed-CxlOGBJb.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
@@ -42195,16 +42196,16 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-BHxthjOC.js",
+			"/assets/react/chunks/miu-hub-gYv5B2Ga.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
 		],
@@ -42212,8 +42213,8 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
-		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/my-attendance-task-a418ytOS.js"],
+		"script": "/assets/react/app.js?v=0389141032",
+		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/my-attendance-task-dEqNrsQD.js"],
 		"spa": true
 	},
 	{
@@ -42242,29 +42243,29 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
-		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/saved-BO_p9S98.js"],
+		"script": "/assets/react/app.js?v=0389141032",
+		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/saved-BMm4hpF8.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DyMbUl1c.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/sponsor-form-DMYaxCFg.js",
+			"/assets/react/chunks/sponsor-form-CrNxTfuA.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=a5efc3d728",
+		"script": "/assets/react/app.js?v=0389141032",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/sponsors-DC2QwgQb.js",
+			"/assets/react/chunks/sponsors-CannSllG.js",
 			"/assets/react/chunks/student-feedback--9nOBDhg.js"
 		],
 		"spa": true
@@ -42308,27 +42309,28 @@ var bundles = {
 	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=d818132eec",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=8a08523f4b",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=1aed22399e",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=c9721df0d2",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=8488f61812",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=8607949343",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=f730da05b6",
-	"index": "/assets/react/index.js?v=e6664f0f1f",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=3094a0502b",
+	"index": "/assets/react/index.js?v=5d41cd55bb",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
 	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=4f4e72979d",
 	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=2271eb616c",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=b628f84dfe",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=7125ac0e46",
 	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=abfeb61fc5",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=6e4fb75876",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=60684df6a9",
 	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=29db3d2d80",
 	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=cc0d4c9e8f",
 	"pages/reset-password": "/assets/react/pages/reset-password.js?v=156f66d5b3",
 	"pages/workflow": "/assets/react/pages/workflow.js?v=e56ec48cc3",
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
+	"calendar-popup": "/assets/react/calendar-popup.js?v=542be673d4",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",
 	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=55e2bd24c5",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=6d3c18731e",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=07e72f6bce",
