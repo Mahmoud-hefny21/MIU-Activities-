@@ -23,7 +23,6 @@ let universityContentRefreshId = 0;
 let universityContentLoaded = false;
 let universityContentLoadPromise = null;
 let universityContentPrefetchScheduled = false;
-let memberAttendancePrefetchScheduled = false;
 const publicDataCacheKeys = {
   clubs: 'miu-public-clubs-v1',
   universityContent: 'miu-public-university-content-v1',
@@ -64,9 +63,6 @@ const views = {
 const clubGrid = document.getElementById('clubGrid');
 const clubDetail = document.getElementById('clubDetail');
 const applicationForm = document.getElementById('applicationForm');
-const myFormsList = document.getElementById('myFormsList');
-const myFormsFeedback = document.getElementById('myFormsFeedback');
-const myFormsStorageKey = 'miu-my-forms';
 const applicationTitle = document.getElementById('applicationTitle');
 const applicationsList = document.getElementById('applicationsList');
 const clubDashboardName = document.getElementById('clubDashboardName');
@@ -107,132 +103,12 @@ const modalCustomAnswers = document.getElementById('modalCustomAnswers');
 const modalApplicantPhoto = document.getElementById('modalApplicantPhoto');
 const modalApplicantAvatar = document.getElementById('modalApplicantAvatar');
 
-function getStoredMyForms() {
-  try {
-    const records = JSON.parse(localStorage.getItem(myFormsStorageKey) || '[]');
-    return Array.isArray(records) ? records.filter((item) => Number.isFinite(Number(item.id)) && typeof item.token === 'string') : [];
-  } catch (error) {
-    return [];
-  }
-}
-
 function rememberMyForm(id, token) {
-  const records = getStoredMyForms().filter((item) => Number(item.id) !== Number(id));
-  records.push({ id: Number(id), token });
-  localStorage.setItem(myFormsStorageKey, JSON.stringify(records));
-}
-
-function forgetMyForm(id) {
-  const records = getStoredMyForms().filter((item) => Number(item.id) !== Number(id));
-  localStorage.setItem(myFormsStorageKey, JSON.stringify(records));
+  window.rememberStudentForm(id, token);
 }
 
 async function loadMyForms() {
-  const stored = getStoredMyForms();
-  const storedResults = await Promise.all(stored.map(async (entry) => {
-    try {
-      const response = await fetch(`/api/my-forms/${encodeURIComponent(entry.id)}`, {
-        headers: { Authorization: `Bearer ${entry.token}` },
-        cache: 'no-store'
-      });
-      if (!response.ok) return null;
-      const result = await response.json();
-      return { ...entry, ...result };
-    } catch {
-      return null;
-    }
-  }));
-  const formsById = new Map(storedResults.filter(Boolean).map((item) => [Number(item.id), item]));
-  try {
-    const response = await fetch('/api/student/my-forms', { cache: 'no-store' });
-    if (response.ok) {
-      const result = await response.json();
-      for (const item of Array.isArray(result.forms) ? result.forms : []) {
-        const existing = formsById.get(Number(item.id));
-        formsById.set(Number(item.id), {
-          ...(existing || {}),
-          ...item,
-          token: existing?.token || '',
-          studentOwned: true
-        });
-      }
-    }
-  } catch {
-    // Keep device-local code-based forms visible if the account lookup is unavailable.
-  }
-  state.myForms = [...formsById.values()];
-  renderMyForms();
-  if (window.loadMemberAttendanceAssignments && !memberAttendancePrefetchScheduled) {
-    memberAttendancePrefetchScheduled = true;
-    if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(() => window.loadMemberAttendanceAssignments());
-    else void window.loadMemberAttendanceAssignments();
-  }
-}
-
-function renderMyForms() {
-  myFormsList.replaceChildren();
-  const applicationCount = String(state.myForms.length);
-  const dashboardApplicationCount = document.getElementById('studentDashboardApplicationCount');
-  const sidebarApplicationCount = document.getElementById('studentSidebarApplicationCount');
-  if (dashboardApplicationCount) dashboardApplicationCount.textContent = applicationCount;
-  if (sidebarApplicationCount) sidebarApplicationCount.textContent = applicationCount;
-  if (!state.myForms.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty my-forms-empty';
-    empty.textContent = 'Your applications will appear here after you submit them.';
-    myFormsList.append(empty);
-    return;
-  }
-
-  for (const item of state.myForms) {
-    const app = item.application;
-    const card = document.createElement('article');
-    card.className = 'my-form-card';
-    const summary = document.createElement('div');
-    summary.className = 'my-form-summary';
-    const club = state.clubs.find((entry) => entry.id === app.clubId);
-    // Club logo + club name lead the card (the student's own name is the same on every card).
-    const logo = document.createElement('img');
-    logo.className = 'my-form-logo';
-    logo.alt = '';
-    logo.loading = 'lazy';
-    logo.src = (window.miuImage || String)(club?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp', 120);
-    const title = document.createElement('h3');
-    title.textContent = club?.name || 'Club';
-    const info = document.createElement('p');
-    info.textContent = app.committee || 'Committee';
-    const statusKey = app.status === 'pending' && app.interviewed ? 'processing' : (app.status || 'pending');
-    const statusLabels = { pending: 'Pending', processing: 'Processing', accepted: 'Accepted', rejected: 'Rejected', removed: 'Removed' };
-    const status = document.createElement('span');
-    status.className = `my-form-status is-${statusKey}`;
-    status.textContent = statusLabels[statusKey] || 'Pending';
-    const copy = document.createElement('div');
-    copy.className = 'my-form-copy';
-    copy.append(title, info);
-    summary.append(logo, copy, status);
-    const actions = document.createElement('div');
-    actions.className = 'my-form-actions';
-    if (item.canEdit) {
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.className = 'secondary-btn';
-      edit.textContent = 'Edit form';
-      edit.addEventListener('click', () => startEditingMyForm(item));
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'delete-btn';
-      remove.textContent = 'Remove form';
-      remove.addEventListener('click', () => removeMyForm(item));
-      actions.append(edit, remove);
-    } else {
-      const locked = document.createElement('span');
-      locked.className = 'my-form-locked';
-      locked.textContent = 'Editing is closed';
-      actions.append(locked);
-    }
-    card.append(summary, actions);
-    myFormsList.append(card);
-  }
+  await window.loadStudentForms(state);
 }
 
 async function startEditingMyForm(item) {
@@ -282,24 +158,6 @@ async function startEditingMyForm(item) {
   }
   applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo is kept. Upload a new photo only if you want to replace it.';
   applicationForm.querySelector('[type="submit"]').textContent = 'Save changes';
-}
-
-async function removeMyForm(item) {
-  if (!window.confirm(`Remove your application to ${state.clubs.find((club) => club.id === item.application.clubId)?.name || 'this club'}?`)) return;
-  const response = await fetch(`/api/my-forms/${encodeURIComponent(item.id)}`, {
-    method: 'DELETE',
-    headers: item.token ? { Authorization: `Bearer ${item.token}` } : {}
-  });
-  if (!response.ok) {
-    const result = await response.json().catch(() => ({}));
-    myFormsFeedback.textContent = result.message || 'Could not remove this form.';
-    myFormsFeedback.classList.add('is-error');
-    return;
-  }
-  forgetMyForm(item.id);
-  myFormsFeedback.textContent = 'Your form was removed.';
-  myFormsFeedback.classList.remove('is-error');
-  await loadMyForms();
 }
 
 async function loadClubs(force = false) {
