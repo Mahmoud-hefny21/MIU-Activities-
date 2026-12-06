@@ -1,4 +1,5 @@
 // The page at /dashboards/sso-dashboard.html, served by Express (services/react-pages.js) from this file.
+import { Slot } from '../../lib/slot.js';
 import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
 import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
 export const htmlProps = { "lang": "en" };
@@ -135,7 +136,8 @@ export function Body() {
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
-      <script src="/assets/js/staff-dashboard-polish.js?v=20261207reports1" defer></script>
+      <script src="/assets/js/staff-dashboard-polish.js?v=20261207attention1" defer></script>
+      <Slot name="BUNDLE:staff-overview-card" />
     </>
   );
 }

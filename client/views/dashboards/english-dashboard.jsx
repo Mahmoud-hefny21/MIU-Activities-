@@ -178,7 +178,7 @@ export function Body() {
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1"></script>
       <script src="/assets/js/layout.js?v=20261206react1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/staff-dashboard-polish.js?v=20261207reports1" defer></script>
+      <script src="/assets/js/staff-dashboard-polish.js?v=20261207attention1" defer></script>
       <Slot name="BUNDLE:staff-overview-card" />
     </>
   );

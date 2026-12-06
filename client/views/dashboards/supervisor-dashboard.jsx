@@ -122,7 +122,7 @@ export function Body() {
       <div id="site-footer"></div>
       <script src="/assets/js/report-dashboard-panels.js?v=20261206site1" defer></script>
       <script src="/assets/js/committee-sidebar.js?v=20261018unreadcards1" defer></script>
-      <script src="/assets/js/staff-dashboard-polish.js?v=20261207reports1" defer></script>
+      <script src="/assets/js/staff-dashboard-polish.js?v=20261207attention1" defer></script>
       <Slot name="BUNDLE:staff-overview-card" />
     </>
   );

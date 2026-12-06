@@ -69,6 +69,7 @@
     "src": ".tmp-react-entries/dashboards/security-dashboard.jsx",
     "isEntry": true,
     "imports": [
+      "_slot-BvRk9kiK.js",
       "_committee-review-b_V0hEE2.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-Bs13u76v.js"
@@ -80,6 +81,7 @@
     "src": ".tmp-react-entries/dashboards/sso-dashboard.jsx",
     "isEntry": true,
     "imports": [
+      "_slot-BvRk9kiK.js",
       "_attendance-approvals-CHvimImU.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-Bs13u76v.js"
