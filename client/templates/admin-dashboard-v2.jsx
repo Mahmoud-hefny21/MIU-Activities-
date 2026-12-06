@@ -31,7 +31,7 @@ export function Head() {
       <script src="/assets/js/layout.js?v=20261207quiz1" defer></script>
       <script src="/assets/js/admin-dashboard-editors.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/admin-dashboard-features.js?v=20261202save1" defer></script>
-      <script src="/assets/js/admin-dashboard-layout.js?v=20261202nodup1" defer></script>
+      <Slot name="BUNDLE:admin-card-layout" />
       <Slot name="TOOL_SCRIPTS" />
       <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261203advisor1" defer></script>
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />

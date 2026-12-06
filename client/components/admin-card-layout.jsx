@@ -1,5 +1,8 @@
-(() => {
-  'use strict';
+import { useLayoutEffect } from 'react';
+
+function connectAdminCardLayout() {
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
   const grid = document.getElementById('widgetGrid');
   const toggle = document.getElementById('arrangeCards');
   const reset = document.getElementById('resetCardOrder');
@@ -38,6 +41,7 @@
     sortTools(tools) { finish(true); const rank = new Map(order.map((id, index) => [id, index])); return [...tools].sort((a, b) => rank.get(a.id) - rank.get(b.id)); }
   };
   window.adminDashboardData.ready.then(state => {
+    if (controller.signal.aborted) return;
     storageKey = `miu:admin-card-order:v1:${state.cacheKey}`;
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -45,7 +49,7 @@
     } catch { /* Keep the default priorities when storage is unavailable. */ }
     toggle.disabled = false;
     document.dispatchEvent(new Event('miu:admin-layout-ready'));
-  }).catch(() => { status.textContent = 'Reconnect and refresh to arrange your cards.'; });
+  }).catch(() => { if (!controller.signal.aborted) status.textContent = 'Reconnect and refresh to arrange your cards.'; });
   toggle.addEventListener('click', () => {
     finish(true); arranging = !arranging;
     grid.classList.toggle('is-arranging', arranging);
@@ -54,14 +58,14 @@
     reset.hidden = !arranging;
     status.hidden = !arranging;
     status.textContent = arranging ? 'Drag a card to move it, or focus it and use the arrow keys. Changes save automatically.' : '';
-  });
+  }, options);
   reset.addEventListener('click', () => {
     finish(true); order = [...defaults]; persist();
     document.dispatchEvent(new Event('miu:admin-layout-ready'));
     status.textContent = 'Default priorities restored.';
-  });
-  grid.addEventListener('click', event => { if (arranging) event.preventDefault(); });
-  grid.addEventListener('dragstart', event => { if (arranging) event.preventDefault(); });
+  }, options);
+  grid.addEventListener('click', event => { if (arranging) event.preventDefault(); }, options);
+  grid.addEventListener('dragstart', event => { if (arranging) event.preventDefault(); }, options);
   grid.addEventListener('keydown', event => {
     if (!arranging || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
     const card = event.target.closest('.v2-widget');
@@ -71,7 +75,7 @@
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
     const visible = cards(), target = visible[visible.indexOf(card) + step];
     if (target) { move(card, target); remember(); card.focus({ preventScroll: true }); }
-  });
+  }, options);
   grid.addEventListener('pointerdown', event => {
     if (!arranging || !event.isPrimary || event.button !== 0) return;
     const card = event.target.closest('.v2-widget');
@@ -79,7 +83,7 @@
     drag = { card, pointer: event.pointerId, x: event.clientX, y: event.clientY, lastY: event.clientY, before: cards(), moved: false };
     grid.setPointerCapture(event.pointerId);
     event.preventDefault();
-  });
+  }, options);
   function atPoint(x, y) {
     const target = document.elementFromPoint(x, y)?.closest('.v2-widget');
     if (target && grid.contains(target)) move(drag.card, target);
@@ -97,8 +101,18 @@
     if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
     if (!drag.moved) { drag.moved = true; drag.card.classList.add('is-dragging'); autoScroll(); }
     atPoint(event.clientX, event.clientY);
-  });
-  grid.addEventListener('pointerup', () => finish());
-  grid.addEventListener('pointercancel', () => finish(true));
-  grid.addEventListener('lostpointercapture', () => finish(true));
-})();
+  }, options);
+  grid.addEventListener('pointerup', () => finish(), options);
+  grid.addEventListener('pointercancel', () => finish(true), options);
+  grid.addEventListener('lostpointercapture', () => finish(true), options);
+
+  return () => {
+    controller.abort();
+    finish(true);
+  };
+}
+
+export function AdminCardLayout() {
+  useLayoutEffect(connectAdminCardLayout, []);
+  return null;
+}

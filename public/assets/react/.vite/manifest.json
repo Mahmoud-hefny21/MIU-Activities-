@@ -494,6 +494,16 @@
       "client/views/dashboards/custom-role.jsx"
     ]
   },
+  "client/entries/admin-card-layout.jsx": {
+    "file": "admin-card-layout.js",
+    "name": "admin-card-layout",
+    "src": "client/entries/admin-card-layout.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DU-12f7g.js",
+      "_client-BqV-FI-Z.js"
+    ]
+  },
   "client/entries/calendar-popup.jsx": {
     "file": "calendar-popup.js",
     "name": "calendar-popup",

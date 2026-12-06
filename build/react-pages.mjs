@@ -41022,10 +41022,7 @@ function Head$1() {
 			src: "/assets/js/admin-dashboard-features.js?v=20261202save1",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/admin-dashboard-layout.js?v=20261202nodup1",
-			defer: true
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-card-layout" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "TOOL_SCRIPTS" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/pages/admin-dashboard-v2.js?v=20261203advisor1",
@@ -42327,6 +42324,7 @@ var bundles = {
 	"pages/workflow": "/assets/react/pages/workflow.js?v=e56ec48cc3",
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f9f8f0e9e4",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
+	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=542be673d4",
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=cb19e1ca0d",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",
