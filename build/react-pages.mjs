@@ -1868,7 +1868,7 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$38,
+	App: () => App$39,
 	Body: () => Body$47,
 	Head: () => Head$44,
 	htmlProps: () => htmlProps$44
@@ -1962,7 +1962,7 @@ function Body$47() {
 	] });
 }
 var LOGO$3 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$38() {
+function App$39() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -4290,7 +4290,7 @@ function Detail$3({ kind, id, onReady, onError }) {
 }
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$37,
+	App: () => App$38,
 	Body: () => Body$43,
 	Head: () => Head$43,
 	bodyProps: () => bodyProps$11,
@@ -4386,7 +4386,7 @@ async function api$7(url) {
 	if (!response.ok) throw Error(data.message || "Dashboard access could not be confirmed.");
 	return data;
 }
-function App$37() {
+function App$38() {
 	const [role, setRole] = (0, import_react.useState)(null);
 	const [total, setTotal] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
@@ -4882,7 +4882,7 @@ var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => 
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// client/components/committee-attendance.jsx
+// client/when-ready.js
 var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	function checkDCE() {
 		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
@@ -4898,6 +4898,11 @@ var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 		module.exports = require_react_dom_production();
 	} else module.exports = require_react_dom_development();
 })))();
+var whenReady = (start) => {
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+	else start();
+};
+// client/components/committee-attendance.jsx
 var LABELS = {
 	pending_pr: "Waiting for PR",
 	pending_sso: "Waiting for SSO",
@@ -4911,10 +4916,6 @@ var STAGES$1 = {
 	dean: "pending_dean"
 };
 var FRESH_MS$3 = 25e3;
-var whenReady = (start) => {
-	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-	else start();
-};
 var plural$3 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 var formatDateTime = (value) => {
 	const date = new Date(value);
@@ -7523,7 +7524,7 @@ function SpeakerReview() {
 }
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$36,
+	App: () => App$37,
 	Body: () => Body$42,
 	Head: () => Head$42,
 	bodyProps: () => bodyProps$10,
@@ -8398,7 +8399,7 @@ function Body$42() {
 		})
 	] });
 }
-function App$36() {
+function App$37() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -8413,7 +8414,7 @@ function App$36() {
 }
 // client/views/dashboards/english-dashboard.jsx
 var english_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$35,
+	App: () => App$36,
 	Body: () => Body$41,
 	Head: () => Head$41,
 	bodyProps: () => bodyProps$9,
@@ -8840,7 +8841,7 @@ function Body$41() {
 		})
 	] });
 }
-function App$35() {
+function App$36() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 var image$1 = (value, width) => (window.miuImage || String)(value, width);
@@ -9631,7 +9632,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 }
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$34,
+	App: () => App$35,
 	Body: () => Body$40,
 	Head: () => Head$40,
 	bodyProps: () => bodyProps$8,
@@ -10645,7 +10646,7 @@ function RegistrationsPanel({ openRef }) {
 		})
 	] });
 }
-function App$34({ standalone = true }) {
+function App$35({ standalone = true }) {
 	const [posts, setPosts] = (0, import_react.useState)(null);
 	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
 	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
@@ -11188,7 +11189,7 @@ function PrStudentAttendance() {
 }
 // client/views/dashboards/pr-dashboard.jsx
 var pr_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$33,
+	App: () => App$34,
 	Body: () => Body$39,
 	Head: () => Head$39,
 	bodyProps: () => bodyProps$7,
@@ -11982,7 +11983,7 @@ function Body$39() {
 		})
 	] });
 }
-function App$33() {
+function App$34() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -11993,7 +11994,7 @@ function App$33() {
 }
 // client/views/dashboards/security-dashboard.jsx
 var security_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$32,
+	App: () => App$33,
 	Body: () => Body$38,
 	Head: () => Head$38,
 	bodyProps: () => bodyProps$6,
@@ -12372,12 +12373,12 @@ function Body$38() {
 		})
 	] });
 }
-function App$32() {
+function App$33() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 // client/views/dashboards/sso-dashboard.jsx
 var sso_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$31,
+	App: () => App$32,
 	Body: () => Body$37,
 	Head: () => Head$37,
 	bodyProps: () => bodyProps$5,
@@ -12697,12 +12698,12 @@ function Body$37() {
 		})
 	] });
 }
-function App$31() {
+function App$32() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})] });
 }
 // client/views/dashboards/staff-management.jsx
 var staff_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$30,
+	App: () => App$31,
 	Body: () => Body$36,
 	Head: () => Head$36,
 	htmlProps: () => htmlProps$36,
@@ -12904,7 +12905,7 @@ function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }
 		]
 	});
 }
-function App$30({ standalone = true, onReady }) {
+function App$31({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [rows, setRows] = (0, import_react.useState)([]);
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -13401,7 +13402,7 @@ function App$30({ standalone = true, onReady }) {
 }
 // client/views/dashboards/supervisor-dashboard.jsx
 var supervisor_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$29,
+	App: () => App$30,
 	Body: () => Body$35,
 	Head: () => Head$35,
 	bodyProps: () => bodyProps$4,
@@ -14641,7 +14642,7 @@ function RequestDialog({ open, ctl }) {
 		]
 	});
 }
-function App$29() {
+function App$30() {
 	const [shown, setShown] = (0, import_react.useState)(null);
 	const [dialog, setDialog] = (0, import_react.useState)(null);
 	const s = (0, import_react.useRef)(null);
@@ -14876,7 +14877,7 @@ function App$29() {
 }
 // client/views/dashboards/supervisor-management.jsx
 var supervisor_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$28,
+	App: () => App$29,
 	Body: () => Body$34,
 	Head: () => Head$34,
 	htmlProps: () => htmlProps$34,
@@ -14985,7 +14986,7 @@ async function api$3(options) {
 	return result;
 }
 var confirmAction$1 = (message) => (window.miuConfirmAction || window.confirm)(message);
-function App$28({ standalone = true, onReady }) {
+function App$29({ standalone = true, onReady }) {
 	const [data, setData] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading assignments…");
 	const [email, setEmail] = (0, import_react.useState)("");
@@ -15231,8 +15232,284 @@ function App$28({ standalone = true, onReady }) {
 		]
 	});
 }
+// client/components/president-overview.jsx
+var clubAccount = () => typeof state !== "undefined" ? state.clubAccount : null;
+var openSection = (id) => {
+	if (typeof window.setPresidentDashboardSection === "function") window.setPresidentDashboardSection(id);
+	else document.querySelector(`[data-dashboard-section="${id}"]`)?.click();
+};
+function Item({ tone, title, detail, action, href, onClick }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+		className: `president-todo-item is-${tone}`,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: detail })] }), href ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "secondary-btn president-todo-action",
+			href,
+			children: action
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: "secondary-btn president-todo-action",
+			type: "button",
+			onClick,
+			children: action
+		})]
+	});
+}
+function PresidentOverview() {
+	const [drawn, setDrawn] = (0, import_react.useState)(null);
+	const s = (0, import_react.useRef)({
+		lastFetch: 0,
+		remote: {
+			block: null,
+			heads: null
+		},
+		queued: false,
+		cleared: false
+	}).current;
+	(0, import_react.useEffect)(() => {
+		const list = document.getElementById("presidentTodoList");
+		if (!list) return void 0;
+		const render = () => {
+			s.queued = false;
+			const account = clubAccount();
+			if (!account) return;
+			if (!s.cleared) {
+				s.cleared = true;
+				list.replaceChildren();
+			}
+			setDrawn({
+				account: {
+					role: account.role,
+					status: account.status
+				},
+				needsReview: Number(document.getElementById("statNeedsReview")?.textContent) || 0,
+				remote: s.remote
+			});
+		};
+		const queueRender = () => {
+			if (!s.queued) {
+				s.queued = true;
+				requestAnimationFrame(render);
+			}
+		};
+		async function refreshRemote() {
+			const account = clubAccount();
+			if (!account || Date.now() - s.lastFetch < 6e4) return;
+			s.lastFetch = Date.now();
+			const president = account.role === "president";
+			const [block, heads] = await Promise.all([president ? fetch("/api/post-event-reports/block-status", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null) : null, president ? fetch("/api/club/heads", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null) : null]);
+			s.remote = {
+				block,
+				heads: Array.isArray(heads) ? heads : null
+			};
+			queueRender();
+		}
+		const observers = [];
+		const watch = (node, options, callback) => {
+			if (!node) return;
+			const observer = new MutationObserver(callback);
+			observer.observe(node, options);
+			observers.push(observer);
+		};
+		const form = document.getElementById("presidentClubStatusForm");
+		const onSubmit = () => setTimeout(queueRender, 800);
+		let live = true;
+		whenReady(() => {
+			if (!live) return;
+			watch(document.getElementById("statNeedsReview"), {
+				childList: true,
+				characterData: true,
+				subtree: true
+			}, queueRender);
+			const view = document.getElementById("headDashboardView");
+			watch(view, {
+				attributes: true,
+				attributeFilter: ["class"]
+			}, () => {
+				if (view.classList.contains("active")) {
+					refreshRemote();
+					queueRender();
+				}
+			});
+			const overview = document.getElementById("presidentOverviewPanel");
+			watch(overview, {
+				attributes: true,
+				attributeFilter: ["class"]
+			}, () => {
+				if (!overview.classList.contains("hidden")) {
+					refreshRemote();
+					queueRender();
+				}
+			});
+			form?.addEventListener("submit", onSubmit);
+			if (view?.classList.contains("active")) {
+				refreshRemote();
+				queueRender();
+			}
+		});
+		return () => {
+			live = false;
+			observers.forEach((observer) => observer.disconnect());
+			form?.removeEventListener("submit", onSubmit);
+		};
+	}, []);
+	const list = document.getElementById("presidentTodoList");
+	if (!drawn || !list) return null;
+	const { account, needsReview, remote } = drawn;
+	const president = account.role === "president";
+	const items = [];
+	if (needsReview > 0) items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
+		tone: "warning",
+		title: `${needsReview} applicant${needsReview === 1 ? "" : "s"} waiting for review`,
+		detail: "Interview, accept or reject new applications.",
+		action: "Review",
+		onClick: () => openSection("presidentApplicantsPanel")
+	}, "review"));
+	if (president && remote.block?.blocked) {
+		const count = remote.block.pendingReports.length;
+		items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
+			tone: "danger",
+			title: `${count} post-event report${count === 1 ? "" : "s"} needed`,
+			detail: "New event requests are paused until these reports are fully approved.",
+			action: "Open reports",
+			href: remote.block.pendingReports[0]?.link || "/pages/post-event-reports.html"
+		}, "reports"));
+	}
+	if (president && ["closed", "full"].includes(account.status)) items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
+		tone: "info",
+		title: `Applications are ${account.status}`,
+		detail: "Students cannot apply to your club right now.",
+		action: "Change status",
+		onClick: () => openSection("presidentClubStatusPanel")
+	}, "status"));
+	if (president && remote.heads && !remote.heads.length) items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
+		tone: "info",
+		title: "No committee heads yet",
+		detail: "Add a head for each committee so applicants reach the right person.",
+		action: "Add heads",
+		onClick: () => openSection("presidentHeadManager")
+	}, "heads"));
+	if (!items.length) items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+		className: "president-todo-item is-done",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "You’re all caught up" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Nothing needs your attention right now." })] })
+	}, "done"));
+	return (0, import_react_dom.createPortal)(items, list);
+}
+// client/components/student-checkin-auto.jsx
+var seenKey = (item) => `miu-checkin-opened:${item.source}:${item.clubId}:${item.eventRequestId || item.eventIndex}`;
+var qrUrl = (item) => "/pages/attendance-qr.html?" + new URLSearchParams({
+	source: item.source,
+	clubId: String(item.clubId),
+	eventIndex: String(item.eventIndex),
+	...item.eventRequestId ? { eventRequestId: String(item.eventRequestId) } : {}
+});
+var remember = (key) => {
+	try {
+		localStorage.setItem(key, "1");
+	} catch {}
+};
+var opened = (key) => {
+	try {
+		return localStorage.getItem(key) === "1";
+	} catch {
+		return false;
+	}
+};
+function StudentCheckinAuto() {
+	const [items, setItems] = (0, import_react.useState)([]);
+	const [banner, setBanner] = (0, import_react.useState)(null);
+	const s = (0, import_react.useRef)({
+		timer: 0,
+		loading: false
+	}).current;
+	(0, import_react.useEffect)(() => {
+		const main = document.querySelector(".student-dashboard-main");
+		if (!main) return;
+		if (!items.length) {
+			banner?.remove();
+			if (banner) setBanner(null);
+			return;
+		}
+		if (!banner) {
+			const section = document.createElement("section");
+			section.className = "student-checkin-banner";
+			section.setAttribute("role", "status");
+			main.prepend(section);
+			setBanner(section);
+		}
+	}, [items, banner]);
+	(0, import_react.useEffect)(() => {
+		const main = document.querySelector(".student-dashboard-main");
+		if (!main) return void 0;
+		const visible = () => main.offsetParent !== null && document.visibilityState === "visible";
+		async function check() {
+			if (s.loading || !visible()) return;
+			s.loading = true;
+			try {
+				const response = await fetch("/api/reverse-attendance/my-events", { cache: "no-store" });
+				if (!response.ok) {
+					setItems([]);
+					return;
+				}
+				const { items: all = [] } = await response.json();
+				const open = all.filter((item) => item.checkIn?.state === "open");
+				setItems(open);
+				const first = open.find((item) => !opened(seenKey(item)));
+				if (first) {
+					remember(seenKey(first));
+					window.location.href = qrUrl(first);
+					return;
+				}
+				const offset = all.find((item) => item.checkIn)?.checkIn.serverNow - Date.now() || 0;
+				const nextOpen = Math.min(...all.filter((item) => item.checkIn?.state === "waiting").map((item) => item.checkIn.opensAt - offset - Date.now()));
+				clearTimeout(s.timer);
+				s.timer = setTimeout(check, Math.max(5e3, Math.min(6e4, Number.isFinite(nextOpen) ? nextOpen + 500 : 6e4)));
+			} catch {
+				clearTimeout(s.timer);
+				s.timer = setTimeout(check, 6e4);
+			} finally {
+				s.loading = false;
+			}
+		}
+		const onChange = () => {
+			if (visible()) check();
+		};
+		const observer = new MutationObserver(onChange);
+		let live = true;
+		whenReady(() => {
+			if (!live) return;
+			observer.observe(main.closest(".view, section, main") || document.body, {
+				attributes: true,
+				attributeFilter: ["class", "hidden"]
+			});
+			document.addEventListener("visibilitychange", onChange);
+			check();
+		});
+		return () => {
+			live = false;
+			observer.disconnect();
+			document.removeEventListener("visibilitychange", onChange);
+			clearTimeout(s.timer);
+		};
+	}, []);
+	if (!banner || !items.length) return null;
+	return (0, import_react_dom.createPortal)(items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "student-checkin-row",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "admin-eyebrow",
+				children: "CHECK-IN IS OPEN"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: [item.date, item.time ? window.formatSiteTime?.(item.time) || item.time : ""].filter(Boolean).join(" · ") })
+		] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "primary-btn",
+			href: qrUrl(item),
+			children: "Show my attendance QR"
+		})]
+	}, index)), banner);
+}
 // client/views/index.jsx
 var views_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$28,
 	Body: () => Body$33,
 	Head: () => Head$33,
 	bodyProps: () => bodyProps$3,
@@ -20631,6 +20908,11 @@ function Body$33() {
 			})
 		}),
 		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
+		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/event-modal.js?v=20261202registration",
@@ -20678,14 +20960,6 @@ function Body$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/app-dashboard.js?v=20261202save1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/student-checkin-auto.js?v=20261119checkin1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/president-overview.js?v=20261119todo1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -20766,6 +21040,9 @@ function Body$33() {
 			]
 		})
 	] });
+}
+function App$28() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentCheckinAuto, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PresidentOverview, {})] });
 }
 // client/views/offline.jsx
 var offline_exports = /* @__PURE__ */ __exportAll({
@@ -37048,7 +37325,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=be2ab1ce68",
+		"script": "/assets/react/attendance.js?v=a6415c4b0e",
 		"preloads": [],
 		"spa": false
 	},
@@ -37072,7 +37349,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/custom-role-CINFXnKG.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -37082,61 +37359,61 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=25be8a59b5",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=464b4058fe",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=5b51840bf2",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=acb4755950",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=ff47a37ae6",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=9e966951a7",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=cc248f6ac8",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=ec712c9ef6",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=7af58d67e3",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=acb4755950",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=8a3bd3b5fd",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=52a3b5c4b5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=955c4b39e1",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=14d4d3b3f4",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/index.html",
-		"script": null,
+		"script": "/assets/react/index.js?v=42ee4af50a",
 		"preloads": [],
 		"spa": false
 	},
@@ -37148,37 +37425,37 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=5bf5a962fc",
+		"script": "/assets/react/pages/admin-login.js?v=0a48e71f36",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=08afa5f9d9",
+		"script": "/assets/react/pages/applicant-login.js?v=5718997442",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=ae5e3f3e45",
+		"script": "/assets/react/pages/ask-ai.js?v=295a6e7fe0",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=8709540351",
+		"script": "/assets/react/pages/attendance-qr.js?v=c2c6c50d05",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=d07ba1bbfd",
+		"script": "/assets/react/pages/attendance-scanner.js?v=abdd7304c8",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/booth-form-Dtj3qZ5P.js",
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
@@ -37189,7 +37466,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/booths-BBga3YmX.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -37199,7 +37476,7 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/club-content-DzKYE7eE.js",
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
@@ -37210,7 +37487,7 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/entry-permit-form-Gjb2j742.js",
@@ -37221,7 +37498,7 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/event-form-DywdM7KC.js",
@@ -37232,13 +37509,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/event-M7CchYZ3.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -37248,7 +37525,7 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/events-Xm1riki2.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -37258,7 +37535,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/feed-form-dA3HjY7a.js",
@@ -37270,7 +37547,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/feed-Beb5vo1e.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -37280,7 +37557,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=72e67ae032",
+		"script": "/assets/react/pages/forgot-password.js?v=4a98a0c631",
 		"preloads": [],
 		"spa": false
 	},
@@ -37292,13 +37569,13 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/miu-hub-DdtnRGPO.js",
@@ -37308,13 +37585,13 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/my-attendance-task-B6DwRmA1.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=831f07059e",
+		"script": "/assets/react/pages/post-event-reports.js?v=ef9403aff3",
 		"preloads": [],
 		"spa": false
 	},
@@ -37326,25 +37603,25 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=b8d1319dcc",
+		"script": "/assets/react/pages/report-downloads.js?v=364c4eb8e9",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=29c9cdd7f5",
+		"script": "/assets/react/pages/reset-password.js?v=a7c14cf106",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DOrUsTKM.js", "/assets/react/chunks/saved-Ck9bIRpI.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/content-studio-Ce2lS5rj.js",
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
@@ -37355,7 +37632,7 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=2459bbe9dd",
+		"script": "/assets/react/app.js?v=b27e2504a4",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DOrUsTKM.js",
 			"/assets/react/chunks/public-content-CPnhZsWf.js",
@@ -37365,19 +37642,19 @@ var info = [
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=9ada55bf79",
+		"script": "/assets/react/pages/workflow.js?v=612009680e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=ea6819bfc6",
+		"script": "/assets/react/speaker-intake.js?v=c6be10b36e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=5af39f1ad7",
+		"script": "/assets/react/speaker-request.js?v=83a1c24dce",
 		"preloads": [],
 		"spa": false
 	},
@@ -37395,30 +37672,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=be2ab1ce68",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=25be8a59b5",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=5b51840bf2",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=ff47a37ae6",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=cc248f6ac8",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=7af58d67e3",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=8a3bd3b5fd",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=acc04f91c9",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=955c4b39e1",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=02675d6c36",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=5bf5a962fc",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=08afa5f9d9",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=ae5e3f3e45",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=8709540351",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=d07ba1bbfd",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=9ee68c5faa",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=72e67ae032",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=e0c2232a93",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=831f07059e",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=b8d1319dcc",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=29c9cdd7f5",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=9ada55bf79",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=ea6819bfc6",
-	"speaker-request": "/assets/react/speaker-request.js?v=5af39f1ad7",
+	"attendance": "/assets/react/attendance.js?v=a6415c4b0e",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=464b4058fe",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=acb4755950",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=9e966951a7",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=ec712c9ef6",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=acb4755950",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=52a3b5c4b5",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=ec325c2801",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=14d4d3b3f4",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=562ae2fe3a",
+	"index": "/assets/react/index.js?v=42ee4af50a",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=0a48e71f36",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5718997442",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=295a6e7fe0",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=c2c6c50d05",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=abdd7304c8",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=91f3716ada",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=4a98a0c631",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=c0309b4826",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=ef9403aff3",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=364c4eb8e9",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=a7c14cf106",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=612009680e",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=c6be10b36e",
+	"speaker-request": "/assets/react/speaker-request.js?v=83a1c24dce",
 	"student-attendance": "/assets/react/student-attendance.js?v=ae3e2ed46b",
 	"workflow": "/assets/react/workflow.js?v=3078c590dd"
 };

@@ -1,4 +1,7 @@
 // The page at /index.html, served by Express (services/react-pages.js) from this file.
+import { PresidentOverview } from '../components/president-overview.jsx';
+import { StudentCheckinAuto } from '../components/student-checkin-auto.jsx';
+
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "home-page" };
 
@@ -2273,6 +2276,8 @@ export function Body() {
         </div>
       </div>
       {' '}
+      <div data-react-root hidden></div>
+      {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/event-modal.js?v=20261202registration" defer></script>
       <script src="/assets/js/committee-sidebar.js?v=20261013lighter1" defer></script>
@@ -2286,8 +2291,6 @@ export function Body() {
       <script src="/assets/js/app-forms.js?v=20261203faculty1" defer></script>
       <script src="/assets/js/pages/student-profile.js?v=20261130portal1" defer></script>
       <script src="/assets/js/app-dashboard.js?v=20261202save1" defer></script>
-      <script src="/assets/js/student-checkin-auto.js?v=20261119checkin1" defer></script>
-      <script src="/assets/js/president-overview.js?v=20261119todo1" defer></script>
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
       <script src="/assets/js/attendance-dashboard.js?v=20261203advisor1" defer></script>
       <script src="/assets/js/entry-permit-dashboard.js?v=20261014permitmobilecards1" defer></script>
@@ -2313,4 +2316,9 @@ export function Body() {
       </dialog>
     </>
   );
+}
+
+// The home page's classic scripts (app-home.js and the rest) still draw most of it; these parts are React.
+export function App() {
+  return <><StudentCheckinAuto /><PresidentOverview /></>;
 }

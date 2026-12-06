@@ -15,9 +15,8 @@
     "src": ".tmp-react-entries/dashboards/dean-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_attendance-approvals-BAoax_hF.js",
-      "_committee-attendance-CaTmBwOy.js",
-      "_committee-review-wQ5KYKD1.js",
+      "_attendance-approvals-KeKrlFqm.js",
+      "_committee-review-CACJLRiC.js",
       "_speaker-invitations-D_s7byrh.js",
       "_jsx-runtime-DOrUsTKM.js",
       "_mount-Cm0x5gbL.js"
@@ -29,7 +28,7 @@
     "src": ".tmp-react-entries/dashboards/english-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_committee-review-wQ5KYKD1.js",
+      "_committee-review-CACJLRiC.js",
       "_jsx-runtime-DOrUsTKM.js",
       "_mount-Cm0x5gbL.js"
     ]
@@ -51,10 +50,10 @@
     "src": ".tmp-react-entries/dashboards/pr-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_attendance-approvals-BAoax_hF.js",
-      "_committee-attendance-CaTmBwOy.js",
-      "_committee-review-wQ5KYKD1.js",
+      "_attendance-approvals-KeKrlFqm.js",
+      "_committee-review-CACJLRiC.js",
       "_jsx-runtime-DOrUsTKM.js",
+      "_when-ready-BJ12tVp0.js",
       "_student-attendance-WG4aIcyl.js",
       "_mount-Cm0x5gbL.js"
     ]
@@ -65,7 +64,7 @@
     "src": ".tmp-react-entries/dashboards/security-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_committee-review-wQ5KYKD1.js",
+      "_committee-review-CACJLRiC.js",
       "_jsx-runtime-DOrUsTKM.js",
       "_mount-Cm0x5gbL.js"
     ]
@@ -76,8 +75,7 @@
     "src": ".tmp-react-entries/dashboards/sso-dashboard.jsx",
     "isEntry": true,
     "imports": [
-      "_attendance-approvals-BAoax_hF.js",
-      "_committee-attendance-CaTmBwOy.js",
+      "_attendance-approvals-KeKrlFqm.js",
       "_jsx-runtime-DOrUsTKM.js",
       "_mount-Cm0x5gbL.js"
     ]
@@ -88,7 +86,7 @@
     "src": ".tmp-react-entries/dashboards/staff-management.jsx",
     "isEntry": true,
     "imports": [
-      "_staff-management-CpGSIfWw.js",
+      "_staff-management-DCJ_jD3k.js",
       "_mount-Cm0x5gbL.js"
     ]
   },
@@ -110,7 +108,18 @@
     "src": ".tmp-react-entries/dashboards/supervisor-management.jsx",
     "isEntry": true,
     "imports": [
-      "_supervisor-management-Zuo3TlEE.js",
+      "_supervisor-management-C5n9LxNB.js",
+      "_mount-Cm0x5gbL.js"
+    ]
+  },
+  ".tmp-react-entries/index.jsx": {
+    "file": "index.js",
+    "name": "index",
+    "src": ".tmp-react-entries/index.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-DOrUsTKM.js",
+      "_when-ready-BJ12tVp0.js",
       "_mount-Cm0x5gbL.js"
     ]
   },
@@ -176,7 +185,7 @@
     "src": ".tmp-react-entries/pages/event-reports.jsx",
     "isEntry": true,
     "imports": [
-      "_event-reports-t1M78L4Q.js",
+      "_event-reports-CoyIwd8V.js",
       "_mount-Cm0x5gbL.js"
     ]
   },
@@ -196,7 +205,7 @@
     "src": ".tmp-react-entries/pages/miu-attendance.jsx",
     "isEntry": true,
     "imports": [
-      "_miu-attendance-BuDvRG7b.js",
+      "_miu-attendance-CN_Dcnrb.js",
       "_mount-Cm0x5gbL.js"
     ]
   },
@@ -263,27 +272,20 @@
       "_mount-Cm0x5gbL.js"
     ]
   },
-  "_attendance-approvals-BAoax_hF.js": {
-    "file": "chunks/attendance-approvals-BAoax_hF.js",
+  "_attendance-approvals-KeKrlFqm.js": {
+    "file": "chunks/attendance-approvals-KeKrlFqm.js",
     "name": "attendance-approvals",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_committee-attendance-CaTmBwOy.js"
+      "_when-ready-BJ12tVp0.js"
     ]
   },
-  "_committee-attendance-CaTmBwOy.js": {
-    "file": "chunks/committee-attendance-CaTmBwOy.js",
-    "name": "committee-attendance",
-    "imports": [
-      "_jsx-runtime-DOrUsTKM.js"
-    ]
-  },
-  "_committee-review-wQ5KYKD1.js": {
-    "file": "chunks/committee-review-wQ5KYKD1.js",
+  "_committee-review-CACJLRiC.js": {
+    "file": "chunks/committee-review-CACJLRiC.js",
     "name": "committee-review",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
-      "_committee-attendance-CaTmBwOy.js"
+      "_when-ready-BJ12tVp0.js"
     ]
   },
   "_content-studio-Ce2lS5rj.js": {
@@ -294,8 +296,8 @@
       "_public-content-CPnhZsWf.js"
     ]
   },
-  "_event-reports-t1M78L4Q.js": {
-    "file": "chunks/event-reports-t1M78L4Q.js",
+  "_event-reports-CoyIwd8V.js": {
+    "file": "chunks/event-reports-CoyIwd8V.js",
     "name": "event-reports",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js",
@@ -313,8 +315,8 @@
     "file": "chunks/jsx-runtime-DOrUsTKM.js",
     "name": "jsx-runtime"
   },
-  "_miu-attendance-BuDvRG7b.js": {
-    "file": "chunks/miu-attendance-BuDvRG7b.js",
+  "_miu-attendance-CN_Dcnrb.js": {
+    "file": "chunks/miu-attendance-CN_Dcnrb.js",
     "name": "miu-attendance",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
@@ -359,8 +361,8 @@
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "_staff-management-CpGSIfWw.js": {
-    "file": "chunks/staff-management-CpGSIfWw.js",
+  "_staff-management-DCJ_jD3k.js": {
+    "file": "chunks/staff-management-DCJ_jD3k.js",
     "name": "staff-management",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
@@ -381,12 +383,16 @@
       "_jsx-runtime-DOrUsTKM.js"
     ]
   },
-  "_supervisor-management-Zuo3TlEE.js": {
-    "file": "chunks/supervisor-management-Zuo3TlEE.js",
+  "_supervisor-management-C5n9LxNB.js": {
+    "file": "chunks/supervisor-management-C5n9LxNB.js",
     "name": "supervisor-management",
     "imports": [
       "_jsx-runtime-DOrUsTKM.js"
     ]
+  },
+  "_when-ready-BJ12tVp0.js": {
+    "file": "chunks/when-ready-BJ12tVp0.js",
+    "name": "when-ready"
   },
   "_workflow-f9fRxk-G.js": {
     "file": "chunks/workflow-f9fRxk-G.js",
@@ -405,11 +411,11 @@
     ],
     "dynamicImports": [
       "client/views/pages/saved.jsx",
-      "_event-reports-t1M78L4Q.js",
-      "_miu-attendance-BuDvRG7b.js",
+      "_event-reports-CoyIwd8V.js",
+      "_miu-attendance-CN_Dcnrb.js",
       "client/views/pages/my-attendance-task.jsx",
-      "_supervisor-management-Zuo3TlEE.js",
-      "_staff-management-CpGSIfWw.js",
+      "_supervisor-management-C5n9LxNB.js",
+      "_staff-management-DCJ_jD3k.js",
       "client/views/pages/events.jsx",
       "client/views/pages/event.jsx",
       "client/views/pages/sponsors.jsx",

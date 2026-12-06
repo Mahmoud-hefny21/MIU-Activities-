@@ -1,1 +1,1 @@
-import{t as e}from"../chunks/supervisor-management-Zuo3TlEE.js";import{n as t}from"../chunks/mount-Cm0x5gbL.js";t(e);
+import{n as e,t}from"../chunks/supervisor-management-C5n9LxNB.js";import{n}from"../chunks/mount-Cm0x5gbL.js";n({App:t,panel:e});

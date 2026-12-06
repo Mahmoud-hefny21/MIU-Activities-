@@ -5,7 +5,7 @@
 // (#requestDetails) and the review history (#reviewHistoryList); the frame buttons are set as before.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { whenReady } from './committee-attendance.jsx';
+import { whenReady } from '../when-ready.js';
 
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const ITEM_LABELS = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'Entry Permit', year_plan: 'year plan' };

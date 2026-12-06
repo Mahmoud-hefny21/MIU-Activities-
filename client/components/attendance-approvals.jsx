@@ -4,7 +4,8 @@
 // committee-sidebar.js turns it into an inline panel; React draws the cards into [data-attendance-review-list].
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ClubAvatar, whenReady } from './committee-attendance.jsx';
+import { ClubAvatar } from './committee-attendance.jsx';
+import { whenReady } from '../when-ready.js';
 
 const FRESH_MS = 25_000;
 const $ = selector => document.querySelector(selector);

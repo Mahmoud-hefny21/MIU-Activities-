@@ -4,12 +4,12 @@
 // activity cards into #committeeAttendanceRecords.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { whenReady } from '../when-ready.js';
 
 const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean', approved: 'Dean approved', rejected: 'Rejected' };
 const STAGES = { pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' };
 const FRESH_MS = 25_000;
 // Run after the page's deferred scripts (committee-sidebar.js defines dashboardPanels / dashboardUnread / dashboardSync).
-export const whenReady = start => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start(); };
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 export const formatDateTime = value => {
   const date = new Date(value);

@@ -55,7 +55,9 @@ if (!check) {
   for (const page of clientPages) {
     const entry = path.join(ENTRY_DIR, page.name + '.jsx');
     fs.mkdirSync(path.dirname(entry), { recursive: true });
-    fs.writeFileSync(entry, `import * as page from ${JSON.stringify(slash(page.file))};\nimport { startPage } from ${JSON.stringify(MOUNT)};\nstartPage(page);\n`);
+    // Only what the browser uses: importing the whole module would ship the page's server-rendered Body too.
+    const names = ['App', 'panel', 'panelProps', 'pageProps'].filter(name => page.module[name] !== undefined).join(', ');
+    fs.writeFileSync(entry, `import { ${names} } from ${JSON.stringify(slash(page.file))};\nimport { startPage } from ${JSON.stringify(MOUNT)};\nstartPage({ ${names} });\n`);
     input[page.name] = entry;
   }
   await build({
