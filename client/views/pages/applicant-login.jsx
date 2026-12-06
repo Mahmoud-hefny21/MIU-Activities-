@@ -48,7 +48,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/google-signin-button.js?v=20261201pill2"></script>
-      <script src="/assets/js/layout.js?v=20261207quiz1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

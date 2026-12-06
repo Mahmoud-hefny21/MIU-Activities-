@@ -1,0 +1,73 @@
+﻿import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { initializeBottomBar } from '../../client/components/bottom-bar.jsx';
+import { Body as Home } from '../../client/views/index.jsx';
+import { Body as EnglishDashboard } from '../../client/views/dashboards/english-dashboard.jsx';
+
+let stop;
+beforeEach(() => {
+  const media = Object.assign(new EventTarget(), { matches: true });
+  vi.stubGlobal('matchMedia', vi.fn(() => media));
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+});
+afterEach(() => {
+  if (stop) act(stop);
+  stop = undefined;
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  history.replaceState(null, '', '/');
+});
+
+function mount(body, path) {
+  history.replaceState(null, '', path);
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(body) }} />);
+  act(() => { stop = initializeBottomBar(); });
+  const bar = document.querySelector('.bottom-bar');
+  return { container, bar };
+}
+
+test('the home bar keeps the same actions and leaves destinations already in it out of Menu', async () => {
+  const { bar } = mount(<Home />, '/');
+  expect(bar.getAttribute('aria-label')).toBe('Quick navigation');
+  expect([...bar.querySelectorAll('.bottom-bar-label')].map(item => item.textContent)).toEqual(['Home', 'MIU Hub', 'Events', 'Feed', 'Menu']);
+  expect(bar.querySelector('a[aria-current="page"]').getAttribute('href')).toBe('/');
+  const trigger = bar.querySelector('[data-site-menu]');
+  fireEvent.click(trigger);
+  const menu = document.getElementById('bottomBarMenu');
+  expect(menu.hidden).toBe(false);
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  expect(menu.querySelector('a[href="/"]')).toBeNull();
+  expect(menu.querySelector('a[href="/#calendar"]').textContent).toBe('Calendar');
+  await waitFor(() => expect(document.activeElement).toBe(menu.querySelector('.bottom-bar-menu-close')));
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(document.activeElement).toBe(trigger);
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  await waitFor(() => expect(menu.hidden).toBe(true));
+});
+
+test('dashboard navigation mirrors sidebar clicks, badge changes and active state', async () => {
+  const { container, bar } = mount(<EnglishDashboard />, '/dashboards/english-dashboard.html');
+  expect(bar.dataset.kind).toBe('dashboard');
+  const pending = container.querySelector('a[data-dashboard-panel="pendingRequestsSection"]');
+  const count = pending.querySelector('[data-unread-badge]');
+  const button = [...bar.querySelectorAll('button')].find(button => button.textContent === 'Pending');
+  const click = vi.fn(event => event.preventDefault());
+  pending.addEventListener('click', click);
+  const badge = button.querySelector('.bottom-bar-badge');
+  expect(badge.hidden).toBe(true);
+  await act(async () => {
+    count.hidden = false;
+    count.textContent = '3';
+    pending.classList.add('is-active');
+  });
+  expect(button.classList.contains('is-active')).toBe(true);
+  expect(badge.hidden).toBe(false);
+  expect(badge.textContent).toBe('3');
+  fireEvent.click(button);
+  expect(click).toHaveBeenCalledOnce();
+  const trigger = [...bar.querySelectorAll('button')].find(button => button.textContent === 'Menu');
+  fireEvent.click(trigger);
+  expect(document.querySelector('#bottomBarMenu .bottom-bar-menu-badge').textContent).toBe('3');
+});

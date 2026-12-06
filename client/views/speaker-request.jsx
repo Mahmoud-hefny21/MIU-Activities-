@@ -27,7 +27,7 @@ export function Body() {
       <main className="page-shell" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207quiz1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
     </>
   );
 }

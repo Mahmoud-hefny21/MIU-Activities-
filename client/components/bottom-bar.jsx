@@ -1,67 +1,87 @@
-// Bottom navigation bar for phones and tablets.
-// Students and visitors get the main site sections; each dashboard gets its own most useful
-// sections plus Back and Menu. It slides away near the footer and comes back on scroll up.
-(() => {
-  'use strict';
+import { useLayoutEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+
+const ICONS = {
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/>',
+  feed: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+  events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+  calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  saved: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  overview: '<rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>',
+  inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/>',
+  check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  userPlus: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M19 8v6M16 11h6"/>',
+  megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 6"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h.01M20 14v.01M14 20v.01"/>',
+  report: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/>',
+hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/>',
+  sponsors: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  booths: '<path d="M3 9h18l-1.5-5h-15z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/>',
+  ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',
+      item: '<circle cx="12" cy="12" r="8"/>'
+};
+const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
+function matchesActive(source) {
+  return Boolean(source?.matches('.is-active, [aria-current="page"]'));
+}
+
+function badgeValue(source) {
+  return source && !source.hidden ? source.textContent.trim() : '';
+}
+
+function BottomBarItem({ label, icon, href, onClick, active, activeFrom, badgeFrom, attributes }) {
+  const [current, setCurrent] = useState(() => matchesActive(activeFrom));
+  const [count, setCount] = useState(() => badgeValue(badgeFrom));
+
+  useLayoutEffect(() => {
+    if (!activeFrom) return;
+    const observer = new MutationObserver(() => setCurrent(matchesActive(activeFrom)));
+    observer.observe(activeFrom, { attributes: true, attributeFilter: ['class', 'aria-current'] });
+    return () => observer.disconnect();
+  }, [activeFrom]);
+
+  useLayoutEffect(() => {
+    if (!badgeFrom) return;
+    const observer = new MutationObserver(() => setCount(badgeValue(badgeFrom)));
+    observer.observe(badgeFrom, { childList: true, characterData: true, subtree: true, attributes: true });
+    return () => observer.disconnect();
+  }, [badgeFrom]);
+
+  const Tag = href ? 'a' : 'button';
+  return <Tag {...attributes} className={'bottom-bar-item' + (active || current ? ' is-active' : '')}
+    href={href} type={href ? undefined : 'button'} aria-current={active ? 'page' : undefined} onClick={onClick}>
+    <span className="bottom-bar-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"
+        strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONS[icon] }} />
+      {badgeFrom ? <span className="bottom-bar-badge" hidden={!count || count === '0'}>{count}</span> : null}
+    </span>
+    <span className="bottom-bar-label">{label}</span>
+  </Tag>;
+}
+
+export function initializeBottomBar() {
   const small = window.matchMedia('(max-width: 1024px)');
   // Sign-in, password and error pages are single-purpose screens: no bottom bar there.
   const standalone = /(?:forgot-password|reset-password|applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname)
     || document.querySelector('.home-action, .retry-action, .error-reference');
   if (document.querySelector('.bottom-bar') || standalone) return;
 
-  const ICONS = {
-    back: '<path d="M15 18l-6-6 6-6"/>',
-    home: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/>',
-    feed: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
-    events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
-    calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
-    saved: '<path d="M6 3h12v18l-6-4-6 4z"/>',
-    overview: '<rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>',
-    inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/>',
-    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
-    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
-    userPlus: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M19 8v6M16 11h6"/>',
-    megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h3l8 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M19 9a4 4 0 0 1 0 6"/>',
-    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h.01M20 14v.01M14 20v.01"/>',
-    report: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"/>',
-hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/>',
-    sponsors: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-    booths: '<path d="M3 9h18l-1.5-5h-15z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/>',
-    ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',
-        item: '<circle cx="12" cy="12" r="8"/>'
-  };
-  const svg = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
   const labelOf = (el) => (el.querySelector('.sidebar-label, :scope > span:not(.student-nav-count):not([class*="badge"]):not(.bottom-bar-icon)')?.textContent || el.childNodes[0]?.textContent || el.textContent).replace(/\s+/g, ' ').trim();
 
+  const controller = new AbortController();
+  const signal = controller.signal;
   const bar = document.createElement('nav');
   bar.className = 'bottom-bar';
   bar.setAttribute('aria-label', 'Quick navigation');
 
-  function makeItem({ label, icon, iconNode, href, onClick, active, badgeFrom }) {
-    const el = document.createElement(href ? 'a' : 'button');
-    el.className = 'bottom-bar-item' + (active ? ' is-active' : '');
-    if (href) el.href = href; else el.type = 'button';
-    if (active) el.setAttribute('aria-current', 'page');
-    const iconWrap = document.createElement('span');
-    iconWrap.className = 'bottom-bar-icon';
-    if (iconNode) iconWrap.append(iconNode); else iconWrap.innerHTML = svg(icon);
-    const text = document.createElement('span');
-    text.className = 'bottom-bar-label';
-    text.textContent = label;
-    el.append(iconWrap, text);
-    if (badgeFrom) {
-      const badge = document.createElement('span');
-      badge.className = 'bottom-bar-badge';
-      const sync = () => { const value = badgeFrom.hidden ? '' : badgeFrom.textContent.trim(); badge.textContent = value; badge.hidden = !value || value === '0'; };
-      new MutationObserver(sync).observe(badgeFrom, { childList: true, characterData: true, subtree: true, attributes: true });
-      sync();
-      iconWrap.append(badge);
-    }
-    if (onClick) el.addEventListener('click', onClick);
-    return el;
-  }
+  const root = createRoot(bar);
+  let generation = 0;
 
   // One short word per button so labels never get cut off on small phones.
   const SHORT = { 'pending requests': 'Pending', 'club requests': 'Requests', 'all requests': 'Requests', 'approval requests': 'Approvals',
@@ -86,7 +106,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     if (/member|head|registration|my clubs/.test(text)) return 'users';
     return 'check';
   };
-  const back = () => makeItem({ label: 'Back', icon: 'back', onClick: () => (window.miuGoBack ? window.miuGoBack('/') : history.back()) });
+  const back = () => ({ label: 'Back', icon: 'back', onClick: () => (window.miuGoBack ? window.miuGoBack('/') : history.back()) });
 
   function dashboardItems(sidebar) {
     const links = [...sidebar.querySelectorAll(':scope > a, :scope > button, :scope > nav > a, :scope > nav > button')].filter((el) => !el.matches('.dashboard-drawer-close') && labelOf(el) && !/log ?out|sign ?out/i.test(labelOf(el)));
@@ -111,13 +131,14 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       sidebar.classList.toggle('has-urgent', urgent > 0);
       overview.classList.add('menu-first');
     };
-    const fromLink = (link) => makeItem({
+    const fromLink = (link) => ({
+      activeFrom: link,
       label: STUDENT_SHORT[link.dataset.studentSection] || shortLabel(labelOf(link)),
       icon: iconFor(link, link === overview),
       badgeFrom: link.querySelector('[data-unread-badge], .badge, .sidebar-badge'),
       onClick: () => { link.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     });
-    const items = [back(), fromLink(overview), ...picks.map(fromLink), makeItem({ label: 'Menu', icon: 'menu', onClick: (event) => {
+    return [back(), fromLink(overview), ...picks.map(fromLink), { label: 'Menu', icon: 'menu', onClick: (event) => {
       // Admin has no slide-out drawer: list every section in the small pop-up menu instead.
       // Every dashboard lists its sections in the same pop-up menu (the slide-out drawer did not open reliably).
       if (sidebar) {
@@ -166,16 +187,7 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       sidebar.style.setProperty('--menu-right', atTop ? `${Math.max(12, Math.round(window.innerWidth - button.right))}px` : '');
       event.currentTarget.setAttribute('aria-controls', sidebar.id);
       sidebar.dispatchEvent(new CustomEvent('miu:toggle-drawer', { detail: event.currentTarget }));
-    } })];
-    // Keep the highlighted item in step with the open dashboard section.
-    const sources = [null, overview, ...picks, null];
-    const syncActive = () => sources.forEach((source, index) => {
-      const on = Boolean(source && source.matches('.is-active, [aria-current="page"]'));
-      items[index].classList.toggle('is-active', on);
-    });
-    new MutationObserver(syncActive).observe(sidebar, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-current'] });
-    syncActive();
-    return items;
+    } }];
   }
 
   // Primary pages share the same tab order. The menu holds the other destinations.
@@ -230,13 +242,13 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
   };
   // Only one menu open at a time (see layout.js): close this one when another opens, and announce when it opens.
   const announceMenuOpen = () => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'bottom-bar' }));
-  window.addEventListener('miu:menu-open', (event) => { if (event.detail !== 'bottom-bar' && !siteMenu.hidden) closeSiteMenu(); });
-  small.addEventListener('change', event => { if (!event.matches && !siteMenu.hidden) closeSiteMenu(); });
+  window.addEventListener('miu:menu-open', (event) => { if (event.detail !== 'bottom-bar' && !siteMenu.hidden) closeSiteMenu(); }, { signal });
+  small.addEventListener('change', event => { if (!event.matches && !siteMenu.hidden) closeSiteMenu(); }, { signal });
   window.addEventListener('resize', () => {
     if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') positionSiteMenu();
-  });
-  document.addEventListener('click', (event) => { if (!siteMenu.hidden && !siteMenu.contains(event.target) && !event.target.closest('[data-site-menu]')) closeSiteMenu(); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !siteMenu.hidden) closeSiteMenu(true); });
+  }, { signal });
+  document.addEventListener('click', (event) => { if (!siteMenu.hidden && !siteMenu.contains(event.target) && !event.target.closest('[data-site-menu]')) closeSiteMenu(); }, { signal });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !siteMenu.hidden) closeSiteMenu(true); }, { signal });
   function siteMenuEntries() {
     const entry = (label, icon, href, onClick) => {
       const el = document.createElement(href ? 'a' : 'button');
@@ -268,12 +280,15 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     const homeRoute = path === '/' || path === '/index.html';
     const calendarOpen = homeRoute && (location.hash === '#calendar' || document.querySelector('#calendarModal:not(.hidden)'));
     const onHome = homeRoute && Boolean(document.querySelector('#homeView.active'));
-    const menuButton = makeItem({ label: 'Menu', icon: 'menu', onClick: () => {
-      if (menuButton.getAttribute('aria-expanded') === 'true') { closeSiteMenu(); return; }
-      siteMenu.replaceChildren(menuHeader(), ...siteMenuEntries());
-      openSiteMenu(menuButton);
-    } });
-    menuButton.dataset.siteMenu = ''; menuButton.setAttribute('aria-controls', siteMenu.id); menuButton.setAttribute('aria-expanded', 'false');
+    const menuButton = { label: 'Menu', icon: 'menu',
+      attributes: { 'data-site-menu': '', 'aria-controls': siteMenu.id, 'aria-expanded': 'false' },
+      onClick: (event) => {
+        const trigger = event.currentTarget;
+        if (trigger.getAttribute('aria-expanded') === 'true') { closeSiteMenu(); return; }
+        siteMenu.replaceChildren(menuHeader(), ...siteMenuEntries());
+        openSiteMenu(trigger);
+      }
+    };
     if (!siteMenu.isConnected) document.body.append(siteMenu);
     const pages = {
       '/pages/miu-hub.html': ['MIU Hub', 'hub'], '/pages/events.html': ['Events', 'events'], '/pages/feed.html': ['Feed', 'feed'],
@@ -282,8 +297,8 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     const primary = ['/pages/miu-hub.html', '/pages/events.html', '/pages/feed.html'];
     const eventDetail = path === '/pages/event.html';
     const onClubProfile = Boolean(document.querySelector('#clubView.active'));
-    const link = (href) => makeItem({ label: pages[href][0], icon: pages[href][1], href, active: path === href || Boolean((calendarOpen || eventDetail) && href === '/pages/events.html') });
-    const home = makeItem({ label: 'Home', icon: 'home', href: '/', active: onHome && !calendarOpen });
+    const link = (href) => ({ label: pages[href][0], icon: pages[href][1], href, active: path === href || Boolean((calendarOpen || eventDetail) && href === '/pages/events.html') });
+    const home = { label: 'Home', icon: 'home', href: '/', active: onHome && !calendarOpen };
     if (!onClubProfile && (onHome || onStudentProfile || (primary.includes(path) && !eventDetail))) return [home, ...primary.map(link), menuButton];
     const shortcuts = primary.slice(0, 2);
     if (pages[path] && !shortcuts.includes(path)) shortcuts[0] = path;
@@ -296,7 +311,8 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     const sidebar = [...document.querySelectorAll('.committee-sidebar, #presidentSidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .v2-sidebar #dashboardNavigation')]
       .find((el) => el.querySelector('a, button') && !el.closest('[hidden], .view:not(.active)') && !(onStudentProfile && el.matches('.student-dashboard-sidebar')));
     const items = (sidebar && dashboardItems(sidebar)) || siteItems(onStudentProfile);
-    bar.replaceChildren(...items);
+    generation++;
+    flushSync(() => root.render(items.map((item, index) => <BottomBarItem key={generation + '-' + index} {...item} />)));
     bar.dataset.kind = sidebar ? 'dashboard' : 'site';
     bar.style.setProperty('--bb-count', String(items.length));
     requestAnimationFrame(fitLabels);
@@ -315,21 +331,20 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       if (label.style.fontSize) label.style.fontSize = `${(size - 0.05).toFixed(2)}em`;
     });
   }
-  window.addEventListener('resize', () => requestAnimationFrame(fitLabels));
+  window.addEventListener('resize', () => requestAnimationFrame(fitLabels), { signal });
   // The web font can arrive after the first check and make labels wider; check again then.
   document.fonts?.ready.then(() => requestAnimationFrame(fitLabels));
-  window.addEventListener('load', () => requestAnimationFrame(fitLabels), { once: true });
+  window.addEventListener('load', () => requestAnimationFrame(fitLabels), { once: true, signal });
 
   build();
   document.body.append(bar);
   // The home page switches between views (home, club dashboard); rebuild when that happens.
-  let rebuildQueued = false;
+  let rebuildTimer;
   let rebuildAfterMenu = false;
-  new MutationObserver(() => {
-    if (rebuildQueued) return;
-    rebuildQueued = true;
-    setTimeout(() => {
-      rebuildQueued = false;
+  const navigationObserver = new MutationObserver(() => {
+    if (rebuildTimer) return;
+    rebuildTimer = setTimeout(() => {
+      rebuildTimer = undefined;
       // Dashboards refresh their content every few seconds; rebuilding now would close an open menu.
       // Wait until the menu is closed, then rebuild once.
       if (siteMenu.classList.contains('is-open')) { rebuildAfterMenu = true; return; }
@@ -338,14 +353,15 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
       if (kind !== bar.dataset.kind) show();
       place();
     }, 300);
-  }).observe(document.querySelector('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  });
+  navigationObserver.observe(document.querySelector('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
   // Short pages have nothing to scroll, so a floating bar would sit on the footer:
   // there the bar becomes a row of pill buttons at the top of the content instead.
   const host = () => document.querySelector('main') || document.querySelector('.page-shell, .container');
   let placing = false;
   const place = () => {
-    if (placing) return;
+    if (placing || signal.aborted) return;
     placing = true;
     const inline = bar.classList.contains('is-inline');
     const contentHeight = document.documentElement.scrollHeight - (inline ? bar.offsetHeight + 12 : 0);
@@ -355,12 +371,13 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     else if (!short && inline) { bar.classList.remove('is-inline'); document.body.append(bar); }
     placing = false;
   };
-  if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(place)).observe(document.body);
-  window.addEventListener('resize', place);
+  const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => requestAnimationFrame(place));
+  resizeObserver?.observe(document.body);
+  window.addEventListener('resize', place, { signal });
   const setOn = () => document.body.classList.toggle('has-bottom-bar', small.matches);
-  small.addEventListener('change', setOn);
+  small.addEventListener('change', setOn, { signal });
   setOn();
-  setTimeout(place, 800);
+  const placementTimer = setTimeout(place, 800);
 
   // Slide away when the footer comes into view; come back as soon as the visitor scrolls up.
   let lastY = window.scrollY, footerVisible = false;
@@ -383,5 +400,19 @@ hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21
     if (atEnd || (y > lastY + 4 && footerVisible)) hide();
     else if (y < lastY - 4) show();
     lastY = y;
-  }, { passive: true });
-})();
+  }, { passive: true, signal });
+
+  return () => {
+    controller.abort();
+    navigationObserver.disconnect();
+    resizeObserver?.disconnect();
+    clearTimeout(hideMenuTimer);
+    clearTimeout(rebuildTimer);
+    clearTimeout(placementTimer);
+    cancelAnimationFrame(menuFrame);
+    root.unmount();
+    bar.remove();
+    siteMenu.remove();
+    document.body.classList.remove('has-bottom-bar', 'bottom-bar-site', 'bottom-bar-away');
+  };
+}

@@ -1,1 +1,1 @@
-import{r as e,t}from"../chunks/event-reports-BB8HbSja.js";import{n}from"../chunks/mount-Bs13u76v.js";n({App:t,panel:e});
+import{r as e,t}from"../chunks/event-reports-B-uX3GCY.js";import{n}from"../chunks/mount-Bs13u76v.js";n({App:t,panel:e});

@@ -1,4 +1,5 @@
 // The page at /speaker-intake.html, served by Express (services/react-pages.js) from this file.
+import { Slot } from '../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
 import { FloatingBack } from '../components/floating-back.jsx';
 export const htmlProps = { "lang": "en" };
@@ -30,7 +31,7 @@ export function Head() {
       {/* Same 5-button bottom bar as the rest of the site on phones and tablets. */}
       <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
-      <script src="/assets/js/bottom-bar.js?v=20261201menu7" defer></script>
+      <Slot name="BUNDLE:bottom-bar" />
     </>
   );
 }
