@@ -35,3 +35,19 @@ Take a verified SQL backup before changing a deployed database and restore to a 
 - `npm.cmd run test:sql` runs the SQL test suite. The integration test is opt-in with `SQLSERVER_INTEGRATION_TESTS=true` and requires a separately configured test database.
 - `npm.cmd run sql:cleanup` removes expired records from the reviewed expiry tables. Schedule it from a trusted external process.
 - `npm.cmd run sql:backup` runs the SQL backup utility for a supported SQL Server profile. Azure SQL uses its managed backups.
+
+## Migrations, private backup and restore
+
+**Environment variable names** (values live only in the private `.env`): `DATABASE_PROVIDER`; local `SQLSERVER_HOST`, `SQLSERVER_PORT`, `SQLSERVER_DATABASE`, `SQLSERVER_USER`, `SQLSERVER_PASSWORD`, `SQLSERVER_OPERATIONS_USER`, `SQLSERVER_OPERATIONS_PASSWORD`, `SQLSERVER_ENCRYPT`, `SQLSERVER_TRUST_SERVER_CERTIFICATE`; Azure `AZURE_SQL_HOST`, `AZURE_SQL_PORT`, `AZURE_SQL_DATABASE`, `AZURE_SQL_USER`, `AZURE_SQL_PASSWORD`, `AZURE_SQL_OPERATIONS_USER`, `AZURE_SQL_OPERATIONS_PASSWORD`. Choose the target per command, e.g. `DATABASE_PROVIDER=azuresql node ...`. Schema changes and exports use the `*_OPERATIONS_*` login.
+
+**Migration order.** `database/migrations/001-platform.sql` creates the full schema of a new database. On an existing database apply the later files in numeric order, `002` to `016`. Each file is idempotent (guarded by `IF OBJECT_ID / COL_LENGTH / NOT EXISTS`) and most have an apply script (`npm.cmd run sql:<name>:apply`, e.g. `sql:circle-pass:apply` for `016`). Read each file first: `003`, `004`, `005`, `008`, `009`, `010` and `011` also drop and re-create CHECK constraints or an index, so they are not purely additive. `014` uses `ONLINE = ON`, which Azure SQL supports but SQL Server Standard/Express does not (there, run the same statements without the `WITH (ONLINE = ON)` clause).
+
+**Backup.** `database-backup/export-snapshot.cjs` writes one consistent snapshot (SNAPSHOT isolation, needs no database setting change on Azure): `backup.sql` with the schema, every table, all rows, constraints and triggers, plus `verification.json` with per-table row counts and SHA-256 hashes. `database-backup/refresh-backup.cjs` exports Azure, restore-verifies it and only then replaces `database-backup/backup.sql` and `backup.verification.json`. Azure point-in-time restore is the second safety net.
+
+**Backup scope and privacy.** The backup contains personal data of students and staff. `database-backup/` is git-ignored: never commit, upload or share it, and never commit `.env*`.
+
+**Restore steps.**
+1. Create a new empty database on a local SQL Server (never restore over a live database).
+2. Run the whole `backup.sql` against it as one batch (`sqlcmd -S <host>,<port> -d <new db> -i backup.sql`, or `pool.request().batch(...)` with `mssql`). The script refuses a non-empty database, runs in one transaction and checks every table's row count before it commits.
+3. Verify: `node database-backup/verify-restore.cjs <folder with backup.sql and verification.json>` restores into a throwaway database, compares every table's rows and hash, checks that constraints are trusted, that `PlatformDatabaseState` is validated, the `PlatformPublicRevision` row and the four `TR_*_PublicRevision` triggers exist, and starts the app against it.
+4. Point the app at it by setting `SQLSERVER_DATABASE` (or the Azure variables) and restart the server.
