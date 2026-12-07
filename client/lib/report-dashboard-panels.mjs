@@ -1,4 +1,5 @@
 const pendingPanelScripts = new Map();
+const panelScriptFailures = new Map();
 
 export function connectReportDashboardPanels() {
   // This bundle is shared by the SPA shell, but public home never opens these panels.
@@ -61,11 +62,21 @@ export function connectReportDashboardPanels() {
       const script = document.createElement('script');
       const url = new URL(src, location.origin);
       if (type === 'module') url.searchParams.set('inline', '1');
+      const failures = panelScriptFailures.get(globalName) || 0;
+      if (failures) url.searchParams.set('retry', failures);
       if (type) script.type = type;
       script.dataset[marker] = 'true';
       script.src = url.href;
-      const fail = () => { script.remove(); reject(new Error('The dashboard section could not be prepared.')); };
-      script.onload = () => { if (window[globalName]) resolve(); else fail(); };
+      const fail = () => {
+        panelScriptFailures.set(globalName, failures + 1);
+        script.remove();
+        reject(new Error('The dashboard section could not be prepared.'));
+      };
+      script.onload = () => {
+        if (!window[globalName]) return fail();
+        panelScriptFailures.delete(globalName);
+        resolve();
+      };
       script.onerror = fail;
       document.head.append(script);
     }).finally(() => pendingPanelScripts.delete(globalName));

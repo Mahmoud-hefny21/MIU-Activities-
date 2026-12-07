@@ -67,6 +67,7 @@ test('retains the Back button and can retry when the React attendance bundle can
   fireEvent.click(link);
   const retry = document.querySelector('[data-preloaded-report-downloads]');
   expect(retry).not.toBe(script);
+  expect(new URL(retry.src).searchParams.get('retry')).toBe('1');
   vi.stubGlobal('mountReportDownloads', root => { root.textContent = 'Retried attendance'; });
   await act(async () => { retry.dispatchEvent(new Event('load')); });
   expect(panel.textContent).toContain('Retried attendance');
