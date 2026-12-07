@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EventRegistration } from '../../components/event-registration.jsx';
 import { EventCompletion } from '../../components/event-completion.jsx';
 import { useLiveRefresh, siteTime } from '../../components/public-content.jsx';
+import { StudentFeedbackForm } from '../../components/student-feedback.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "dedicated-event-body" };
 
@@ -33,7 +34,7 @@ export function Head() {
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
@@ -214,7 +215,7 @@ export function App() {
             ? <EventRegistration key={registration.endpoint + registration.mode} mode={registration.mode} endpoint={registration.endpoint} hidden={registration.hidden} profile={profile} qrEventId={universityId} />
             : <EventRegistration mode="public" endpoint="" hidden={false} profile={profile} qrEventId={universityId} />}
         </div>
-        {event && university && <div dangerouslySetInnerHTML={{ __html: window.studentFeedbackForm('university', event.id, event.interaction, event.question, event.options) }} />}
+        {event && university && <div><StudentFeedbackForm kind="university" item={event} /></div>}
       </article>
       {' '}
       {!university && <EventCompletion clubId={clubId} eventIndex={eventIndex} />}

@@ -241,7 +241,8 @@
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
         window.addEventListener('online', check);
         check();
-        setInterval(check, 5 * 60 * 1000);
+        // Hidden tabs skip the 5-minute tick; the visibilitychange handler above catches up when the tab is shown.
+        setInterval(() => { if (!document.hidden) check(); }, 5 * 60 * 1000);
       }).catch((error) => {
         console.warn('PWA service worker registration failed:', error);
       });

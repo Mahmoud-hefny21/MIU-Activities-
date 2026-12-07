@@ -21,7 +21,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
       <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
       <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261202undo1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />

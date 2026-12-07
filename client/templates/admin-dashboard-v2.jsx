@@ -27,7 +27,7 @@ export function Head() {
       <Slot name="BUNDLE:admin-dashboard-tools" />
       <Slot name="BUNDLE:admin-dashboard-data" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/pwa-register.js?v=20261122reset1" defer></script>
+      <script src="/assets/js/pwa-register.js?v=20261207hidden1" defer></script>
       <script src="/assets/js/layout.js?v=20261207bar3" defer></script>
       <script src="/assets/js/admin-dashboard-editors.js?v=20261207clubform1" defer></script>
       <Slot name="BUNDLE:admin-head-editor" />

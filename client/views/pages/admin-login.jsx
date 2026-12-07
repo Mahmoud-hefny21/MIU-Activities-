@@ -30,7 +30,7 @@ export function Head() {
       <meta name="application-name" content="MIU Activities" />
       <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/google-signin-button.js?v=20261201pill2" defer></script>
-      <script src="/assets/js/pwa-register.js" defer></script>
+      <script src="/assets/js/pwa-register.js?v=20261207hidden1" defer></script>
       <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/pages/admin-login.css?v=20261202undo1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>

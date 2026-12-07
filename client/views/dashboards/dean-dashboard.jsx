@@ -35,7 +35,7 @@ export function Head() {
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <link rel="stylesheet" href="/assets/css/pages/dean-dashboard.css?v=20261202cards1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
       <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>

@@ -32,7 +32,7 @@ export function Head() {
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
       <script src="/assets/js/event-popup-loader.js?v=20261206react1" defer></script>
       <script src="/assets/js/saved-content.js?v=20261207confirm1" defer></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
@@ -162,7 +162,7 @@ function AnnouncementCard({ item }) {
   const label = { poll: 'Poll', evaluation: 'Evaluation' }[item.interaction] || 'Announcement';
   const stamp = postedDate(item.publishedAt || item.createdAt);
   const hasMedia = item.image && item.image !== publisher.image;
-  const canRespond = ['poll', 'evaluation'].includes(item.interaction) && window.studentFeedbackForm;
+  const canRespond = ['poll', 'evaluation'].includes(item.interaction);
   return (
     <article className="miu-hub-card miu-hub-announcement" id={`post-${item.id}`}>
       <div className={'miu-hub-cover' + (hasMedia ? '' : ' miu-hub-cover-campus')}>

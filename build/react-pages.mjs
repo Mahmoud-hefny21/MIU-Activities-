@@ -1634,7 +1634,7 @@ function Head$46() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -1762,7 +1762,7 @@ function Head$45() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -1911,7 +1911,7 @@ function Head$44() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -7908,7 +7908,7 @@ function Head$42() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -8783,7 +8783,7 @@ function Head$41() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -9993,7 +9993,7 @@ function Head$40() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pwa-register.js?v=20261130update1",
+			src: "/assets/js/pwa-register.js?v=20261207hidden1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -11560,7 +11560,7 @@ function Head$39() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -12354,7 +12354,7 @@ function Head$38() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -12726,7 +12726,7 @@ function Head$37() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -20869,7 +20869,7 @@ function Head$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -26403,7 +26403,7 @@ function Head$31() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pwa-register.js",
+			src: "/assets/js/pwa-register.js?v=20261207hidden1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -26829,7 +26829,7 @@ function Head$30() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -27307,7 +27307,7 @@ function Head$29() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -29996,7 +29996,7 @@ function Head$26() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -30228,7 +30228,7 @@ function Head$25() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -30739,7 +30739,7 @@ function Head$24() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -30964,7 +30964,7 @@ function Head$23() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -31345,7 +31345,7 @@ function Head$22() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -32271,7 +32271,7 @@ function Head$20() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -32602,7 +32602,10 @@ function App$16() {
 						})
 					]
 				}),
-				event && university && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { dangerouslySetInnerHTML: { __html: window.studentFeedbackForm("university", event.id, event.interaction, event.question, event.options) } })
+				event && university && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentFeedbackForm, {
+					kind: "university",
+					item: event
+				}) })
 			]
 		}),
 		" ",
@@ -32713,7 +32716,7 @@ function Head$19() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/event-popup-loader.js?v=20261206react1",
@@ -33170,7 +33173,7 @@ function Head$18() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -35028,7 +35031,7 @@ function Head$17() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -35916,7 +35919,7 @@ function Head$16() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -36159,7 +36162,7 @@ function Head$15() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -36921,7 +36924,7 @@ function Head$13() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/event-popup-loader.js?v=20261206react1",
@@ -37196,7 +37199,7 @@ function AnnouncementCard({ item }) {
 	}[item.interaction] || "Announcement";
 	const stamp = postedDate(item.publishedAt || item.createdAt);
 	const hasMedia = item.image && item.image !== publisher.image;
-	const canRespond = ["poll", "evaluation"].includes(item.interaction) && window.studentFeedbackForm;
+	const canRespond = ["poll", "evaluation"].includes(item.interaction);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 		className: "miu-hub-card miu-hub-announcement",
 		id: `post-${item.id}`,
@@ -38858,7 +38861,7 @@ function Head$10() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -39643,7 +39646,7 @@ function Head$8() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -40146,7 +40149,7 @@ function Head$6() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -40450,7 +40453,7 @@ function Head$5() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -40826,7 +40829,7 @@ function Head$3() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261130update1"
+			src: "/assets/js/pwa-register.js?v=20261207hidden1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -41362,7 +41365,7 @@ function Head$1() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pwa-register.js?v=20261122reset1",
+			src: "/assets/js/pwa-register.js?v=20261207hidden1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -42374,7 +42377,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
 			"/assets/react/chunks/custom-role-FhgIwRd7.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -42420,7 +42423,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [],
 		"spa": true
 	},
@@ -42432,7 +42435,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [],
 		"spa": true
 	},
@@ -42480,9 +42483,9 @@ var info = [
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
-			"/assets/react/chunks/booth-form-DjaHbDm-.js",
+			"/assets/react/chunks/booth-form-C6eE9WFg.js",
 			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
@@ -42492,9 +42495,9 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
-			"/assets/react/chunks/booths-CVQSxKEm.js",
+			"/assets/react/chunks/booths-BvQmpGri.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -42503,9 +42506,9 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
-			"/assets/react/chunks/club-content-BxgAHtSR.js",
+			"/assets/react/chunks/club-content-EOG9wEfm.js",
 			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
@@ -42515,10 +42518,10 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
 			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
-			"/assets/react/chunks/entry-permit-form-CpBm3P4g.js",
+			"/assets/react/chunks/entry-permit-form-BimiZbew.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -42527,10 +42530,10 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
 			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
-			"/assets/react/chunks/event-form-BgtwqKiG.js",
+			"/assets/react/chunks/event-form-DGnsAE-g.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -42539,15 +42542,15 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
-			"/assets/react/chunks/event-CHJ8QP3x.js",
+			"/assets/react/chunks/event-BrC9EqlP.js",
 			"/assets/react/chunks/event-registration-Bvf-HbEw.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
@@ -42558,9 +42561,9 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
-			"/assets/react/chunks/events-DtlHHDU8.js",
+			"/assets/react/chunks/events-BHBKYzkU.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -42569,10 +42572,10 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
 			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
-			"/assets/react/chunks/feed-form-MPF-Rjj9.js",
+			"/assets/react/chunks/feed-form-B71vXsD1.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
 			"/assets/react/chunks/story-share-panel-DLBGMhKn.js",
@@ -42582,9 +42585,9 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
-			"/assets/react/chunks/feed-Bcj3lGE1.js",
+			"/assets/react/chunks/feed--k6959dt.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -42605,16 +42608,16 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-D6wSNZzm.js",
+			"/assets/react/chunks/miu-hub-BeuucwoX.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42622,7 +42625,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/my-attendance-task-Bs2AcB-E.js"],
 		"spa": true
 	},
@@ -42652,29 +42655,29 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/saved-DJnI1v_0.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
 			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
-			"/assets/react/chunks/sponsor-form-DSKkDN4D.js",
+			"/assets/react/chunks/sponsor-form-OQJmDVHN.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=d73431c3b7",
+		"script": "/assets/react/app.js?v=95e050aad2",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/public-content-B8JF3IQZ.js",
-			"/assets/react/chunks/sponsors-C5vq9l6c.js",
+			"/assets/react/chunks/sponsors-BazDjI7l.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true

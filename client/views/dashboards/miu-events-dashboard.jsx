@@ -29,7 +29,7 @@ export function Head() {
       <script src="/assets/js/public-live-data.js?v=20261207local1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
-      <script src="/assets/js/pwa-register.js?v=20261130update1" defer></script>
+      <script src="/assets/js/pwa-register.js?v=20261207hidden1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
       <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />

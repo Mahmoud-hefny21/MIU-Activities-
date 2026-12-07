@@ -744,7 +744,7 @@
     ]
   },
   "client/views/pages/booth-form.jsx": {
-    "file": "chunks/booth-form-DjaHbDm-.js",
+    "file": "chunks/booth-form-C6eE9WFg.js",
     "name": "booth-form",
     "src": "client/views/pages/booth-form.jsx",
     "isDynamicEntry": true,
@@ -754,7 +754,7 @@
     ]
   },
   "client/views/pages/booths.jsx": {
-    "file": "chunks/booths-CVQSxKEm.js",
+    "file": "chunks/booths-BvQmpGri.js",
     "name": "booths",
     "src": "client/views/pages/booths.jsx",
     "isDynamicEntry": true,
@@ -764,7 +764,7 @@
     ]
   },
   "client/views/pages/club-content.jsx": {
-    "file": "chunks/club-content-BxgAHtSR.js",
+    "file": "chunks/club-content-EOG9wEfm.js",
     "name": "club-content",
     "src": "client/views/pages/club-content.jsx",
     "isDynamicEntry": true,
@@ -774,7 +774,7 @@
     ]
   },
   "client/views/pages/entry-permit-form.jsx": {
-    "file": "chunks/entry-permit-form-CpBm3P4g.js",
+    "file": "chunks/entry-permit-form-BimiZbew.js",
     "name": "entry-permit-form",
     "src": "client/views/pages/entry-permit-form.jsx",
     "isDynamicEntry": true,
@@ -784,7 +784,7 @@
     ]
   },
   "client/views/pages/event-form.jsx": {
-    "file": "chunks/event-form-BgtwqKiG.js",
+    "file": "chunks/event-form-DGnsAE-g.js",
     "name": "event-form",
     "src": "client/views/pages/event-form.jsx",
     "isDynamicEntry": true,
@@ -794,18 +794,19 @@
     ]
   },
   "client/views/pages/event.jsx": {
-    "file": "chunks/event-CHJ8QP3x.js",
+    "file": "chunks/event-BrC9EqlP.js",
     "name": "event",
     "src": "client/views/pages/event.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_event-registration-Bvf-HbEw.js",
-      "_public-content-B8JF3IQZ.js"
+      "_public-content-B8JF3IQZ.js",
+      "_student-feedback-1moYny0N.js"
     ]
   },
   "client/views/pages/events.jsx": {
-    "file": "chunks/events-DtlHHDU8.js",
+    "file": "chunks/events-BHBKYzkU.js",
     "name": "events",
     "src": "client/views/pages/events.jsx",
     "isDynamicEntry": true,
@@ -815,7 +816,7 @@
     ]
   },
   "client/views/pages/feed-form.jsx": {
-    "file": "chunks/feed-form-MPF-Rjj9.js",
+    "file": "chunks/feed-form-B71vXsD1.js",
     "name": "feed-form",
     "src": "client/views/pages/feed-form.jsx",
     "isDynamicEntry": true,
@@ -826,7 +827,7 @@
     ]
   },
   "client/views/pages/feed.jsx": {
-    "file": "chunks/feed-Bcj3lGE1.js",
+    "file": "chunks/feed--k6959dt.js",
     "name": "feed",
     "src": "client/views/pages/feed.jsx",
     "isDynamicEntry": true,
@@ -837,7 +838,7 @@
     ]
   },
   "client/views/pages/miu-hub.jsx": {
-    "file": "chunks/miu-hub-D6wSNZzm.js",
+    "file": "chunks/miu-hub-BeuucwoX.js",
     "name": "miu-hub",
     "src": "client/views/pages/miu-hub.jsx",
     "isDynamicEntry": true,
@@ -866,7 +867,7 @@
     ]
   },
   "client/views/pages/sponsor-form.jsx": {
-    "file": "chunks/sponsor-form-DSKkDN4D.js",
+    "file": "chunks/sponsor-form-OQJmDVHN.js",
     "name": "sponsor-form",
     "src": "client/views/pages/sponsor-form.jsx",
     "isDynamicEntry": true,
@@ -876,7 +877,7 @@
     ]
   },
   "client/views/pages/sponsors.jsx": {
-    "file": "chunks/sponsors-C5vq9l6c.js",
+    "file": "chunks/sponsors-BazDjI7l.js",
     "name": "sponsors",
     "src": "client/views/pages/sponsors.jsx",
     "isDynamicEntry": true,

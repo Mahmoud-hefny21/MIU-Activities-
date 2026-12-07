@@ -27,7 +27,7 @@ export function Head() {
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <link rel="stylesheet" href="/assets/css/pages/club-content.css?v=20261202undo1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <script src="/assets/js/feed-media.js?v=20261120done1"></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
