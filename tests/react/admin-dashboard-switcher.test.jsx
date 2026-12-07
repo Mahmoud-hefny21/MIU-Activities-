@@ -24,11 +24,36 @@ test('the account menu lists every dashboard the administrator can open, with th
   new Function(readFileSync('public/assets/js/layout.js', 'utf8'))();
   await act(async () => { document.dispatchEvent(new Event('DOMContentLoaded')); });
   await flush();
-  const buttons = [...document.querySelectorAll('#headerDashboardChoiceList button.nav-profile-item.nav-profile-dashboard-option')];
-  expect(buttons.map(button => button.textContent)).toEqual([
-    'Admin Dashboard', 'President · Alpha', 'Vice President · Alpha', 'Committee Head · Alpha · IT', 'President · Beta', 'Vice President · Beta',
-    'Advisor', 'Dean', 'PR', 'SSO', 'Security', 'English', 'MIU Events', 'Activities team']);
-  expect(buttons.find(button => button.textContent === 'President · Beta').getAttribute('aria-current')).toBe('page');
+  // The long administrator list is grouped: other dashboards first, then one collapsible row per club.
+  const list = document.getElementById('headerDashboardChoiceList');
+  const rows = [...list.children].map(row => row.tagName === 'DETAILS'
+    ? { club: row.querySelector('summary').textContent, open: row.open, items: [...row.querySelectorAll('button')].map(button => button.textContent) }
+    : row.textContent);
+  expect(rows).toEqual([
+    'Admin Dashboard', 'Advisor', 'Dean', 'PR', 'SSO', 'Security', 'English', 'MIU Events', 'Activities team',
+    { club: 'Alpha', open: false, items: ['President', 'Vice President', 'Committee Head · IT'] },
+    { club: 'Beta', open: true, items: ['President', 'Vice President'] }]);
+  const current = list.querySelector('[aria-current="page"]');
+  expect(current.textContent).toBe('President');
+  expect(current.closest('details').querySelector('summary').textContent).toBe('Beta');
+  expect(list.querySelectorAll('button.nav-profile-item.nav-profile-dashboard-option')).toHaveLength(14);
+});
+
+test('a short dashboard list stays flat', async () => {
+  const dashboards = [{ role: 'president', clubId: 1, committee: '', label: 'President', clubName: 'Alpha' },
+    { role: 'head', clubId: 1, committee: 'IT', label: 'Committee Head', clubName: 'Alpha' }];
+  vi.stubGlobal('fetch', vi.fn(async url => ({ ok: String(url).includes('account-session'), status: 200,
+    json: async () => ({ authenticated: true, type: 'club', role: 'president', clubId: 1, committee: '', name: 'A', email: 'a@example.test', dashboards }) })));
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+  vi.stubGlobal('MiuUI', new Proxy({}, { get: () => () => {} }));
+  document.documentElement.setAttribute('data-spa', '');
+  document.body.innerHTML = renderToStaticMarkup(<SiteHeader />);
+  new Function(readFileSync('public/assets/js/layout.js', 'utf8'))();
+  await act(async () => { document.dispatchEvent(new Event('DOMContentLoaded')); });
+  await flush();
+  const list = document.getElementById('headerDashboardChoiceList');
+  expect(list.querySelector('details')).toBeNull();
+  expect([...list.children].map(row => row.textContent)).toEqual(['President · Alpha', 'Committee Head · Alpha · IT']);
 });
 
 test('the club dashboard opens for the administrator acting as a president instead of redirecting', async () => {

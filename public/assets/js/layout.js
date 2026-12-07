@@ -529,7 +529,7 @@ document.addEventListener('DOMContentLoaded', () => {
     profileBackdrop.className = 'nav-profile-backdrop';
     profileBackdrop.hidden = true;
     document.body.append(profileBackdrop);
-    const profileMenuItems = () => [...(studentProfileDropdown?.querySelectorAll('a[href], button:not(:disabled)') || [])]
+    const profileMenuItems = () => [...(studentProfileDropdown?.querySelectorAll('a[href], button:not(:disabled), summary') || [])]
       .filter((item) => !item.hidden && item.getClientRects().length);
     let profileOpener = studentProfileTrigger;
     const closeStudentProfileMenu = ({ restoreFocus = false } = {}) => {
@@ -678,6 +678,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // The role list already includes the current/student dashboard.
             // Keep the standalone link only as a fallback for accounts without it.
             if (accountDashboardLink && account) accountDashboardLink.hidden = choices.length > 0;
+            // A long list (the administrator opens every club role) is grouped: one collapsible row per club.
+            const grouped = choices.length > 12;
+            const clubGroups = new Map();
+            const clubRoles = ['president', 'vice_president', 'head'];
             choices.forEach(choice => {
               const button = document.createElement('button');
               button.type = 'button';
@@ -685,7 +689,8 @@ document.addEventListener('DOMContentLoaded', () => {
               button.setAttribute('role', 'menuitem');
               const shortLabels = { president: 'President', vice_president: 'Vice President', head: 'Committee Head', software_development: 'Developer', miu_events: 'MIU Events', pr: 'PR', sso: 'SSO', dean: 'Dean', english: 'English', security: 'Security', supervisor: 'Advisor' };
               const scopeLabels = [choice.clubName, choice.committee].filter(Boolean);
-              button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), ...scopeLabels].filter(Boolean).join(' · ');
+              const inGroup = grouped && choice.clubName && clubRoles.includes(choice.role);
+              button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), ...(inGroup ? [choice.committee] : scopeLabels)].filter(Boolean).join(' · ');
               button.title = [destinations[choice.role].label, ...scopeLabels].join(' · ');
               const advisorClub = session.role === 'supervisor' && window.location.pathname === destinations.supervisor.href
                 ? new URLSearchParams(window.location.search).get('club') : null;
@@ -696,8 +701,21 @@ document.addEventListener('DOMContentLoaded', () => {
               if (currentStaffDashboard || choice.role === 'student' && isStudent) button.setAttribute('aria-current', 'page');
               button.addEventListener('click', () => switchDashboard(choice.role, choice.label, button,
                 choice.role === 'student' ? {} : { clubId: choice.clubId, committee: choice.committee }));
-              dashboardChoiceList.append(button);
+              if (!inGroup) { dashboardChoiceList.append(button); return; }
+              let group = clubGroups.get(choice.clubName);
+              if (!group) {
+                group = document.createElement('details');
+                group.className = 'nav-profile-dashboard-group';
+                const summary = document.createElement('summary');
+                summary.className = 'nav-profile-item nav-profile-dashboard-option';
+                summary.textContent = choice.clubName;
+                group.append(summary);
+                clubGroups.set(choice.clubName, group);
+              }
+              if (button.hasAttribute('aria-current')) group.open = true;
+              group.append(button);
             });
+            clubGroups.forEach(group => dashboardChoiceList.append(group));
             if (focusedChoice >= 0 && !studentProfileDropdown?.hidden) {
               const nextChoice = dashboardChoiceList.children[Math.min(focusedChoice, choices.length - 1)];
               (nextChoice || profileMenuItems()[0])?.focus();
