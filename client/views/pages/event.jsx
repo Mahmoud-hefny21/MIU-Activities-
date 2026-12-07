@@ -4,7 +4,7 @@ import { EventRegistration } from '../../components/event-registration.jsx';
 import { EventCompletion } from '../../components/event-completion.jsx';
 import { useLiveRefresh, siteTime } from '../../components/public-content.jsx';
 import { StudentFeedbackForm } from '../../components/student-feedback.jsx';
-import { asset, AppIcons, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "dedicated-event-body" };
 
@@ -12,19 +12,14 @@ export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <script src={asset('/assets/js/public-live-data.js')}></script>
       <title>{"Event - MIU Activities"}</title>
       <FontPreconnect />
       <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontNoscript />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
       <AppIcons />
       <script defer src={asset('/assets/js/pwa-register.js')}></script>

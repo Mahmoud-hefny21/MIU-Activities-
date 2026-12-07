@@ -2,7 +2,7 @@
 import { Slot } from '../../lib/slot.js';
 import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
 import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
-import { asset, AppIcons, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 
@@ -10,15 +10,10 @@ export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <meta name="robots" content="noindex, nofollow, noarchive" />
       <title>{"Student Support Office · MIU Activities"}</title>
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <AppIcons />
       <link rel="stylesheet" href={asset('/assets/css/pages/sso-dashboard.css')} />
       <script defer src={asset('/assets/js/pwa-register.js')}></script>

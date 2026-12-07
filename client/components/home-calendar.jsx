@@ -1,16 +1,10 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
+import { createStore, useStore } from '../lib/store.js';
 
-let snapshot = { month: null, day: null };
-const listeners = new Set();
-const getSnapshot = () => snapshot;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const store = createStore({ month: null, day: null });
 function publish(change) {
-  snapshot = { ...snapshot, ...change };
-  flushSync(() => listeners.forEach(listener => listener()));
+  store.set({ ...store.get(), ...change }, flushSync);
 }
 
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -55,7 +49,7 @@ function DayEvent({ row, onOpen }) {
 }
 
 export function HomeCalendar() {
-  const { month, day } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const { month, day } = useStore(store);
   const grid = document.getElementById('calendarGrid');
   const list = document.getElementById('calendarDayEventsList');
 

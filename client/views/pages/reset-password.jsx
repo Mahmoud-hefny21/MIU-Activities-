@@ -1,22 +1,17 @@
 // The page at /pages/reset-password.html, served by Express (services/react-pages.js) from this file.
 import { useRef, useState } from 'react';
 import { PasswordInput } from '../../components/password-input.jsx';
-import { asset, AppIcons, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <meta name="referrer" content="no-referrer" />
       <title>{"Reset Password · MIU Activities"}</title>
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <AppIcons />
       <link rel="stylesheet" href={asset('/assets/css/pages/password-recovery.css')} />
       <script defer src={asset('/assets/js/pwa-register.js')}></script>

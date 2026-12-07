@@ -1,20 +1,14 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../lib/store.js';
 
 const storageKey = 'miu-my-forms';
 const defaultLogo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 const statusLabels = { pending: 'Pending', processing: 'Processing', accepted: 'Accepted', rejected: 'Rejected', removed: 'Removed' };
 let attendancePrefetchScheduled = false;
-let snapshot = { forms: null, feedback: null };
-const listeners = new Set();
-const getSnapshot = () => snapshot;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const store = createStore({ forms: null, feedback: null });
 function publish(change) {
-  snapshot = { ...snapshot, ...change };
-  listeners.forEach(listener => listener());
+  store.set({ ...store.get(), ...change });
 }
 
 function getStoredMyForms() {
@@ -122,7 +116,7 @@ function countPortal(id, count) {
 }
 
 export function MyForms() {
-  const { forms, state, feedback } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const { forms, state, feedback } = useStore(store);
   const list = document.getElementById('myFormsList');
   const message = document.getElementById('myFormsFeedback');
   useLayoutEffect(() => {

@@ -2,16 +2,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { adminDestination } from '../../lib/return-target.mjs';
 import { PasswordInput } from '../../components/password-input.jsx';
-import { asset, FontNoscript, FontPreconnect, FontPreload } from '../../components/page-head.jsx';
+import { asset, CoreScripts, FontNoscript, FontPreconnect, FontPreload } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <meta charSet="utf-8" />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <meta name="robots" content="noindex,nofollow" />
       <title>{"Admin sign in | MIU Activities"}</title>

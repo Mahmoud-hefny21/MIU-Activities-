@@ -1,24 +1,19 @@
 // The page at /pages/sponsor-form.html, served by Express (services/react-pages.js) from this file.
 import { useRef } from 'react';
 import { ContentStudio, fileToDataUrl, readFields, writeFields } from '../../components/content-studio.jsx';
-import { asset, AppIcons, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <title>{"Sponsor Studio · MIU Activities"}</title>
       <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontNoscript />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <AppIcons />
       <link rel="stylesheet" href={asset('/assets/css/pages/content-form.css')} />
       <script defer src={asset('/assets/js/pwa-register.js')}></script>

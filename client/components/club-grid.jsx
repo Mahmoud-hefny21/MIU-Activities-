@@ -1,20 +1,14 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../lib/store.js';
 
-let snapshot = null;
-const listeners = new Set();
-const getSnapshot = () => snapshot;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const store = createStore(null);
 
 export function updateClubGrid(filteredClubs) {
-  snapshot = {
-    revision: (snapshot?.revision ?? 0) + 1,
+  store.set({
+    revision: (store.get()?.revision ?? 0) + 1,
     clubs: getOrderedClubs(filteredClubs)
-  };
-  listeners.forEach(listener => listener());
+  });
 }
 
 // Cloudinary serves CORS headers, so its images can be read back from a canvas.
@@ -129,7 +123,7 @@ function ClubCard({ club }) {
 }
 
 export function ClubGrid() {
-  const grid = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const grid = useStore(store);
   const host = document.getElementById('clubGrid');
   const empty = document.getElementById('emptyClubsState');
 

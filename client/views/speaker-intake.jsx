@@ -1,6 +1,6 @@
 // The page at /speaker-intake.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { asset, AppIcons, PageMeta } from '../components/page-head.jsx';
+import { asset, AppIcons, FontNoscript, FontPreload, PageMeta } from '../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -9,11 +9,9 @@ export function Head() {
       <PageMeta />
       <meta name="robots" content="noindex, nofollow" />
       <title>{"Speaker proposal · MIU Activities"}</title>
-      <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" data-async-style="" />
+      <FontPreload weights="400;500;600;700;800" />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-      </noscript>
+      <FontNoscript weights="400;500;600;700;800" />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />

@@ -1,26 +1,21 @@
 // The page at /pages/sponsors.html, served by Express (services/react-pages.js) from this file.
 import { useCallback, useState } from 'react';
 import { DetailSheet, HubCard, Meta, MIU_LOGO, Pagination, SearchBox, FilterPills, image, usePagedContent } from '../../components/public-content.jsx';
-import { asset, AppIcons, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <script src={asset('/assets/js/public-live-data.js')}></script>
       <title>{"Sponsors - MIU Activities"}</title>
       <FontPreconnect />
       <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontNoscript />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/public-listings.css')} />
       <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />

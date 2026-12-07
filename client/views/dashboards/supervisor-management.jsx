@@ -1,6 +1,6 @@
 // The page at /dashboards/supervisor-management.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { asset, AppIcons } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -9,13 +9,8 @@ export function Head() {
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Manage Faculty Advisors · MIU Activities"}</title>
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreScripts />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/supervisor-dashboard.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/supervisor-management.css')} />
       <script src={asset('/assets/js/theme.js')} defer></script>

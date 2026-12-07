@@ -1,16 +1,14 @@
 // The page at /pages/miu-hub.html, served by Express (services/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FeedMedia, Meta, StudentFeedbackForm, icons, image, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/public-content.jsx';
-import { asset, AppIcons, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <script src={asset('/assets/js/public-live-data.js')}></script>
       <title>{"MIU Hub - MIU Activities"}</title>
       <meta name="description" content="Official MIU and faculty events and announcements in one place." />
@@ -18,10 +16,7 @@ export function Head() {
       <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontNoscript />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
       <AppIcons />

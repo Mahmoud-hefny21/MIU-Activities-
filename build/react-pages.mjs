@@ -1677,7 +1677,8 @@ function asset(path) {
 	const version = VERSIONS[path];
 	return version ? `${path}?v=${version}` : path;
 }
-var FONT_CSS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap";
+var FONT_WEIGHTS = "400;500;600;700;800;900";
+var fontCss = (weights = FONT_WEIGHTS) => `https://fonts.googleapis.com/css2?family=Inter:wght@${weights}&display=swap`;
 var APP_ICON = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png";
 function PageMeta() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -1702,18 +1703,18 @@ function FontPreconnect() {
 		crossOrigin: ""
 	})] });
 }
-function FontPreload() {
+function FontPreload({ weights }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 		rel: "preload",
 		as: "style",
-		href: FONT_CSS,
+		href: fontCss(weights),
 		"data-async-style": ""
 	});
 }
-function FontNoscript() {
+function FontNoscript({ weights }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 		rel: "stylesheet",
-		href: FONT_CSS
+		href: fontCss(weights)
 	}) });
 }
 function AppIcons() {
@@ -1737,6 +1738,87 @@ function AppIcons() {
 			content: "MIU Activities"
 		})
 	] });
+}
+function CoreStyles() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/base.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/responsive.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/dark.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/features.css")
+		})
+	] });
+}
+function CoreScripts() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") })
+	] });
+}
+// client/components/error-card.jsx
+function ErrorCard({ status, title, detail, help, reference, spaced = false, children }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+		className: "error-card",
+		"aria-labelledby": "error-title",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "error-brand",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "error-logo",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+							src: "https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png",
+							alt: "Misr International University"
+						})
+					}),
+					spaced ? " " : null,
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "CLUBS PORTAL" }) })
+				]
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "error-code",
+				"aria-label": `Error ${status}`,
+				children: status
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+				id: "error-title",
+				children: title
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "error-detail",
+				children: detail
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "error-help",
+				children: help
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "error-actions",
+				children
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "error-reference",
+				children: reference
+			})
+		]
+	});
 }
 // client/views/404.jsx
 var _404_exports = /* @__PURE__ */ __exportAll({
@@ -1789,61 +1871,22 @@ function Head$46() {
 	] });
 }
 function Body$49() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-		className: "error-card",
-		"aria-labelledby": "error-title",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "error-brand",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "error-logo",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: "https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png",
-						alt: "Misr International University"
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "CLUBS PORTAL" }) })]
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "error-code",
-				"aria-label": "Error 404",
-				children: "404"
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				id: "error-title",
-				children: "We couldn’t find that page"
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-detail",
-				children: "The address may be incorrect, or the page may have moved."
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-help",
-				children: "Your account and saved work are safe. Check the link, or return to the portal home page."
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "error-actions",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "home-action",
-					href: "/",
-					children: "Go to home"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					className: "back-action",
-					type: "button",
-					"data-action": "history-back",
-					children: "Go back"
-				})]
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-reference",
-				children: "If you followed a link on MIU Activities, contact support and mention error 404."
-			})
-		]
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ErrorCard, {
+		status: "404",
+		title: "We couldn’t find that page",
+		detail: "The address may be incorrect, or the page may have moved.",
+		help: "Your account and saved work are safe. Check the link, or return to the portal home page.",
+		reference: "If you followed a link on MIU Activities, contact support and mention error 404.",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "home-action",
+			href: "/",
+			children: "Go to home"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			className: "back-action",
+			type: "button",
+			"data-action": "history-back",
+			children: "Go back"
+		})]
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 		src: asset("/assets/js/theme.js"),
 		defer: true
@@ -1900,68 +1943,29 @@ function Head$45() {
 	] });
 }
 function Body$48() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-		className: "error-card",
-		"aria-labelledby": "error-title",
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ErrorCard, {
+		status: "500",
+		title: "Something went wrong",
+		detail: "We couldn’t complete this request. Please try again in a moment.",
+		help: "Your saved work is safe. If you were submitting a form, check its status before sending it again.",
+		reference: "If this keeps happening, contact MIU support and mention error 500.",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "error-brand",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "error-logo",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-						src: "https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png",
-						alt: "Misr International University"
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "CLUBS PORTAL" }) })]
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "home-action",
+				href: "/",
+				children: "Go to home"
 			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "error-code",
-				"aria-label": "Error 500",
-				children: "500"
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "back-action",
+				type: "button",
+				"data-action": "history-back",
+				children: "Go back"
 			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				id: "error-title",
-				children: "Something went wrong"
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-detail",
-				children: "We couldn’t complete this request. Please try again in a moment."
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-help",
-				children: "Your saved work is safe. If you were submitting a form, check its status before sending it again."
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "error-actions",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-						className: "home-action",
-						href: "/",
-						children: "Go to home"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						className: "back-action",
-						type: "button",
-						"data-action": "history-back",
-						children: "Go back"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						className: "retry-action",
-						type: "button",
-						"data-action": "reload",
-						children: "Try again"
-					})
-				]
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-reference",
-				children: "If this keeps happening, contact MIU support and mention error 500."
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "retry-action",
+				type: "button",
+				"data-action": "reload",
+				children: "Try again"
 			})
 		]
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -1988,9 +1992,7 @@ function Head$44() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "referrer",
 			content: "no-referrer"
@@ -4275,25 +4277,8 @@ function Head$43() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/pr-dashboard.css")
@@ -7907,9 +7892,7 @@ var bodyProps$10 = { "className": "staff-dashboard" };
 function Head$42() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Dean Dashboard · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -7917,22 +7900,7 @@ function Head$42() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/speaker-requests.css")
@@ -8734,9 +8702,7 @@ var bodyProps$9 = { "className": "staff-dashboard" };
 function Head$41() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "English Dashboard · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -8744,22 +8710,7 @@ function Head$41() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -10286,22 +10237,7 @@ function Head$40() {
 			rel: "manifest",
 			href: "/manifest.webmanifest"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/modal-controls.css")
@@ -10318,9 +10254,7 @@ function Head$40() {
 			rel: "stylesheet",
 			href: asset("/assets/css/story-share-card.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: asset("/assets/js/layout.js"),
 			defer: true
@@ -11816,9 +11750,7 @@ var bodyProps$7 = { "className": "staff-dashboard" };
 function Head$39() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "PR Dashboard · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -11826,22 +11758,7 @@ function Head$39() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -12563,9 +12480,7 @@ var bodyProps$6 = { "className": "staff-dashboard" };
 function Head$38() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Security Office Dashboard · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -12573,22 +12488,7 @@ function Head$38() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -12912,30 +12812,13 @@ var bodyProps$5 = { "className": "staff-dashboard" };
 function Head$37() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "robots",
 			content: "noindex, nofollow, noarchive"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Student Support Office · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -13192,25 +13075,8 @@ function Head$36() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff roles · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/supervisor-dashboard.css")
@@ -13878,25 +13744,8 @@ function Head$35() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Faculty Advisor Dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/supervisor-dashboard.css")
@@ -15320,25 +15169,8 @@ function Head$34() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Manage Faculty Advisors · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/supervisor-dashboard.css")
@@ -16323,10 +16155,10 @@ function DefaultHomepageTitle() {
 	] });
 }
 var copy = {};
-var listeners$12 = /* @__PURE__ */ new Set();
-function subscribe$12(listener) {
-	listeners$12.add(listener);
-	return () => listeners$12.delete(listener);
+var listeners$7 = /* @__PURE__ */ new Set();
+function subscribe$7(listener) {
+	listeners$7.add(listener);
+	return () => listeners$7.delete(listener);
 }
 var getCopy = () => copy;
 var clearedHosts = /* @__PURE__ */ new WeakSet();
@@ -16340,20 +16172,20 @@ function portal(id, value) {
 	return (0, import_react_dom.createPortal)(value, host);
 }
 function HomepageCopy() {
-	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$12, getCopy, getCopy);
+	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$7, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === defaultTitle ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
 }
 // client/components/homepage-club-stats.jsx
 var counts = null;
-var listeners$11 = /* @__PURE__ */ new Set();
+var listeners$6 = /* @__PURE__ */ new Set();
 var cleared$1 = /* @__PURE__ */ new WeakSet();
 var getCounts = () => counts;
-function subscribe$11(listener) {
-	listeners$11.add(listener);
-	return () => listeners$11.delete(listener);
+function subscribe$6(listener) {
+	listeners$6.add(listener);
+	return () => listeners$6.delete(listener);
 }
 function HomepageClubStats() {
-	const stats = (0, import_react.useSyncExternalStore)(subscribe$11, getCounts, getCounts);
+	const stats = (0, import_react.useSyncExternalStore)(subscribe$6, getCounts, getCounts);
 	if (!stats) return null;
 	return Object.entries(stats).map(([id, count]) => {
 		const host = document.getElementById(id);
@@ -16369,11 +16201,11 @@ function HomepageClubStats() {
 var widthQuery = "(min-width: 741px)";
 var motionQuery = "(prefers-reduced-motion: reduce)";
 var clubs = null;
-var listeners$10 = /* @__PURE__ */ new Set();
+var listeners$5 = /* @__PURE__ */ new Set();
 var getClubs = () => clubs;
-function subscribe$10(listener) {
-	listeners$10.add(listener);
-	return () => listeners$10.delete(listener);
+function subscribe$5(listener) {
+	listeners$5.add(listener);
+	return () => listeners$5.delete(listener);
 }
 function FeaturedClubCard({ club }) {
 	const [imageFailed, setImageFailed] = (0, import_react.useState)(false);
@@ -16447,7 +16279,7 @@ function FeaturedClubCard({ club }) {
 	});
 }
 function FeaturedClubs() {
-	const list = (0, import_react.useSyncExternalStore)(subscribe$10, getClubs, getClubs);
+	const list = (0, import_react.useSyncExternalStore)(subscribe$5, getClubs, getClubs);
 	const [wide] = (0, import_react.useState)(() => window.matchMedia(widthQuery));
 	const [reduce] = (0, import_react.useState)(() => window.matchMedia(motionQuery));
 	const [isWide, setIsWide] = (0, import_react.useState)(wide.matches);
@@ -16583,15 +16415,15 @@ function FeaturedClubs() {
 	}, dot)) }, lastDraw.id), dots)] });
 }
 // client/components/club-filters.jsx
-var snapshot$6 = null;
-var listeners$9 = /* @__PURE__ */ new Set();
-var getSnapshot$6 = () => snapshot$6;
-function subscribe$9(listener) {
-	listeners$9.add(listener);
-	return () => listeners$9.delete(listener);
+var snapshot$1 = null;
+var listeners$4 = /* @__PURE__ */ new Set();
+var getSnapshot$1 = () => snapshot$1;
+function subscribe$4(listener) {
+	listeners$4.add(listener);
+	return () => listeners$4.delete(listener);
 }
 function ClubFilters() {
-	const filters = (0, import_react.useSyncExternalStore)(subscribe$9, getSnapshot$6, getSnapshot$6);
+	const filters = (0, import_react.useSyncExternalStore)(subscribe$4, getSnapshot$1, getSnapshot$1);
 	const category = filters?.state.activeCategory;
 	const state = filters?.state;
 	const redraw = filters?.redraw;
@@ -16721,14 +16553,30 @@ function ClubFilters() {
 		}, index);
 	}), container, String(filters.revision));
 }
-// client/components/club-grid.jsx
-var snapshot$5 = null;
-var listeners$8 = /* @__PURE__ */ new Set();
-var getSnapshot$5 = () => snapshot$5;
-function subscribe$8(listener) {
-	listeners$8.add(listener);
-	return () => listeners$8.delete(listener);
+// client/lib/store.js
+function createStore(initial) {
+	let snapshot = initial;
+	const listeners = /* @__PURE__ */ new Set();
+	const get = () => snapshot;
+	const subscribe = (listener) => {
+		listeners.add(listener);
+		return () => listeners.delete(listener);
+	};
+	const set = (next, notify = (run) => run()) => {
+		snapshot = next;
+		notify(() => listeners.forEach((listener) => listener()));
+	};
+	return {
+		get,
+		set,
+		subscribe
+	};
 }
+function useStore(store) {
+	return (0, import_react.useSyncExternalStore)(store.subscribe, store.get, store.get);
+}
+// client/components/club-grid.jsx
+var store$4 = createStore(null);
 function getCrossOrigin(src) {
 	try {
 		return new URL(src, window.location.origin).hostname === "res.cloudinary.com" ? "anonymous" : void 0;
@@ -16899,7 +16747,7 @@ function ClubCard({ club }) {
 	});
 }
 function ClubGrid() {
-	const grid = (0, import_react.useSyncExternalStore)(subscribe$8, getSnapshot$5, getSnapshot$5);
+	const grid = useStore(store$4);
 	const host = document.getElementById("clubGrid");
 	const empty = document.getElementById("emptyClubsState");
 	(0, import_react.useLayoutEffect)(() => {
@@ -16909,15 +16757,9 @@ function ClubGrid() {
 	return (0, import_react_dom.createPortal)(grid.clubs.map((club, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubCard, { club }, index)), host, String(grid.revision));
 }
 // client/components/today-events.jsx
-var snapshot$4 = null;
-var listeners$7 = /* @__PURE__ */ new Set();
-var getSnapshot$4 = () => snapshot$4;
-function subscribe$7(listener) {
-	listeners$7.add(listener);
-	return () => listeners$7.delete(listener);
-}
+var store$3 = createStore(null);
 function TodayEvents() {
-	const data = (0, import_react.useSyncExternalStore)(subscribe$7, getSnapshot$4, getSnapshot$4);
+	const data = useStore(store$3);
 	const strip = document.getElementById("todayEvents");
 	(0, import_react.useLayoutEffect)(() => {
 		if (strip && data && !data.events.length) strip.classList.add("hidden");
@@ -17267,22 +17109,15 @@ var statusLabels = {
 	removed: "Removed"
 };
 var attendancePrefetchScheduled = false;
-var snapshot$3 = {
+var store$2 = createStore({
 	forms: null,
 	feedback: null
-};
-var listeners$6 = /* @__PURE__ */ new Set();
-var getSnapshot$3 = () => snapshot$3;
-function subscribe$6(listener) {
-	listeners$6.add(listener);
-	return () => listeners$6.delete(listener);
-}
+});
 function publish$1(change) {
-	snapshot$3 = {
-		...snapshot$3,
+	store$2.set({
+		...store$2.get(),
 		...change
-	};
-	listeners$6.forEach((listener) => listener());
+	});
 }
 function getStoredMyForms() {
 	try {
@@ -17420,7 +17255,7 @@ function countPortal$3(id, count) {
 	return (0, import_react_dom.createPortal)(String(count), host, id);
 }
 function MyForms() {
-	const { forms, state, feedback } = (0, import_react.useSyncExternalStore)(subscribe$6, getSnapshot$3, getSnapshot$3);
+	const { forms, state, feedback } = useStore(store$2);
 	const list = document.getElementById("myFormsList");
 	const message = document.getElementById("myFormsFeedback");
 	(0, import_react.useLayoutEffect)(() => {
@@ -17439,14 +17274,8 @@ function MyForms() {
 	] });
 }
 // client/components/events-slideshow.jsx
-var snapshot$2 = null;
+var store$1 = createStore(null);
 var index = 0;
-var listeners$5 = /* @__PURE__ */ new Set();
-var getSnapshot$2 = () => snapshot$2;
-function subscribe$5(listener) {
-	listeners$5.add(listener);
-	return () => listeners$5.delete(listener);
-}
 function UpcomingSlide({ item, active, onClick }) {
 	const isEvent = item.contentType === "event";
 	const attendance = isEvent && item.attendanceEnabled === true;
@@ -17571,7 +17400,7 @@ function countPortal$2(host, count) {
 	return (0, import_react_dom.createPortal)(String(count), host);
 }
 function EventsSlideshow() {
-	const view = (0, import_react.useSyncExternalStore)(subscribe$5, getSnapshot$2, getSnapshot$2);
+	const view = useStore(store$1);
 	const track = document.getElementById("eventsSlideshowTrack");
 	const dots = document.getElementById("eventsSlideshowDots");
 	const prev = document.getElementById("slidePrev");
@@ -17603,7 +17432,7 @@ function EventsSlideshow() {
 			const count = track.querySelectorAll(".event-slide").length;
 			if (count < 2) return;
 			index = (index + (deltaX < 0 ? 1 : -1) + count) % count;
-			snapshot$2.redraw();
+			store$1.get().redraw();
 		};
 		const blockClick = (event) => {
 			if (Date.now() >= suppressClicksUntil.current) return;
@@ -17715,16 +17544,10 @@ function EventsSlideshow() {
 	] });
 }
 // client/components/home-calendar.jsx
-var snapshot$1 = {
+var store = createStore({
 	month: null,
 	day: null
-};
-var listeners$4 = /* @__PURE__ */ new Set();
-var getSnapshot$1 = () => snapshot$1;
-function subscribe$4(listener) {
-	listeners$4.add(listener);
-	return () => listeners$4.delete(listener);
-}
+});
 var weekdays = [
 	"Sun",
 	"Mon",
@@ -17830,7 +17653,7 @@ function DayEvent({ row, onOpen }) {
 	});
 }
 function HomeCalendar() {
-	const { month, day } = (0, import_react.useSyncExternalStore)(subscribe$4, getSnapshot$1, getSnapshot$1);
+	const { month, day } = useStore(store);
 	const grid = document.getElementById("calendarGrid");
 	const list = document.getElementById("calendarDayEventsList");
 	(0, import_react.useLayoutEffect)(() => {
@@ -20961,22 +20784,7 @@ function Head$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/event-modal.css")
@@ -26464,9 +26272,7 @@ var htmlProps$31 = { "lang": "en" };
 function Head$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
@@ -26876,9 +26682,7 @@ var htmlProps$30 = { "lang": "en" };
 function Head$30() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sign in · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -26893,22 +26697,7 @@ function Head$30() {
 			rel: "stylesheet",
 			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
 		})] }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -27331,29 +27120,19 @@ var htmlProps$29 = { "lang": "en" };
 function Head$29() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
 			content: "Ask questions about MIU student clubs, events, announcements, and applications."
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Ask AI · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/base.css")
@@ -30137,9 +29916,7 @@ var htmlProps$26 = { "lang": "en" };
 function Head$26() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Booth Studio · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -30147,22 +29924,7 @@ function Head$26() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -30318,9 +30080,7 @@ var htmlProps$25 = { "lang": "en" };
 function Head$25() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Booths - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
@@ -30330,22 +30090,7 @@ function Head$25() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/events.css")
@@ -30806,9 +30551,7 @@ var htmlProps$24 = { "lang": "en" };
 function Head$24() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Club Content Studio · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -30816,22 +30559,7 @@ function Head$24() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -30998,9 +30726,7 @@ var htmlProps$23 = { "lang": "en" };
 function Head$23() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Entry Permit · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -31008,22 +30734,7 @@ function Head$23() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -31346,9 +31057,7 @@ var htmlProps$22 = { "lang": "en" };
 function Head$22() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Event Studio · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -31356,22 +31065,7 @@ function Head$22() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -31671,22 +31365,7 @@ function Head$21() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Semester event reports · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/event-reports.css")
@@ -32229,9 +31908,7 @@ var bodyProps$2 = { "className": "dedicated-event-body" };
 function Head$20() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Event - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
@@ -32241,22 +31918,7 @@ function Head$20() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/events.css")
@@ -32625,9 +32287,7 @@ var htmlProps$19 = { "lang": "en" };
 function Head$19() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Events - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
@@ -32637,22 +32297,7 @@ function Head$19() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/event-modal.css")
@@ -33055,9 +32700,7 @@ var htmlProps$18 = { "lang": "en" };
 function Head$18() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Feed Studio · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -33065,22 +32708,7 @@ function Head$18() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -34858,9 +34486,7 @@ var htmlProps$17 = { "lang": "en" };
 function Head$17() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Community Feed - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
@@ -34870,22 +34496,7 @@ function Head$17() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/event-modal.css")
@@ -35741,30 +35352,13 @@ var htmlProps$16 = { "lang": "en" };
 function Head$16() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "referrer",
 			content: "no-referrer"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Forgot Password · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -35940,29 +35534,19 @@ var htmlProps$15 = { "lang": "en" };
 function Head$15() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
 			content: "Help using the MIU Student Clubs website and ways to get support."
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Help & Contact · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/base.css")
@@ -36284,22 +35868,7 @@ function Head$14() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "MIU event attendance · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/event-reports.css")
@@ -36664,9 +36233,7 @@ var htmlProps$13 = { "lang": "en" };
 function Head$13() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "MIU Hub - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -36680,22 +36247,7 @@ function Head$13() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/event-modal.css")
@@ -37321,22 +36873,7 @@ function Head$12() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Attendance usher task · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/event-reports.css")
@@ -37584,9 +37121,7 @@ var htmlProps$11 = { "lang": "en" };
 function Head$11() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Post-event reports · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -37594,22 +37129,7 @@ function Head$11() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -38554,29 +38074,19 @@ var htmlProps$10 = { "lang": "en" };
 function Head$10() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
 			content: "Privacy information for the MIU Student Clubs website."
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Privacy Policy · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/base.css")
@@ -38914,22 +38424,7 @@ function Head$9() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Download reports · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/event-reports.css")
@@ -39325,30 +38820,13 @@ var htmlProps$8 = { "lang": "en" };
 function Head$8() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "referrer",
 			content: "no-referrer"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Reset Password · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -39793,9 +39271,7 @@ var htmlProps$6 = { "lang": "en" };
 function Head$6() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sponsor Studio · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -39803,22 +39279,7 @@ function Head$6() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -40046,9 +39507,7 @@ var htmlProps$5 = { "lang": "en" };
 function Head$5() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sponsors - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
@@ -40058,22 +39517,7 @@ function Head$5() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/pages/events.css")
@@ -40330,9 +39774,7 @@ function Head$4() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Request workflow · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/base.css")
@@ -40431,20 +39873,12 @@ function Head$3() {
 			content: "noindex, nofollow"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Speaker proposal · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, { weights: "400;500;600;700;800" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: asset("/assets/css/base.css")
@@ -40947,25 +40381,8 @@ function Head$1() {
 			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/student-fields.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/base.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/responsive.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/dark.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/features.css")
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "TOOL_STYLES" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -41864,70 +41281,28 @@ function Head() {
 	] });
 }
 function Body() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-		className: "error-card",
-		"aria-labelledby": "error-title",
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ErrorCard, {
+		spaced: true,
+		status: "{{STATUS}}",
+		title: "{{TITLE}}",
+		detail: "{{DETAIL}}",
+		help: "Your work and account are safe. You can go back and try again, or return to the portal home page.",
+		reference: "If this keeps happening, contact MIU support and mention error {{STATUS}}.",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "error-brand",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "error-logo",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-							src: "https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png",
-							alt: "Misr International University"
-						})
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "CLUBS PORTAL" }) })
-				]
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+				className: "home-action",
+				href: "/",
+				children: "Go to home"
 			}),
 			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "error-code",
-				"aria-label": "Error {{STATUS}}",
-				children: "{{STATUS}}"
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				className: "back-action",
+				type: "button",
+				"data-action": "history-back",
+				children: "Go back"
 			}),
 			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-				id: "error-title",
-				children: "{{TITLE}}"
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-detail",
-				children: "{{DETAIL}}"
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-help",
-				children: "Your work and account are safe. You can go back and try again, or return to the portal home page."
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "error-actions",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-						className: "home-action",
-						href: "/",
-						children: "Go to home"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						className: "back-action",
-						type: "button",
-						"data-action": "history-back",
-						children: "Go back"
-					}),
-					" ",
-					"{{RETRY_BUTTON}}"
-				]
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "error-reference",
-				children: "If this keeps happening, contact MIU support and mention error {{STATUS}}."
-			})
+			"{{RETRY_BUTTON}}"
 		]
 	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 		src: asset("/assets/js/theme.js"),
@@ -41950,7 +41325,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=6aff661d49",
+		"script": "/assets/react/attendance.js?v=7daad410da",
 		"preloads": [],
 		"spa": false
 	},
@@ -41974,72 +41349,72 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
-			"/assets/react/chunks/custom-role-CQT1_LXZ.js",
+			"/assets/react/chunks/custom-role-Clwh2Tut.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/workflow-Cj8aQMbO.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=f0bf6ef581",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=0588241bf6",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=89ba14fb35",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=f8d0620e2f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=367167de18",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=c16b5d341f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=9a05bbd81c",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=e71e6f4c7a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=89ba14fb35",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=f8d0620e2f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=646596c3bf",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=1a07db346d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=78345a5552",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=303a419751",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=175f37dcf1",
+		"script": "/assets/react/index.js?v=f20ec26fd7",
 		"preloads": [],
 		"spa": false
 	},
@@ -42051,42 +41426,42 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=077fd49294",
+		"script": "/assets/react/pages/admin-login.js?v=6ed55bbe19",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=016f798fdb",
+		"script": "/assets/react/pages/applicant-login.js?v=6745c2cfc3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=03dde01a4f",
+		"script": "/assets/react/pages/ask-ai.js?v=2d1830458d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=01e35d363d",
+		"script": "/assets/react/pages/attendance-qr.js?v=6246123d46",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=dc70a377a7",
+		"script": "/assets/react/pages/attendance-scanner.js?v=c10147c5ae",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
-			"/assets/react/chunks/booth-form-BhFcsn1_.js",
+			"/assets/react/chunks/booth-form-BxhpV5Fr.js",
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42094,11 +41469,11 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
-			"/assets/react/chunks/booths-BSwVm5IW.js",
+			"/assets/react/chunks/booths-CLEE7LLm.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42106,12 +41481,12 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
-			"/assets/react/chunks/club-content-CuId2whf.js",
+			"/assets/react/chunks/club-content-hRrkDLr1.js",
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42119,12 +41494,12 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/entry-permit-form-B8i2i7GO.js",
+			"/assets/react/chunks/entry-permit-form-BDqrHt8l.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42132,12 +41507,12 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/event-form-Co-WGgH7.js",
+			"/assets/react/chunks/event-form-QYJrR6NY.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42145,18 +41520,18 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
-			"/assets/react/chunks/event-BPsGjMU7.js",
+			"/assets/react/chunks/event-DL44jpCY.js",
 			"/assets/react/chunks/event-registration-Bvf-HbEw.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/saved-toast-D2c01EHZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -42165,11 +41540,11 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
-			"/assets/react/chunks/events-C5uEWMtG.js",
+			"/assets/react/chunks/events-CG9BbVmq.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42177,12 +41552,12 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/feed-form-LHSQAevV.js",
+			"/assets/react/chunks/feed-form-q7jzAEeU.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/story-share-panel-SXpBNy0U.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -42191,11 +41566,11 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
-			"/assets/react/chunks/feed-DTxuW-VW.js",
+			"/assets/react/chunks/feed-5Wy7fINW.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42203,7 +41578,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=3bed45dc80",
+		"script": "/assets/react/pages/forgot-password.js?v=40d2a16d32",
 		"preloads": [],
 		"spa": false
 	},
@@ -42215,17 +41590,17 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-CsWhBMaz.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/miu-hub-C9DJKaLZ.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42233,17 +41608,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-C8KNZ2Bo.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js"
+			"/assets/react/chunks/my-attendance-task-CwnUCACx.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=55d10e534a",
+		"script": "/assets/react/pages/post-event-reports.js?v=c60d7edf41",
 		"preloads": [],
 		"spa": false
 	},
@@ -42255,66 +41630,66 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=a973698d61",
+		"script": "/assets/react/pages/report-downloads.js?v=590652d497",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=64d62dadf5",
+		"script": "/assets/react/pages/reset-password.js?v=ba9a137ecd",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
-			"/assets/react/chunks/saved-BAvjD3LY.js"
+			"/assets/react/chunks/page-head-BcgBqf42.js",
+			"/assets/react/chunks/saved-DtjyhHKN.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/sponsor-form-C6vzn9Q6.js",
+			"/assets/react/chunks/sponsor-form-DzMKk258.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=5a7346abfe",
+		"script": "/assets/react/app.js?v=f7ae31f858",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-VzUXdX18.js",
+			"/assets/react/chunks/page-head-BcgBqf42.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/sponsors-CdvwuWhO.js",
+			"/assets/react/chunks/sponsors-oqJEt4wk.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=18c68d6238",
+		"script": "/assets/react/pages/workflow.js?v=3504f14f84",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=bb8663f4ca",
+		"script": "/assets/react/speaker-intake.js?v=6126e418b6",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=bb29d1daba",
+		"script": "/assets/react/speaker-request.js?v=5b8f82ef01",
 		"preloads": [],
 		"spa": false
 	},
@@ -42332,31 +41707,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=6aff661d49",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=f0bf6ef581",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=89ba14fb35",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=367167de18",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=9a05bbd81c",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=89ba14fb35",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=646596c3bf",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=ff9181aee6",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=78345a5552",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=4171067c43",
-	"index": "/assets/react/index.js?v=175f37dcf1",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=077fd49294",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=016f798fdb",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=03dde01a4f",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=01e35d363d",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=dc70a377a7",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=612d3bb739",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=3bed45dc80",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=7cc9eb496f",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=55d10e534a",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=a973698d61",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=64d62dadf5",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=18c68d6238",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=bb8663f4ca",
-	"speaker-request": "/assets/react/speaker-request.js?v=bb29d1daba",
+	"attendance": "/assets/react/attendance.js?v=7daad410da",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=0588241bf6",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=f8d0620e2f",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=c16b5d341f",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=e71e6f4c7a",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=f8d0620e2f",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=1a07db346d",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=16f9c63f48",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=303a419751",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=f6389747aa",
+	"index": "/assets/react/index.js?v=f20ec26fd7",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=6ed55bbe19",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=6745c2cfc3",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=2d1830458d",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=6246123d46",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=c10147c5ae",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=4f35e83057",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=40d2a16d32",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=df1cef579c",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=c60d7edf41",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=590652d497",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=ba9a137ecd",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=3504f14f84",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=6126e418b6",
+	"speaker-request": "/assets/react/speaker-request.js?v=5b8f82ef01",
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
 	"admin-club-analytics": "/assets/react/admin-club-analytics.js?v=db38e803a4",
 	"admin-committee-registration": "/assets/react/admin-committee-registration.js?v=96cb5d4751",
@@ -42365,11 +41740,11 @@ var bundles = {
 	"admin-event-analytics": "/assets/react/admin-event-analytics.js?v=b39f0bda35",
 	"admin-head-editor": "/assets/react/admin-head-editor.js?v=852a358586",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=2023a12ec9",
-	"calendar-popup": "/assets/react/calendar-popup.js?v=542be673d4",
+	"calendar-popup": "/assets/react/calendar-popup.js?v=24c840771b",
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=32696c7f89",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=31f644d201",
 	"event-modal": "/assets/react/event-modal.js?v=eea6e1e9c1",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=573ff6e81a",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=05f3bb3ae6",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",

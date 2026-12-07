@@ -1,19 +1,13 @@
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../lib/store.js';
 
-let snapshot = null;
+const store = createStore(null);
 let index = 0;
-const listeners = new Set();
-const getSnapshot = () => snapshot;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
 
 export function updateEventsSlideshow(items, redraw) {
   if (items.length && index >= items.length) index = 0;
-  snapshot = { items, redraw, index, revision: (snapshot?.revision ?? 0) + 1 };
-  listeners.forEach(listener => listener());
+  store.set({ items, redraw, index, revision: (store.get()?.revision ?? 0) + 1 });
 }
 
 function UpcomingSlide({ item, active, onClick }) {
@@ -70,7 +64,7 @@ function countPortal(host, count) {
 }
 
 export function EventsSlideshow() {
-  const view = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const view = useStore(store);
   const track = document.getElementById('eventsSlideshowTrack');
   const dots = document.getElementById('eventsSlideshowDots');
   const prev = document.getElementById('slidePrev');
@@ -98,7 +92,7 @@ export function EventsSlideshow() {
       const count = track.querySelectorAll('.event-slide').length;
       if (count < 2) return;
       index = (index + (deltaX < 0 ? 1 : -1) + count) % count;
-      snapshot.redraw();
+      store.get().redraw();
     };
     const blockClick = event => {
       if (Date.now() >= suppressClicksUntil.current) return;

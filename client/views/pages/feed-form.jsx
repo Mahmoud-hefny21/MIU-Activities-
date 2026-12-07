@@ -2,24 +2,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { ContentStudio, PickerInput } from '../../components/content-studio.jsx';
 import { StorySharePanel } from '../../components/story-share-panel.jsx';
-import { asset, AppIcons, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <title>{"Feed Studio · MIU Activities"}</title>
       <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontNoscript />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <AppIcons />
       <link rel="stylesheet" href={asset('/assets/css/pages/content-form.css')} />
       <link rel="stylesheet" href={asset('/assets/css/story-share-card.css')} />

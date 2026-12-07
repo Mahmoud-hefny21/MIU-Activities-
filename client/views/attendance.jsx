@@ -1,6 +1,6 @@
 // The page at /attendance.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { asset, AppIcons } from '../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts } from '../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -9,9 +9,7 @@ export function Head() {
       <link rel="manifest" href="/manifest.webmanifest" />
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <meta name="referrer" content="no-referrer" />
       <title>{"Event attendance · MIU Activities"}</title>
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />

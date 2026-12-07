@@ -81,7 +81,8 @@ export function asset(path) {
   return version ? `${path}?v=${version}` : path;
 }
 
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap';
+const FONT_WEIGHTS = '400;500;600;700;800;900';
+const fontCss = (weights = FONT_WEIGHTS) => `https://fonts.googleapis.com/css2?family=Inter:wght@${weights}&display=swap`;
 const APP_ICON = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png';
 
 export function PageMeta() {
@@ -103,14 +104,14 @@ export function FontPreconnect() {
   );
 }
 
-export function FontPreload() {
-  return <link rel="preload" as="style" href={FONT_CSS} data-async-style="" />;
+export function FontPreload({ weights }) {
+  return <link rel="preload" as="style" href={fontCss(weights)} data-async-style="" />;
 }
 
-export function FontNoscript() {
+export function FontNoscript({ weights }) {
   return (
     <noscript>
-      <link rel="stylesheet" href={FONT_CSS} />
+      <link rel="stylesheet" href={fontCss(weights)} />
     </noscript>
   );
 }
@@ -122,6 +123,29 @@ export function AppIcons() {
       <link rel="apple-touch-icon" href={APP_ICON} />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
+    </>
+  );
+}
+
+// The four stylesheets almost every page loads first, in this order.
+export function CoreStyles() {
+  return (
+    <>
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+    </>
+  );
+}
+
+// The classic scripts most pages load before anything else.
+export function CoreScripts() {
+  return (
+    <>
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
     </>
   );
 }

@@ -1,13 +1,8 @@
-import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../lib/store.js';
 
-let snapshot = null;
-const listeners = new Set();
-const getSnapshot = () => snapshot;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const store = createStore(null);
 
 export function updateTodayEvents() {
   const strip = document.getElementById('todayEvents');
@@ -20,12 +15,11 @@ export function updateTodayEvents() {
     .map(event => ({ ...event, parsed: parseEventDate(event.date) }))
     .filter(event => event.parsed && event.parsed >= start && event.parsed < end)
     .sort((left, right) => left.parsed - right.parsed);
-  snapshot = { events, previousScroll, revision: (snapshot?.revision ?? 0) + 1 };
-  listeners.forEach(listener => listener());
+  store.set({ events, previousScroll, revision: (store.get()?.revision ?? 0) + 1 });
 }
 
 export function TodayEvents() {
-  const data = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const data = useStore(store);
   const strip = document.getElementById('todayEvents');
   useLayoutEffect(() => {
     if (strip && data && !data.events.length) strip.classList.add('hidden');

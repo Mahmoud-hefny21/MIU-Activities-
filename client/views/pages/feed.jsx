@@ -3,26 +3,21 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRefresh, useSavedVersion } from '../../components/public-content.jsx';
 import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/feed-engagement.jsx';
 import { FeedStories } from '../../components/feed-stories.jsx';
-import { asset, AppIcons, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <PageMeta />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <script src={asset('/assets/js/public-live-data.js')}></script>
       <title>{"Community Feed - MIU Activities"}</title>
       <FontPreconnect />
       <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontNoscript />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/feed.css')} />

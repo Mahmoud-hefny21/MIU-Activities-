@@ -1,6 +1,6 @@
 // Server-only template private:admin-dashboard-v2 (services/react-pages.js), filled in by the server.
 import { Slot } from '../lib/slot.js';
-import { asset } from '../components/page-head.jsx';
+import { asset, CoreScripts, CoreStyles } from '../components/page-head.jsx';
 export const htmlProps = { "lang": "en", "className": "admin-v2-shell" };
 export const bodyProps = { "className": "admin-v2", "data-tool": "" };
 
@@ -13,13 +13,8 @@ export function Head() {
       <title>{"Admin Dashboard · MIU Activities"}</title>
       <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <script src={asset('/assets/js/student-fields.js')}></script>
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreScripts />
+      <CoreStyles />
       <Slot name="TOOL_STYLES" />
       <link rel="stylesheet" href={asset('/assets/css/pages/admin-dashboard-v2.css')} />
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />

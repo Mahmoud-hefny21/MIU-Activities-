@@ -25,7 +25,7 @@ import { PresidentOverview } from '../components/president-overview.jsx';
 import { StudentNextEvent } from '../components/student-next-event.jsx';
 import { StudentProfile } from '../components/student-profile.jsx';
 import { StudentCheckinAuto } from '../components/student-checkin-auto.jsx';
-import { asset, AppIcons, FontNoscript, FontPreconnect, FontPreload } from '../components/page-head.jsx';
+import { asset, AppIcons, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/page-head.jsx';
 
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "home-page" };
@@ -50,10 +50,7 @@ export function Head() {
       <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontNoscript />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
       <AppIcons />
       <link rel="stylesheet" href={asset('/assets/css/pages/home.css')} />

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/story-share-panel.jsx';
 import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
-import { asset } from '../../components/page-head.jsx';
+import { asset, CoreScripts, CoreStyles } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard" };
 
@@ -16,17 +16,12 @@ export function Head() {
       <meta name="theme-color" content="#101827" />
       <title>{"MIU Events Dashboard · MIU Activities"}</title>
       <link rel="manifest" href="/manifest.webmanifest" />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/miu-events-dashboard.css')} />
       <link rel="stylesheet" href={asset('/assets/css/story-share-card.css')} />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
+      <CoreScripts />
       <script src={asset('/assets/js/layout.js')} defer></script>
       <script src={asset('/assets/js/public-live-data.js')}></script>
       <script src={asset('/assets/js/theme.js')} defer></script>

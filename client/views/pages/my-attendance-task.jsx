@@ -1,6 +1,6 @@
 // The page at /pages/my-attendance-task.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { asset } from '../../components/page-head.jsx';
+import { asset, CoreStyles } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -9,10 +9,7 @@ export function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Attendance usher task · MIU Activities"}</title>
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
       <script src={asset('/assets/js/student-fields.js')}></script>
       <script src={asset('/assets/js/shared.js')}></script>

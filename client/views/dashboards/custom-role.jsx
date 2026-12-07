@@ -1,7 +1,7 @@
 // The page at /dashboards/custom-role.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Notifications } from '../../components/workflow.jsx';
-import { asset } from '../../components/page-head.jsx';
+import { asset, CoreScripts, CoreStyles } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "custom-role-page staff-dashboard" };
 
@@ -11,13 +11,8 @@ export function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Staff dashboard · MIU Activities"}</title>
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/site-loading.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <CoreScripts />
+      <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/pr-dashboard.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/workflow.css')} />
       <script src={asset('/assets/js/theme.js')} defer></script>
