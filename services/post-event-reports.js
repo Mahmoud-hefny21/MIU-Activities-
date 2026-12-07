@@ -222,19 +222,23 @@ function createPostEventReports(deps) {
     };
   }
 
-  async function identify(req, res) {
-    // The administrator acting as a role is checked as that role (with its club scope).
-    const acting = await getAccount(req, res);
-    if (acting?.adminActing) return acting;
-    if (await isAdminSessionValid(req, res)) return { role: 'admin', email: 'admin' };
-    const account = acting;
-    if (!account) return null;
-    if (account.role === 'software_development') return { ...account, role: 'admin' };
-    // The vice president and the Head of Media write the club's post-event reports exactly like the president.
+  // The vice president and the Head of Media write the club's post-event reports exactly like the president.
+  function asReporter(account) {
     if (account.role === 'vice_president' || account.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''))) {
       return { ...account, role: 'president', reportRole: account.role };
     }
     return account;
+  }
+
+  async function identify(req, res) {
+    // The administrator acting as a role is checked as that role (with its club scope).
+    const acting = await getAccount(req, res);
+    if (acting?.adminActing) return asReporter(acting);
+    if (await isAdminSessionValid(req, res)) return { role: 'admin', email: 'admin' };
+    const account = acting;
+    if (!account) return null;
+    if (account.role === 'software_development') return { ...account, role: 'admin' };
+    return asReporter(account);
   }
 
   async function evaluationSummary(clubId, eventKey) {

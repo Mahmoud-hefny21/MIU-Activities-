@@ -144,7 +144,7 @@ function pageRoleFamily(path, query = {}) {
       } };
   }
   if (path === '/pages/event-reports.html') {
-    return { accepts: account => ['president', 'supervisor'].includes(account?.role), selection: async () => ({ role: 'supervisor', clubId: 0, committee: '' }) };
+    return { accepts: account => ['president', 'vice_president', 'supervisor'].includes(account?.role), selection: async () => ({ role: 'supervisor', clubId: 0, committee: '' }) };
   }
   if (path === '/dashboards/custom-role.html' && isCustomRole(query.role)) {
     return { accepts: account => account?.role === query.role, selection: async () => ({ role: query.role, clubId: 0, committee: '' }) };

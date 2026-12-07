@@ -1487,7 +1487,9 @@ const SIGNED_IN_PAGES = new Set([
   '/dashboards/supervisor-dashboard.html', '/dashboards/supervisor-management.html',
   '/pages/post-event-reports.html', '/pages/report-downloads.html', '/pages/workflow.html', '/pages/event-reports.html',
   '/pages/miu-attendance.html', '/pages/attendance-qr.html', '/pages/attendance-scanner.html',
-  '/pages/my-attendance-task.html', '/speaker-request.html'
+  '/pages/my-attendance-task.html', '/speaker-request.html',
+  '/pages/club-content.html', '/pages/event-form.html', '/pages/feed-form.html', '/pages/booth-form.html',
+  '/pages/sponsor-form.html', '/pages/entry-permit-form.html'
 ]);
 // Opening a role's page as the administrator switches to a fitting role when the current one cannot use
 // it (for example the Dean dashboard acts as Dean, the club dashboard as a president), and keeps it.
@@ -1521,6 +1523,28 @@ app.use((req, res, next) => {
   // A student's attendance QR comes from their own account: send them to sign in and straight back.
   if (req.path === '/pages/attendance-qr.html') return res.redirect(302, '/pages/applicant-login.html?redirect=' + encodeURIComponent(req.originalUrl));
   return sendHttpErrorPage(res, 401, 'Sign in required', 'Sign in with your MIU account to open this page.');
+});
+// A signed-in account opens only the staff pages of roles it holds: typing another role's page address
+// (another dashboard, the content forms, the report pages) shows "access denied" instead of the page.
+app.use(async (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const access = require('./services/page-access');
+  if (!access.pageRule(req.path, req.query)) return next();
+  try {
+    if (await adminIdentityFromRequest(req, res) || await isAdminSessionValid(req, res)) return next();
+    const account = await getClubAccountFromRequest(req, res);
+    const { staffRoleAssignments } = require('./services/staff-google-auth');
+    const roles = access.heldRoles(account, account ? staffRoleAssignments(account) : []);
+    if (access.canOpenPage(req.path, req.query, roles)) return next();
+    res.setHeader('Cache-Control', 'no-store');
+    if (!account && !/(?:^|;\s*)miu_student=[^;]+/.test(req.headers.cookie || '')) {
+      return sendHttpErrorPage(res, 401, 'Sign in required', 'Sign in with your MIU account to open this page.');
+    }
+    return sendHttpErrorPage(res, 403, 'Access denied', 'This page belongs to another role. Open your own dashboard from the menu.');
+  } catch (error) {
+    console.error('Page access check failed:', error.name);
+    return sendHttpErrorPage(res, 503, 'Could not check access', 'Please try again in a moment.');
+  }
 });
 const requireSpeakerManager = require('./services/speaker-manager-access').createSpeakerManagerGuard({
   getClubAccountFromRequest, getStudentAccountFromRequest, Club, requireLiveDatabase,
