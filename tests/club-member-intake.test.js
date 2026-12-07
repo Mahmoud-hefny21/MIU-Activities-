@@ -31,10 +31,10 @@ test('requires the same required interview answers and core student details', ()
   assert.throws(() => validateDirectMember({ ...valid, committee: 'Unknown' }, committees, questions, validateAnswers), /Choose a committee/);
 });
 
-test('accepts an omitted optional age and motivation but rejects invalid age or rating', () => {
+test('ignores legacy age data and accepts optional motivation but rejects an invalid rating', () => {
   const member = validateDirectMember({ ...valid, age: '', motivation: '' }, committees, questions, validateAnswers);
-  assert.equal(member.age, '');
+  assert.equal(member.age, undefined);
   assert.equal(member.motivation, '');
-  assert.throws(() => validateDirectMember({ ...valid, age: '12' }, committees, questions, validateAnswers), /whole number from 16 to 100/);
+  assert.equal(validateDirectMember({ ...valid, age: '12' }, committees, questions, validateAnswers).age, undefined);
   assert.throws(() => validateDirectMember({ ...valid, interviewRating: '8' }, committees, questions, validateAnswers), /valid interview rating/);
 });

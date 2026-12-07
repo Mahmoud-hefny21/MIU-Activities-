@@ -17785,8 +17785,7 @@ function getStudentProfileFormData() {
 		name: `${value("firstName")} ${value("lastName")}`.trim(),
 		universityId: value("universityId"),
 		major: value("major"),
-		phone: value("phone"),
-		age: value("age")
+		phone: value("phone")
 	};
 }
 async function saveStudentProfileFromForm() {
@@ -17795,10 +17794,8 @@ async function saveStudentProfileFromForm() {
 	const fields = window.MiuStudentFields;
 	if (fields) {
 		const universityId = fields.normalizeMiuId(profile.universityId);
-		const age = fields.normalizeAge(profile.age);
-		if (universityId === null || age === null) return state.studentProfile;
+		if (universityId === null) return state.studentProfile;
 		profile.universityId = universityId;
-		profile.age = age;
 	}
 	return saveStudentProfile(profile);
 }
@@ -17878,8 +17875,7 @@ function ApplicationEditor() {
 			"lastName",
 			"universityId",
 			"major",
-			"phone",
-			"age"
+			"phone"
 		]) {
 			const input = form.elements.namedItem(fieldName);
 			const onInput = () => {
@@ -17954,7 +17950,6 @@ async function submitApplication(event) {
 		email: formData.get("email"),
 		phone: formData.get("phone"),
 		...document.getElementById("applicationSlotGroup")?.hidden ? {} : { interviewSlotId: formData.get("interviewSlotId") || "" },
-		age: formData.get("age") || "20",
 		motivation: formData.get("motivation") || "Interested in joining this committee.",
 		notes: formData.get("notes") || "",
 		answers: (state.activeApplicationFields || state.selectedClub?.applicationFields || []).map((field) => ({
@@ -22680,26 +22675,6 @@ function Body$33() {
 												className: "field-group",
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-														htmlFor: "applicationAge",
-														children: "How old are you"
-													}),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-														id: "applicationAge",
-														type: "text",
-														name: "age",
-														inputMode: "numeric",
-														maxLength: "3",
-														placeholder: "e.g. 20",
-														title: "Age as a whole number, like 20"
-													})
-												]
-											}),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-												className: "field-group",
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 														htmlFor: "applicationMotivation",
 														children: "Why do you want to join this?"
 													}),
@@ -25054,16 +25029,6 @@ function Body$33() {
 												required: true
 											})] }),
 											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Age", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-												name: "age",
-												type: "number",
-												min: "16",
-												max: "100",
-												step: "1",
-												inputMode: "numeric",
-												placeholder: "e.g. 20"
-											})] }),
-											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Committee", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
 												name: "committee",
 												id: "clubMemberCommittee",
@@ -25896,33 +25861,19 @@ function Body$33() {
 						className: "modal-interview-questions hidden"
 					}),
 					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "form-row",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "modal-field",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "How old are you" }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										id: "modalAge",
-										type: "text"
-									})
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "modal-field",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Why do you want to join this?" }),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-										id: "modalMotivation",
-										rows: "2"
-									})
-								]
-							})
-						]
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "modal-field",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Why do you want to join this?" }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									id: "modalMotivation",
+									rows: "2"
+								})
+							]
+						})
 					}),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -39011,13 +38962,13 @@ function Body$10() {
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Student accounts:" }),
 														" ",
-														"name, email address, university ID, major, phone number and age when provided; password-derived salt and hash for password accounts; Google account subject identifier for accounts linked through Google; and last sign-in time."
+														"name, email address, university ID, major, phone number when provided; password-derived salt and hash for password accounts; Google account subject identifier for accounts linked through Google; and last sign-in time."
 													] }),
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club applications:" }),
 														" ",
-														"name, email, university ID, major, phone number, age, selected club and committee, interview slot, motivation, notes, photo reference, answers to configurable club questions, review status, ratings, and interview evaluations. Exact questions vary by club."
+														"name, email, university ID, major, phone number, selected club and committee, interview slot, motivation, notes, photo reference, answers to configurable club questions, review status, ratings, and interview evaluations. Exact questions vary by club."
 													] }),
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
@@ -41382,7 +41333,7 @@ function Head$1() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-head-editor" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/admin-dashboard-features.js?v=20261207clubstats1",
+			src: "/assets/js/admin-dashboard-features.js?v=20261207noage1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-committee-registration" }),
@@ -42445,7 +42396,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=3f26a6dcce",
+		"script": "/assets/react/index.js?v=45d4e070e1",
 		"preloads": [],
 		"spa": false
 	},
@@ -42728,7 +42679,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=c20774fc0f",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=729fb8d9ed",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=3ffaeae67d",
-	"index": "/assets/react/index.js?v=3f26a6dcce",
+	"index": "/assets/react/index.js?v=45d4e070e1",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=3b35021819",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=4c351edf89",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=d82b281cd0",
@@ -42755,7 +42706,7 @@ var bundles = {
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=6ebd607ce7",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",
 	"event-modal": "/assets/react/event-modal.js?v=eea6e1e9c1",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=cb9b0703af",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=9256cafe4d",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",

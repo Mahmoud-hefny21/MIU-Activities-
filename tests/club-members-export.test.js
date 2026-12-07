@@ -91,9 +91,9 @@ test('one club: members sheet keeps IDs as text and labels type, source and join
   assert.deepEqual(book.names, ['Summary', 'Robotics Club']);
   assert.match(res.headers['Content-Disposition'], /filename="robotics-club-members-/);
   const [header, first, second] = book.rows('Robotics Club');
-  assert.deepEqual(header, ['Full name', 'MIU email', 'MIU ID', 'Major', 'Phone', 'Age', 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on']);
-  assert.deepEqual(first, ['Sara Ali', 'sara@miuegypt.edu.eg', '2024/24001', 'Business', '01000000002', '19', 'HR', 'Member', 'New', 'Application', '5 Oct 2026']);
-  assert.deepEqual(second, ['Omar Adel', 'omar@miuegypt.edu.eg', '00123', 'CS', '+201000000001', '20', 'Media', 'Designer', 'Senior', 'Added by club', '1 Sept 2026']);
+  assert.deepEqual(header, ['Full name', 'MIU email', 'MIU ID', 'Major', 'Phone', 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on']);
+  assert.deepEqual(first, ['Sara Ali', 'sara@miuegypt.edu.eg', '2024/24001', 'Business', '01000000002', 'HR', 'Member', 'New', 'Application', '5 Oct 2026']);
+  assert.deepEqual(second, ['Omar Adel', 'omar@miuegypt.edu.eg', '00123', 'CS', '+201000000001', 'Media', 'Designer', 'Senior', 'Added by club', '1 Sept 2026']);
 });
 
 test('only presidents can download', async () => {

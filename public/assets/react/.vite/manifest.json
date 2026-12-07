@@ -129,7 +129,7 @@
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_when-ready-BJ12tVp0.js",
-      "_homepage-copy-BOiLQ9dB.js",
+      "_homepage-copy-CjXK9opf.js",
       "_home-calendar-CAvrouhQ.js",
       "_event-modal-BOqx5bR9.js",
       "_slot-BvRk9kiK.js",
@@ -362,8 +362,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_homepage-copy-BOiLQ9dB.js": {
-    "file": "chunks/homepage-copy-BOiLQ9dB.js",
+  "_homepage-copy-CjXK9opf.js": {
+    "file": "chunks/homepage-copy-CjXK9opf.js",
     "name": "homepage-copy",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -636,7 +636,7 @@
       "_mount-CpR7ER-z.js",
       "_jsx-runtime-DU-12f7g.js",
       "_client-BqV-FI-Z.js",
-      "_homepage-copy-BOiLQ9dB.js",
+      "_homepage-copy-CjXK9opf.js",
       "_public-content-B8JF3IQZ.js",
       "_student-feedback-1moYny0N.js",
       "_home-calendar-CAvrouhQ.js"

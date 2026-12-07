@@ -9,6 +9,7 @@ const end = source.indexOf("app.get('/api/student/my-forms',", start);
 function harness({ status = 'removed', signedIn = true, failRelease = false, failCreate = false, keyConflict = false } = {}) {
   const records = [{ id: 10, clubId: 1, email: 'member@example.test', status, studentAccountId: 'student', studentClubKey: 'student:1', notes: 'Interview history' }];
   let handler, releases = 0;
+  let studentProfile = {};
   const query = value => ({ select() { return this; }, read() { return this; }, readConcern() { return this; }, lean: async () => value });
   const context = { require: name => require(require('node:path').resolve(__dirname, '..', name)),
     app: { post(_path, callback) { handler = callback; } },
@@ -22,7 +23,14 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
     generateMyFormCode: () => 'fixture-token', hashMyFormToken: () => 'fixture-hash',
     applications: [], toApiRecord: value => value,
     console: { error() {} },
-    StudentAccount: { findOneAndUpdate(_filter, update) { return query(update.$set); } },
+    persistence: { async startSession() { return {
+      async withTransaction(operation) {
+        const savedRecords = structuredClone(records), savedProfile = studentProfile;
+        try { return await operation(); }
+        catch (error) { records.splice(0, records.length, ...savedRecords); studentProfile = savedProfile; throw error; }
+      }, async endSession() {}
+    }; } },
+    StudentAccount: { findOneAndUpdate(_filter, update) { studentProfile = update.$set; return query(studentProfile); } },
     Application: {
       findOne(filter) {
         assert.equal(filter.status.$ne, 'removed');
@@ -38,6 +46,7 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
         }
       },
       async create(record) {
+        if (Array.isArray(record)) [record] = record;
         if (failCreate) throw new Error('Save failed');
         if (keyConflict || (record.studentClubKey && records.some(row => row.studentClubKey === record.studentClubKey))) {
           throw Object.assign(new Error('Duplicate'), { code: 11000, keyPattern: { studentClubKey: 1 } });
@@ -47,9 +56,9 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
     }
   };
   vm.runInNewContext(source.slice(start, end), context);
-  return { records, get releases() { return releases; }, async submit() {
+  return { records, get releases() { return releases; }, get studentProfile() { return studentProfile; }, async submit(overrides = {}) {
     const response = { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
-    await handler({ body: { clubId: 1, committee: 'IT', email: 'member@example.test', studentName: 'Fixture Member', universityId: '2024/06700' } }, response);
+    await handler({ body: { clubId: 1, committee: 'IT', email: 'member@example.test', studentName: 'Fixture Member', universityId: '2024/06700', ...overrides } }, response);
     return response;
   } };
 }
@@ -63,6 +72,7 @@ test('removed member can reapply; old record is preserved and the new pending ap
   assert.equal(h.records[0].studentClubKey, undefined);
   assert.equal(h.records[1].status, 'pending');
   assert.equal(h.records[1].studentClubKey, 'student:1');
+  assert.equal(h.studentProfile.universityId, h.records[1].universityId);
   assert.equal((await h.submit()).code, 409);
   assert.equal(h.records.length, 2);
 });
@@ -91,6 +101,7 @@ for (const option of ['failRelease', 'failCreate']) {
     assert.equal((await h.submit()).code, 503);
     assert.equal(h.records.length, 1);
     assert.equal(h.records[0].status, 'removed');
+    assert.equal(h.studentProfile.name, undefined);
   });
 }
 
@@ -98,4 +109,14 @@ test('concurrent unique-key conflict returns duplicate error instead of success'
   const h = harness({ keyConflict: true });
   assert.equal((await h.submit()).code, 409);
   assert.equal(h.records.length, 1);
+});
+
+test('a signed-in student can only submit for their own email and never writes an age', async () => {
+  const h = harness();
+  assert.equal((await h.submit({ email: 'another@example.test' })).code, 400);
+  assert.equal((await h.submit({ major: 'Science', phone: '01012345678', age: '21' })).code, 201);
+  assert.equal(h.studentProfile.major, 'Science');
+  assert.equal(h.studentProfile.phone, '01012345678');
+  assert.equal(h.studentProfile.age, undefined);
+  assert.equal(h.records[1].age, undefined);
 });

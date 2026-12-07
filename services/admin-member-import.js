@@ -39,7 +39,7 @@ function toRosterEntry(member, existing) {
     universityId: member.universityId || existing?.universityId || '',
     major: member.major || existing?.major || '',
     phone: member.phone || existing?.phone || '',
-    age: existing?.age || '', motivation: existing?.motivation || '',
+    motivation: existing?.motivation || '',
     interviewAnswers: existing?.interviewAnswers || [], interviewNotes: existing?.interviewNotes || '', interviewRating: existing?.interviewRating || 0,
     committee: member.committee || existing?.committee || 'General',
     position,
@@ -64,7 +64,7 @@ const applicationAsEntry = application => application && ({
 // One import for the admin (any club) and for a club's owners (their club only).
 // Compares every row with what the website has: new people are added, changed fields are updated (the sheet is the
 // newest copy), identical rows are skipped, and members missing from the sheet are listed and kept. Nothing is deleted.
-async function runMemberImport({ Club, Application, body, onlyClubId = null }) {
+async function runMemberImport({ Club, Application, StudentAccount = null, body, onlyClubId = null }) {
   let rows = body?.rows;
   const dryRun = body?.dryRun === true, grid = body?.grid;
   if (Array.isArray(grid) ? !grid.length || grid.length > 3100 : !Array.isArray(rows) || !rows.length || rows.length > 3000) return { status: 400, json: { message: 'Send between 1 and 3,000 member rows.' } };
@@ -142,6 +142,12 @@ async function runMemberImport({ Club, Application, body, onlyClubId = null }) {
       }
       doc.members = (Number(doc.members) || 0) + added;
       await doc.save();
+      if (StudentAccount) {
+        const { syncStudentProfileFromMember } = require('./student-profile-sync');
+        for (const { entry } of updates.values()) {
+          await syncStudentProfileFromMember(StudentAccount, entry, { overwrite: false });
+        }
+      }
       saved += 1;
     }
   }
@@ -155,13 +161,13 @@ async function runMemberImport({ Club, Application, body, onlyClubId = null }) {
   return { status: 200, json: { dryRun, fixes, cleanedRows: fixes ? rows : undefined, savedClubs: saved, added: count('added'), updated: count('updated'), unchanged: count('unchanged'), missing: count('missing'), otherClubs: count('other'), errors: count('error'), rows: report.filter(item => item.status !== 'other') } };
 }
 
-function registerAdminMemberImport(app, { Club, Application, requireLiveDatabase, isSameOriginRequest }) {
+function registerAdminMemberImport(app, { Club, Application, StudentAccount = null, requireLiveDatabase, isSameOriginRequest }) {
   app.post('/api/admin/members/import', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      const result = await runMemberImport({ Club, Application, body: req.body });
+      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body });
       res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Member import failed:', error.name, error.message);
@@ -171,13 +177,13 @@ function registerAdminMemberImport(app, { Club, Application, requireLiveDatabase
 }
 
 // The club's owners (president and vice presidents) import their own club's members the same way.
-function registerClubMemberImport(app, { Club, Application, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest }) {
+function registerClubMemberImport(app, { Club, Application, StudentAccount = null, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest }) {
   app.post('/api/club/members/import', requireClubAuth, requireClubOwner, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      const result = await runMemberImport({ Club, Application, body: req.body, onlyClubId: req.clubAccount.clubId });
+      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, onlyClubId: req.clubAccount.clubId });
       res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Club member import failed:', error.name, error.message);

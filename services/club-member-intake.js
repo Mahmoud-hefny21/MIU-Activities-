@@ -1,4 +1,4 @@
-const { normalizeMiuId, normalizeAge, MIU_ID_HINT, AGE_HINT } = require('../public/assets/js/student-fields');
+const { facultyName, normalizeMiuId, MIU_ID_HINT } = require('../public/assets/js/student-fields');
 
 const { fixEmail, personNameCase } = require('./excel-autofix');
 
@@ -12,9 +12,9 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   // Common typos (spaces, capitals, "@miuegpyt") are fixed the same way as in the members Excel import.
   const email = fixEmail(clean(body.email, 254));
   const universityId = normalizeMiuId(clean(body.universityId, 40));
-  const major = clean(body.major, 120);
+  const rawMajor = clean(body.major, 120);
+  const major = facultyName(rawMajor) || rawMajor;
   const phone = clean(body.phone, 40);
-  const age = normalizeAge(clean(body.age, 20));
   const motivation = clean(body.motivation, 2000);
   const requestedCommittee = clean(body.committee, 100);
   const position = clean(body.position, 100);
@@ -26,7 +26,6 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   if (!universityId) throw new Error(MIU_ID_HINT);
   if (!major) throw new Error('Enter the member major.');
   if (!phone) throw new Error('Enter the member phone number.');
-  if (age === null) throw new Error(AGE_HINT);
   if (!committee) throw new Error('Choose a committee of this club.');
   if (!position) throw new Error('Enter the member position.');
   if (!['new', 'senior'].includes(memberType)) throw new Error('Choose New member or Senior member.');
@@ -36,7 +35,7 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   const interviewAnswers = validateAnswers(questions, body.interviewAnswers ?? []);
 
   return {
-    name, email, universityId, major, phone, age, motivation, committee, position, memberType,
+    name, email, universityId, major, phone, motivation, committee, position, memberType,
     interviewAnswers, interviewNotes: clean(body.interviewNotes, 2000), interviewRating: rating
   };
 }

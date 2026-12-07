@@ -43,6 +43,12 @@ test('public application committees require a head while internal member filters
   assert.deepEqual([...ctx.clubCommitteeNames(1, roster)], ['Former team', 'General', 'Old form', 'Operations']);
 });
 
+test('adding a club member or editing a badge does not manage staff login roles', () => {
+  const edit = slice("app.patch('/api/club/members/:memberId'", "require('./services/club-member-removal')");
+  const add = slice("app.post('/api/club/members'", "require('./services/club-questions')");
+  for (const route of [edit, add]) assert.doesNotMatch(route, /ClubAccount|staffRoleAssignments|syncMemberBadgeRole/);
+});
+
 test('IDOR-03: GET /api/club/:id/applications refuses a club id that is not the session club', async t => {
   const app = express();
   const ctx = { app, console, requireClubAuth: (req, res, next) => { req.clubAccount = { clubId: 1, role: 'president' }; next(); },

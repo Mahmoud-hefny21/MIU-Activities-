@@ -105,13 +105,13 @@ export function Body() {
                   <li>
                     <strong>Student accounts:</strong>
                     {' '}
-                    name, email address, university ID, major, phone number and age when provided; password-derived salt and hash for password accounts; Google account subject identifier for accounts linked through Google; and last sign-in time.
+                    name, email address, university ID, major, phone number when provided; password-derived salt and hash for password accounts; Google account subject identifier for accounts linked through Google; and last sign-in time.
                   </li>
                   {' '}
                   <li>
                     <strong>Club applications:</strong>
                     {' '}
-                    name, email, university ID, major, phone number, age, selected club and committee, interview slot, motivation, notes, photo reference, answers to configurable club questions, review status, ratings, and interview evaluations. Exact questions vary by club.
+                    name, email, university ID, major, phone number, selected club and committee, interview slot, motivation, notes, photo reference, answers to configurable club questions, review status, ratings, and interview evaluations. Exact questions vary by club.
                   </li>
                   {' '}
                   <li>

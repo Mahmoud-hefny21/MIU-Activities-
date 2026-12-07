@@ -8,6 +8,7 @@ async function harness(t, options = {}) {
   const query = value => ({ select() { return this; }, session() { return this; }, lean: async () => value, then: (resolve, reject) => Promise.resolve(value).then(resolve, reject) });
   const app = express(); app.use(express.json());
   registerStudentEvents(app, {
+    hydrateStudent: options.hydrateStudent,
     requireStudentAuth: (req, res, next) => {
       if (req.headers['x-student'] === 'none') return res.status(401).json({ message: 'Sign in' });
       req.studentAccount = { _id: req.headers['x-student'] || 'student1', name: 'Authenticated Student', email: (req.headers['x-student'] || 'student1') + '@miuegypt.edu.eg' }; next();
@@ -42,6 +43,12 @@ test('members and non-members register with authenticated identity, never submit
   assert.equal((await f.request('POST', 'member')).status, 201);
   assert.equal(f.registrations[0].name, 'Authenticated Student'); assert.equal(f.registrations[0].email, 'nonmember@miuegypt.edu.eg');
   assert.equal(f.registrations[0].studentAccountId, 'nonmember');
+});
+test('club registration uses the hydrated student profile name', async t => {
+  const f = await harness(t, { hydrateStudent: async student => ({ ...student, name: 'Roster Student' }) });
+  assert.equal((await f.request()).status, 201);
+  assert.equal(f.registrations[0].name, 'Roster Student');
+  assert.equal(f.registrations[0].studentAccountId, 'student1');
 });
 test('repeated requests are idempotent and status persists', async t => {
   const f = await harness(t); await f.request(); const repeat = await f.request();

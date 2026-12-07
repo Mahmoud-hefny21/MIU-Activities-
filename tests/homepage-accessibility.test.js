@@ -14,7 +14,7 @@ test('club application fields have programmatically associated labels', () => {
   const fieldIds = [
     'applicationFirstName', 'applicationLastName', 'applicationUniversityId',
     'applicationMajor', 'applicationEmail', 'applicationPhone',
-    'applicationCommitteeInput', 'applicationSlot', 'applicationAge',
+    'applicationCommitteeInput', 'applicationSlot',
     'applicationMotivation', 'applicationNotes'
   ];
 
@@ -22,6 +22,7 @@ test('club application fields have programmatically associated labels', () => {
     assert.match(markup, new RegExp(`<label\\s+for="${id}"`), `${id} label must reference its field`);
     assert.match(markup, new RegExp(`<\\w+[^>]*\\bid="${id}"`), `${id} field must exist`);
   }
+  assert.doesNotMatch(markup, /\bname="age"/);
 });
 
 test('club category controls expose group name and selected state', () => {

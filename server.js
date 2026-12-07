@@ -1223,7 +1223,7 @@ async function adminDashboardChoices(identity) {
 async function ensureAdminStudentAccount(identity) {
   const email = String(identity?.email || '').trim().toLowerCase();
   if (!email || !dbReady) return null;
-  const fields = 'email name universityId major phone age sessionVersion googleSub emailNotificationsEnabled';
+  const fields = 'email name universityId major phone sessionVersion googleSub emailNotificationsEnabled';
   const existing = await StudentAccount.findOne({ email }).select(fields).lean();
   if (existing) return existing;
   try {
@@ -1440,7 +1440,7 @@ async function getStudentCookieAccount(req, res) {
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex'))) return null;
   let email;
   try { email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase(); } catch { return null; }
-  const account = await StudentAccount.findOne({ email }).select('email name universityId major phone age sessionVersion googleSub emailNotificationsEnabled').lean();
+  const account = await StudentAccount.findOne({ email }).select('email name universityId major phone sessionVersion googleSub emailNotificationsEnabled').lean();
   if (!account || Number(account.sessionVersion || 0) !== Number(versionText)) return null;
   // Browsers cap persistent cookies near 400 days. Renew active student
   // sessions so students remain signed in while they continue using the site.
@@ -2277,7 +2277,6 @@ let applications = [
     slot: 'Saturday 1:00 PM - 1:10 PM',
     clubId: 1,
     committee: 'Innovation and Technology Committee',
-    age: '20',
     motivation: 'I want to learn more about tech projects and work with creative teams.',
     notes: 'Strong interest in technology and innovation.',
     rating: 4,
@@ -2294,7 +2293,6 @@ let applications = [
     slot: 'Sunday 2:30 PM - 2:40 PM',
     clubId: 1,
     committee: 'Innovation and Technology Committee',
-    age: '21',
     motivation: 'I would like to gain experience in product thinking and team collaborations.',
     notes: 'Good technical background and communication skills.',
     rating: 4,
@@ -2311,7 +2309,6 @@ let applications = [
     slot: 'Tuesday 11:00 AM - 11:10 AM',
     clubId: 1,
     committee: 'Innovation and Technology Committee',
-    age: '19',
     motivation: 'I want to contribute to coding projects and improve my problem-solving skills.',
     notes: 'Promising candidate with strong curiosity.',
     rating: 3,
@@ -2328,7 +2325,6 @@ let applications = [
     slot: 'Wednesday 9:00 AM - 9:15 AM',
     clubId: 4,
     committee: 'PR Committee',
-    age: '20',
     motivation: 'I am passionate about communication and public engagement.',
     notes: 'Excellent presentation and media handling skills.',
     rating: 5,
@@ -2339,7 +2335,7 @@ let applications = [
 
 function toApiRecord(record) {
   const plainRecord = typeof record.toObject === 'function' ? record.toObject() : record;
-  const { _id, __v, createdAt, updatedAt, managementTokenHash, ...apiRecord } = plainRecord;
+  const { _id, __v, createdAt, updatedAt, managementTokenHash, age, ...apiRecord } = plainRecord;
   return apiRecord;
 }
 
@@ -3264,9 +3260,13 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
   }
 });
 
+function hydrateStudentProfile(account) {
+  return require('./services/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
+}
+
 require('./services/student-event-registration').registerStudentEvents(app, {
   Club, Application, EventRegistration, StudentInterest, persistence, requireStudentAuth,
-  sameOrigin: isSameOriginRequest, databaseReady: () => dbReady
+  sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, hydrateStudent: hydrateStudentProfile
 });
 const reverseAttendanceService = require('./services/reverse-attendance').createReverseAttendance({
   database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, AuditLog,
@@ -3297,7 +3297,7 @@ async function handleUniversityEventRegistration(req, res) {
   if (!requireLiveDatabase(res)) return;
   try { if (!req.studentAccount) req.studentAccount = await getStudentAccountFromRequest(req, res); }
   catch { return res.status(503).json({ message: 'Registration identity could not be confirmed. Please retry.' }); }
-  return require('./services/university-event-registration').handleUniversityRegistration(req, res, { Club, UniversityContent, Application, EventRegistration, database: persistence, sameOrigin: isSameOriginRequest });
+  return require('./services/university-event-registration').handleUniversityRegistration(req, res, { Club, UniversityContent, Application, EventRegistration, database: persistence, sameOrigin: isSameOriginRequest, hydrateStudent: hydrateStudentProfile });
 }
 app.get('/api/university-content/:id/registrations', require('./services/signed-out-status').allowSignedOutStatus(requireMiuMemberRegistrationAuth), handleUniversityEventRegistration);
 app.post('/api/university-content/:id/registrations', requireMiuMemberRegistrationAuth, handleUniversityEventRegistration);
@@ -4987,7 +4987,7 @@ function acceptedApplicationsAsMembers(applicationsForClub) {
     source: 'accepted-application',
     createdAt: application.updatedAt,
     // Only filled values, so an empty application field never blanks a roster value when merged.
-    ...Object.fromEntries(['universityId', 'major', 'phone', 'age']
+    ...Object.fromEntries(['universityId', 'major', 'phone']
       .filter((key) => String(application[key] || '').trim()).map((key) => [key, String(application[key]).trim()]))
   }));
 }
@@ -5179,7 +5179,9 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
       || savedMember.interviewAnswers?.length !== member.interviewAnswers.length) return res.status(503).json({ message: 'The member was not confirmed in the database. Please retry.' });
     club.members = Number(savedClub.members) || (Number(club.members) || 0) + 1;
     club.memberRoster = [...(club.memberRoster || []), member];
-    res.status(201).json({ member: savedMember.toObject ? savedMember.toObject() : member, totalCount: club.members });
+    const memberPayload = savedMember.toObject ? savedMember.toObject() : member;
+    await require('./services/student-profile-sync').syncStudentProfileFromMember(StudentAccount, memberPayload);
+    res.status(201).json({ member: memberPayload, totalCount: club.members });
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'Could not add this member right now.' });
@@ -6623,6 +6625,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       return res.status(403).json({ message: 'This Google account could not be matched to a student account.' });
     }
     if (!await clearLoginSourceFailures(req, res)) return;
+    account = await require('./services/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
     await recordSuccessfulSignIn('student', account.email);
     await reverseAttendanceService.bindDevice(account, req, res);
     setStudentSessionCookie(req, res, account);
@@ -6714,14 +6717,14 @@ function toStudentProfile(account) {
     email: account.email || '',
     universityId: account.universityId || '',
     major: account.major || '',
-    phone: account.phone || '',
-    age: account.age || ''
+    phone: account.phone || ''
   };
 }
 
-app.get('/api/student-auth/profile', skipWhenSignedOut, requireStudentAuth, (req, res) => {
+app.get('/api/student-auth/profile', skipWhenSignedOut, requireStudentAuth, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json(toStudentProfile(req.studentAccount));
+  const hydrated = await require('./services/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, req.studentAccount, Application);
+  res.json(toStudentProfile(hydrated || req.studentAccount));
 });
 
 app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
@@ -6730,11 +6733,9 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
     name: personNameCase(cleanText(submittedProfile.name, 160)) || req.studentAccount.name,
     universityId: studentFields.normalizeMiuId(submittedProfile.universityId),
     major: cleanText(submittedProfile.major, 120),
-    phone: cleanText(submittedProfile.phone, 40),
-    age: studentFields.normalizeAge(submittedProfile.age)
+    phone: cleanText(submittedProfile.phone, 40)
   };
   if (profile.universityId === null) return res.status(422).json({ message: studentFields.MIU_ID_HINT });
-  if (profile.age === null) return res.status(422).json({ message: studentFields.AGE_HINT });
   try {
     if (!requireLiveDatabase(res)) return;
     const updated = await StudentAccount.findOneAndUpdate(
@@ -6744,7 +6745,7 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
     ).lean();
     if (!updated) return res.status(401).json({ message: 'Your session ended. Sign in again to save your profile.' });
     if (updated.name !== profile.name || updated.universityId !== profile.universityId
-      || updated.major !== profile.major || updated.phone !== profile.phone || updated.age !== profile.age) {
+      || updated.major !== profile.major || updated.phone !== profile.phone) {
       return res.status(503).json({ message: 'Your profile could not be verified as saved. Please try again.' });
     }
     res.setHeader('Cache-Control', 'no-store');
@@ -7270,8 +7271,8 @@ require('./services/quiz-analytics').registerQuizAnalytics(app, {
   }
 });
 app.use('/api/admin', requireAdmin);
-require('./services/admin-member-import').registerAdminMemberImport(app, { Club, Application, requireLiveDatabase, isSameOriginRequest });
-require('./services/admin-member-import').registerClubMemberImport(app, { Club, Application, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest });
+require('./services/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest });
+require('./services/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest });
 require('./services/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
@@ -8422,11 +8423,8 @@ app.post('/api/applications', async (req, res) => {
   const payload = req.body;
   const clubId = Number(payload.clubId);
   const applicantUniversityId = studentFields.normalizeMiuId(payload.universityId);
-  const applicantAge = studentFields.normalizeAge(payload.age);
   if (!applicantUniversityId) return res.status(400).json({ message: studentFields.MIU_ID_HINT });
-  if (applicantAge === null) return res.status(400).json({ message: studentFields.AGE_HINT });
   payload.universityId = applicantUniversityId;
-  payload.age = applicantAge;
   let selectedClub;
   try {
     if (!requireLiveDatabase(res)) return;
@@ -8457,6 +8455,9 @@ app.post('/api/applications', async (req, res) => {
   let signedInStudent = null;
   try {
     signedInStudent = await getStudentAccountFromRequest(req, res);
+    if (signedInStudent && applicantEmail !== String(signedInStudent.email || '').trim().toLowerCase()) {
+      return res.status(400).json({ message: 'Use the email on your signed-in student account.' });
+    }
     const duplicateIdentityFilters = [{ email: applicantEmail }];
     if (signedInStudent) {
       duplicateIdentityFilters.push(
@@ -8510,7 +8511,6 @@ app.post('/api/applications', async (req, res) => {
     interviewSlotId: booking.interviewSlotId,
     clubId,
     committee,
-    age: payload.age,
     motivation: payload.motivation,
     notes: payload.notes || '',
     rating: payload.rating || 0,
@@ -8530,32 +8530,23 @@ app.post('/api/applications', async (req, res) => {
       newApplication.studentAccountId = signedInStudent._id;
       newApplication.studentClubKey = `${signedInStudent._id}:${clubId}`;
     }
-    if (signedInStudent && cleanText(payload.email, 254).toLowerCase() === signedInStudent.email) {
-      const profile = {
-        name: personNameCase(cleanText(payload.studentName, 160)),
-        universityId: cleanText(payload.universityId, 40),
-        major: cleanText(payload.major, 120),
-        phone: cleanText(payload.phone, 40),
-        age: cleanText(payload.age, 3)
-      };
-      const savedProfile = await StudentAccount.findOneAndUpdate(
-        { email: signedInStudent.email, sessionVersion: signedInStudent.sessionVersion },
-        { $set: profile },
-        { new: true, runValidators: true }
-      ).lean();
-      if (!savedProfile || savedProfile.name !== profile.name || savedProfile.universityId !== profile.universityId
-        || savedProfile.major !== profile.major || savedProfile.phone !== profile.phone || savedProfile.age !== profile.age) {
-        return res.status(503).json({ message: 'Your profile could not be verified as saved. Your application was not submitted.' });
+    const saveSubmission = async (session) => {
+      if (signedInStudent) {
+        const profile = {
+          name: personNameCase(cleanText(payload.studentName, 160)) || signedInStudent.name,
+          universityId: studentFields.miuIdFromEmail(applicantEmail) || applicantUniversityId,
+          major: cleanText(payload.major, 120) || signedInStudent.major || '',
+          phone: cleanText(payload.phone, 40) || signedInStudent.phone || ''
+        };
+        await require('./services/student-profile-sync').saveApplicationProfile(StudentAccount, signedInStudent, profile, session);
+        Object.assign(newApplication, { studentName: profile.name, universityId: profile.universityId, major: profile.major, phone: profile.phone });
+        // Removed applications retain their history but no longer reserve the account and club key.
+        await Application.updateMany({ studentClubKey: newApplication.studentClubKey, status: 'removed' },
+          { $unset: { studentClubKey: 1 } }, { session });
       }
-    }
-    // Historical removals retain the application, but no longer reserve its
-    // unique account/club key. Also covers removals made before key release.
-    if (newApplication.studentClubKey) {
-      await Application.updateMany(
-        { studentClubKey: newApplication.studentClubKey, status: 'removed' },
-        { $unset: { studentClubKey: 1 } }
-      );
-    }
+      if (session) await Application.create([newApplication], { session });
+      else await Application.create(newApplication);
+    };
     // Two students can take the last seat at the same moment: the seat count and the save happen together
     // under a club lock, so the slot is never overbooked. If it filled up, the application is still saved without a time.
     let slotNotice = '';
@@ -8566,10 +8557,14 @@ app.post('/api/applications', async (req, res) => {
         write: async (session, seatFree) => {
           Object.assign(newApplication, seatFree ? bookedSlot : { slot: '', interviewSlotId: '' });
           slotNotice = seatFree ? '' : 'That interview time filled up a moment ago. Your application was saved; choose another interview time from My Forms.';
-          await Application.create([newApplication], { session });
+          await saveSubmission(session);
         } });
+    } else if (signedInStudent) {
+      const session = await persistence.startSession();
+      try { await session.withTransaction(() => saveSubmission(session)); }
+      finally { await session.endSession(); }
     } else {
-      await Application.create(newApplication);
+      await saveSubmission(null);
     }
     applications.unshift(newApplication);
     res.status(201).json({ application: toApiRecord(newApplication), managementToken, ...(slotNotice ? { slotNotice } : {}) });
@@ -8695,7 +8690,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   if (account && !application.studentAccountId) updates.studentAccountId = account._id;
   const textFields = [
     ['studentName', 160], ['email', 254], ['universityId', 80], ['major', 120],
-    ['phone', 40], ['age', 10], ['motivation', 2000], ['notes', 2000]
+    ['phone', 40], ['motivation', 2000], ['notes', 2000]
   ];
   for (const [field, maxLength] of textFields) {
     if (req.body[field] !== undefined) updates[field] = cleanText(req.body[field], maxLength);
@@ -8704,10 +8699,6 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   if (updates.universityId !== undefined) {
     updates.universityId = studentFields.normalizeMiuId(updates.universityId);
     if (!updates.universityId) return res.status(400).json({ message: studentFields.MIU_ID_HINT });
-  }
-  if (updates.age !== undefined) {
-    updates.age = studentFields.normalizeAge(updates.age);
-    if (updates.age === null) return res.status(400).json({ message: studentFields.AGE_HINT });
   }
   // The interview time can change only to another of the club's slots with a free seat (never free text).
   if (req.body.interviewSlotId !== undefined && selectedClub && String(req.body.interviewSlotId || '') !== String(application.interviewSlotId || '')) {
@@ -8721,6 +8712,11 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   }
   if (req.body.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updates.email || '')) {
     return res.status(400).json({ message: 'Enter a valid university email.' });
+  }
+  if (account && updates.email !== undefined) {
+    const email = String(account.email || '').trim().toLowerCase();
+    if (updates.email.toLowerCase() !== email) return res.status(400).json({ message: 'Use the email on your signed-in student account.' });
+    updates.email = email;
   }
   if (req.body.committee !== undefined) {
     const committee = cleanText(req.body.committee, 100);
@@ -8756,24 +8752,46 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     const ownerFilter = token
       ? { managementTokenHash: hashMyFormToken(token) }
       : studentApplicationOwnerFilter(account);
-    const saveUpdates = (session) => {
+    const profile = {};
+    if (account) {
+      if (updates.studentName && updates.studentName !== application.studentName) profile.name = updates.studentName;
+      for (const key of ['universityId', 'major', 'phone']) {
+        if (updates[key] && updates[key] !== application[key]) profile[key] = updates[key];
+      }
+      if (profile.universityId) {
+        profile.universityId = studentFields.miuIdFromEmail(account.email) || profile.universityId;
+        updates.universityId = profile.universityId;
+      }
+    }
+    const saveUpdates = async (session) => {
       const query = Application.findOneAndUpdate(
         { id: application.id, ...ownerFilter, interviewed: { $ne: true }, status: 'pending' },
         { $set: updates },
         { new: true, ...(session ? { session } : {}) }
       );
-      return query.lean();
+      const saved = await query.lean();
+      if (saved && account && Object.keys(profile).length) {
+        await require('./services/student-profile-sync').saveApplicationProfile(StudentAccount, account, profile, session);
+      }
+      return saved;
     };
     // A new interview time is booked under the club lock, so two students cannot both take its last seat.
     const newSlotId = updates.interviewSlotId;
-    const updated = newSlotId
-      ? await require('./services/interview-slots').bookWithLock({ database: persistence, Application, clubId: application.clubId, slotId: newSlotId,
+    let updated;
+    if (newSlotId) {
+      updated = await require('./services/interview-slots').bookWithLock({ database: persistence, Application, clubId: application.clubId, slotId: newSlotId,
         capacity: Number((selectedClub.interviewSlots || []).find((slot) => slot?.id === newSlotId)?.capacity) || 0, excludeId: application.id,
         write: async (session, seatFree) => {
           if (!seatFree) throw Object.assign(new Error('This interview time is full. Choose another time.'), { status: 409 });
           return saveUpdates(session);
-        } })
-      : await saveUpdates(null);
+        } });
+    } else if (Object.keys(profile).length) {
+      const session = await persistence.startSession();
+      try { await session.withTransaction(async () => { updated = await saveUpdates(session); }); }
+      finally { await session.endSession(); }
+    } else {
+      updated = await saveUpdates(null);
+    }
     if (!updated) return res.status(409).json({ message: 'This form can no longer be edited because its interview process has started.' });
     if (updates.photoPublicId && updates.photoPublicId !== application.photoPublicId) {
       await removeApplicantPhoto(application.photoPublicId);

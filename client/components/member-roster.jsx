@@ -7,7 +7,7 @@ function MemberDetails({ member }) {
   const answers = Array.isArray(member.interviewAnswers) ? member.interviewAnswers : [];
   const profile = [
     member.universityId && 'MIU ID: ' + (window.MiuStudentFields?.displayMiuId(member.universityId, member.email) ?? member.universityId),
-    member.major && 'Major: ' + member.major, member.phone && 'Phone: ' + member.phone, member.age && 'Age: ' + member.age
+    member.major && 'Major: ' + member.major, member.phone && 'Phone: ' + member.phone
   ].filter(Boolean).join(' \u00b7 ');
   if (!(profile || member.motivation || answers.length || member.interviewNotes || member.interviewRating)) return null;
   return <details className="member-intake-details">

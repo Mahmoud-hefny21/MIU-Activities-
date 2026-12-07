@@ -61,13 +61,16 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
     const defaults = {
       firstName: nameParts.shift() || miuEmailMatch?.[1] || '', lastName: nameParts.join(' '),
       universityId: window.MiuStudentFields ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email) : profile.universityId || '',
-      major: window.MiuStudentFields?.facultyName(profile.major) || profile.major, email: profile.email, phone: profile.phone, age: profile.age
+      major: window.MiuStudentFields?.facultyName(profile.major) || profile.major, email: profile.email, phone: profile.phone
     };
     for (const [field, value] of Object.entries(defaults)) {
       const input = applicationForm.elements.namedItem(field);
       if (input && !input.value) input.value = value || '';
     }
   }
+  const emailInput = applicationForm.elements.namedItem('email');
+  emailInput.readOnly = Boolean(profile?.email);
+  if (profile?.email) emailInput.value = profile.email;
 }
 
 async function loadStudentProfile() {
@@ -86,7 +89,7 @@ function getStudentProfileFormData() {
   const value = (name) => String(applicationForm.elements.namedItem(name)?.value || '').trim();
   return {
     name: `${value('firstName')} ${value('lastName')}`.trim(),
-    universityId: value('universityId'), major: value('major'), phone: value('phone'), age: value('age')
+    universityId: value('universityId'), major: value('major'), phone: value('phone')
   };
 }
 
@@ -95,12 +98,10 @@ export async function saveStudentProfileFromForm() {
   const profile = getStudentProfileFormData();
   const fields = window.MiuStudentFields;
   if (fields) {
-    // Half-typed MIU ID or age: wait (the field explains the format when it is left or the form is sent).
+    // Wait for a complete MIU ID before saving the profile.
     const universityId = fields.normalizeMiuId(profile.universityId);
-    const age = fields.normalizeAge(profile.age);
-    if (universityId === null || age === null) return state.studentProfile;
+    if (universityId === null) return state.studentProfile;
     profile.universityId = universityId;
-    profile.age = age;
   }
   return saveStudentProfile(profile);
 }
@@ -193,12 +194,14 @@ export async function startEditingMyForm(item) {
     select.add(legacy);
   }
   for (const [field, value] of Object.entries({
-    universityId: window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId, major: savedFaculty, email: app.email, phone: app.phone,
-    committee: app.committee, age: app.age, motivation: app.motivation, notes: app.notes
+    universityId: window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId, major: savedFaculty,
+    email: (item.studentOwned && state.studentProfile?.email) || app.email, phone: app.phone,
+    committee: app.committee, motivation: app.motivation, notes: app.notes
   })) {
     const input = applicationForm.elements.namedItem(field);
     if (input) input.value = value || '';
   }
+  applicationForm.elements.namedItem('email').readOnly = item.studentOwned === true && Boolean(state.studentProfile?.email);
   void loadApplicationSlots(state.selectedClub?.id, app.interviewSlotId || '', app.slot || '');
   renderApplicationFields(state.selectedClub);
   const answers = new Map((Array.isArray(app.answers) ? app.answers : []).map((answer) => [answer.key, answer.value]));
@@ -224,7 +227,7 @@ export function ApplicationEditor() {
       if (state.selectedClub) loadPublicApplicationQuestions(state.selectedClub.id);
     };
     committee.addEventListener('change', onCommitteeChange);
-    for (const fieldName of ['firstName', 'lastName', 'universityId', 'major', 'phone', 'age']) {
+    for (const fieldName of ['firstName', 'lastName', 'universityId', 'major', 'phone']) {
       const input = form.elements.namedItem(fieldName);
       const onInput = () => {
         if (!state.studentProfile || state.editingMyForm) return;

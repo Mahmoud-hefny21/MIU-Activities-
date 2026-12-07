@@ -13,7 +13,7 @@ function eventRules(event, now = new Date()) {
   return '';
 }
 function registerStudentEvents(app, deps) {
-  const { Club, Application, EventRegistration, StudentInterest, persistence, requireStudentAuth, sameOrigin, databaseReady } = deps;
+  const { Club, Application, EventRegistration, StudentInterest, persistence, requireStudentAuth, sameOrigin, databaseReady, hydrateStudent } = deps;
   const route = '/api/events/:clubId/:eventIndex/registrations';
   const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
   async function handle(req, res) {
@@ -21,13 +21,15 @@ function registerStudentEvents(app, deps) {
     if (!/^\d+$/.test(req.params.clubId) || !/^\d+$/.test(req.params.eventIndex) || !Number.isSafeInteger(Number(req.params.clubId)) || !Number.isSafeInteger(Number(req.params.eventIndex)) || Number(req.params.clubId) < 1) return res.status(400).json({ message: 'Invalid club or event ID.' });
     if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).json({ message: 'Reload the event page before registering.' });
     if (!databaseReady()) return res.status(503).json({ message: 'Registration database is unavailable.' });
-    const clubId = Number(req.params.clubId), student = req.studentAccount;
+    const clubId = Number(req.params.clubId);
     let eventIndex = Number(req.params.eventIndex);
     if (req.query?.eventRequestId !== undefined && (!Number.isSafeInteger(Number(req.query.eventRequestId)) || Number(req.query.eventRequestId) < 1)) return res.status(400).json({ message: 'Choose a valid event identity.' });
-    const email = String(student.email || '').trim().toLowerCase();
-    if (!student._id || !email || !student.name) return res.status(400).json({ message: 'Complete your student account name and email first.' });
     let session, eventTitle;
     try {
+      const student = req.method === 'POST' && hydrateStudent
+        ? await hydrateStudent(req.studentAccount) : req.studentAccount;
+      const email = String(student.email || '').trim().toLowerCase();
+      if (!student._id || !email || !student.name) return res.status(400).json({ message: 'Complete your student account name and email first.' });
       const perform = async () => {
         const query = Club.findOne({ id: clubId, archivedAt: null }).select('id events memberRoster');
         if (session) query.session(session);

@@ -24,6 +24,6 @@ test('plain members default to the General committee, Member position and new ty
   assert.equal(entry.memberType, 'new');
   const updated = toRosterEntry({ ...member, phone: '0111' }, { ...entry, id: 'keep-me', age: '20' });
   assert.equal(updated.id, 'keep-me');
-  assert.equal(updated.age, '20');
+  assert.equal(updated.age, undefined);
   assert.equal(updated.phone, '0111');
 });

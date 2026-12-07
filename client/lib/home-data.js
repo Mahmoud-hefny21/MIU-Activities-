@@ -371,7 +371,6 @@ export function initializeHomeData() {
   const reviewModal = document.getElementById('reviewModal');
   const modalName = document.getElementById('modalName');
   const modalEmail = document.getElementById('modalEmail');
-  const modalAge = document.getElementById('modalAge');
   const modalMotivation = document.getElementById('modalMotivation');
   const modalNotes = document.getElementById('modalNotes');
   const modalRating = document.getElementById('modalRating');
@@ -388,7 +387,7 @@ export function initializeHomeData() {
     committeeHeadFeedback, statTotal, statAccepted, statRejected,
     applicationFormIntro, applicationCustomFields, applicationFeedback, applicationClubLogo,
     applicantPhotoInput, reviewModal, modalName, modalEmail,
-    modalAge, modalMotivation, modalNotes, modalRating,
+    modalMotivation, modalNotes, modalRating,
     photoName, modalCustomAnswers, modalApplicantPhoto, modalApplicantAvatar,
     rememberMyForm, loadMyForms, startEditingMyForm, loadClubs,
     loadUniversityContentInBackground, getClubCardImageUrl, loadApplications, renderClubGrid,

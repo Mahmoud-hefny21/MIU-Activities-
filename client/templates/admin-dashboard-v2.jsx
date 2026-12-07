@@ -31,7 +31,7 @@ export function Head() {
       <script src="/assets/js/layout.js?v=20261207bar3" defer></script>
       <script src="/assets/js/admin-dashboard-editors.js?v=20261207clubform1" defer></script>
       <Slot name="BUNDLE:admin-head-editor" />
-      <script src="/assets/js/admin-dashboard-features.js?v=20261207clubstats1" defer></script>
+      <script src="/assets/js/admin-dashboard-features.js?v=20261207noage1" defer></script>
       <Slot name="BUNDLE:admin-committee-registration" />
       <Slot name="BUNDLE:admin-event-analytics" />
       <Slot name="BUNDLE:admin-club-analytics" />

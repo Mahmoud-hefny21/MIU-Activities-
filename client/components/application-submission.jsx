@@ -46,7 +46,6 @@ export async function submitApplication(event) {
     phone: formData.get('phone'),
     // Only the club's own interview times (checked again by the server for seats and date).
     ...(document.getElementById('applicationSlotGroup')?.hidden ? {} : { interviewSlotId: formData.get('interviewSlotId') || '' }),
-    age: formData.get('age') || '20',
     motivation: formData.get('motivation') || 'Interested in joining this committee.',
     notes: formData.get('notes') || '',
     answers: (state.activeApplicationFields || state.selectedClub?.applicationFields || []).map((field) => ({

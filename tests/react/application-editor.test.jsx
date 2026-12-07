@@ -54,7 +54,8 @@ test('the application editor opens, prefills, autosaves and reopens an existing 
   expect(fieldHost.querySelector('label').textContent).toBe('Why join?');
   fireEvent.input(form.elements.namedItem('phone'), { target: { value: '01111111111' } });
   await act(() => vi.advanceTimersByTimeAsync(700));
-  expect(payloads).toEqual([{ name: 'Test Student', universityId: '2024/06700', major: '', phone: '01111111111', age: '20' }]);
+  expect(payloads).toEqual([{ name: 'Test Student', universityId: '2024/06700', major: '', phone: '01111111111' }]);
+  expect(form.elements.namedItem('age')).toBeNull();
 
   const existing = { id: 14, application: { clubId: 9, studentName: 'Saved Student', committee: 'Design', answers: [{ key: 'why', value: 'My reason' }] } };
   await act(() => window.applicationEditor.startEdit(existing));

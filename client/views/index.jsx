@@ -803,12 +803,6 @@ export function Body() {
                 <h3 className="application-section-title">About you</h3>
                 {' '}
                 <div className="field-group">
-                  <label htmlFor="applicationAge">How old are you</label>
-                  {' '}
-                  <input id="applicationAge" type="text" name="age" inputMode="numeric" maxLength="3" placeholder="e.g. 20" title="Age as a whole number, like 20" />
-                </div>
-                {' '}
-                <div className="field-group">
                   <label htmlFor="applicationMotivation">Why do you want to join this?</label>
                   {' '}
                   <textarea id="applicationMotivation" name="motivation" rows="4" placeholder="Write your motivation here..." />
@@ -1818,11 +1812,6 @@ export function Body() {
                 </label>
                 {' '}
                 <label>
-                  Age
-                  <input name="age" type="number" min="16" max="100" step="1" inputMode="numeric" placeholder="e.g. 20" />
-                </label>
-                {' '}
-                <label>
                   Committee
                   <select name="committee" id="clubMemberCommittee" required>
                     <option value="">Choose a committee</option>
@@ -2194,12 +2183,6 @@ export function Body() {
           <div id="modalInterviewQuestions" className="modal-interview-questions hidden"></div>
           {' '}
           <div className="form-row">
-            <div className="modal-field">
-              <label>How old are you</label>
-              {' '}
-              <input id="modalAge" type="text" />
-            </div>
-            {' '}
             <div className="modal-field">
               <label>Why do you want to join this?</label>
               {' '}

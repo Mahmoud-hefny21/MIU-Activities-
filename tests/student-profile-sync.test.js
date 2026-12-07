@@ -1,0 +1,156 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  syncStudentProfileFromMember,
+  hydrateStudentProfileFromRosters
+} = require('../services/student-profile-sync');
+
+function fakeStudentModel(rows) {
+  let created = 0;
+  let updates = [];
+  return {
+    rows,
+    get created() { return created; },
+    updates,
+    findOne(filter) {
+      const found = rows.find(r => r.email === filter.email) || null;
+      const chain = {
+        select: () => chain,
+        lean: async () => (found ? { ...found } : null)
+      };
+      return chain;
+    },
+    async updateOne(filter, update) {
+      const target = rows.find(row => Object.entries(filter).every(([key, value]) => (row[key] ?? null) === value));
+      if (target && update?.$set) Object.assign(target, update.$set);
+      updates.push({ filter, set: update?.$set });
+      return { modifiedCount: target ? 1 : 0 };
+    },
+    async create() { created += 1; throw new Error('Should never create passwordless StudentAccount'); }
+  };
+}
+
+function fakeClubModel(clubs) {
+  let queries = 0;
+  return {
+    get queries() { return queries; },
+    find(filter) {
+      queries += 1;
+      const email = filter['memberRoster.email'];
+      const matched = clubs.filter(c => !c.archivedAt && (c.memberRoster || []).some(m => String(m.email || '').toLowerCase() === email));
+      const chain = {
+        select: () => chain,
+        lean: async () => matched
+      };
+      return chain;
+    }
+  };
+}
+
+test('syncStudentProfileFromMember updates an existing student account with canonical fields', async () => {
+  const StudentAccount = fakeStudentModel([
+    { _id: 's1', email: 'mahmoud2406700@miuegypt.edu.eg', name: 'mahmoud2406700', universityId: '', major: '', phone: '', age: '' }
+  ]);
+  const res = await syncStudentProfileFromMember(StudentAccount, {
+    name: 'mahmoud ahmed',
+    email: 'MAHMOUD2406700@MIUEGYPT.EDU.EG',
+    universityId: '2406700',
+    major: 'Computer Science',
+    phone: '01012345678',
+    age: '20'
+  }, { overwrite: true });
+  assert.equal(res.synced, true);
+  assert.equal(StudentAccount.rows[0].name, 'Mahmoud Ahmed');
+  assert.equal(StudentAccount.rows[0].universityId, '2024/06700');
+  assert.equal(StudentAccount.rows[0].major, 'Faculty of Computer Science');
+  assert.equal(StudentAccount.rows[0].phone, '01012345678');
+});
+
+test('syncStudentProfileFromMember never inserts a passwordless StudentAccount for unsigned-in emails', async () => {
+  const StudentAccount = fakeStudentModel([]);
+  const res = await syncStudentProfileFromMember(StudentAccount, {
+    name: 'New Member',
+    email: 'new2401234@miuegypt.edu.eg',
+    universityId: '2024/01234',
+    major: 'Faculty of Pharmacy',
+    phone: '01099999999',
+    age: '21'
+  }, { overwrite: true });
+  assert.equal(res.synced, false);
+  assert.equal(StudentAccount.rows.length, 0);
+  assert.equal(StudentAccount.created, 0);
+});
+
+test('a roster cannot replace existing profile data or supply a conflicting MIU ID', async () => {
+  const email = 'student2406700@miuegypt.edu.eg';
+  const account = { _id: 's3', email, name: 'Student Name', phone: '01012345678', universityId: '' };
+  const StudentAccount = fakeStudentModel([account]);
+  await syncStudentProfileFromMember(StudentAccount, { email, name: 'Other Name', phone: '01999999999', universityId: '2024/01234' });
+  assert.equal(account.name, 'Student Name');
+  assert.equal(account.phone, '01012345678');
+  assert.equal(account.universityId, '2024/06700');
+});
+
+test('a profile edit saved during roster synchronization wins', async () => {
+  const account = { _id: 's4', email: 'student@miuegypt.edu.eg', name: 'Student Name', phone: '' };
+  const StudentAccount = fakeStudentModel([account]);
+  const update = StudentAccount.updateOne;
+  StudentAccount.updateOne = (filter, operation) => {
+    account.phone = '01012345678';
+    return update(filter, operation);
+  };
+  const result = await syncStudentProfileFromMember(StudentAccount, { email: account.email, phone: '01999999999' });
+  assert.equal(result.synced, false);
+  assert.equal(account.phone, '01012345678');
+});
+
+test('hydrateStudentProfileFromRosters seeds a new student account from their club roster data', async () => {
+  const StudentAccount = fakeStudentModel([
+    { _id: 's2', email: 'salma2405555@miuegypt.edu.eg', name: 'salma2405555', universityId: '', major: '', phone: '', age: '' }
+  ]);
+  const Club = fakeClubModel([
+    {
+      id: 1,
+      archivedAt: null,
+      memberRoster: [{
+        name: 'Salma Hassan',
+        email: 'salma2405555@miuegypt.edu.eg',
+        universityId: '2024/05555',
+        major: 'Business Administration',
+        phone: '01122334455',
+        age: '19',
+        committee: 'PR',
+        position: 'Member',
+        createdAt: '2026-12-01T10:00:00.000Z'
+      }]
+    }
+  ]);
+  const hydrated = await hydrateStudentProfileFromRosters(Club, StudentAccount, StudentAccount.rows[0]);
+  assert.equal(hydrated.name, 'Salma Hassan');
+  assert.equal(hydrated.universityId, '2024/05555');
+  assert.equal(hydrated.major, 'Faculty of Business Administration and International Trade');
+  assert.equal(hydrated.phone, '01122334455');
+  assert.equal(StudentAccount.updates.length, 1);
+  assert.equal(StudentAccount.updates[0].set.age, undefined);
+
+  // Calling again when all fields are populated skips querying Club.
+  const beforeQueries = Club.queries;
+  await hydrateStudentProfileFromRosters(Club, StudentAccount, hydrated);
+  assert.equal(Club.queries, beforeQueries);
+});
+
+test('profile hydration prefers the student’s linked application over older roster details', async () => {
+  const account = { _id: 's5', email: 'student2406700@miuegypt.edu.eg', name: 'Student Name' };
+  const StudentAccount = fakeStudentModel([account]);
+  const Club = fakeClubModel([{ memberRoster: [{ email: account.email, major: 'Pharmacy', phone: '01912345678' }] }]);
+  const Application = { findOne(filter) {
+    assert.equal(filter.studentAccountId, account._id);
+    assert.equal(filter.email, account.email);
+    const query = { sort: () => query, select: () => query, lean: async () => ({ studentName: 'Student Name', major: 'Computer Science', phone: '01012345678' }) };
+    return query;
+  } };
+  const profile = await hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
+  assert.equal(profile.major, 'Faculty of Computer Science');
+  assert.equal(profile.phone, '01012345678');
+  assert.equal(profile.universityId, '2024/06700');
+});

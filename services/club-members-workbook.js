@@ -1,24 +1,23 @@
 const ExcelJS = require('exceljs');
 const { formatSheet } = require('../public/assets/js/spreadsheet-export');
-const { displayMiuId, displayAge, normalizeMiuId, normalizeAge } = require('../public/assets/js/student-fields');
+const { displayMiuId, normalizeMiuId } = require('../public/assets/js/student-fields');
 const FLAG = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE0B2' } };
 
-// Orange cell: an MIU ID or age that is not in the standard form and could not be fixed automatically.
+// Orange cell: an MIU ID that could not be normalized.
 function flagInvalidCells(sheet) {
   const headers = sheet.getRow(1).values;
-  const checks = [[headers.indexOf('MIU ID'), normalizeMiuId], [headers.indexOf('Age'), normalizeAge]].filter(([column]) => column > 0);
+  const column = headers.indexOf('MIU ID');
+  if (column < 1) return 0;
   let flagged = 0;
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return;
-    for (const [column, normalize] of checks) {
-      const cell = row.getCell(column);
-      if (String(cell.value ?? '').trim() && normalize(cell.value) === null) { cell.fill = FLAG; flagged++; }
-    }
+    const cell = row.getCell(column);
+    if (String(cell.value ?? '').trim() && normalizeMiuId(cell.value) === null) { cell.fill = FLAG; flagged++; }
   });
   return flagged;
 }
 
-const MEMBER_HEADERS = ['Full name', 'MIU email', 'MIU ID', 'Major', 'Phone', 'Age', 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on'];
+const MEMBER_HEADERS = ['Full name', 'MIU email', 'MIU ID', 'Major', 'Phone', 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on'];
 
 // "2026-10-10T03:09:05.616Z" -> "10 Oct 2026" (Cairo date).
 function joinedOn(value) {
@@ -29,7 +28,7 @@ function joinedOn(value) {
 
 function memberRow(member) {
   return [
-    member.name || '', member.email || '', displayMiuId(member.universityId, member.email), member.major || '', member.phone || '', displayAge(member.age),
+    member.name || '', member.email || '', displayMiuId(member.universityId, member.email), member.major || '', member.phone || '',
     member.committee || '', member.position || 'Member', member.memberType === 'senior' ? 'Senior' : 'New',
     member.source === 'accepted-application' ? 'Application' : 'Added by club', joinedOn(member.createdAt)
   ];
@@ -69,7 +68,7 @@ async function clubMembersWorkbook(clubs) {
   }
   if (flagged) {
     summarySheet.addRow([]);
-    const note = summarySheet.addRow([`${flagged} orange cell${flagged === 1 ? '' : 's'}`, 'MIU ID or age not in the standard form (MIU ID like 2024/06700, age like 20). Ask the member to update it.']);
+    const note = summarySheet.addRow([`${flagged} orange cell${flagged === 1 ? '' : 's'}`, 'MIU ID not in the standard form (for example, 2024/06700). Ask the member to update it.']);
     note.getCell(1).fill = FLAG;
     note.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF172033' } };
   }
@@ -77,7 +76,7 @@ async function clubMembersWorkbook(clubs) {
   return workbook.xlsx.writeBuffer();
 }
 
-const APPLICATION_FIELDS = 'id clubId studentName email universityId major phone age committee memberPosition memberType updatedAt';
+const APPLICATION_FIELDS = 'id clubId studentName email universityId major phone committee memberPosition memberType updatedAt';
 
 async function sendMembersWorkbook(res, { Club, Application, buildClubMemberListing }, clubFilter, label) {
   const clubDocs = await Club.find(clubFilter).select('id name memberRoster').sort({ name: 1 }).lean();

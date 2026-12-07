@@ -62,8 +62,7 @@
         </section>`;
       const student = filled([
         ['University ID', fields ? fields.displayMiuId(selected.universityId, selected.email) : selected.universityId],
-        ['Major', selected.major], ['Phone', selected.phone],
-        ['Age', fields && selected.age != null && selected.age !== '' ? fields.displayAge(selected.age) : selected.age]
+        ['Major', selected.major], ['Phone', selected.phone]
       ]);
       const application = filled([
         ['Club', clubName(selected.clubId)], ['Committee', selected.committee], ['Position', selected.memberPosition],

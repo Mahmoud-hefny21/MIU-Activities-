@@ -26,6 +26,7 @@ async function fixture(t, options = {}) {
     cleanText: (value, max) => String(value || '').trim().slice(0, max),
     requireLiveDatabase(res) { if (!options.databaseDown) return true; res.status(503).json({ message: 'Database unavailable.' }); return false; },
     isSameOriginRequest: () => true,
+    hydrateStudentProfile: options.hydrateStudent || (async account => account),
     requireStudentAuth(req, res, next) {
       const user = req.headers['x-student'];
       if (!user || user === 'none') return res.status(401).json({ message: 'Sign in with your MIU student account.' });
@@ -75,4 +76,12 @@ test('all-student MIU registration requires student login and uses profile ident
   assert.equal(f.registrations[0].email, 'student1@miuegypt.edu.eg');
   const down = await fixture(t, { databaseDown: true });
   assert.equal((await down.request('POST', 'student1', {})).status, 503);
+});
+
+test('MIU registration uses the hydrated name without accepting a different identity from the request', async t => {
+  const f = await fixture(t, { event: { attendanceAudience: 'all_students' },
+    hydrateStudent: async account => ({ ...account, name: 'Roster Student' }) });
+  assert.equal((await f.request('POST', 'student1', { name: 'Forged', email: 'forged@example.edu' })).status, 201);
+  assert.equal(f.registrations[0].name, 'Roster Student');
+  assert.equal(f.registrations[0].studentAccountId, 'student1');
 });

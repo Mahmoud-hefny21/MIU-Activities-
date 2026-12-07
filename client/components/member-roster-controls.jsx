@@ -269,7 +269,6 @@ export function initializeMemberRoster() {
           universityId: formData.get('universityId'),
           major: formData.get('major'),
           phone: formData.get('phone'),
-          age: formData.get('age'),
           motivation: formData.get('motivation'),
           committee: formData.get('committee'),
           position: formData.get('position'),

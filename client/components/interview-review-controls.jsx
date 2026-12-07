@@ -14,7 +14,6 @@ export async function openReviewModal(appId) {
   document.getElementById('modalPhoto').value = '';
   modalName.textContent = app.studentName;
   modalEmail.textContent = app.email;
-  modalAge.value = (window.MiuStudentFields?.displayAge(app.age) ?? app.age) || '';
   modalMotivation.value = app.motivation || '';
   modalNotes.value = app.notes || '';
   modalRating.value = String(app.rating || 4);
