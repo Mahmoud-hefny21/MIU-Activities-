@@ -212,7 +212,8 @@ export function App() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Login failed.');
       // A staff password sign-in has no student identity: going back would only return here.
-      if (studentRequired() && result.role !== 'student') { setFeedback({ text: STAFF_NOTE, error: true }); return; }
+      // The administrator has full access (its own student record is used), so it is never stopped here.
+      if (studentRequired() && !['student', 'admin', 'software_development'].includes(result.role)) { setFeedback({ text: STAFF_NOTE, error: true }); return; }
       window.location.replace(returnTarget());
     } catch (error) {
       setFeedback({ text: error.message, error: true });
