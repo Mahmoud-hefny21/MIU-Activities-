@@ -57,7 +57,8 @@ if (!check) {
     fs.mkdirSync(path.dirname(entry), { recursive: true });
     // Only what the browser uses: importing the whole module would ship the page's server-rendered Body too.
     const names = ['App', 'panel', 'panelProps', 'pageProps'].filter(name => page.module[name] !== undefined).join(', ');
-    fs.writeFileSync(entry, `import { ${names} } from ${JSON.stringify(slash(page.file))};\nimport { startPage } from ${JSON.stringify(MOUNT)};\nstartPage({ ${names} });\n`);
+    const autoMount = page.module.panel ? ", !new URL(import.meta.url).searchParams.has('inline')" : '';
+    fs.writeFileSync(entry, `import { ${names} } from ${JSON.stringify(slash(page.file))};\nimport { startPage } from ${JSON.stringify(MOUNT)};\nstartPage({ ${names} }${autoMount});\n`);
     input[page.name] = entry;
   }
   await build({

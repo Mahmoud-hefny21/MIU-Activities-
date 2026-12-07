@@ -9,7 +9,7 @@ export function mount(target, element) {
 }
 
 // Called by each page's generated bundle (see scripts/react-site/build.mjs) with the page's
-// exports. App renders into the page's [data-react-root] element.
+// exports. Inline bundles register their mount function without taking over the dashboard root.
 // A root marked data-embedded is an admin dashboard tool (services/admin-dashboard-pages.js):
 // App renders with standalone = false there. `pageProps({ standalone })`, when a page exports
 // it, gives App's props for its own root instead.
@@ -18,8 +18,8 @@ export function mount(target, element) {
 // promise that settles once App calls onReady, as the old vanilla mount functions did.
 // App's props come from `panelProps(...args)` when the page exports it, otherwise from
 // window[panel](root, { standalone }).
-export function startPage({ App, panel, panelProps, pageProps }) {
-  const root = document.querySelector('[data-react-root]');
+export function startPage({ App, panel, panelProps, pageProps }, autoMount = true) {
+  const root = autoMount ? document.querySelector('[data-react-root]') : null;
   const standalone = !root?.hasAttribute('data-embedded');
   if (panel) {
     window[panel] = (target, ...args) => new Promise(resolve => {

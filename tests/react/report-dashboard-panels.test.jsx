@@ -52,13 +52,22 @@ test('mounts the regular attendance sheet controls and restores sidebar state on
   expect(link.hasAttribute('aria-current')).toBe(false);
 });
 
-test('retains the Back button when the React attendance bundle cannot load', async () => {
-  const { panel } = openAttendance();
+test('retains the Back button and can retry when the React attendance bundle cannot load', async () => {
+  const { panel, link } = openAttendance();
   expect(panel.textContent).toContain('Loading\u2026');
   const script = document.querySelector('[data-preloaded-report-downloads]');
+  expect(new URL(script.src).searchParams.get('inline')).toBe('1');
   expect(script.type).toBe('module');
   expect(script.getAttribute('src')).toContain('/assets/react/pages/report-downloads.js');
   await act(async () => { script.dispatchEvent(new Event('load')); });
   expect(panel.textContent).toContain('The dashboard section could not be prepared.');
   expect(panel.querySelector('button').className).toBe('secondary-btn report-panel-back');
+  expect(script.isConnected).toBe(false);
+
+  fireEvent.click(link);
+  const retry = document.querySelector('[data-preloaded-report-downloads]');
+  expect(retry).not.toBe(script);
+  vi.stubGlobal('mountReportDownloads', root => { root.textContent = 'Retried attendance'; });
+  await act(async () => { retry.dispatchEvent(new Event('load')); });
+  expect(panel.textContent).toContain('Retried attendance');
 });

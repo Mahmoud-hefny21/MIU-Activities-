@@ -1,3 +1,5 @@
+const pendingPanelScripts = new Map();
+
 export function connectReportDashboardPanels() {
   // This bundle is shared by the SPA shell, but public home never opens these panels.
   if (location.pathname === '/' || location.pathname === '/index.html' || location.pathname === '/clubs') return;
@@ -54,15 +56,21 @@ export function connectReportDashboardPanels() {
   const preloadedDownloadPanels = new Map();
   async function ensureScript(globalName, src, marker, type = '') {
     if (window[globalName]) return;
-    const existing = [...document.scripts].find(script => script.dataset[marker] === 'true');
-    if (existing) {
-      await new Promise((resolve, reject) => { existing.addEventListener('load', resolve, { once: true }); existing.addEventListener('error', reject, { once: true }); });
-      if (window[globalName]) return;
-    }
-    await new Promise((resolve, reject) => {
-      const script = document.createElement('script'); if (type) script.type = type; script.dataset[marker] = 'true'; script.src = src; script.onload = resolve; script.onerror = reject; document.head.append(script);
-    });
-    if (!window[globalName]) throw new Error('The dashboard section could not be prepared.');
+    if (pendingPanelScripts.has(globalName)) return pendingPanelScripts.get(globalName);
+    const pending = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const url = new URL(src, location.origin);
+      if (type === 'module') url.searchParams.set('inline', '1');
+      if (type) script.type = type;
+      script.dataset[marker] = 'true';
+      script.src = url.href;
+      const fail = () => { script.remove(); reject(new Error('The dashboard section could not be prepared.')); };
+      script.onload = () => { if (window[globalName]) resolve(); else fail(); };
+      script.onerror = fail;
+      document.head.append(script);
+    }).finally(() => pendingPanelScripts.delete(globalName));
+    pendingPanelScripts.set(globalName, pending);
+    return pending;
   }
   function preloadDownloadPanel(mode) {
     if (!preloadedDownloadPanels.has(mode)) {
