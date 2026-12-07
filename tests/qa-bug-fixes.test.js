@@ -7,8 +7,8 @@ const root = path.join(__dirname, '..');
 const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g, '\n');
 
 test('BUG-03: committee names match regardless of "Committee", case, spacing and punctuation', () => {
-  const block = serverSource.match(/function committeeKey[\s\S]*?\n}\nfunction sameCommittee[\s\S]*?\n}/)[0];
-  const { sameCommittee } = new Function(`${block}; return { sameCommittee };`)();
+  assert.ok(serverSource.includes("const { sameCommittee } = require('./services/committee-match');"));
+  const { sameCommittee } = require('../services/committee-match');
   assert.equal(sameCommittee('IT', 'IT Committee'), true);
   assert.equal(sameCommittee('it committee ', 'I.T'), true);
   assert.equal(sameCommittee('HR Committee', 'hr'), true);

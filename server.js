@@ -2493,9 +2493,8 @@ function reviewableApplicationFilter(account, application) {
 }
 
 function accountCanReviewApplication(account, application) {
-  const committee = String(account.committee || '').trim().toLowerCase();
   return ['president', 'vice_president', 'head'].includes(account.role) && application.clubId === account.clubId
-    && (account.role !== 'head' || Boolean(committee) && String(application.committee || '').trim().toLowerCase() === committee);
+    && (account.role !== 'head' || sameCommittee(application.committee, account.committee));
 }
 
 registerPublicClubMedia(app, { Club, requireLiveDatabase,
@@ -4631,14 +4630,8 @@ async function attendanceClosureMapFor(records) {
   return new Map(closures.map((closure) => [attendanceActivityKey(closure), closure]));
 }
 
-// "IT", "IT Committee" and "it committee " name the same committee.
-function committeeKey(value) {
-  return String(value || '').toLowerCase().replace(/\bcommittee\b/g, '').replace(/[^a-z0-9؀-ۿ]+/g, '');
-}
-function sameCommittee(left, right) {
-  const key = committeeKey(left);
-  return Boolean(key) && key === committeeKey(right);
-}
+// "IT", "IT Committee" and "Innovation & Technology" name the same committee.
+const { sameCommittee } = require('./services/committee-match');
 
 async function currentMemberAttendanceAssignment(email) {
   const assignments = await AttendanceAssignment.find({
@@ -5132,7 +5125,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
     );
     const isHead = req.clubAccount.role === 'head';
     const visibleMembers = isHead
-      ? listing.members.filter((member) => String(member.committee || '').trim().toLowerCase() === String(req.clubAccount.committee || '').trim().toLowerCase())
+      ? listing.members.filter((member) => sameCommittee(member.committee, req.clubAccount.committee))
       : listing.members;
     res.setHeader('Cache-Control', 'no-store');
     res.json({
@@ -5187,12 +5180,13 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     if (memberId.startsWith('application-')) {
       const applicationId = Number(memberId.slice('application-'.length));
       if (!Number.isSafeInteger(applicationId)) return res.status(400).json({ message: 'Invalid member.' });
-      const filter = {
-        id: applicationId,
-        clubId: req.clubAccount.clubId,
-        status: 'accepted',
-        ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {})
-      };
+      const filter = { id: applicationId, clubId: req.clubAccount.clubId, status: 'accepted' };
+      if (req.clubAccount.role === 'head') {
+        // The committee as written on the application, so a head of "IT" can edit an "Innovation & Technology" member.
+        const current = await Application.findOne(filter).select('committee').lean();
+        if (!current || !sameCommittee(current.committee, req.clubAccount.committee)) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
+        filter.committee = current.committee;
+      }
       const application = await Application.findOneAndUpdate(filter, {
         $set: { memberPosition: position, memberType, ...(committee ? { committee } : {}) }
       }, { new: true, runValidators: true });
@@ -5203,7 +5197,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     const club = await Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster');
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const member = club.memberRoster.find((item) => item.id === memberId
-      && (req.clubAccount.role !== 'head' || String(item.committee || '').trim().toLowerCase() === String(req.clubAccount.committee || '').trim().toLowerCase()));
+      && (req.clubAccount.role !== 'head' || sameCommittee(item.committee, req.clubAccount.committee)));
     if (!member) return res.status(404).json({ message: 'Member not found in your committee.' });
     member.position = position;
     member.memberType = memberType;
@@ -8479,9 +8473,8 @@ app.get('/api/club/applications', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     const allClubRecords = (await Application.find({ clubId }).sort({ id: 1 }).lean()).map(toApiRecord);
-    const targetCommittee = String(req.clubAccount.committee || '').trim().toLowerCase();
     const records = req.clubAccount.role === 'head'
-      ? allClubRecords.filter(record => String(record.committee || '').trim().toLowerCase() === targetCommittee)
+      ? allClubRecords.filter(record => sameCommittee(record.committee, req.clubAccount.committee))
       : allClubRecords;
     res.json(records);
   } catch (error) {
@@ -8496,9 +8489,8 @@ app.get('/api/club/:id/applications', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     const allClubRecords = (await Application.find({ clubId }).sort({ id: 1 }).lean()).map(toApiRecord);
-    const targetCommittee = String(req.clubAccount.committee || '').trim().toLowerCase();
     const filtered = req.clubAccount.role === 'head'
-      ? allClubRecords.filter(record => String(record.committee || '').trim().toLowerCase() === targetCommittee)
+      ? allClubRecords.filter(record => sameCommittee(record.committee, req.clubAccount.committee))
       : allClubRecords;
     res.json(filtered);
   } catch (error) {

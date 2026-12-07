@@ -12,7 +12,7 @@ const slice = (from, to) => { const a = server.indexOf(from), b = server.indexOf
 const listen = async (t, app) => { const s = await new Promise(r => { const x = app.listen(0, '127.0.0.1', () => r(x)); }); t.after(() => new Promise(r => s.close(r))); return `http://127.0.0.1:${s.address().port}`; };
 
 // --- IDOR / PRIV -------------------------------------------------------------------------------
-const canReview = (() => { const c = vm.createContext({}); vm.runInContext(slice('function accountCanReviewApplication', 'registerPublicClubMedia('), c); return c.accountCanReviewApplication; })();
+const canReview = (() => { const c = vm.createContext({ sameCommittee: require('../services/committee-match').sameCommittee }); vm.runInContext(slice('function accountCanReviewApplication', 'registerPublicClubMedia('), c); return c.accountCanReviewApplication; })();
 
 test('IDOR-01: a president cannot review another club\'s application', () => {
   assert.equal(canReview({ role: 'president', clubId: 1 }, { clubId: 2, committee: 'IT' }), false);
