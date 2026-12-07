@@ -1,5 +1,6 @@
 // The page at /dashboards/staff-management.html, served by Express (services/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { asset, AppIcons } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -8,25 +9,22 @@ export function Head() {
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Staff roles · MIU Activities"}</title>
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/supervisor-management.css?v=20261207ref1" />
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
-      <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <meta name="apple-mobile-web-app-title" content="MIU Activities" />
-      <meta name="application-name" content="MIU Activities" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/supervisor-dashboard.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/supervisor-management.css')} />
+      <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
+      <AppIcons />
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
     </>
   );
 }

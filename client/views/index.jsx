@@ -25,6 +25,7 @@ import { PresidentOverview } from '../components/president-overview.jsx';
 import { StudentNextEvent } from '../components/student-next-event.jsx';
 import { StudentProfile } from '../components/student-profile.jsx';
 import { StudentCheckinAuto } from '../components/student-checkin-auto.jsx';
+import { asset, AppIcons, FontNoscript, FontPreconnect, FontPreload } from '../components/page-head.jsx';
 
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "home-page" };
@@ -33,47 +34,41 @@ export function Head() {
   return (
     <>
       <link rel="manifest" href="/manifest.webmanifest" />
-      <script src="/assets/js/student-fields.js?v=20261203faculty1"></script>
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
+      <script src={asset('/assets/js/student-fields.js')}></script>
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
       <Slot name="BUNDLE:install-welcome" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/public-live-data.js?v=20261207local1"></script>
-      <script src="/assets/js/auth-route-pending.js?v=20261122csp1"></script>
-      <script src="/assets/js/clubs-page.js?v=20261130clubs1"></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
+      <script src={asset('/assets/js/public-live-data.js')}></script>
+      <script src={asset('/assets/js/auth-route-pending.js')}></script>
+      <script src={asset('/assets/js/clubs-page.js')}></script>
       <title>{"MIU Activities"}</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <FontPreconnect />
       <link rel="preconnect" href="https://res.cloudinary.com" />
-      <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" data-async-style="" />
-      <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
-      <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
-      </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261207clean1" />
-      <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <meta name="apple-mobile-web-app-title" content="MIU Activities" />
-      <meta name="application-name" content="MIU Activities" />
-      <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261207ui1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207ui2"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261207ui1" />
-      <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261207hero4" />
-      <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261207hero3" />
+      <FontPreload />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
+      <FontNoscript />
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
+      <AppIcons />
+      <link rel="stylesheet" href={asset('/assets/css/pages/home.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/speaker-requests.css')} />
+      <script defer src={asset('/assets/js/pwa-register.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
+      <script src={asset('/assets/js/feed-media.js')} defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/portal-details.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/home-sections.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/dashboard-hero.css')} />
     </>
   );
 }

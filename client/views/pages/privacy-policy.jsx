@@ -1,36 +1,31 @@
 // The page at /pages/privacy-policy.html, served by Express (services/react-pages.js) from this file.
+import { asset, AppIcons, FontPreconnect, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
-      <link rel="manifest" href="/manifest.webmanifest" />
-      <meta charSet="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/site-loading.js?v=20261202setup"></script>
+      <PageMeta />
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
       <meta name="description" content="Privacy information for the MIU Student Clubs website." />
       <title>{"Privacy Policy · MIU Activities"}</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <FontPreconnect />
       <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" data-async-style="" />
-      <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/privacy-policy.css?v=20261202undo1" />
-      <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <meta name="apple-mobile-web-app-title" content="MIU Activities" />
-      <meta name="application-name" content="MIU Activities" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/privacy-policy.css')} />
+      <AppIcons />
+      <script defer src={asset('/assets/js/pwa-register.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
     </>
   );
 }

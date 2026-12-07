@@ -1,4 +1,5 @@
 // The page at /offline.html, served by Express (services/react-pages.js) from this file.
+import { asset, AppIcons } from '../components/page-head.jsx';
 export const htmlProps = { "lang": "en", "data-theme": "light" };
 
 export function Head() {
@@ -8,15 +9,12 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <meta name="theme-color" content="#f8fafc" />
       <title>{"You're offline | MIU Activities"}</title>
-      <script src="/assets/js/offline-theme.js?v=20261202logo4"></script>
-      <link rel="stylesheet" href="/assets/css/offline.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <meta name="apple-mobile-web-app-title" content="MIU Activities" />
-      <meta name="application-name" content="MIU Activities" />
-      <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
+      <script src={asset('/assets/js/offline-theme.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/offline.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <AppIcons />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
     </>
   );
 }

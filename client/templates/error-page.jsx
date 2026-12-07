@@ -1,4 +1,5 @@
 // Server-only template private:error-page (services/react-pages.js), filled in by the server.
+import { asset } from '../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -8,10 +9,10 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <meta name="theme-color" content="#f8fafc" />
       <title>{"{{TITLE}} · MIU Activities"}</title>
-      <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261119ui1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/pages/error-page.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
     </>
   );
 }

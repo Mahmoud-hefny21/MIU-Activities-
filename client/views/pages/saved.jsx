@@ -1,5 +1,6 @@
 // The page at /pages/saved.html, served by Express (services/react-pages.js) from this file.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { asset } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -8,17 +9,17 @@ export function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <title>{"Saved · MIU Activities"}</title>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/saved.css?v=20261202undo1" />
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <script src="/assets/js/saved-content.js?v=20261207confirm1" defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/saved.css')} />
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/saved-content.js')} defer></script>
     </>
   );
 }

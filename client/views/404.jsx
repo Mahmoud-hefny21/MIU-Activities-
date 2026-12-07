@@ -1,4 +1,5 @@
 // The page at /404.html, served by Express (services/react-pages.js) from this file.
+import { asset, AppIcons } from '../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -9,16 +10,13 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <meta name="theme-color" content="#f8fafc" />
       <title>{"Page not found | MIU Activities"}</title>
-      <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261119ui1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <meta name="apple-mobile-web-app-title" content="MIU Activities" />
-      <meta name="application-name" content="MIU Activities" />
-      <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/pages/error-page.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <script defer src={asset('/assets/js/pwa-register.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <AppIcons />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
     </>
   );
 }

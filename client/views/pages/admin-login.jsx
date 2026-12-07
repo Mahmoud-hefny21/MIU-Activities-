@@ -2,40 +2,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { adminDestination } from '../../lib/return-target.mjs';
 import { PasswordInput } from '../../components/password-input.jsx';
+import { asset, FontNoscript, FontPreconnect, FontPreload } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
       <meta charSet="utf-8" />
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/site-loading.js?v=20261202setup"></script>
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <meta name="robots" content="noindex,nofollow" />
       <title>{"Admin sign in | MIU Activities"}</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" data-async-style="" />
-      <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
-      <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
-      </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <FontPreconnect />
+      <FontPreload />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
+      <FontNoscript />
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
       <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <script src="/assets/js/google-signin-button.js?v=20261201pill2" defer></script>
-      <script src="/assets/js/pwa-register.js?v=20261207ui3" defer></script>
-      <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/pages/admin-login.css?v=20261202undo1" />
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/google-signin-button.js')} defer></script>
+      <script src={asset('/assets/js/pwa-register.js')} defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/pages/applicant-login.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/admin-login.css')} />
+      <script src={asset('/assets/js/theme.js')} defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
     </>
   );
 }

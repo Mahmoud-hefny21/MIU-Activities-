@@ -1,0 +1,30 @@
+// Shared <head> pieces (client/components/page-head.jsx): the server output and the SPA's head swap
+// must see the same tags as when every page wrote them out by hand.
+import { expect, test } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { headSpec } from '../../client/app/head.js';
+import { asset } from '../../client/components/page-head.jsx';
+import * as events from '../../client/views/pages/events.jsx';
+import * as home from '../../client/views/index.jsx';
+
+test('asset() adds the one central version, and leaves unknown assets alone', () => {
+  expect(asset('/assets/css/base.css')).toMatch(/^\/assets\/css\/base\.css\?v=\w+$/);
+  expect(asset('/assets/css/not-a-file.css')).toBe('/assets/css/not-a-file.css');
+});
+
+test('the SPA head swap still reads viewport, title, stylesheets and scripts through the shared components', () => {
+  for (const page of [events, home]) {
+    const spec = headSpec(page.Head);
+    expect(spec.viewport).toBe('width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+    expect(spec.title).toMatch(/MIU Activities/);
+    expect(spec.styles).toContain(asset('/assets/css/redesign.css'));
+    expect(spec.scripts).toContain(asset('/assets/js/pwa-register.js'));
+  }
+});
+
+test('the shared components render the same tags the pages used to write', () => {
+  const html = renderToStaticMarkup(events.Head());
+  for (const tag of ['<link rel="manifest" href="/manifest.webmanifest"/>', '<meta charSet="UTF-8"/>', '<meta name="viewport"']) expect(html).toContain(tag);
+  expect(html).toContain('<link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"/>');
+  expect(html).toContain('<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap"/></noscript>');
+});

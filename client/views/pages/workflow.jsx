@@ -1,6 +1,7 @@
 // The page at /pages/workflow.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Detail, request } from '../../components/workflow.jsx';
+import { asset } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -9,19 +10,19 @@ export function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Request workflow · MIU Activities"}</title>
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/site-loading.js"></script>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261207clean1" />
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/workflow.css')} />
+      <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <script defer src={asset('/assets/js/pwa-register.js')}></script>
     </>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/story-share-panel.jsx';
 import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
+import { asset } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard" };
 
@@ -15,26 +16,26 @@ export function Head() {
       <meta name="theme-color" content="#101827" />
       <title>{"MIU Events Dashboard · MIU Activities"}</title>
       <link rel="manifest" href="/manifest.webmanifest" />
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/pages/miu-events-dashboard.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261202sharemenu" />
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <script src="/assets/js/public-live-data.js?v=20261207local1"></script>
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
-      <script src="/assets/js/pwa-register.js?v=20261207ui3" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261207hero4" />
-      <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/miu-events-dashboard.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/story-share-card.css')} />
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/public-live-data.js')}></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
+      <script src={asset('/assets/js/pwa-register.js')} defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
     </>
   );
 }

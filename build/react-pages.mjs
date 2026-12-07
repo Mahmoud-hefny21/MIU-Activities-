@@ -1595,18 +1595,155 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// node_modules/react/jsx-runtime.js
-var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
+// client/components/page-head.jsx
+var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
-}));
+})))();
+var VERSIONS = {
+	"/assets/css/base.css": "20261207clean1",
+	"/assets/css/content-pagination.css": "20261202undo1",
+	"/assets/css/dark.css": "20261207clean1",
+	"/assets/css/event-modal.css": "20261207clean1",
+	"/assets/css/features.css": "20261207clean1",
+	"/assets/css/mobile-sidebars.css": "20261207bar3",
+	"/assets/css/modal-controls.css": "20261207clean1",
+	"/assets/css/offline.css": "20261202undo1",
+	"/assets/css/pages/admin-dashboard-ref.css": "20261207clean1",
+	"/assets/css/pages/admin-dashboard-v2.css": "20261207clean1",
+	"/assets/css/pages/admin-login.css": "20261202undo1",
+	"/assets/css/pages/applicant-login.css": "20261207ui1",
+	"/assets/css/pages/ask-ai.css": "20261202undo1",
+	"/assets/css/pages/attendance.css": "20261207ui1",
+	"/assets/css/pages/booths.css": "20261207clean1",
+	"/assets/css/pages/club-content.css": "20261207clean1",
+	"/assets/css/pages/club-dashboard-ref.css": "20261207hero4",
+	"/assets/css/pages/content-form.css": "20261207clean1",
+	"/assets/css/pages/dashboard-hero.css": "20261207hero3",
+	"/assets/css/pages/dean-dashboard.css": "20261202cards1",
+	"/assets/css/pages/english-dashboard.css": "20261202cards1",
+	"/assets/css/pages/error-page.css": "20261119ui1",
+	"/assets/css/pages/event-reports.css": "20261207ui1",
+	"/assets/css/pages/events.css": "20261207clean1",
+	"/assets/css/pages/feed.css": "20261207clean1",
+	"/assets/css/pages/help.css": "20261202undo1",
+	"/assets/css/pages/home-sections.css": "20261207clean1",
+	"/assets/css/pages/home.css": "20261207clean1",
+	"/assets/css/pages/miu-events-dashboard.css": "20261202hero5",
+	"/assets/css/pages/miu-hub.css": "20261207clean1",
+	"/assets/css/pages/password-recovery.css": "20261202undo1",
+	"/assets/css/pages/portal-details.css": "20261207clean1",
+	"/assets/css/pages/post-event-reports.css": "20261202undo1",
+	"/assets/css/pages/pr-dashboard.css": "20261202cards1",
+	"/assets/css/pages/privacy-policy.css": "20261202undo1",
+	"/assets/css/pages/public-listings.css": "20261207clean1",
+	"/assets/css/pages/reverse-attendance.css": "20261207ui5",
+	"/assets/css/pages/saved.css": "20261202undo1",
+	"/assets/css/pages/speaker-requests.css": "20261207ui1",
+	"/assets/css/pages/sso-dashboard.css": "20261202undo1",
+	"/assets/css/pages/supervisor-dashboard.css": "20261207clean1",
+	"/assets/css/pages/supervisor-management.css": "20261207ref1",
+	"/assets/css/pages/workflow.css": "20261207clean1",
+	"/assets/css/redesign.css": "20261207clean1",
+	"/assets/css/responsive.css": "20261207clean1",
+	"/assets/css/sidebar-clean.css": "20261202undo1",
+	"/assets/css/site-polish.css": "20261207ui1",
+	"/assets/css/story-share-card.css": "20261202sharemenu",
+	"/assets/js/admin-dashboard-editors.js": "20261207clubform1",
+	"/assets/js/admin-dashboard-features.js": "20261207noage1",
+	"/assets/js/attendance-qr-style.js": "20261120qr2",
+	"/assets/js/auth-route-pending.js": "20261122csp1",
+	"/assets/js/cloudinary-upload.js": "20261123formats1",
+	"/assets/js/clubs-page.js": "20261130clubs1",
+	"/assets/js/event-popup-loader.js": "20261206react1",
+	"/assets/js/feed-media.js": "20261120done1",
+	"/assets/js/google-signin-button.js": "20261201pill2",
+	"/assets/js/inline-actions.js": "20261122csp1",
+	"/assets/js/layout.js": "20261207ui1",
+	"/assets/js/offline-theme.js": "20261202logo4",
+	"/assets/js/pages/admin-dashboard-v2.js": "20261207ui1",
+	"/assets/js/public-live-data.js": "20261207local1",
+	"/assets/js/pwa-register.js": "20261207ui3",
+	"/assets/js/saved-content.js": "20261207confirm1",
+	"/assets/js/search-text.js": "20261202search1",
+	"/assets/js/shared.js": "20261207confirm1",
+	"/assets/js/site-loading.js": "20261202setup",
+	"/assets/js/story-layout-editor.js": "20261202sharemenu",
+	"/assets/js/story-share-card.js": "20261202sharemenu",
+	"/assets/js/student-fields.js": "20261203faculty1",
+	"/assets/js/theme.js": "20261202logo4"
+};
+function asset(path) {
+	const version = VERSIONS[path];
+	return version ? `${path}?v=${version}` : path;
+}
+var FONT_CSS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap";
+var APP_ICON = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png";
+function PageMeta() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "manifest",
+			href: "/manifest.webmanifest"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
+			name: "viewport",
+			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+		})
+	] });
+}
+function FontPreconnect() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+		rel: "preconnect",
+		href: "https://fonts.googleapis.com"
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+		rel: "preconnect",
+		href: "https://fonts.gstatic.com",
+		crossOrigin: ""
+	})] });
+}
+function FontPreload() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+		rel: "preload",
+		as: "style",
+		href: FONT_CSS,
+		"data-async-style": ""
+	});
+}
+function FontNoscript() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+		rel: "stylesheet",
+		href: FONT_CSS
+	}) });
+}
+function AppIcons() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "icon",
+			type: "image/png",
+			sizes: "192x192",
+			href: APP_ICON
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "apple-touch-icon",
+			href: APP_ICON
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
+			name: "apple-mobile-web-app-title",
+			content: "MIU Activities"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
+			name: "application-name",
+			content: "MIU Activities"
+		})
+	] });
+}
 // client/views/404.jsx
 var _404_exports = /* @__PURE__ */ __exportAll({
 	Body: () => Body$49,
 	Head: () => Head$46,
 	htmlProps: () => htmlProps$46
 });
-var import_jsx_runtime = require_jsx_runtime();
 var htmlProps$46 = { "lang": "en" };
 function Head$46() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -1626,44 +1763,27 @@ function Head$46() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Page not found | MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/error-page.css?v=20261119ui1"
+			href: asset("/assets/css/pages/error-page.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		})
 	] });
@@ -1754,44 +1874,27 @@ function Head$45() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Something went wrong | MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/error-page.css?v=20261119ui1"
+			href: asset("/assets/css/pages/error-page.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		})
 	] });
@@ -1885,9 +1988,9 @@ function Head$44() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "referrer",
 			content: "no-referrer"
@@ -1895,53 +1998,36 @@ function Head$44() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Event attendance · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/attendance.css?v=20261207ui1"
+			href: asset("/assets/css/pages/attendance.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
+			rel: "stylesheet",
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -4189,64 +4275,64 @@ function Head$43() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/pr-dashboard.css"
+			href: asset("/assets/css/pages/pr-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/workflow.css?v=20261207clean1"
+			href: asset("/assets/css/pages/workflow.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/dashboard-hero.css?v=20261207hero3"
+			href: asset("/assets/css/pages/dashboard-hero.css")
 		})
 	] });
 }
@@ -7820,106 +7906,73 @@ var htmlProps$42 = { "lang": "en" };
 var bodyProps$10 = { "className": "staff-dashboard" };
 function Head$42() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Dean Dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/speaker-requests.css?v=20261207ui1"
+			href: asset("/assets/css/pages/speaker-requests.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/dean-dashboard.css?v=20261202cards1"
+			href: asset("/assets/css/pages/dean-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/feed-media.js?v=20261120done1",
+			src: asset("/assets/js/feed-media.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		})
 	] });
 }
@@ -8680,95 +8733,62 @@ var htmlProps$41 = { "lang": "en" };
 var bodyProps$9 = { "className": "staff-dashboard" };
 function Head$41() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "English Dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/english-dashboard.css?v=20261202cards1"
+			href: asset("/assets/css/pages/english-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/sidebar-clean.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
@@ -10268,71 +10288,71 @@ function Head$40() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/miu-events-dashboard.css?v=20261202hero5"
+			href: asset("/assets/css/pages/miu-events-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/story-share-card.css?v=20261202sharemenu"
+			href: asset("/assets/css/story-share-card.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pwa-register.js?v=20261207ui3",
+			src: asset("/assets/js/cloudinary-upload.js"),
+			defer: true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: asset("/assets/js/pwa-register.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		})
 	] });
 }
@@ -11795,102 +11815,69 @@ var htmlProps$39 = { "lang": "en" };
 var bodyProps$7 = { "className": "staff-dashboard" };
 function Head$39() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "PR Dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/pr-dashboard.css?v=20261202cards1"
+			href: asset("/assets/css/pages/pr-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/feed-media.js?v=20261120done1",
+			src: asset("/assets/js/feed-media.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		})
 	] });
 }
@@ -12575,95 +12562,62 @@ var htmlProps$38 = { "lang": "en" };
 var bodyProps$6 = { "className": "staff-dashboard" };
 function Head$38() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Security Office Dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/english-dashboard.css?v=20261202cards1"
+			href: asset("/assets/css/pages/english-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/sidebar-clean.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
@@ -12957,18 +12911,10 @@ var htmlProps$37 = { "lang": "en" };
 var bodyProps$5 = { "className": "staff-dashboard" };
 function Head$37() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "robots",
 			content: "noindex, nofollow, noarchive"
@@ -12976,69 +12922,52 @@ function Head$37() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Student Support Office · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/sso-dashboard.css?v=20261202undo1"
+			href: asset("/assets/css/pages/sso-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
@@ -13263,74 +13192,57 @@ function Head$36() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff roles · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/supervisor-dashboard.css?v=20261207clean1"
+			href: asset("/assets/css/pages/supervisor-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/supervisor-management.css?v=20261207ref1"
+			href: asset("/assets/css/pages/supervisor-management.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
+			rel: "stylesheet",
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		})
 	] });
 }
@@ -13966,87 +13878,70 @@ function Head$35() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Faculty Advisor Dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/supervisor-dashboard.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
+			rel: "stylesheet",
+			href: asset("/assets/css/pages/supervisor-dashboard.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/speaker-requests.css?v=20261207ui1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/pages/speaker-requests.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/site-polish.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		})
 	] });
 }
@@ -15425,74 +15320,57 @@ function Head$34() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Manage Faculty Advisors · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/supervisor-dashboard.css?v=20261207clean1"
+			href: asset("/assets/css/pages/supervisor-dashboard.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/supervisor-management.css?v=20261207ref1"
+			href: asset("/assets/css/pages/supervisor-management.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
+			rel: "stylesheet",
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		})
 	] });
 }
@@ -21058,136 +20936,103 @@ function Head$33() {
 			rel: "manifest",
 			href: "/manifest.webmanifest"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/student-fields.js?v=20261203faculty1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/student-fields.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:install-welcome" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/auth-route-pending.js?v=20261122csp1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/clubs-page.js?v=20261130clubs1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/auth-route-pending.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/clubs-page.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preconnect",
 			href: "https://res.cloudinary.com"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/event-modal.css?v=20261207clean1"
+			href: asset("/assets/css/event-modal.css")
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
+			rel: "stylesheet",
+			href: asset("/assets/css/pages/home.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/home.css?v=20261207clean1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/pages/speaker-requests.css?v=20261207ui1"
+			href: asset("/assets/css/pages/speaker-requests.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui2"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/feed-media.js?v=20261120done1",
+			src: asset("/assets/js/feed-media.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/portal-details.css?v=20261207clean1"
+			href: asset("/assets/css/pages/portal-details.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/home-sections.css?v=20261207clean1"
+			href: asset("/assets/css/pages/home-sections.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-dashboard-ref.css?v=20261207hero4"
+			href: asset("/assets/css/pages/club-dashboard-ref.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/dashboard-hero.css?v=20261207hero3"
+			href: asset("/assets/css/pages/dashboard-hero.css")
 		})
 	] });
 }
@@ -26480,39 +26325,22 @@ function Head$32() {
 			content: "#f8fafc"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "You're offline | MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/offline-theme.js?v=20261202logo4" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/offline-theme.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/offline.css?v=20261202undo1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/offline.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
+			rel: "stylesheet",
+			href: asset("/assets/css/redesign.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		})
 	] });
@@ -26636,9 +26464,9 @@ var htmlProps$31 = { "lang": "en" };
 function Head$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
@@ -26648,40 +26476,24 @@ function Head$31() {
 			content: "noindex,nofollow"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Admin sign in | MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "icon",
@@ -26700,36 +26512,36 @@ function Head$31() {
 			content: "MIU Activities"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/google-signin-button.js?v=20261201pill2",
+			src: asset("/assets/js/google-signin-button.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pwa-register.js?v=20261207ui3",
+			src: asset("/assets/js/pwa-register.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/applicant-login.css?v=20261207ui1"
+			href: asset("/assets/css/pages/applicant-login.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/admin-login.css?v=20261202undo1"
+			href: asset("/assets/css/pages/admin-login.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -27063,27 +26875,14 @@ var applicant_login_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$30 = { "lang": "en" };
 function Head$30() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sign in · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("noscript", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -27096,57 +26895,40 @@ function Head$30() {
 		})] }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/applicant-login.css?v=20261207ui1"
+			href: asset("/assets/css/pages/applicant-login.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -27548,32 +27330,16 @@ var ask_ai_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$29 = { "lang": "en" };
 function Head$29() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
 			content: "Ask questions about MIU student clubs, events, announcements, and applications."
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Ask AI · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preload",
 			as: "style",
@@ -27581,7 +27347,7 @@ function Head$29() {
 			"data-async-style": ""
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -27590,53 +27356,36 @@ function Head$29() {
 		}) }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/ask-ai.css?v=20261202undo1"
+			href: asset("/assets/css/pages/ask-ai.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -29442,53 +29191,53 @@ function Head$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "My attendance QR · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/mobile-sidebars.css?v=20261207bar3"
+			href: asset("/assets/css/mobile-sidebars.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/reverse-attendance.css?v=20261207ui5"
+			href: asset("/assets/css/pages/reverse-attendance.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/attendance-qr-style.js?v=20261120qr2",
+			src: asset("/assets/js/attendance-qr-style.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:bottom-bar" })
 	] });
@@ -29527,53 +29276,53 @@ function Head$27() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Attendance Scanner · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/mobile-sidebars.css?v=20261207bar3"
+			href: asset("/assets/css/mobile-sidebars.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/reverse-attendance.css?v=20261207ui5"
+			href: asset("/assets/css/pages/reverse-attendance.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/attendance-qr-style.js?v=20261120qr2",
+			src: asset("/assets/js/attendance-qr-style.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:bottom-bar" })
 	] });
@@ -30387,87 +30136,54 @@ var booth_form_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$26 = { "lang": "en" };
 function Head$26() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Booth Studio · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/content-form.css?v=20261207clean1"
+			href: asset("/assets/css/pages/content-form.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -30601,120 +30317,79 @@ var booths_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$25 = { "lang": "en" };
 function Head$25() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Booths - MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/events.css?v=20261207clean1"
+			href: asset("/assets/css/pages/events.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/public-listings.css?v=20261207clean1"
+			href: asset("/assets/css/pages/public-listings.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/event-modal.css?v=20261207clean1"
+			href: asset("/assets/css/event-modal.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/content-pagination.css?v=20261202undo1"
+			href: asset("/assets/css/content-pagination.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/booths.css?v=20261207clean1"
+			href: asset("/assets/css/pages/booths.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/miu-hub.css?v=20261207clean1"
+			href: asset("/assets/css/pages/miu-hub.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/portal-details.css?v=20261207clean1"
+			href: asset("/assets/css/pages/portal-details.css")
 		})
 	] });
 }
@@ -31130,87 +30805,54 @@ var club_content_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$24 = { "lang": "en" };
 function Head$24() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Club Content Studio · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/club-content.css?v=20261207clean1"
+			href: asset("/assets/css/pages/club-content.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -31355,87 +30997,54 @@ var entry_permit_form_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$23 = { "lang": "en" };
 function Head$23() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Entry Permit · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/content-form.css?v=20261207clean1"
+			href: asset("/assets/css/pages/content-form.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -31736,90 +31345,57 @@ var event_form_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$22 = { "lang": "en" };
 function Head$22() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Event Studio · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/content-form.css?v=20261207clean1"
+			href: asset("/assets/css/pages/content-form.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
+			src: asset("/assets/js/cloudinary-upload.js"),
 			defer: true
 		})
 	] });
@@ -32097,40 +31673,40 @@ function Head$21() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Semester event reports · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		})
 	] });
@@ -32652,100 +32228,59 @@ var htmlProps$20 = { "lang": "en" };
 var bodyProps$2 = { "className": "dedicated-event-body" };
 function Head$20() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Event - MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/events.css?v=20261207clean1"
+			href: asset("/assets/css/pages/events.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/portal-details.css?v=20261207clean1"
+			href: asset("/assets/css/pages/portal-details.css")
 		})
 	] });
 }
@@ -33089,124 +32624,83 @@ var events_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$19 = { "lang": "en" };
 function Head$19() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Events - MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/event-modal.css?v=20261207clean1"
+			href: asset("/assets/css/event-modal.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/events.css?v=20261207clean1"
+			href: asset("/assets/css/pages/events.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/public-listings.css?v=20261207clean1"
+			href: asset("/assets/css/pages/public-listings.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/event-popup-loader.js?v=20261206react1",
+			src: asset("/assets/js/event-popup-loader.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261207confirm1",
+			src: asset("/assets/js/saved-content.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/content-pagination.css?v=20261202undo1"
+			href: asset("/assets/css/content-pagination.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/miu-hub.css?v=20261207clean1"
+			href: asset("/assets/css/pages/miu-hub.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/portal-details.css?v=20261207clean1"
+			href: asset("/assets/css/pages/portal-details.css")
 		})
 	] });
 }
@@ -33560,102 +33054,69 @@ var feed_form_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$18 = { "lang": "en" };
 function Head$18() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Feed Studio · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
+			rel: "stylesheet",
+			href: asset("/assets/css/pages/content-form.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/content-form.css?v=20261207clean1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/story-share-card.css?v=20261202sharemenu"
+			href: asset("/assets/css/story-share-card.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
+			src: asset("/assets/js/cloudinary-upload.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/story-share-card.js?v=20261202sharemenu",
+			src: asset("/assets/js/story-share-card.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/story-layout-editor.js?v=20261202sharemenu",
+			src: asset("/assets/js/story-layout-editor.js"),
 			defer: true
 		})
 	] });
@@ -35396,136 +34857,95 @@ var feed_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$17 = { "lang": "en" };
 function Head$17() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Community Feed - MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/event-modal.css?v=20261207clean1"
+			href: asset("/assets/css/event-modal.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/events.css?v=20261207clean1"
+			href: asset("/assets/css/pages/events.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/feed.css?v=20261207clean1"
+			href: asset("/assets/css/pages/feed.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/story-share-card.css?v=20261202sharemenu"
+			href: asset("/assets/css/story-share-card.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/public-listings.css?v=20261207clean1"
+			href: asset("/assets/css/pages/public-listings.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/feed-media.js?v=20261120done1",
+			src: asset("/assets/js/feed-media.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/event-popup-loader.js?v=20261206react1",
+			src: asset("/assets/js/event-popup-loader.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/story-share-card.js?v=20261202sharemenu",
+			src: asset("/assets/js/story-share-card.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/story-layout-editor.js?v=20261202sharemenu",
+			src: asset("/assets/js/story-layout-editor.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261207confirm1",
+			src: asset("/assets/js/saved-content.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/content-pagination.css?v=20261202undo1"
+			href: asset("/assets/css/content-pagination.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -36320,18 +35740,10 @@ var forgot_password_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$16 = { "lang": "en" };
 function Head$16() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "referrer",
 			content: "no-referrer"
@@ -36339,57 +35751,40 @@ function Head$16() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Forgot Password · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/password-recovery.css?v=20261202undo1"
+			href: asset("/assets/css/pages/password-recovery.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -36544,32 +35939,16 @@ var help_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$15 = { "lang": "en" };
 function Head$15() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
 			content: "Help using the MIU Student Clubs website and ways to get support."
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Help & Contact · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preload",
 			as: "style",
@@ -36577,7 +35956,7 @@ function Head$15() {
 			"data-async-style": ""
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -36586,53 +35965,36 @@ function Head$15() {
 		}) }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/help.css?v=20261202undo1"
+			href: asset("/assets/css/pages/help.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -36924,44 +36286,44 @@ function Head$14() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "MIU event attendance · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		})
 	] });
@@ -37301,124 +36663,83 @@ var miu_hub_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$13 = { "lang": "en" };
 function Head$13() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "MIU Hub - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
 			content: "Official MIU and faculty events and announcements in one place."
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/event-modal.css?v=20261207clean1"
+			href: asset("/assets/css/event-modal.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/events.css?v=20261207clean1"
+			href: asset("/assets/css/pages/events.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/event-popup-loader.js?v=20261206react1",
+			src: asset("/assets/js/event-popup-loader.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261207confirm1",
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/feed-media.js?v=20261120done1",
+			src: asset("/assets/js/saved-content.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/modal-controls.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: asset("/assets/js/feed-media.js"),
+			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/miu-hub.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/portal-details.css?v=20261207clean1"
+			href: asset("/assets/css/pages/miu-hub.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
+			href: asset("/assets/css/pages/portal-details.css")
 		})
 	] });
 }
@@ -38002,45 +37323,45 @@ function Head$12() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Attendance usher task · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/student-fields.js?v=20261120ids1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/student-fields.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		})
 	] });
@@ -38262,86 +37583,53 @@ var post_event_reports_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$11 = { "lang": "en" };
 function Head$11() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Post-event reports · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
+			rel: "stylesheet",
+			href: asset("/assets/css/pages/post-event-reports.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/post-event-reports.css?v=20261202undo1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		})
 	] });
 }
@@ -39265,32 +38553,16 @@ var privacy_policy_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$10 = { "lang": "en" };
 function Head$10() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
 			content: "Privacy information for the MIU Student Clubs website."
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Privacy Policy · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preload",
 			as: "style",
@@ -39298,7 +38570,7 @@ function Head$10() {
 			"data-async-style": ""
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -39307,53 +38579,36 @@ function Head$10() {
 		}) }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/privacy-policy.css?v=20261202undo1"
+			href: asset("/assets/css/pages/privacy-policy.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -39661,40 +38916,40 @@ function Head$9() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Download reports · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/event-reports.css?v=20261207ui1"
+			href: asset("/assets/css/pages/event-reports.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		})
 	] });
@@ -40069,18 +39324,10 @@ var reset_password_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$8 = { "lang": "en" };
 function Head$8() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "referrer",
 			content: "no-referrer"
@@ -40088,57 +39335,40 @@ function Head$8() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Reset Password · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/password-recovery.css?v=20261202undo1"
+			href: asset("/assets/css/pages/password-recovery.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -40349,40 +39579,40 @@ function Head$7() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Saved · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/saved.css?v=20261202undo1"
+			href: asset("/assets/css/pages/saved.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261207confirm1",
+			src: asset("/assets/js/saved-content.js"),
 			defer: true
 		})
 	] });
@@ -40562,90 +39792,57 @@ var sponsor_form_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$6 = { "lang": "en" };
 function Head$6() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sponsor Studio · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/content-form.css?v=20261207clean1"
+			href: asset("/assets/css/pages/content-form.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
+			src: asset("/assets/js/cloudinary-upload.js"),
 			defer: true
 		})
 	] });
@@ -40848,116 +40045,75 @@ var sponsors_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$5 = { "lang": "en" };
 function Head$5() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/public-live-data.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sponsors - MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.googleapis.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preconnect",
-			href: "https://fonts.gstatic.com",
-			crossOrigin: ""
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "style",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-			"data-async-style": ""
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreconnect, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontPreload, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-		}) }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FontNoscript, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/events.css?v=20261207clean1"
+			href: asset("/assets/css/pages/events.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/public-listings.css?v=20261207clean1"
+			href: asset("/assets/css/pages/public-listings.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/event-modal.css?v=20261207clean1"
+			href: asset("/assets/css/event-modal.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/content-pagination.css?v=20261202undo1"
+			href: asset("/assets/css/content-pagination.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/miu-hub.css?v=20261207clean1"
+			href: asset("/assets/css/pages/miu-hub.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/portal-details.css?v=20261207clean1"
+			href: asset("/assets/css/pages/portal-details.css")
 		})
 	] });
 }
@@ -41174,48 +40330,48 @@ function Head$4() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Request workflow · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/workflow.css?v=20261207clean1"
+			href: asset("/assets/css/pages/workflow.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
+			src: asset("/assets/js/cloudinary-upload.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		})
 	] });
 }
@@ -41269,15 +40425,7 @@ var speaker_intake_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$3 = { "lang": "en" };
 function Head$3() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "manifest",
-			href: "/manifest.webmanifest"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "robots",
 			content: "noindex, nofollow"
@@ -41290,7 +40438,7 @@ function Head$3() {
 			"data-async-style": ""
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("noscript", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -41299,56 +40447,39 @@ function Head$3() {
 		}) }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/speaker-requests.css?v=20261207ui1"
+			href: asset("/assets/css/pages/speaker-requests.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			defer: true,
-			src: "/assets/js/pwa-register.js?v=20261207ui3"
+			src: asset("/assets/js/pwa-register.js")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/modal-controls.css?v=20261207clean1"
+			href: asset("/assets/css/modal-controls.css")
 		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "icon",
-			type: "image/png",
-			sizes: "192x192",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "apple-touch-icon",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "apple-mobile-web-app-title",
-			content: "MIU Activities"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "application-name",
-			content: "MIU Activities"
+			rel: "stylesheet",
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		})
 	] });
@@ -41729,27 +40860,27 @@ function Head$2() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Speaker requests · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/site-polish.css?v=20261207ui1"
+			href: asset("/assets/css/site-polish.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		})
 	] });
 }
@@ -41815,61 +40946,61 @@ function Head$1() {
 			rel: "icon",
 			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/student-fields.js?v=20261120ids1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/student-fields.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/search-text.js") }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/site-loading.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/base.css?v=20261207clean1"
+			href: asset("/assets/css/base.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/responsive.css?v=20261207clean1"
+			href: asset("/assets/css/responsive.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/features.css?v=20261207clean1"
+			href: asset("/assets/css/features.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "TOOL_STYLES" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/admin-dashboard-v2.css?v=20261207clean1"
+			href: asset("/assets/css/pages/admin-dashboard-v2.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/admin-dashboard-ref.css?v=20261207clean1"
+			href: asset("/assets/css/pages/admin-dashboard-ref.css")
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/feed-media.js") }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-dashboard-tools" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-dashboard-data" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/theme.js?v=20261202logo4",
+			src: asset("/assets/js/theme.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pwa-register.js?v=20261207ui3",
+			src: asset("/assets/js/pwa-register.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207ui1",
+			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/admin-dashboard-editors.js?v=20261207clubform1",
+			src: asset("/assets/js/admin-dashboard-editors.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-head-editor" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/admin-dashboard-features.js?v=20261207noage1",
+			src: asset("/assets/js/admin-dashboard-features.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-committee-registration" }),
@@ -41878,12 +41009,12 @@ function Head$1() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-card-layout" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "TOOL_SCRIPTS" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/admin-dashboard-v2.js?v=20261207ui1",
+			src: asset("/assets/js/pages/admin-dashboard-v2.js"),
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/sidebar-clean.css?v=20261202undo1"
+			href: asset("/assets/css/sidebar-clean.css")
 		})
 	] });
 }
@@ -42716,18 +41847,18 @@ function Head() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "{{TITLE}} · MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/error-page.css?v=20261119ui1"
+			href: asset("/assets/css/pages/error-page.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/dark.css?v=20261207clean1"
+			href: asset("/assets/css/dark.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261207clean1"
+			href: asset("/assets/css/redesign.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/inline-actions.js?v=20261122csp1",
+			src: asset("/assets/js/inline-actions.js"),
 			defer: true
 		})
 	] });
@@ -42819,7 +41950,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=9653d56bda",
+		"script": "/assets/react/attendance.js?v=614dd4c354",
 		"preloads": [],
 		"spa": false
 	},
@@ -42843,71 +41974,72 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
-			"/assets/react/chunks/custom-role-CoeOZDWw.js",
+			"/assets/react/chunks/custom-role-DNbI9HUL.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/workflow-Cj8aQMbO.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=2d10a427bd",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=37d7253340",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=b6a35c1afe",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=97f503dd86",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=43e877d8e3",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=ce5445124f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=c26952e66d",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=112f610c24",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=b6a35c1afe",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=97f503dd86",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=d1ca515285",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=8a4ab41f14",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=970ba069a7",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=5b99f586e2",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=382a885a02",
+		"script": "/assets/react/index.js?v=98b8dda6bf",
 		"preloads": [],
 		"spa": false
 	},
@@ -42919,41 +42051,42 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=3b35021819",
+		"script": "/assets/react/pages/admin-login.js?v=adfa087215",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=f2972c9030",
+		"script": "/assets/react/pages/applicant-login.js?v=a1d58a7f4f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=d82b281cd0",
+		"script": "/assets/react/pages/ask-ai.js?v=ee16c6d840",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=cfbcb362b0",
+		"script": "/assets/react/pages/attendance-qr.js?v=e5dd2d2ea5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=4b07a1054f",
+		"script": "/assets/react/pages/attendance-scanner.js?v=b2bf678396",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
-			"/assets/react/chunks/booth-form-C9anAjCK.js",
+			"/assets/react/chunks/booth-form-CFRt1qXA.js",
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42961,10 +42094,11 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
-			"/assets/react/chunks/booths-DvFipRUS.js",
+			"/assets/react/chunks/booths-Dx9cF1R6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42972,11 +42106,12 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
-			"/assets/react/chunks/club-content-BjXxXBDu.js",
+			"/assets/react/chunks/club-content-SqAD7AmB.js",
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42984,11 +42119,12 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/entry-permit-form-ClTefMll.js",
+			"/assets/react/chunks/entry-permit-form-C9d3InfX.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -42996,11 +42132,12 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/event-form-g5vL44CQ.js",
+			"/assets/react/chunks/event-form-BV2kP5Z7.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -43008,17 +42145,18 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
-			"/assets/react/chunks/event-CX-m_hrP.js",
+			"/assets/react/chunks/event-BA6NT1NU.js",
 			"/assets/react/chunks/event-registration-Bvf-HbEw.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/saved-toast-D2c01EHZ.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -43027,10 +42165,11 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
-			"/assets/react/chunks/events-BFpb7knX.js",
+			"/assets/react/chunks/events-DxRpGvav.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -43038,11 +42177,12 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/feed-form-CbvJtVOD.js",
+			"/assets/react/chunks/feed-form-CMbOrqdZ.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/story-share-panel-SXpBNy0U.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
@@ -43051,10 +42191,11 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
-			"/assets/react/chunks/feed-DgLcOff8.js",
+			"/assets/react/chunks/feed-DR9s2N34.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -43062,7 +42203,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=0c432dfc39",
+		"script": "/assets/react/pages/forgot-password.js?v=0958ffc645",
 		"preloads": [],
 		"spa": false
 	},
@@ -43074,16 +42215,17 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-2p7D9LzY.js",
+			"/assets/react/chunks/miu-hub-CKfLlDDt.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
@@ -43091,13 +42233,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
-		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/my-attendance-task-DZbLCLlj.js"],
+		"script": "/assets/react/app.js?v=ea958731bd",
+		"preloads": [
+			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/my-attendance-task-ClMfQyMu.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js"
+		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=cc39a62d6f",
+		"script": "/assets/react/pages/post-event-reports.js?v=5fb36bc488",
 		"preloads": [],
 		"spa": false
 	},
@@ -43109,60 +42255,66 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=936f4cb4f6",
+		"script": "/assets/react/pages/report-downloads.js?v=5552d00eca",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=3545574818",
+		"script": "/assets/react/pages/reset-password.js?v=43dc69ee23",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
-		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/saved-CLIHthId.js"],
+		"script": "/assets/react/app.js?v=ea958731bd",
+		"preloads": [
+			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
+			"/assets/react/chunks/saved-kDsFrgR6.js"
+		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
 			"/assets/react/chunks/content-studio-DcUkaF4J.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/sponsor-form-BKtpYqiT.js",
+			"/assets/react/chunks/sponsor-form-BT0XCw3M.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=9f86e67b4a",
+		"script": "/assets/react/app.js?v=ea958731bd",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-B0t8g6Wx.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/sponsors-Brn_ipiK.js",
+			"/assets/react/chunks/sponsors-CNxL1WS9.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=2d91fb442c",
+		"script": "/assets/react/pages/workflow.js?v=5caa13de08",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=13a37d0f04",
+		"script": "/assets/react/speaker-intake.js?v=55265cac01",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=fc688e3399",
+		"script": "/assets/react/speaker-request.js?v=84379ca413",
 		"preloads": [],
 		"spa": false
 	},
@@ -43180,31 +42332,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=9653d56bda",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=2d10a427bd",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=b6a35c1afe",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=43e877d8e3",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=c26952e66d",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=b6a35c1afe",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=d1ca515285",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=c152338591",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=970ba069a7",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=7583cde54c",
-	"index": "/assets/react/index.js?v=382a885a02",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=3b35021819",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=f2972c9030",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=d82b281cd0",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=cfbcb362b0",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=4b07a1054f",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=b00ad97ee5",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=0c432dfc39",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=d1d8d0c0fa",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=cc39a62d6f",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=936f4cb4f6",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=3545574818",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=2d91fb442c",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=13a37d0f04",
-	"speaker-request": "/assets/react/speaker-request.js?v=fc688e3399",
+	"attendance": "/assets/react/attendance.js?v=614dd4c354",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=37d7253340",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=97f503dd86",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=ce5445124f",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=112f610c24",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=97f503dd86",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=8a4ab41f14",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=73b751e33d",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=5b99f586e2",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=864be2ee7a",
+	"index": "/assets/react/index.js?v=98b8dda6bf",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=adfa087215",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=a1d58a7f4f",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=ee16c6d840",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=e5dd2d2ea5",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=b2bf678396",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=0760a4c982",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=0958ffc645",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=de02bb1864",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=5fb36bc488",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=5552d00eca",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=43dc69ee23",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=5caa13de08",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=55265cac01",
+	"speaker-request": "/assets/react/speaker-request.js?v=84379ca413",
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
 	"admin-club-analytics": "/assets/react/admin-club-analytics.js?v=db38e803a4",
 	"admin-committee-registration": "/assets/react/admin-committee-registration.js?v=96cb5d4751",

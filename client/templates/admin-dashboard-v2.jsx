@@ -1,5 +1,6 @@
 // Server-only template private:admin-dashboard-v2 (services/react-pages.js), filled in by the server.
 import { Slot } from '../lib/slot.js';
+import { asset } from '../components/page-head.jsx';
 export const htmlProps = { "lang": "en", "className": "admin-v2-shell" };
 export const bodyProps = { "className": "admin-v2", "data-tool": "" };
 
@@ -11,34 +12,34 @@ export function Head() {
       <meta name="robots" content="noindex, nofollow, noarchive" />
       <title>{"Admin Dashboard · MIU Activities"}</title>
       <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
-      <script src="/assets/js/student-fields.js?v=20261120ids1"></script>
-      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
-      <script src="/assets/js/search-text.js?v=20261202search1"></script>
-      <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
+      <script src={asset('/assets/js/student-fields.js')}></script>
+      <script src={asset('/assets/js/shared.js')}></script>
+      <script src={asset('/assets/js/search-text.js')}></script>
+      <script src={asset('/assets/js/site-loading.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
       <Slot name="TOOL_STYLES" />
-      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-v2.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
-      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-ref.css?v=20261207clean1" />
-      <script src="/assets/js/feed-media.js?v=20261120done1"></script>
+      <link rel="stylesheet" href={asset('/assets/css/pages/admin-dashboard-v2.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/admin-dashboard-ref.css')} />
+      <script src={asset('/assets/js/feed-media.js')}></script>
       <Slot name="BUNDLE:admin-dashboard-tools" />
       <Slot name="BUNDLE:admin-dashboard-data" />
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/pwa-register.js?v=20261207ui3" defer></script>
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <script src="/assets/js/admin-dashboard-editors.js?v=20261207clubform1" defer></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/pwa-register.js')} defer></script>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/admin-dashboard-editors.js')} defer></script>
       <Slot name="BUNDLE:admin-head-editor" />
-      <script src="/assets/js/admin-dashboard-features.js?v=20261207noage1" defer></script>
+      <script src={asset('/assets/js/admin-dashboard-features.js')} defer></script>
       <Slot name="BUNDLE:admin-committee-registration" />
       <Slot name="BUNDLE:admin-event-analytics" />
       <Slot name="BUNDLE:admin-club-analytics" />
       <Slot name="BUNDLE:admin-card-layout" />
       <Slot name="TOOL_SCRIPTS" />
-      <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261207ui1" defer></script>
-      <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
+      <script src={asset('/assets/js/pages/admin-dashboard-v2.js')} defer></script>
+      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
     </>
   );
 }

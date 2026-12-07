@@ -38,7 +38,9 @@ anything users see or do. Read all of this before changing code.
 - `MiuUI.initModalControls` (in `public/assets/js/shared.js`) moves close buttons into a
   `.modal-close-rail`. Render React close buttons already inside `.modal-close-rail`, or in a
   `.committee-inline-panel`, or React's tree breaks.
-- Changing a classic script in `public/assets/js/` means bumping its `?v=` in every page that loads it.
+- Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/page-head.jsx`
+  (pages write `asset('/assets/css/x.css')`). Changing a stylesheet or classic script means bumping it there.
+  Shared head tags (`PageMeta`, `AppIcons`, font links) come from the same file.
 
 ## Checks (all must pass before every commit)
 

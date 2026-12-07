@@ -4,10 +4,12 @@
 // stylesheets are removed only after it is gone, so nothing renders unstyled.
 import { Children, Fragment, isValidElement } from 'react';
 
-const flatten = (node, out = []) => {
+// expand: also unfold plain head components (client/components/page-head.jsx), which have no hooks.
+const flatten = (node, out = [], expand = false) => {
   Children.forEach(node, child => {
     if (!isValidElement(child)) return;
-    if (child.type === Fragment) flatten(child.props.children, out);
+    if (child.type === Fragment) flatten(child.props.children, out, expand);
+    else if (expand && typeof child.type === 'function') flatten(child.type(child.props), out, expand);
     else out.push(child);
   });
   return out;
@@ -16,7 +18,7 @@ const flatten = (node, out = []) => {
 // What a page module's Head() asks for.
 export function headSpec(Head) {
   const spec = { title: '', viewport: '', styles: [], scripts: [] };
-  for (const el of flatten(Head ? Head() : null)) {
+  for (const el of flatten(Head ? Head() : null, [], true)) {
     const p = el.props;
     if (el.type === 'title') spec.title = [].concat(p.children).join('');
     else if (el.type === 'meta' && p.name === 'viewport') spec.viewport = p.content;
