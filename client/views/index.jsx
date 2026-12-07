@@ -1825,15 +1825,6 @@ export function Body() {
                   <datalist id="clubBadgeOptions"></datalist>
                 </label>
                 {' '}
-                <label>
-                  Member level
-                  <select name="memberType" required>
-                    <option value="">Choose member level</option>
-                    <option value="new">New member</option>
-                    <option value="senior">Senior member</option>
-                  </select>
-                </label>
-                {' '}
                 <label className="member-form-wide">
                   Why do they want to join?
                   <textarea name="motivation" maxLength="2000" rows="3" />

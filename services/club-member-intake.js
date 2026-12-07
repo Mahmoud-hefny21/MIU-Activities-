@@ -2,6 +2,10 @@ const { facultyName, normalizeMiuId, MIU_ID_HINT } = require('../public/assets/j
 
 const { fixEmail, personNameCase } = require('./excel-autofix');
 
+// New or senior member follows the position (President, Head, Board…), so nobody has to choose it.
+const SENIOR_POSITION = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|secretariat|treasurer|founder|senior|moderator)\b/i;
+const memberTypeFor = position => SENIOR_POSITION.test(String(position || '')) ? 'senior' : 'new';
+
 function clean(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
@@ -18,7 +22,7 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   const motivation = clean(body.motivation, 2000);
   const requestedCommittee = clean(body.committee, 100);
   const position = clean(body.position, 100);
-  const memberType = body.memberType;
+  const memberType = memberTypeFor(position);
   const committee = committees.find(item => item.toLowerCase() === requestedCommittee.toLowerCase());
 
   if (!name) throw new Error('Enter the member name.');
@@ -28,7 +32,6 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   if (!phone) throw new Error('Enter the member phone number.');
   if (!committee) throw new Error('Choose a committee of this club.');
   if (!position) throw new Error('Enter the member position.');
-  if (!['new', 'senior'].includes(memberType)) throw new Error('Choose New member or Senior member.');
   if (typeof body.interviewNotes === 'string' && body.interviewNotes.length > 2000) throw new Error('Keep interview notes within 2000 characters.');
   const rating = body.interviewRating === undefined ? 0 : Number(body.interviewRating);
   if (!Number.isInteger(rating) || rating < 0 || rating > 5) throw new Error('Choose a valid interview rating.');
@@ -40,4 +43,4 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   };
 }
 
-module.exports = { validateDirectMember };
+module.exports = { validateDirectMember, memberTypeFor };

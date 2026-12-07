@@ -47,7 +47,7 @@ test('club member roster keeps search, badge edits, removal feedback and intervi
   fireEvent.change(form.elements.position, { target: { value: 'Editor' } });
   await act(async () => { fireEvent.submit(form); });
   expect(form.querySelector('.member-role-edit-error').textContent).toBe('Badge unavailable');
-  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ position: 'Editor', memberType: 'new', committee: 'Design' });
+  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ position: 'Editor', committee: 'Design' });
   await act(async () => { fireEvent.submit(form); });
   expect(list.querySelector('.member-role-edit-form')).toBeNull();
 

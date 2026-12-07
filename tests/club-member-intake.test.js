@@ -38,3 +38,12 @@ test('ignores legacy age data and accepts optional motivation but rejects an inv
   assert.equal(validateDirectMember({ ...valid, age: '12' }, committees, questions, validateAnswers).age, undefined);
   assert.throws(() => validateDirectMember({ ...valid, interviewRating: '8' }, committees, questions, validateAnswers), /valid interview rating/);
 });
+
+test('new or senior member follows the position; nobody picks a member level', () => {
+  const { memberTypeFor } = require('../services/club-member-intake');
+  assert.equal(memberTypeFor('Head of PR'), 'senior');
+  assert.equal(memberTypeFor('Vice President'), 'senior');
+  assert.equal(memberTypeFor('Secretariat'), 'senior');
+  assert.equal(memberTypeFor('Member'), 'new');
+  assert.equal(memberTypeFor('Overhead crew'), 'new');
+});

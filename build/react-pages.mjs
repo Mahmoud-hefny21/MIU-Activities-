@@ -25044,25 +25044,6 @@ function Body$33() {
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("datalist", { id: "clubBadgeOptions" })
 											] }),
 											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Member level", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-												name: "memberType",
-												required: true,
-												children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-														value: "",
-														children: "Choose member level"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-														value: "new",
-														children: "New member"
-													}),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-														value: "senior",
-														children: "Senior member"
-													})
-												]
-											})] }),
-											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 												className: "member-form-wide",
 												children: ["Why do they want to join?", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
@@ -41744,7 +41725,7 @@ var bundles = {
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=32696c7f89",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=31f644d201",
 	"event-modal": "/assets/react/event-modal.js?v=eea6e1e9c1",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=05f3bb3ae6",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=3430a995ea",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",

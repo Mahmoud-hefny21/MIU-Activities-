@@ -5168,10 +5168,9 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   }
   const memberId = cleanText(req.params.memberId, 100);
   const position = cleanText(req.body.position, 100);
-  const memberType = req.body.memberType;
+  const memberType = require('./services/club-member-intake').memberTypeFor(position);
   const requestedCommittee = cleanText(req.body.committee, 100);
   if (!position) return res.status(400).json({ message: 'Enter the member role.' });
-  if (!['new', 'senior'].includes(memberType)) return res.status(400).json({ message: 'Choose New member or Senior member.' });
   if (requestedCommittee && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
   try {
     if (!requireLiveDatabase(res)) return;

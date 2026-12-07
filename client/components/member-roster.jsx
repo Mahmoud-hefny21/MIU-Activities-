@@ -20,15 +20,12 @@ function MemberDetails({ member }) {
   </details>;
 }
 
-const SENIOR_ROLE = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|secretariat|treasurer|founder|senior|moderator)\b/i;
-
 function EditBadge({ member, options, reload }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const initialPosition = member.position || 'Member';
   const [selectedCommittee, setSelectedCommittee] = useState(member.committee || '');
   const [badgeValue, setBadgeValue] = useState(initialPosition);
-  const [memberType, setMemberType] = useState(member.memberType === 'senior' ? 'senior' : 'new');
   const [menuOpen, setMenuOpen] = useState(false);
   const [filterActive, setFilterActive] = useState(false);
   const position = useRef(null);
@@ -52,7 +49,7 @@ function EditBadge({ member, options, reload }) {
     try {
       const response = await fetch(`/api/club/members/${encodeURIComponent(member.id)}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ position: values.get('position'), memberType: values.get('memberType'),
+        body: JSON.stringify({ position: values.get('position'),
           ...(committee !== null && committee !== member.committee ? { committee } : {}) })
       });
       const result = await response.json();
@@ -119,7 +116,6 @@ function EditBadge({ member, options, reload }) {
                   onMouseDown={event => event.preventDefault()}
                   onClick={() => {
                     setBadgeValue(name);
-                    setMemberType(SENIOR_ROLE.test(name) ? 'senior' : 'new');
                     setFilterActive(false);
                     setMenuOpen(false);
                   }}
@@ -132,9 +128,6 @@ function EditBadge({ member, options, reload }) {
         ) : null}
       </div>
     </label>
-    <label>Member level<select name="memberType" value={memberType} onChange={event => setMemberType(event.target.value)}>
-      <option value="new">New member</option><option value="senior">Senior member</option>
-    </select></label>
     <div className="member-role-edit-actions">
       <button type="submit" className="primary-btn" disabled={busy}>Save</button>
       <button type="button" className="secondary-btn" onClick={reload}>Cancel</button>

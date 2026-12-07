@@ -37,7 +37,6 @@ async function loadDirectMemberInterviewQuestions() {
 }
 
 let activeMemberCommitteeFilter = '';
-const SENIOR_POSITION_RE = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|secretariat|treasurer|founder|senior|moderator)\b/i;
 
 // Every typed word must appear somewhere in the member's name, email, ID, committee, position, major or phone.
 function applyMemberSearch() {
@@ -349,7 +348,6 @@ export function initializeMemberRoster() {
   const positionBox = document.getElementById('clubMemberPositionBox');
   const positionToggle = document.getElementById('clubMemberPositionToggle');
   const positionMenu = document.getElementById('clubMemberPositionMenu');
-  const memberTypeSelect = document.querySelector('#clubMemberForm select[name="memberType"]');
   const getDirectBadges = (filterText = '') => {
     const selectedCommittee = document.getElementById('clubMemberCommittee')?.value || '';
     const committeeSpecific = Array.isArray(clubMemberOptions.committeeBadges?.[selectedCommittee])
@@ -380,7 +378,6 @@ export function initializeMemberRoster() {
       btn.addEventListener('mousedown', (e) => e.preventDefault());
       btn.addEventListener('click', () => {
         positionInput.value = name;
-        if (memberTypeSelect) memberTypeSelect.value = SENIOR_POSITION_RE.test(name) ? 'senior' : 'new';
         closePositionMenu();
       });
       li.append(btn);
@@ -393,9 +390,6 @@ export function initializeMemberRoster() {
   positionInput?.addEventListener('click', () => renderPositionMenu(''));
   positionInput?.addEventListener('input', () => {
     renderPositionMenu(positionInput.value);
-    if (memberTypeSelect && positionInput.value.trim()) {
-      memberTypeSelect.value = SENIOR_POSITION_RE.test(positionInput.value) ? 'senior' : 'new';
-    }
   });
   positionInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closePositionMenu();
@@ -446,7 +440,6 @@ export function initializeMemberRoster() {
           motivation: formData.get('motivation'),
           committee: formData.get('committee'),
           position: formData.get('position'),
-          memberType: formData.get('memberType'),
           interviewAnswers,
           interviewNotes: formData.get('interviewNotes'),
           interviewRating: formData.get('interviewRating')
