@@ -124,8 +124,8 @@ export function Body() {
       <div id="site-footer"></div>
       <Slot name="BUNDLE:dashboard-sidebar" />
       <Slot name="BUNDLE:report-dashboard-panels" />
-      <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer></script>
-      <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer></script>
+      <script src={asset('/assets/js/story-share-card.js')} defer></script>
+      <script src={asset('/assets/js/story-layout-editor.js')} defer></script>
     </>
   );
 }

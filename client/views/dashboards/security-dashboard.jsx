@@ -156,8 +156,8 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
       <Slot name="BUNDLE:staff-overview-card" />
     </>
   );

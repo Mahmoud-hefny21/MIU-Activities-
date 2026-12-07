@@ -51,7 +51,7 @@ export function Body() {
           If you followed a link on MIU Activities, contact support and mention error 404.
         </p>
       </main>
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
     </>
   );
 }

@@ -50,7 +50,7 @@ export function Body() {
         {' '}
         <p className="error-reference">If this keeps happening, contact MIU support and mention error 500.</p>
       </main>
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
     </>
   );
 }

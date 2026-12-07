@@ -642,8 +642,10 @@ document.addEventListener('DOMContentLoaded', () => {
           const isStudent = session?.type === 'student' && isAuthenticated;
           const studentWelcome = document.getElementById('studentDashboardWelcome');
           if (studentWelcome) {
-            const firstName = isStudent && String(session.name || '').trim().split(/\s+/)[0];
-            studentWelcome.textContent = firstName ? `Welcome back, ${firstName}` : 'Welcome back';
+            // First name only; a name taken from the email (mahmoud2406700) loses its digits.
+            const word = isStudent ? String(session.name || '').trim().split(/[\s._@-]+/)[0].replace(/\d+/g, '') : '';
+            const firstName = word && word.charAt(0).toUpperCase() + word.slice(1);
+            studentWelcome.textContent = firstName ? `Welcome, ${firstName}` : 'Welcome back';
           }
           const hasStudentDashboard = Boolean(session?.hasStudentDashboard || isStudent);
           const personalQrLink = document.getElementById('headerPersonalAttendanceLink');

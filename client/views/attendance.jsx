@@ -31,8 +31,8 @@ export function Body() {
   return (
     <>
       <main className="club-login-panel attendance-checkin" data-react-root></main>
-      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
-      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
     </>
   );
 }
