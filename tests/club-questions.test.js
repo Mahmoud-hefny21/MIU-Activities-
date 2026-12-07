@@ -16,7 +16,7 @@ function harness() {
         return chain(club);
       }
     },
-    ClubAccount: { find: () => chain([{ clubId: 1, role: 'head', committee: 'IT' }, { clubId: 1, role: 'head', committee: 'PR' }]) },
+    ClubAccount: { find: () => chain([{ clubId: 1, role: 'head', committee: 'IT' }, { clubId: 1, role: 'head', committee: 'PR' }, { clubId: 2, role: 'head', committee: 'Media' }]) },
     requireClubAuth(req, res, next) { return req.clubAccount ? next() : res.status(401).json({ message: 'Sign in' }); },
     requireLiveDatabase: () => true, clubs: cache,
     getInterviewFormScope: account => account.role === 'head' ? account.committee : '__president__',
@@ -24,8 +24,8 @@ function harness() {
   };
   function reload() { registerClubQuestions({ get: (p, ...h) => routes.set('GET ' + p, h), put: (p, ...h) => routes.set('PUT ' + p, h) }, deps); }
   reload();
-  return { records, cache, reload, fail() { fail = true; }, async call(method, kind, body = {}, role = 'president', committee = '', clubId = 1) {
-    const req = { body, query: method === 'GET' ? body : {}, params: { id: clubId }, clubAccount: role ? { role, clubId, committee } : null };
+  return { records, cache, reload, fail() { fail = true; }, async call(method, kind, body = {}, role = 'president', committee = '', clubId = 1, account = null) {
+    const req = { body, query: method === 'GET' ? body : {}, params: { id: clubId }, clubAccount: account || (role ? { role, clubId, committee } : null) };
     const res = { code: 200, setHeader() {}, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
     const path = kind === 'public' ? '/api/clubs/:id/application-form' : `/api/club/${kind}-form`;
     const handlers = routes.get(method + ' ' + path);
@@ -60,6 +60,54 @@ test('head edits only own committee and public questions combine whole-club and 
   assert.equal(club.applicationIntro, undefined);
   assert.equal((await h.call('PUT', 'application', { committee: 'PR', applicationFields: [] }, 'head', 'IT')).code, 403);
   assert.equal((await h.call('PUT', 'application', { committee: '', applicationFields: [] }, 'head', 'IT')).code, 403);
+});
+
+test('a head of committees in several clubs manages the committee of the dashboard they selected, nothing broader', async () => {
+  const fs = require('node:fs'), vm = require('node:vm'), crypto = require('node:crypto');
+  const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const slice = (from, to) => {
+    const start = source.indexOf(from); assert.ok(start >= 0, `missing ${from}`);
+    const end = source.indexOf(to, start); assert.ok(end > start, `missing ${to}`);
+    return source.slice(start, end);
+  };
+  // One MIU Google account heads IT in club 1 and Media in club 2: a head holds one committee per club
+  // (services/committee-heads.js refuses a second one), and a role assignment is per club.
+  const stored = { _id: 'multi-head', email: 'multi.head@example.test', role: 'head', clubId: 1, committee: 'IT', sessionVersion: 0, roleAssignments: [
+    { role: 'head', clubId: 1, committee: 'IT', assignedClubIds: [] }, { role: 'head', clubId: 2, committee: 'Media', assignedClubIds: [] }] };
+  const context = { crypto, Buffer, Date, console, sessionSecret: 'head-scope-secret', dbReady: true, clubAccounts: [], ensureReady: async () => {}, secureCookieSuffix: () => '',
+    ClubAccount: { findOne: filter => ({ lean: async () => (filter.email === stored.email && (filter.clubId === undefined || filter.clubId === stored.clubId) ? structuredClone(stored) : null) }) },
+    require: name => require(name.startsWith('./') ? '.' + name : name) };
+  vm.createContext(context);
+  vm.runInContext(slice('function createClubSession(account', 'function getInterviewFormScope(') + slice('async function getSignedClubAccountFromRequest(', 'function setClubSessionCookie('), context);
+  // The real session resolution: the signed cookie selects one assignment and the guards see that one.
+  const accountOn = assignment => context.getClubAccountFromRequest({ headers: { cookie: 'miu_club=' + context.createClubSession(stored, assignment) } });
+  const club1 = await accountOn({ role: 'head', clubId: 1 }), club2 = await accountOn({ role: 'head', clubId: 2 }), first = await accountOn(null);
+  assert.deepEqual([club1.clubId, club1.committee, club2.clubId, club2.committee, first.clubId, first.committee], [1, 'IT', 2, 'Media', 1, 'IT']);
+
+  const h = harness();
+  const call = (method, kind, body, account) => h.call(method, kind, body, account.role, account.committee, account.clubId, account);
+  // Club 1 dashboard: IT only, in club 1 only.
+  assert.equal((await call('PUT', 'application', { applicationFields: [q('it')] }, club1)).code, 200);
+  assert.equal((await call('PUT', 'application', { committee: 'Media', applicationFields: [] }, club1)).code, 403);
+  assert.equal((await call('PUT', 'interview', { committee: 'PR', sections: [] }, club1)).code, 403);
+  assert.equal((await call('PUT', 'application', { clubId: 2, applicationFields: [q('x')] }, club1)).code, 403);
+  assert.equal((await call('PUT', 'interview', { committee: '', sections: [] }, club1)).code, 403, 'the whole-club scope stays with the president');
+  // Club 2 dashboard: Media only, saved in club 2 under that committee, both forms.
+  assert.equal((await call('PUT', 'application', { applicationFields: [q('media')] }, club2)).code, 200);
+  assert.equal((await call('PUT', 'interview', { sections: [{ key: 's', title: 'Skills', questions: [q('camera')] }] }, club2)).code, 200);
+  assert.equal((await call('PUT', 'application', { committee: 'IT', applicationFields: [] }, club2)).code, 403);
+  assert.equal((await call('PUT', 'interview', { committee: 'IT', sections: [] }, club2)).code, 403);
+  assert.deepEqual(h.records[1].applicationFields.filter(field => field.committee === 'Media').map(field => field.key), ['media']);
+  assert.deepEqual(h.records[1].interviewForms.map(form => form.scope), ['Media']);
+  assert.deepEqual(h.records[0].applicationFields.filter(field => field.committee === 'IT').map(field => field.key), ['it']);
+  assert.deepEqual(h.records[0].interviewForms, []);
+  // Reads list only the head's own committee, whichever dashboard is selected.
+  for (const [account, committee] of [[club1, 'IT'], [club2, 'Media'], [first, 'IT']]) {
+    for (const kind of ['application', 'interview']) {
+      const loaded = await call('GET', kind, {}, account);
+      assert.equal(loaded.code, 200); assert.equal(loaded.body.committee, committee); assert.deepEqual(loaded.body.committees, [committee]);
+    }
+  }
 });
 
 test('vice president manages club and committee questions with no cross-club access', async () => {
