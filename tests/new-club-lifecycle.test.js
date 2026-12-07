@@ -157,7 +157,7 @@ test('new club receives a president account and appears in both public API varia
   assert.equal(wrongPassword.code, 401);
 });
 
-test('public committee totals do not expose student roster data', async () => {
+test('the public club list carries no committees list and no student roster data', async () => {
   const state = fixture();
   state.dbClubs[0].memberRoster = [
     { committee: 'Operations', email: 'student@example.test', name: 'Private Student' },
@@ -165,7 +165,7 @@ test('public committee totals do not expose student roster data', async () => {
   ];
   const response = await state.call('GET', '/api/clubs');
   assert.equal(response.code, 200);
-  assert.deepEqual(JSON.parse(JSON.stringify(response.body[0].committees)), [{ name: 'Operations', count: 2 }]);
+  assert.equal(response.body[0].committees, undefined);
   assert.equal(response.body[0].memberRoster, undefined);
   assert.doesNotMatch(JSON.stringify(response.body), /example\.test|Private Student/);
 });

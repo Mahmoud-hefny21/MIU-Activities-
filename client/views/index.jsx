@@ -1015,7 +1015,7 @@ export function Body() {
                     <span className="sidebar-label">Open event attendance</span>
                   </a>
                   {' '}
-                  <a href="/pages/post-event-reports.html" data-president-only="">
+                  <a href="/pages/post-event-reports.html" data-president-only="" data-content-manager="">
                     <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                       <circle cx="9" cy="11" r="2"></circle>
@@ -1507,7 +1507,7 @@ export function Body() {
                           </span>
                         </button>
                         {' '}
-                        <a className="president-quick-card" href="/pages/post-event-reports.html" data-president-only="">
+                        <a className="president-quick-card" href="/pages/post-event-reports.html" data-president-only="" data-content-manager="">
                           <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                             <circle cx="9" cy="11" r="2"></circle>

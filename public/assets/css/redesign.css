@@ -9170,51 +9170,7 @@ html body .miu-events-sort select,
   line-height: 1.45;
 }
 
-/* Club profile: real DB committees chips + Club Members committee filter pills. */
-.club-committees-section {
-  margin-top: 16px;
-}
-.club-committee-chips {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.club-committee-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-soft);
-  color: var(--text-main);
-  font-size: .82rem;
-  font-weight: 700;
-}
-.club-committee-chip small {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: rgba(142, 27, 44, .1);
-  color: var(--primary-800, #8e1b2c);
-  font-size: .72rem;
-  font-weight: 800;
-}
-:root[data-theme="dark"] .club-committee-chip {
-  background: rgba(255, 255, 255, .05);
-  border-color: rgba(255, 255, 255, .12);
-}
-:root[data-theme="dark"] .club-committee-chip small {
-  background: rgba(224, 90, 109, .2);
-  color: #ffc2cc;
-}
+/* Club Members committee filter pills. */
 .member-committee-filter {
   display: flex;
   flex-wrap: wrap;

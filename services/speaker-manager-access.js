@@ -1,11 +1,11 @@
 function speakerManagerIdentity(account) {
-  if (!account || !['president', 'head'].includes(account.role)
+  if (!account || !['president', 'vice_president', 'head'].includes(account.role)
     || !Number.isSafeInteger(Number(account.clubId)) || Number(account.clubId) <= 0
     || !account.email || account.role === 'head' && !String(account.committee || '').trim()) return null;
   return {
     type: 'club', id: `club:${Number(account.clubId)}:${String(account.email).toLowerCase()}`,
     email: account.email, name: account.name || (account.role === 'head' ? `${account.committee} head` : 'Club representative'),
-    role: account.role, clubId: Number(account.clubId)
+    role: account.role === 'vice_president' ? 'president' : account.role, clubId: Number(account.clubId)
   };
 }
 function createSpeakerManagerGuard({ getClubAccountFromRequest, getStudentAccountFromRequest, Club, requireLiveDatabase, deny }) {

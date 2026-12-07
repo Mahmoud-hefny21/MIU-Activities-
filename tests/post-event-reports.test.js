@@ -37,7 +37,10 @@ async function harness(t, { events, closures = [], attendance, registrations = [
     supervisor: { role: 'supervisor', assignedClubIds: [1], email: 'supervisor@miu.edu' },
     otherSupervisor: { role: 'supervisor', assignedClubIds: [5], email: 'supervisor2@miu.edu' },
     pr: { role: 'pr', email: 'pr@miu.edu' }, english: { role: 'english', email: 'english@miu.edu' }, dean: { role: 'dean', email: 'dean@miu.edu' },
-    head: { role: 'head', clubId: 1, email: 'head@miu.edu' }
+    head: { role: 'head', clubId: 1, email: 'head@miu.edu', committee: 'HR' },
+    vice: { role: 'vice_president', clubId: 1, email: 'vice@miu.edu' },
+    mediaHead: { role: 'head', clubId: 1, email: 'media@miu.edu', committee: 'Media & Press' },
+    otherVice: { role: 'vice_president', clubId: 2, email: 'vice2@miu.edu' }
   };
   const Report = {
     find: (filter) => query(reports.filter((row) => matches(row, filter))),
@@ -276,4 +279,22 @@ test('evaluation answers are validated and summaries are anonymous aggregates', 
   assert.deepEqual(summary.distribution.find((row) => row.star === 5), { star: 5, count: 1 });
   assert.deepEqual(summary.questions.find((q) => q.id === 'attendAgain').counts, [{ option: 'Yes', count: 1 }, { option: 'Maybe', count: 0 }, { option: 'No', count: 1 }]);
   assert.deepEqual(summary.comments, ['Loved it']);
+});
+
+test('the vice president and Head of Media write reports like the president; other heads cannot', async (t) => {
+  const { call, reports } = await harness(t);
+  for (const as of ['vice', 'mediaHead']) {
+    const overview = await call('GET', '/api/post-event-reports/overview', { as });
+    assert.equal(overview.status, 200, as);
+    assert.equal(overview.body.role, 'president', as);
+    assert.equal((await call('GET', reportPath, { as })).body.canEdit, true, as);
+  }
+  assert.equal((await call('GET', '/api/post-event-reports/overview', { as: 'head' })).status, 403);
+  assert.equal((await call('PUT', reportPath, { as: 'head', body: submission })).status, 403);
+  assert.equal((await call('PUT', reportPath, { as: 'otherVice', body: submission })).status, 403, 'another club vice president');
+  const saved = await call('PUT', reportPath, { as: 'mediaHead', body: { ...submission, submit: false } });
+  assert.equal(saved.status, 200);
+  assert.equal(reports[0].history.at(-1).role, 'head');
+  assert.equal((await call('PUT', reportPath, { as: 'vice', body: { ...submission, revision: reports[0].revision } })).status, 200);
+  assert.equal(reports[0].history.at(-1).role, 'vice_president');
 });

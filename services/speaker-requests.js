@@ -116,7 +116,7 @@ function canReviewSpeakerRequest(role, requesterEmail, reviewerEmail) {
 }
 
 function canClubReviewSpeakerRequest(account, record) {
-  if (!account || !record || !['president', 'head'].includes(account.role)) return false;
+  if (!account || !record || !['president', 'vice_president', 'head'].includes(account.role)) return false;
   if (Number(account.clubId) !== Number(record.clubId)) return false;
   if (String(account.email || '').toLowerCase() === String(record.requesterEmail || '').toLowerCase()) return false;
   if (account.role === 'head' && record.assignedHeadEmail

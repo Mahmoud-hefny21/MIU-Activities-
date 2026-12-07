@@ -229,7 +229,12 @@ function createPostEventReports(deps) {
     if (await isAdminSessionValid(req, res)) return { role: 'admin', email: 'admin' };
     const account = acting;
     if (!account) return null;
-    return account.role === 'software_development' ? { ...account, role: 'admin' } : account;
+    if (account.role === 'software_development') return { ...account, role: 'admin' };
+    // The vice president and the Head of Media write the club's post-event reports exactly like the president.
+    if (account.role === 'vice_president' || account.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''))) {
+      return { ...account, role: 'president', reportRole: account.role };
+    }
+    return account;
   }
 
   async function evaluationSummary(clubId, eventKey) {
@@ -361,7 +366,7 @@ function createPostEventReports(deps) {
         // A new submission is reviewed again from the first stage.
         ...(submit ? { submittedAt: at, approvals: [] } : {})
       };
-      const history = { action: submit ? (current?.status === 'changes_requested' ? 'resubmitted' : 'submitted') : 'draft_saved', actor: account.email, role: 'president', at, note: '' };
+      const history = { action: submit ? (current?.status === 'changes_requested' ? 'resubmitted' : 'submitted') : 'draft_saved', actor: account.email, role: account.reportRole || 'president', at, note: '' };
       let saved;
       if (!current) {
         if (body.revision !== 0) return res.status(409).json({ message: 'This report changed. Reload before saving.' });

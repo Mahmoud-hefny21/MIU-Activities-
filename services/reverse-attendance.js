@@ -36,7 +36,7 @@ function createReverseAttendance(deps) {
     const assignments = staffRoleAssignments(actor);
     if (assignments.some(item => item.role === 'software_development')) return true;
     if (ctx.source === 'miu') return assignments.some(item => ['pr', 'sso', 'dean', 'miu_events'].includes(item.role));
-    return assignments.some(item => item.role === 'president' && Number(item.clubId) === ctx.clubId || item.role === 'head' && Number(item.clubId) === ctx.clubId && isItHead({ ...actor, ...item }));
+    return assignments.some(item => ['president', 'vice_president'].includes(item.role) && Number(item.clubId) === ctx.clubId || item.role === 'head' && Number(item.clubId) === ctx.clubId && isItHead({ ...actor, ...item }));
   }
   function supervisor(ctx, actor) {
     return ctx.source === 'club' && staffRoleAssignments(actor).some(item => item.role === 'supervisor' && (item.assignedClubIds || []).map(Number).includes(ctx.clubId));

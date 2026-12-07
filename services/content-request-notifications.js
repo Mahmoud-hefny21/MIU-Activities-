@@ -4,7 +4,7 @@ const clubExternalId = (account) => `club-account:${account._id}`;
 const stages = { pending_pr: 'pr', pending_sso: 'sso', pending_english: 'english', pending_security: 'security', pending_dean: 'dean' };
 
 function recipientFilter(record) {
-  const targets = [{ clubId: record.clubId, role: 'president' }, { role: 'supervisor', assignedClubIds: record.clubId }];
+  const targets = [{ clubId: record.clubId, role: 'president' }, { clubId: record.clubId, role: 'vice_president' }, { role: 'supervisor', assignedClubIds: record.clubId }];
   if (record.assignedHeadEmail && record.type !== 'entry_permit'
     && ['draft', 'changes_requested', 'rejected'].includes(record.status)) {
     targets.push({ clubId: record.clubId, role: 'head', email: record.assignedHeadEmail });
@@ -37,7 +37,7 @@ function createContentRequestNotifier({ ClubAccount, NotificationDispatch, env =
         eventKey = key;
         try {
           if (!await claimOneSignalDispatch(key, value => NotificationDispatch.create({ eventKey: value, status: 'sending' }))) return;
-          const path = ['president', 'head'].includes(role) ? '/club-login' : `/dashboards/${role}-dashboard.html`;
+          const path = ['president', 'vice_president', 'head'].includes(role) ? '/club-login' : `/dashboards/${role}-dashboard.html`;
           const result = await send({ appId: env.ONESIGNAL_APP_ID, apiKey: env.ONESIGNAL_REST_API_KEY,
             externalIds: accounts.filter(account => account.role === role).map(clubExternalId),
             title: 'MIU Activities · Request update',

@@ -64,13 +64,17 @@ test('a committee head sees only their own tiles: president tools and Content St
   expect(hidden('Review applicants')).toBe(false); // their own committee's applicants
   hidden = await open({ role: 'head', committee: 'IT', hasAssignedContent: true });
   expect(hidden('Content Studio')).toBe(false);
-  // The Head of Media creates events and works in Content Studio like the president; the QR code and post-event reports stay the president's.
+  // The Head of Media creates events, works in Content Studio and writes post-event reports like the president; the QR code stays the owners'.
   hidden = await open({ role: 'head', committee: 'Media & Press', canManageContent: true });
-  for (const name of ['Create an event', 'Content Studio']) expect(hidden(name), name).toBe(false);
-  for (const name of ['Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(true);
+  for (const name of ['Create an event', 'Content Studio', 'Post-event reports']) expect(hidden(name), name).toBe(false);
+  expect(hidden('Club QR code')).toBe(true);
   expect(document.getElementById('openContentStudioBtn').textContent).toBe('Open Content Studio');
-  hidden = await open({ role: 'president', committee: '' });
-  for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(false);
+  // The president and the vice president get the same tiles and president tools.
+  for (const role of ['president', 'vice_president']) {
+    hidden = await open({ role, committee: '', canManageContent: true });
+    for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), role + ': ' + name).toBe(false);
+    expect(document.getElementById('presidentHeadManager').classList.contains('hidden'), role).toBe(false);
+  }
   // The phone layout of these tiles uses display:grid !important; hidden tiles must still be hidden there.
   expect(readFileSync('public/assets/css/pages/club-dashboard-ref.css', 'utf8')).toMatch(/#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/);
 });

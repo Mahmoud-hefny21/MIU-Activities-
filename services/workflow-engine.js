@@ -126,7 +126,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     if (!preserve || previousStage !== flow.stageId) { flow.approvals = []; flow.assignedEmails = []; }
     if (!preserve || previousStage !== flow.stageId) delete flow.blocked;
     if (!stage) record.status = record.type === 'entry_permit' || !record.type ? 'approved' : 'published';
-    else record.status = record.type ? (stage.roles[0] === 'president' || stage.roles[0] === 'head' ? 'pending_pr' : pending(stage.roles[0]))
+    else record.status = record.type ? (['president', 'vice_president', 'head'].includes(stage.roles[0]) ? 'pending_pr' : pending(stage.roles[0]))
       : ['president', 'vice_president', 'head'].includes(stage.roles[0]) ? 'pending_club' : stage.roles[0] === 'supervisor' ? 'pending_supervisor' : 'pending_dean';
     if (stage) await requireReviewers(record, stage, session);
     return stage;

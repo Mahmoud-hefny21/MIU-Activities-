@@ -39,7 +39,7 @@ export async function openClubPortal(initialSession = null) {
     if (!club) throw new Error('Could not load club dashboard.');
 
     state.clubAccount = club;
-    const canManageSpeakers = ['president', 'head'].includes(club.role);
+    const canManageSpeakers = ['president', 'vice_president', 'head'].includes(club.role);
     if (canManageSpeakers && !window.speakerDashboardScriptLoaded) {
       window.speakerDashboardScriptLoaded = true;
       const speakerScript = document.createElement('script');
@@ -68,7 +68,8 @@ export async function openClubPortal(initialSession = null) {
     const headViewAll = document.getElementById('headApplicantsViewAll');
     if (headViewAll) headViewAll.hidden = !isCommitteeHead;
     document.querySelectorAll('[data-speaker-manager-only]').forEach(element => element.classList.toggle('hidden', !canManageSpeakers));
-    const isPresident = club.role === 'president';
+    // The vice president runs the club like the president: same tiles, tools and sections.
+    const isPresident = ['president', 'vice_president'].includes(club.role);
     const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);
     if (club.role === 'vice_president') document.getElementById('clubDashboardRoleLabel').textContent = 'VICE PRESIDENT DASHBOARD';
     // Header picture: the club's logo shown as a flag (set through the CSSOM, no inline style attribute).
@@ -102,7 +103,7 @@ export async function openClubPortal(initialSession = null) {
       && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || attendanceCommittee.includes('information technology'));
     const canManageAttendanceTools = isPresident || isItCommitteeHead;
     const canViewAttendanceHistory = isPresident || club.role === 'head';
-    presidentHeadManager.classList.toggle('hidden', club.role !== 'president');
+    presidentHeadManager.classList.toggle('hidden', !isPresident);
     presidentFormManager.classList.toggle('hidden', !canManageQuestions);
     const canViewClubOperations = canManageQuestions;
     presidentSidebar.classList.toggle('hidden', !canViewClubOperations);
@@ -112,7 +113,7 @@ export async function openClubPortal(initialSession = null) {
     document.querySelectorAll('[data-club-owner-only]').forEach((item) => item.classList.toggle('hidden', !['president', 'vice_president'].includes(club.role)));
     // The vice president and Head of Media create events and posts and follow their reports like the president.
     if (club.canManageContent) document.querySelectorAll('[data-content-manager]').forEach(item => item.classList.remove('hidden'));
-    document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', club.role !== 'president');
+    document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', !isPresident);
     document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
     const attendanceButton = document.getElementById('openAttendanceManagerBtn');
     attendanceButton?.classList.toggle('hidden', !canViewAttendanceHistory);
@@ -140,11 +141,9 @@ export async function openClubPortal(initialSession = null) {
     const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
     const isReloadNavigation = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
     const allowedSections = new Set(
-      club.role === 'president'
+      isPresident
         ? ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
-        : club.role === 'vice_president'
-          ? ['presidentOverviewPanel', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel']
-          : ['presidentOverviewPanel', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
+        : ['presidentOverviewPanel', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
     );
     let savedSection = '';
     if (isReloadNavigation) {
@@ -164,7 +163,7 @@ export async function openClubPortal(initialSession = null) {
       : 'Questions used when reviewing your committee’s applicants.';
     showView('head');
     document.documentElement.classList.remove('auth-route-pending');
-    const dashboardLoads = club.role === 'president'
+    const dashboardLoads = ['president', 'vice_president'].includes(club.role)
       ? [loadApplications()]
       : [loadApplications(), loadInterviewForm(), loadPresidentApplicationForm()];
     if (club.role === 'president') {
@@ -196,7 +195,7 @@ export async function openClubPortal(initialSession = null) {
       if (['head', 'vice_president'].includes(club.role)) window.siteStartup?.afterStartup?.(() => loadClubMembers());
     }
     await Promise.all(dashboardLoads);
-    if (club.role === 'president') startApprovalCheckpointLiveUpdates();
+    if (['president', 'vice_president'].includes(club.role)) startApprovalCheckpointLiveUpdates();
     if (isReloadNavigation) {
       let savedDialog = '';
       try { savedDialog = sessionStorage.getItem(`miu-club-dashboard-dialog:${club.id}`) || ''; } catch {}
@@ -218,7 +217,7 @@ export async function openClubPortal(initialSession = null) {
 }
 
 export function setPresidentDashboardSection(sectionId) {
-  if (['speakerRequestDashboardPanel', 'speakerInviteDashboardPanel'].includes(sectionId) && !['president', 'head'].includes(state.clubAccount?.role)) sectionId = 'presidentOverviewPanel';
+  if (['speakerRequestDashboardPanel', 'speakerInviteDashboardPanel'].includes(sectionId) && !['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) sectionId = 'presidentOverviewPanel';
   const sectionIds = ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel', 'reportInlinePanel'];
   if (state.clubAccount?.id && ['president', 'vice_president', 'head'].includes(state.clubAccount.role) && sectionIds.includes(sectionId) && sectionId !== 'reportInlinePanel') {
     try {

@@ -654,7 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
           // Only the account in use counts (not other dashboards it could switch to): a student sees the scanner
           // only after accepting an attendance task (checked below), staff only in a role that takes attendance.
           const scannerRoles = [{ role: session.type === 'admin' ? 'admin' : session.type === 'student' ? 'student' : session.role, committee: session.committee }];
-          if (scannerLink) scannerLink.hidden = !isAuthenticated || !scannerRoles.some(choice => ['admin','software_development','president','supervisor','pr','sso','dean','miu_events'].includes(choice.role) || choice.role === 'head' && /(^|[^a-z])it([^a-z]|$)|information technology/i.test(choice.committee || ''));
+          if (scannerLink) scannerLink.hidden = !isAuthenticated || !scannerRoles.some(choice => ['admin','software_development','president','vice_president','supervisor','pr','sso','dean','miu_events'].includes(choice.role) || choice.role === 'head' && /(^|[^a-z])it([^a-z]|$)|information technology/i.test(choice.committee || ''));
           const studentDashboardHref = '/?myForms=1';
           if (studentProfileLink) studentProfileLink.href = hasStudentDashboard ? studentDashboardHref + '&section=profile' : account?.href || '/pages/applicant-login.html';
           if (studentProfileMenu) studentProfileMenu.hidden = !isAuthenticated;

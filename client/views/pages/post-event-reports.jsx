@@ -49,7 +49,7 @@ const STATUS_CLASS = {
 };
 const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_supervisor', 'Pending Faculty Advisor'], ['pending_pr', 'Pending PR'], ['pending_english', 'Pending English'], ['pending_dean', 'Pending Dean'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']];
 const HISTORY_LABELS = { draft_saved: 'Draft saved', submitted: 'Submitted', resubmitted: 'Resubmitted', approved: 'Approved', changes_requested: 'Changes requested' };
-const HISTORY_ROLES = { president: 'Club President', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', dean: 'Dean' };
+const HISTORY_ROLES = { president: 'Club President', vice_president: 'Club Vice President', head: 'Head of Media', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', dean: 'Dean' };
 const LOADING_REPORTS = 'Loading reports…';
 const LOADING_REPORT = 'Loading report…';
 

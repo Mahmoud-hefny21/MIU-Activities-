@@ -111,7 +111,7 @@ function registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, 
   });
 
   const presidentOnly = (req, res) => {
-    if (req.clubAccount?.role !== 'president') { res.status(403).json({ message: 'Only the club president can manage interview times.' }); return false; }
+    if (!['president', 'vice_president'].includes(req.clubAccount?.role)) { res.status(403).json({ message: 'Only the club president or vice president can manage interview times.' }); return false; }
     return true;
   };
 

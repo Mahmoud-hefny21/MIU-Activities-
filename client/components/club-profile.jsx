@@ -102,22 +102,6 @@ export function ClubProfile({ club, host, applyForClub }) {
         <div className="detail-box" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18M12 14v4M10 16h4" /></svg><strong>{Number.isInteger(club.seats) && club.seats > 0 ? String(club.seats) : 'Unlimited'}</strong><p>Seats</p></div>
         <div className="detail-box" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 8h8m-8 4h8m-8 4h5" /></svg><strong>{String(Number(club.applicants) || 0)}</strong><p>Applications</p></div>
       </div>
-      {Array.isArray(club.committees) && club.committees.length > 0 ? (
-        <section className="detail-section club-committees-section" aria-label={name + ' committees'}>
-          <h3>Committees</h3>
-          <ul className="club-committee-chips">
-            {club.committees.map((item) => {
-              const label = typeof item === 'string' ? item : item?.name;
-              const count = typeof item === 'object' ? Number(item?.count) || 0 : 0;
-              if (!label) return null;
-              return <li key={label} className="club-committee-chip">
-                <span>{label}</span>
-                {count > 0 ? <small>{count}</small> : null}
-              </li>;
-            })}
-          </ul>
-        </section>
-      ) : null}
     </div>
     <dialog className="club-rating-dialog" aria-label={'Rate ' + name}>
       <button className="club-detail-close" data-action="close-rating" type="button" aria-label="Close club rating">{'\u00d7'}</button>

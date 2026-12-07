@@ -172,7 +172,7 @@ export async function loadClubMembers(force = false) {
     if (committees.includes(selectedCommittee)) committeeSelect.value = selectedCommittee;
     document.getElementById('showMemberFormBtn').disabled = committees.length === 0;
     const excelButton = document.getElementById('downloadMembersExcelBtn');
-    if (excelButton) excelButton.hidden = state.clubAccount?.role !== 'president';
+    if (excelButton) excelButton.hidden = !['president', 'vice_president'].includes(state.clubAccount?.role);
     const head = state.clubAccount?.role === 'head';
     let notice = '';
     if (!committees.length && !head) notice = 'No members yet. Add a member with their MIU email.';
@@ -183,7 +183,7 @@ export async function loadClubMembers(force = false) {
     if (memberSearch) memberSearch.hidden = members.length === 0;
     const reload = () => loadClubMembers(true);
     renderRoster(list, <MemberRoster members={members} options={clubMemberOptions}
-      president={state.clubAccount?.role === 'president'} notice={notice} reload={reload}
+      president={['president', 'vice_president'].includes(state.clubAccount?.role)} notice={notice} reload={reload}
       reloadAfterRemoval={() => { clubMembersLoadedAt = 0; return reload(); }} />);
     renderMemberCommitteeFilter(members, committees);
     applyMemberSearch();

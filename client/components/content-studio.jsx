@@ -290,10 +290,11 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
         club = data.club;
         const refusal = !data.authenticated || !club ? 'Please log in as a club president or head to manage content.'
           : !['president', 'head'].includes(club.role) && !club.canManageContent ? 'This account is for a committee dashboard. Open the right dashboard instead.'
-            : type === 'entry_permit' && club.role !== 'president' ? 'Only the club president can create or manage Entry Permits.'
+            : type === 'entry_permit' && !['president', 'vice_president'].includes(club.role) ? 'Only the club president or vice president can create or manage Entry Permits.'
               : club.role === 'head' && !club.canManageContent && club.hasAssignedContent !== true ? 'There are no content tasks assigned to you.' : '';
-        // The vice president and Head of Media work in the studio like the president ("manager"); other heads
-        // see only the tasks assigned to them. Assigning heads, the year plan and entry permits stay the president's.
+        // The vice president has every president tool here (assigning heads, year plan, entry permits). The Head of
+        // Media works like them on content ("manager"); other heads see only the tasks assigned to them.
+        if (club?.role === 'vice_president') club = { ...club, role: 'president' };
         if (club?.canManageContent && club.role !== 'president') club = { ...club, role: 'manager' };
         if (refusal) { if (live) setSession(current => ({ ...current, message: refusal })); return; }
         if (club.role === 'president') {

@@ -56,7 +56,9 @@ function registerReportDownloads(app, deps) {
     res.setHeader('Cache-Control', 'no-store');
     try {
       if (!databaseReady()) return res.status(503).json({ message: 'Download database is temporarily unavailable.' });
-      const account = await getAccount(req, res);
+      const signed = await getAccount(req, res);
+      // The vice president downloads the club's reports and sheets like the president.
+      const account = signed?.role === 'vice_president' ? { ...signed, role: 'president' } : signed;
       if (!account) return res.status(401).json({ message: 'Sign in before downloading.' });
       if (!['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development', 'miu_events'].includes(account.role)) return res.status(403).json({ message: 'Download access denied.' });
       req.downloadAccount = account; next();

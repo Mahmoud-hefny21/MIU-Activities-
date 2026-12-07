@@ -211,7 +211,7 @@ let approvalCheckpointRefreshTimer = null;
 let approvalCheckpointRefreshInProgress = false;
 
 async function refreshPresidentSidebarUnread({ onlyMembers = false } = {}) {
-  if (state.clubAccount?.role !== 'president') return;
+  if (!['president', 'vice_president'].includes(state.clubAccount?.role)) return;
   try {
     const endpoints = onlyMembers
       ? [['memberData', '/api/club/members']]
@@ -339,7 +339,7 @@ export async function loadClubReviewNotifications(showNotifications = true) {
 export function startApprovalCheckpointLiveUpdates() {
   if (approvalCheckpointRefreshTimer) clearInterval(approvalCheckpointRefreshTimer);
   approvalCheckpointRefreshTimer = setInterval(() => {
-    if (document.visibilityState === 'visible' && state.clubAccount?.role === 'president') {
+    if (document.visibilityState === 'visible' && ['president', 'vice_president'].includes(state.clubAccount?.role)) {
       loadClubReviewNotifications(false);
       refreshPresidentSidebarUnread({ onlyMembers: true });
     }
@@ -356,7 +356,7 @@ export function initializeApprovalCheckpoints() {
 
   window.addEventListener('club:entry-permit-submitted', () => {
     // Review decisions reach presidents as OneSignal app notifications; the dashboard only refreshes its status list.
-    if (state.clubAccount?.role === 'president') loadClubReviewNotifications(false);
+    if (['president', 'vice_president'].includes(state.clubAccount?.role)) loadClubReviewNotifications(false);
   });
 
   document.getElementById('openClubRequestHistoryBtn')?.addEventListener('click', async () => {
@@ -369,7 +369,7 @@ export function initializeApprovalCheckpoints() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.clubAccount?.role === 'president') {
+    if (document.visibilityState === 'visible' && ['president', 'vice_president'].includes(state.clubAccount?.role)) {
       loadClubReviewNotifications(false);
       refreshPresidentSidebarUnread({ onlyMembers: true });
     }

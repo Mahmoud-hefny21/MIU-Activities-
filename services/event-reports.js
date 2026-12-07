@@ -61,7 +61,9 @@ function registerEventReports(app, deps) {
     res.setHeader('Cache-Control', 'no-store');
     try {
       if (!databaseReady()) return res.status(503).json({ message: 'Reporting database is unavailable. Please retry.' });
-      const account = await getAccount(req, res);
+      const signed = await getAccount(req, res);
+      // The vice president reports for the club exactly like the president.
+      const account = signed?.role === 'vice_president' ? { ...signed, role: 'president' } : signed;
       if (!account) return res.status(401).json({ message: 'Sign in to access event reports.' });
       if (!['president', 'supervisor'].includes(account.role)) return res.status(403).json({ message: 'Club president or assigned Faculty Advisor access required.' });
       req.reportAccount = account;

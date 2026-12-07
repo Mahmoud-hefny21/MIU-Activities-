@@ -64,15 +64,17 @@ async function fixture(t) {
   };
 }
 
-test('existing roles authorize presidents and assigned heads, not Vice Presidents or unrelated roles', () => {
-  for (const role of ['president', 'head']) assert.ok(speakerManagerIdentity({ role, clubId: 7, email: 'staff@miuegypt.edu.eg', committee: 'IT' }));
-  for (const role of ['vice_president', 'student', 'member', 'applicant', 'pr', 'supervisor', 'dean', 'software_development']) assert.equal(speakerManagerIdentity({ role, clubId: 7, email: 'staff@miuegypt.edu.eg', committee: 'IT' }), null);
+test('existing roles authorize presidents, vice presidents and assigned heads, not unrelated roles', () => {
+  for (const role of ['president', 'vice_president', 'head']) assert.ok(speakerManagerIdentity({ role, clubId: 7, email: 'staff@miuegypt.edu.eg', committee: 'IT' }));
+  // The vice president acts as the club's president on speaker requests.
+  assert.equal(speakerManagerIdentity({ role: 'vice_president', clubId: 7, email: 'vp@miuegypt.edu.eg' }).role, 'president');
+  for (const role of ['student', 'member', 'applicant', 'pr', 'supervisor', 'dean', 'software_development']) assert.equal(speakerManagerIdentity({ role, clubId: 7, email: 'staff@miuegypt.edu.eg', committee: 'IT' }), null);
   assert.equal(speakerManagerIdentity({ role: 'head', clubId: 7, email: 'head@miuegypt.edu.eg' }), null);
 });
 
 test('real API and direct page reject anonymous, student/member/applicant and unrelated-role requests before any write or upload', async t => {
   const h = await fixture(t);
-  for (const role of [undefined, 'student', 'member', 'applicant', 'vice_president', 'pr', 'supervisor', 'dean', 'software_development']) {
+  for (const role of [undefined, 'student', 'member', 'applicant', 'pr', 'supervisor', 'dean', 'software_development']) {
     for (const [path, method] of [['/speaker-request.html', 'GET'], ['/api/speaker-requests/context', 'GET'], ['/api/speaker-requests', 'GET'], ['/api/speaker-requests', 'POST'], ['/api/speaker-requests/cv-upload', 'POST'], ['/api/speaker-requests/request-id/resubmit', 'PATCH']]) {
       const response = await h.call(path, role, method, method === 'GET' ? undefined : payload);
       assert.equal(response.status, role ? 403 : 401, `${role} ${method} ${path}`);

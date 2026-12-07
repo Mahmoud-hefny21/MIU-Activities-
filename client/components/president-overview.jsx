@@ -42,7 +42,7 @@ export function PresidentOverview() {
       const account = clubAccount();
       if (!account || Date.now() - s.lastFetch < 60000) return;
       s.lastFetch = Date.now();
-      const president = account.role === 'president';
+      const president = ['president', 'vice_president'].includes(account.role);
       const [block, heads] = await Promise.all([
         president ? fetch('/api/post-event-reports/block-status', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null,
         president ? fetch('/api/club/heads', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null
@@ -72,7 +72,7 @@ export function PresidentOverview() {
   const list = document.getElementById('presidentTodoList');
   if (!drawn || !list) return null;
   const { account, needsReview, remote } = drawn;
-  const president = account.role === 'president';
+  const president = ['president', 'vice_president'].includes(account.role);
   const items = [];
   if (needsReview > 0) items.push(<Item key="review" tone="warning" title={`${needsReview} applicant${needsReview === 1 ? '' : 's'} waiting for review`} detail="Interview, accept or reject new applications." action="Review" onClick={() => openSection('presidentApplicantsPanel')} />);
   if (president && remote.block?.blocked) {

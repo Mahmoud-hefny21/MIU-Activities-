@@ -298,8 +298,8 @@ export function initializeHomeNavigation() {
     const select = document.getElementById('presidentClubStatusSelect');
     const feedback = document.getElementById('presidentClubStatusFeedback');
     const saveButton = form.querySelector('button[type="submit"]');
-    if (state.clubAccount?.role !== 'president') {
-      feedback.textContent = 'Only the club president can change club status.';
+    if (!['president', 'vice_president'].includes(state.clubAccount?.role)) {
+      feedback.textContent = 'Only the club president or vice president can change club status.';
       return;
     }
     saveButton.disabled = true;
