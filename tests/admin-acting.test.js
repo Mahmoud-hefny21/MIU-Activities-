@@ -72,6 +72,7 @@ function harness() {
   let accountSessionHandler;
   context.app.get = (_path, handler) => { accountSessionHandler = handler; };
   vm.runInContext(slice("app.get('/api/site/account-session',", "app.get('/api/notifications/config',"), context);
+  vm.runInContext(slice('async function workflowActor(', 'const dynamicWorkflowEngine'), context);
   const cookie = (...values) => ({ headers: { cookie: values.filter(Boolean).join('; ') } });
   const adminCookie = () => 'miu_admin=' + context.createAdminSession();
   const clubCookie = (email, assignment) => 'miu_club=' + context.createClubSession(staff.find(item => item.email === email), assignment);
@@ -188,6 +189,15 @@ test('both administrator sign-ins advertise student access before a student reco
   assert.equal((await h.accountSession(h.cookie(h.clubCookie('dev@example.test')))).hasStudentDashboard, true);
   assert.equal((await h.accountSession(h.cookie(h.clubCookie('president@example.test')))).hasStudentDashboard, false);
   assert.equal(h.context.StudentAccount.rows.length, 0);
+});
+
+test('workflow administrator actions retain the signed-in developer email', async () => {
+  const h = harness();
+  const req = h.cookie(h.clubCookie('dev@example.test'), h.act({ role: 'dean' }, 'dev@example.test', 2));
+  const actor = await h.context.workflowActor(req);
+  assert.equal(actor.admin, true);
+  assert.equal(actor.email, 'dev@example.test');
+  assert.equal((await h.context.workflowActor(h.cookie(h.adminCookie()))).email, ADMIN);
 });
 
 test('presidents, heads, advisors and students gain nothing from acting choices or the switcher', async () => {

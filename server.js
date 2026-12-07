@@ -1718,7 +1718,8 @@ function speakerInviteResponse(invite, token, reused) {
 }
 
 async function workflowActor(req, res) {
-  if (await isAdminSessionValid(req, res)) return { admin: true, email: getConfiguredAdminEmail().toLowerCase(), assignments: [{ role: 'admin' }] };
+  const admin = await adminIdentityFromRequest(req, res);
+  if (admin) return { admin: true, email: admin.email, assignments: [{ role: 'admin' }] };
   const account = await getClubAccountFromRequest(req, res);
   if (account) {
     const assignments = require('./services/staff-google-auth').staffRoleAssignments(account);
