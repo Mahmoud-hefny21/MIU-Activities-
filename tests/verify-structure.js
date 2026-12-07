@@ -29,11 +29,6 @@ const standaloneTemplates = new Set([
 ]);
 function checkAsset(url, source) {
   if (!url.startsWith('/assets/') && !url.startsWith('/components/')) return;
-  if (url === '/assets/vendor/jsQR.js') {
-    assert.ok(fs.existsSync(require.resolve('jsqr/dist/jsQR.js')));
-    assert.match(read(path.join(root,'server.js')), /app\.get\('\/assets\/vendor\/jsQR\.js'/);
-    references++; return;
-  }
   const pathname = url.split(/[?#]/)[0];
   if (pathname.startsWith('/components/')) {
     assert.ok(pageExists(pathname), `${relative(source)} references missing component ${url}`);

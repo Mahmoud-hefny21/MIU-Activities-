@@ -9056,7 +9056,6 @@ app.get('/club-application.html', (req, res) => {
 app.get('/committee-dashboard.html', (req, res) => res.redirect(302, '/club-login'));
 app.get('/attendance', (req, res) => sendPage(res, '/attendance.html'));
 
-app.get('/assets/vendor/jsQR.js', (req, res) => res.sendFile(require.resolve('jsqr/dist/jsQR.js')));
 app.get('/assets/vendor/exceljs.min.js', (req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'exceljs', 'dist', 'exceljs.min.js')));
 // Pages are React (client/views), rendered by services/react-pages.js; public/ holds assets only.
 app.use(servePages);
