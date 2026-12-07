@@ -10772,6 +10772,13 @@ dialog#clubQrDialog .club-qr-actions {
   background: var(--primary-50);
   color: var(--primary-800);
 }
+/* Badge list: compact rows, long titles wrap cleanly, the chosen badge carries a tick. */
+.badge-combobox .badge-combobox-menu { max-height: 240px; padding: 6px; border-radius: 14px; overscroll-behavior: contain; }
+.badge-combobox .badge-combobox-menu li + li { margin-top: 2px; }
+.badge-combobox .badge-combobox-option { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px; font-size: .88rem; font-weight: 600; line-height: 1.3; text-align: start; }
+.badge-combobox .badge-combobox-option span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.badge-combobox .badge-combobox-option.is-selected { font-weight: 750; }
+.badge-combobox .badge-combobox-option.is-selected::after { content: "\2713"; flex: none; font-weight: 800; }
 :root[data-theme="dark"] .badge-combobox-option:hover,
 :root[data-theme="dark"] .badge-combobox-option.is-selected {
   background: rgba(240, 120, 128, 0.16);

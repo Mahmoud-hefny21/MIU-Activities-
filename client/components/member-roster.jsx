@@ -3,6 +3,16 @@ import { useLayoutEffect, useRef, useState } from 'react';
 export const normalizeMemberSearch = text => String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const text = value => String(value ?? '');
 
+// Badges list from the top of the club down: President, Vice, Secretary General, Director, Head, others A-Z, Member last.
+const BADGE_RANKS = [/\bvice[\s-]*president\b/i, /\bpresident\b/i, /\bsecretary[\s-]*general\b/i, /\bdirector\b/i, /\b(head|leader)\b/i];
+const badgeRank = name => {
+  if (/^member$/i.test(name.trim())) return 99;
+  const rank = BADGE_RANKS.findIndex(pattern => pattern.test(name));
+  const base = rank === 1 ? 0 : rank === 0 ? 1 : rank < 0 ? 10 : rank;
+  return base + (/\b(assistant|associate|deputy)\b/i.test(name) ? 0.5 : 0);
+};
+export const sortBadges = names => [...names].sort((a, b) => badgeRank(a) - badgeRank(b) || a.localeCompare(b));
+
 function MemberDetails({ member }) {
   const answers = Array.isArray(member.interviewAnswers) ? member.interviewAnswers : [];
   const profile = [
@@ -34,7 +44,7 @@ function EditBadge({ member, options, reload }) {
     ? [...new Set([member.committee, ...options.committees].filter(Boolean))] : [];
   const committeeLabel = options.committees.find(name => name.trim().toLowerCase() === selectedCommittee.trim().toLowerCase()) || selectedCommittee;
   const committeeSpecific = Array.isArray(options.committeeBadges?.[committeeLabel]) ? options.committeeBadges[committeeLabel] : [];
-  const allBadges = [...new Set([...committeeSpecific, initialPosition, ...(Array.isArray(options.badges) ? options.badges : []), 'Member'].filter(Boolean))];
+  const allBadges = sortBadges(new Set([...committeeSpecific, initialPosition, ...(Array.isArray(options.badges) ? options.badges : []), 'Member'].filter(Boolean)));
   const query = filterActive ? normalizeMemberSearch(badgeValue) : '';
   const visibleBadges = query
     ? allBadges.filter(name => normalizeMemberSearch(name).includes(query))
@@ -75,7 +85,6 @@ function EditBadge({ member, options, reload }) {
           required
           value={badgeValue}
           autoComplete="off"
-          onFocus={() => { setMenuOpen(true); setFilterActive(false); }}
           onClick={() => { setMenuOpen(true); setFilterActive(false); }}
           onChange={event => {
             setBadgeValue(event.target.value);
@@ -120,7 +129,7 @@ function EditBadge({ member, options, reload }) {
                     setMenuOpen(false);
                   }}
                 >
-                  {name}
+                  <span>{name}</span>
                 </button>
               </li>
             ))}

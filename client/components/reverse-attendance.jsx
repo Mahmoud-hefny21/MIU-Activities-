@@ -264,23 +264,29 @@ export function StudentQr() {
   );
 }
 
+// Colour per outcome: green checked in, orange already checked in (nothing saved twice), red phone or account problem.
 const VERDICT = {
-  recorded: ['✓', 'CHECKED IN', 'Attendance saved. Let the student in.'],
-  duplicate: ['✕', 'ALREADY CHECKED IN', 'This student was already recorded for this event.'],
-  device_used: ['✕', 'DEVICE ALREADY USED', 'This phone already checked in another student. The student must use their own phone.'],
-  verification_required: ['!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.']
+  recorded: ['green', '✓', 'CHECKED IN', 'Attendance saved. Let the student in.'],
+  duplicate: ['orange', '↺', 'ALREADY CHECKED IN', 'Recorded earlier, so it was not counted again.'],
+  device_used: ['red', '✕', 'PHONE ALREADY USED', 'This phone already checked in another student. The student must use their own phone.'],
+  verification_required: ['red', '!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.']
 };
+const verdictFor = value => VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);
+export const toneFor = value => verdictFor(value)[0];
+const when = value => value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
 
 function ScanResult({ value }) {
-  const [icon, title, hint] = VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['✕', 'NOT ACCEPTED', 'Read the reason below.']);
-  const lines = [['Student', value.name], ['University ID', value.universityId], ['Event', value.eventTitle], ['Type', value.eventType],
-    ['Registration', value.registrationStatus], ['Attendance time', value.attendedAt ? new Date(value.attendedAt).toLocaleString() : '']].filter(([, item]) => item);
+  const [, icon, title, hint] = verdictFor(value);
+  const facts = [['University ID', value.universityId], ['Major', value.major], ['Role', value.participation], ['Clubs', value.membership],
+    ['Registration', value.registrationStatus], [value.result === 'duplicate' ? 'First check-in' : 'Check-in time', when(value.attendedAt)],
+    ['Event', [value.eventTitle, value.eventType].filter(Boolean).join(' · ')]].filter(([, item]) => item);
   return (
     <>
       {/* A big, clear verdict first so the scanning person knows at a glance what to do. */}
       <div className="ra-verdict"><span className="ra-verdict-icon" aria-hidden="true">{icon}</span><div><b>{title}</b><span>{hint}</span></div></div>
+      {value.name && <p className="ra-result-name">{value.name}</p>}
       <strong>{value.message}</strong>
-      {lines.map(([label, item]) => <p key={label}>{label + ': ' + item}</p>)}
+      {facts.length > 0 && <dl className="ra-result-facts">{facts.map(([label, item]) => <div key={label}><dt>{label}</dt><dd>{item}</dd></div>)}</dl>}
       {value.result === 'verification_required' && !value.canVerify && <p>Ask the authorized event Faculty Advisor to verify the student and scan their refreshed QR.</p>}
     </>
   );
@@ -288,11 +294,11 @@ function ScanResult({ value }) {
 
 // Feel and hear the result without looking: one buzz for OK, two for a warning, three for refused.
 function signal(color) {
-  const pattern = color === 'green' ? [80] : color === 'yellow' ? [120, 80, 120] : [200, 80, 200, 80, 200];
+  const pattern = color === 'green' ? [80] : color === 'orange' ? [120, 80, 120] : [200, 80, 200, 80, 200];
   try { navigator.vibrate?.(pattern); } catch { /* vibration unsupported */ }
   try {
     const audio = new (window.AudioContext || window.webkitAudioContext)(), tone = audio.createOscillator(), gain = audio.createGain();
-    tone.frequency.value = color === 'green' ? 880 : color === 'yellow' ? 520 : 220; gain.gain.value = 0.08;
+    tone.frequency.value = color === 'green' ? 880 : color === 'orange' ? 520 : 220; gain.gain.value = 0.08;
     tone.connect(gain).connect(audio.destination); tone.start(); tone.stop(audio.currentTime + (color === 'green' ? 0.15 : 0.4));
   } catch { /* audio unavailable */ }
 }
@@ -330,7 +336,7 @@ export function Scanner() {
 
   function showResult(value) {
     setResult(value);
-    signal(value.color);
+    signal(toneFor(value));
     s.verificationToken = value.verificationToken;
     setVerifyVisible(Boolean(value.result === 'verification_required' && value.canVerify && s.verificationToken));
     setResultVersion(version => version + 1); // resets the verification form
@@ -372,7 +378,7 @@ export function Scanner() {
     }
   }
 
-  // Returns true when the server answered (green, yellow or red), false when nothing was sent or it failed.
+  // Returns true when the server answered (green, orange or red), false when nothing was sent or it failed.
   async function submitToken(value, verified = false, resolved = false) {
     // The camera reads the same pass many times a second; submitCircleCode already de-duplicates resolved codes.
     if (!verified && !resolved && value === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
@@ -603,7 +609,7 @@ export function Scanner() {
           <button type="button" className="secondary-btn" data-ra-close="" hidden={camera.closeHidden} onClick={stopCamera}>Close camera</button>
         </div>
       </section>{' '}
-      <section data-ra-result="" className="reverse-attendance-result" role="status" aria-live="polite" hidden={!result} data-color={result ? result.color || 'red' : undefined}>
+      <section data-ra-result="" className="reverse-attendance-result" role="status" aria-live="polite" hidden={!result} data-color={result ? toneFor(result) : undefined}>
         {result && <ScanResult value={result} />}
       </section>{' '}
       <form data-ra-verify="" className="ra-verify-card" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>

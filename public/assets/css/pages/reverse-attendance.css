@@ -277,14 +277,20 @@
 }
 .reverse-attendance-result[data-color="green"] { border-color: #16a34a; background: #ecfdf5; color: #14532d; }
 .reverse-attendance-result[data-color="red"] { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
-.reverse-attendance-result[data-color="yellow"] { border-color: #d97706; background: #fffbeb; color: #713f12; }
+.reverse-attendance-result[data-color="orange"] { border-color: #ea580c; background: #fff7ed; color: #7c2d12; }
 .ra-verdict { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
 .ra-verdict-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; color: #fff; font-size: 1.5rem; font-weight: 900; }
 .ra-verdict b { display: block; font-size: 1.15rem; letter-spacing: .01em; line-height: 1.2; }
 .ra-verdict span:not(.ra-verdict-icon) { display: block; margin-top: 2px; font-size: .88rem; }
 .reverse-attendance-result[data-color="green"] .ra-verdict-icon { background: #15803d; }
 .reverse-attendance-result[data-color="red"] .ra-verdict-icon { background: #b91c1c; }
-.reverse-attendance-result[data-color="yellow"] .ra-verdict-icon { background: #a16207; }
+.reverse-attendance-result[data-color="orange"] .ra-verdict-icon { background: #c2410c; }
+.ra-result-name { margin: 0 0 4px; font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+.ra-result-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0 0; }
+.ra-result-facts > div { padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, .65); }
+.ra-result-facts dt { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.ra-result-facts dd { margin: 2px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+:root[data-theme="dark"] .ra-result-facts > div { background: rgba(0, 0, 0, .25); }
 
 .reverse-attendance-page .reverse-checkbox {
   display: flex;
@@ -367,7 +373,7 @@
 :root[data-theme="dark"] .reverse-qr:not(:empty) { background: rgba(255, 255, 255, .04); border-color: var(--border-color); }
 :root[data-theme="dark"] .reverse-attendance-result[data-color="green"] { border-color: #4ade80; background: #052e16; color: #bbf7d0; }
 :root[data-theme="dark"] .reverse-attendance-result[data-color="red"] { border-color: #f87171; background: #450a0a; color: #fecaca; }
-:root[data-theme="dark"] .reverse-attendance-result[data-color="yellow"] { border-color: #facc15; background: #422006; color: #fef08a; }
+:root[data-theme="dark"] .reverse-attendance-result[data-color="orange"] { border-color: #fb923c; background: #431407; color: #fed7aa; }
 :root[data-theme="dark"] body .reverse-attendance-result :is(strong, p) { color: inherit !important; }
 :root[data-theme="dark"] .reverse-attendance-page .ra-signin-notice {
   background: rgba(255, 255, 255, .04);

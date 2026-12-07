@@ -113,6 +113,13 @@ function createReverseAttendance(deps) {
     const token = cipher.seal({ purpose: 'attendance', account: String(student._id), version: student.sessionVersion || 0, event: ctx.key, device: binding.deviceHash, generation: binding.state.generation, iat: now, exp });
     return { ...window, available: true, token, eventKey: ctx.key, eventDate: /^\d{4}-\d{2}-\d{2}$/.test(ctx.event.date || '') ? ctx.event.date : '', expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : 'Show this QR to the attendance Faculty Advisor.' };
   }
+  // What the scanning person sees about a check-in: the role at the event and the clubs the student belongs to.
+  function facts(record) {
+    const { eventRoleLabel } = require('./attendance-participation');
+    const clubs = Array.isArray(record.memberClubNames) ? record.memberClubNames.filter(Boolean) : [];
+    return { participation: eventRoleLabel(record),
+      membership: record.membershipStatus === 'member' ? (clubs.length ? 'Member · ' + clubs.join(', ') : 'Member') : record.membershipStatus === 'non_member' ? 'Not a club member' : '' };
+  }
   async function scan(ref, actor, body, req, res) {
     const saved = await transaction(async session => {
       const ctx = await context.resolve(ref, session, true), access = await permission(ctx, actor, req, res, session);
@@ -126,12 +133,12 @@ function createReverseAttendance(deps) {
       if (String(actor.email || '').toLowerCase() === student.email.toLowerCase()) fail(403, 'SELF_SCAN_FORBIDDEN', 'Another authorized Faculty Advisor must scan your personal attendance QR.');
       if (!await context.admitted(ctx, student, session)) fail(403, 'NOT_REGISTERED', 'The student is not registered, or the registration was cancelled.');
       if (!await context.eligible(ctx, student, session)) fail(403, 'NOT_ELIGIBLE', 'The student is no longer eligible for this event.');
-      const identity = { name: student.name, universityId: require('../public/assets/js/student-fields').displayMiuId(student.universityId, student.email), registrationStatus: context.requiresRegistration(ctx) ? 'registered' : 'open entry', eventTitle: ctx.event.title, eventType: ctx.source === 'miu' ? 'University event' : 'Club event' };
+      const identity = { name: student.name, universityId: require('../public/assets/js/student-fields').displayMiuId(student.universityId, student.email), major: student.major || '', registrationStatus: context.requiresRegistration(ctx) ? 'registered' : 'open entry', eventTitle: ctx.event.title, eventType: ctx.source === 'miu' ? 'University event' : 'Club event' };
       const key = `${ctx.key}:${student._id}`, filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
       const binding = await DeviceBinding.findOne({ deviceHash: payload.device }).session(session).lean();
       if (!binding || new Date(binding.expiresAt).getTime() <= clock() || binding.state.generation !== payload.generation || binding.state.current !== String(student._id)) fail(403, 'REVOKED_QR', 'The browser account association changed. Ask for a refreshed QR.');
       const existing = await AttendanceRecord.findOne({ ...filter, $or: [{ accountEventKey: key }, { email: student.email }] }).session(session).lean();
-      if (existing) return { ...identity, result: 'duplicate', color: 'red', savedToDatabase: false, attendedAt: existing.attendedAt, message: 'Already checked in. Attendance has already been recorded for this event.' };
+      if (existing) return { ...identity, ...facts(existing), result: 'duplicate', color: 'red', savedToDatabase: false, attendedAt: existing.attendedAt, message: 'Already checked in. Attendance has already been recorded for this event.' };
       // One device checks in one student per event: signing in with another account on the same phone cannot mark a second student.
       const deviceUsed = await AttendanceRecord.findOne({ ...filter, deviceHash: payload.device, email: { $ne: student.email } }).select('+deviceHash').session(session).lean();
       if (deviceUsed) return { ...identity, result: 'device_used', color: 'red', savedToDatabase: false, message: 'This device was already used to check in another student for this event. Each student must check in from their own device.' };
@@ -153,7 +160,7 @@ function createReverseAttendance(deps) {
         attendedAt, ...membership, supervisorEmail: ctx.source === 'miu' ? attendanceSession.assignedSupervisorEmail : '', approvalStatus: 'pending_supervisor', attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' },
         reverseAttendance: { accountId: String(student._id), scannedBy: actor.email, scannedByRole: actor.role || 'admin', verifiedSwitch: verifying, verificationNote: verifying ? body.verificationNote.trim() : '' } }], { session });
       await audit(actor, 'attendance_scanned', ctx, { accountId: String(student._id), verifiedSwitch: verifying }, session);
-      return { ...identity, result: 'recorded', color: 'green', savedToDatabase: true, attendedAt, message: 'Attendance recorded successfully.' };
+      return { ...identity, ...facts({ ...membership, eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' } }), result: 'recorded', color: 'green', savedToDatabase: true, attendedAt, message: 'Attendance recorded successfully.' };
     });
     return saved;
   }

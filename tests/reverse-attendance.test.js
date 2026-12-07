@@ -38,8 +38,8 @@ test('QR issue respects pre-window, refresh is stateless, account PK is persiste
 });
 test('green only follows committed write; duplicate red preserves timestamp/count and ignores submitted identity',async()=>{
   const f=fixture(),qr=await f.issue();const result=await f.scan(qr.token,admin,ref,{account:b._id,name:'forged',email:b.email});
-  assert.equal(result.color,'green');assert.equal(result.savedToDatabase,true);assert.equal(result.name,a.name);assert.equal(result.universityId,'00123');
-  f.setNow(f.now()+100);const duplicate=await f.scan(qr.token);assert.equal(duplicate.color,'red');assert.equal(duplicate.savedToDatabase,false);assert.deepEqual(duplicate.attendedAt,result.attendedAt);assert.equal(f.store.rows.AttendanceRecord.length,1);
+  assert.equal(result.color,'green');assert.equal(result.savedToDatabase,true);assert.equal(result.name,a.name);assert.equal(result.universityId,'00123');assert.equal(result.participation,'Attendee');assert.ok(result.membership);
+  f.setNow(f.now()+100);const duplicate=await f.scan(qr.token);assert.equal(duplicate.color,'red');assert.equal(duplicate.savedToDatabase,false);assert.deepEqual(duplicate.attendedAt,result.attendedAt);assert.equal(duplicate.participation,'Attendee');assert.equal(f.store.rows.AttendanceRecord.length,1);
   const overview=await f.service.overview(ref,admin,{},{});assert.equal(overview.registrationCount,2);assert.equal(overview.attendanceCount,1);assert.equal((await f.issue()).attended,true);
 });
 test('two supervisors scanning concurrently create exactly one attendance and one scan audit',async()=>{

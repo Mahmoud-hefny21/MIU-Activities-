@@ -43,6 +43,11 @@ test('club member roster keeps search, badge edits, removal feedback and intervi
   fireEvent.click(list.querySelector('.secondary-btn'));
   let form = list.querySelector('form');
   expect(document.activeElement.name).toBe('position');
+  // Opening the editor focuses the field but keeps the badge list closed until the person asks for it.
+  expect(form.querySelector('.badge-combobox-menu')).toBeNull();
+  fireEvent.click(form.elements.position);
+  expect([...form.querySelectorAll('.badge-combobox-option')].map(option => option.textContent)).toEqual(['Writer', 'Member']);
+  fireEvent.keyDown(form.elements.position, { key: 'Escape' });
   fireEvent.change(form.elements.committee, { target: { value: 'Design' } });
   fireEvent.change(form.elements.position, { target: { value: 'Editor' } });
   await act(async () => { fireEvent.submit(form); });
