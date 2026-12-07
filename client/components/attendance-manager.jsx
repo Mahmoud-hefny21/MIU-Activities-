@@ -184,6 +184,24 @@ export function AttendanceManager() {
     } catch (error) { setBusy(false); say(feedback(), error.message, true); }
   }
 
+  // Like a student's check-in, the name, MIU ID and major come from the person's own record.
+  // Only what the record does not have stays as a field to fill in.
+  async function fillSelfProfile() {
+    const fields = [['name', 'attendanceSelfCheckinName'], ['universityId', 'attendanceSelfCheckinId'], ['major', 'attendanceSelfCheckinMajor']];
+    let own = {};
+    try { own = await apiJson('/api/attendance/self-profile'); } catch { own = {}; }
+    for (const [key, id] of fields) {
+      const input = el(id), value = String(own?.[key] || '').trim();
+      if (!input) continue;
+      if (value) { input.value = value; input.defaultValue = value; }
+      input.readOnly = Boolean(value);
+      input.closest('label')?.classList.toggle('hidden', Boolean(value));
+    }
+    const who = el('attendanceSelfCheckinWho');
+    const known = fields.map(([key]) => String(own?.[key] || '').trim()).filter(Boolean);
+    if (who) { who.textContent = known.length ? `Checking in as ${known.join(' · ')}` : ''; who.hidden = !known.length; }
+  }
+
   useEffect(() => {
     const openButton = el('openAttendanceManagerBtn');
     if (!openButton || !dialog()) return undefined;
@@ -200,6 +218,7 @@ export function AttendanceManager() {
       qrForm.hidden = historyOnly;
       selfForm?.classList.toggle('hidden', dialog().dataset.selfCheckin !== 'true');
       say(el('attendanceSelfCheckinFeedback'), '');
+      if (selfForm && dialog().dataset.selfCheckin === 'true') void fillSelfProfile();
       delegationPanel?.classList.toggle('hidden', historyOnly || delegationPanel.classList.contains('hidden'));
       const details = el('attendanceRecordsDetails');
       if (details) details.open = historyOnly;

@@ -656,6 +656,8 @@
 .attendance-self-checkin-form label { display: grid; min-width: 0; gap: 7px; font-weight: 700; }
 .attendance-self-checkin-form input, .attendance-self-checkin-form select { box-sizing: border-box; min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); color: var(--text-main); }
 .attendance-self-checkin-form .admin-feedback { grid-column: 1 / -1; margin: 0; }
+.attendance-self-checkin-who { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-panel); border: 1px solid var(--border-color); color: var(--text-main); font-weight: 700; overflow-wrap: anywhere; }
+.attendance-self-checkin-who[hidden] { display: none; }
 .attendance-self-checkin-form .admin-feedback.is-error { color: var(--danger); }
 .member-manager-dialog { overflow: hidden; }
 .member-manager-dialog .member-dialog-inner { box-sizing: border-box; max-height: min(88vh, 88dvh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }

@@ -1,6 +1,6 @@
 // Home page parts that are React (client/components/student-checkin-auto.jsx, president-overview.jsx):
 // what student-checkin-auto.js and president-overview.js did, on the home page's markup.
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { Body } from '../../client/views/index.jsx';
 import { StudentCheckinAuto } from '../../client/components/student-checkin-auto.jsx';
@@ -214,6 +214,32 @@ test('event attendance dialog: options, activities, records filter and ending at
   expect([...$('#attendanceEventSelect').options].map(option => option.textContent)).toEqual(['No open events or booths today']);
   expect($('#createAttendanceQrBtn').disabled).toBe(true);
   expect(filter.value).toBe('4:event:3');
+  $('#attendanceQrDialog').close();
+});
+
+test('check in for yourself: name, MIU ID and major come from the person’s own record, like a student', async () => {
+  vi.resetModules(); // the attendance module keeps its JSON client; load a fresh one for this test's replies
+  const { AttendanceManager } = await import('../../client/components/attendance-manager.jsx');
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
+  window.ensureQRCode = async () => {};
+  window.MiuUI = { attendanceEventRoleLabel: () => 'Attendee', createJsonClient: () => async url => {
+    if (url === '/api/attendance/self-profile') return { name: 'Mona Head', universityId: '2024/06700', major: '' };
+    return url.startsWith('/api/club/attendance') ? [] : {};
+  } };
+  render(<Body />); render(<AttendanceManager />);
+  Object.assign($('#attendanceQrDialog').dataset, { clubId: '4', selfCheckin: 'true' });
+  await act(async () => { $('#openAttendanceManagerBtn').click(); });
+  await settle();
+  expect($('#attendanceSelfCheckinWho').hidden).toBe(false);
+  expect($('#attendanceSelfCheckinWho').textContent).toBe('Checking in as Mona Head · 2024/06700');
+  expect($('#attendanceSelfCheckinName').value).toBe('Mona Head');
+  expect($('#attendanceSelfCheckinName').readOnly).toBe(true);
+  expect($('#attendanceSelfCheckinName').closest('label').classList.contains('hidden')).toBe(true);
+  expect($('#attendanceSelfCheckinId').closest('label').classList.contains('hidden')).toBe(true);
+  // The record has no major, so that one stays a field to fill in.
+  expect($('#attendanceSelfCheckinMajor').closest('label').classList.contains('hidden')).toBe(false);
+  expect($('#attendanceSelfCheckinMajor').readOnly).toBe(false);
   $('#attendanceQrDialog').close();
 });
 

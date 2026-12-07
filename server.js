@@ -3365,9 +3365,8 @@ app.get('/api/club/attendance-events', requireClubAuth, async (req, res) => {
   if (!['president', 'head'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Attendance is available to club presidents and committee heads.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const filter = canManageAttendance(req.clubAccount) && isItCommitteeHead(req.clubAccount)
-      ? { archivedAt: null }
-      : { id: req.clubAccount.clubId, archivedAt: null };
+    // Every leader, the IT committee head included, sees only their own club's activities.
+    const filter = { id: req.clubAccount.clubId, archivedAt: null };
     const records = await Club.find(filter).select('id name image events booths').sort({ name: 1 }).lean();
     const activities = records.flatMap((club) => ['event', 'booth'].flatMap((itemType) => {
       const items = itemType === 'event' ? club.events : club.booths;
@@ -3484,6 +3483,29 @@ app.post('/api/miu/attendance-events/:eventRequestId/end', requireAttendanceSess
   }
 });
 
+// The signed-in president's or head's own name, MIU ID and major, from their student record (MIU ID also from the email).
+async function selfCheckinProfile(account) {
+  const email = cleanText(account?.email, 254).toLowerCase();
+  const profile = email ? await StudentAccount.findOne({ email }).select('name universityId major').lean() : null;
+  return {
+    name: cleanText(profile?.name || '', 160),
+    universityId: studentFields.normalizeMiuId(profile?.universityId) || studentFields.normalizeMiuId(studentFields.miuIdFromEmail?.(email) || ''),
+    major: cleanText(profile?.major || '', 120)
+  };
+}
+
+app.get('/api/attendance/self-profile', requireClubAuth, async (req, res) => {
+  try {
+    if (!requireLiveDatabase(res)) return;
+    const own = await selfCheckinProfile(req.clubAccount);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ...own, universityId: own.universityId ? studentFields.displayMiuId(own.universityId, req.clubAccount.email) : '' });
+  } catch (error) {
+    console.error('Database operation failed:', error.name);
+    res.status(503).json({ message: 'Your profile could not be loaded.' });
+  }
+});
+
 app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res) => {
   const account = req.clubAccount;
   if (!['president', 'head'].includes(account.role)) {
@@ -3493,22 +3515,19 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
   const eventRequestId = Number(req.body.eventRequestId);
   const itemType = ['event', 'booth'].includes(req.body.itemType) ? req.body.itemType : '';
   if (req.path === '/api/attendance/admin-self-checkin' && itemType === 'event') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Event attendance requires an authorized Faculty Advisor scan.' });
-  const name = cleanText(req.body.name, 160);
   const email = cleanText(account.email, 254).toLowerCase();
-  if (typeof req.body.universityId !== 'string' || !req.body.universityId.trim() || req.body.universityId.length > 40
-    || typeof req.body.major !== 'string' || !req.body.major.trim() || req.body.major.length > 120) {
-    return res.status(400).json({ message: 'Enter your MIU ID (maximum 40 characters) and major (maximum 120 characters).' });
-  }
-  let universityId = studentFields.normalizeMiuId(req.body.universityId), major = req.body.major.trim();
-  if (!universityId) return res.status(400).json({ message: studentFields.MIU_ID_HINT });
-  if (clubId !== Number(account.clubId) || !Number.isSafeInteger(eventRequestId) || !itemType || !name) {
-    return res.status(400).json({ message: 'Enter your name and choose an event or booth from your club.' });
-  }
   try {
     if (!requireLiveDatabase(res)) return;
-    const selfProfile = await StudentAccount.findOne({ email }).select('universityId major').lean();
-    universityId = studentFields.normalizeMiuId(selfProfile?.universityId) || universityId;
-    major = selfProfile?.major || major;
+    // Name, MIU ID and major come from the person's own record, like a student's check-in; typing is only a fallback.
+    const own = await selfCheckinProfile(account);
+    const name = own.name || cleanText(req.body.name, 160);
+    const typedId = typeof req.body.universityId === 'string' && req.body.universityId.length <= 40 ? req.body.universityId : '';
+    const typedMajor = typeof req.body.major === 'string' && req.body.major.length <= 120 ? req.body.major.trim() : '';
+    const universityId = own.universityId || studentFields.normalizeMiuId(typedId), major = own.major || typedMajor;
+    if (!universityId || !major) return res.status(400).json({ message: universityId ? 'Enter your major (maximum 120 characters).' : studentFields.MIU_ID_HINT });
+    if (clubId !== Number(account.clubId) || !Number.isSafeInteger(eventRequestId) || !itemType || !name) {
+      return res.status(400).json({ message: 'Enter your name and choose an event or booth from your club.' });
+    }
     const club = await Club.findOne({ id: clubId, archivedAt: null })
       .select('id name events booths').lean();
     const items = itemType === 'event' ? club?.events : club?.booths;
@@ -4162,9 +4181,8 @@ app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
   }
   try {
     if (!requireLiveDatabase(res)) return;
-    const filter = req.clubAccount.role === 'president' || !isItCommitteeHead(req.clubAccount)
-      ? { clubId: req.clubAccount.clubId }
-      : {};
+    // Attendance history stays inside the leader's own club (an IT committee head no longer sees other clubs).
+    const filter = { clubId: req.clubAccount.clubId };
     const records = await AttendanceRecord.find(filter).sort({ attendedAt: -1 }).lean();
     const clubIds = [...new Set(records.map((record) => record.clubId))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds } }).select('id name').lean()).map((club) => [club.id, club.name]));

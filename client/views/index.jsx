@@ -1940,6 +1940,8 @@ export function Body() {
                 <span>One check-in per account and device.</span>
               </div>
               {' '}
+              <p id="attendanceSelfCheckinWho" className="attendance-self-checkin-who" hidden></p>
+              {' '}
               <label>
                 Your name
                 <input id="attendanceSelfCheckinName" name="name" type="text" maxLength="160" autoComplete="name" required placeholder="Enter your name" />

@@ -10584,6 +10584,10 @@ dialog#clubQrDialog .club-qr-actions {
   color: var(--text-muted);
   text-align: left;
 }
+/* Download/Import Excel are hidden for committee heads; the toolbar layout must not show them again. */
+#memberManagerDialog .member-dialog-toolbar [hidden] {
+  display: none !important;
+}
 #memberManagerDialog .member-dialog-toolbar button {
   flex: 0 0 auto !important;
   min-height: 38px;
