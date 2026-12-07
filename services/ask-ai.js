@@ -6,6 +6,31 @@ const RATE_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT = 20;
 const MAX_RETRIEVAL_ITEMS = 8;
 const rateBuckets = new Map();
+const DEFAULT_DAILY_AI_LIMIT = 500;
+// Global cap on paid model calls per UTC day, counted per server instance. Over the cap, answers come from site data.
+const dailyAiBudget = { day: '', count: 0 };
+
+function dailyAiLimit() {
+  const raw = String(process.env.ASK_AI_DAILY_LIMIT ?? '').trim();
+  const value = Number(raw);
+  return raw && Number.isInteger(value) && value >= 0 ? value : DEFAULT_DAILY_AI_LIMIT;
+}
+
+function takeDailyAiBudget(now = new Date()) {
+  const day = now.toISOString().slice(0, 10);
+  if (dailyAiBudget.day !== day) {
+    dailyAiBudget.day = day;
+    dailyAiBudget.count = 0;
+  }
+  if (dailyAiBudget.count >= dailyAiLimit()) return false;
+  dailyAiBudget.count += 1;
+  return true;
+}
+
+function resetDailyAiBudget() {
+  dailyAiBudget.day = '';
+  dailyAiBudget.count = 0;
+}
 
 const text = (value, max = 700) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const validDate = (value) => {
@@ -269,7 +294,7 @@ function createAskAiRouter({ getPublicClubs }) {
       let answer;
       let mode = 'site-data';
       let notice = '';
-      if (process.env.OPENAI_API_KEY) {
+      if (process.env.OPENAI_API_KEY && takeDailyAiBudget()) {
         try {
           answer = await askOpenAI({ question, context, documents: relevant });
           mode = 'ai';
@@ -289,4 +314,4 @@ function createAskAiRouter({ getPublicClubs }) {
   return router;
 }
 
-module.exports = { createAskAiRouter };
+module.exports = { createAskAiRouter, takeDailyAiBudget, resetDailyAiBudget };

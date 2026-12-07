@@ -6123,6 +6123,19 @@ function loginAttemptKey(req, scope = 'account') {
   return crypto.createHmac('sha256', hashSecret).update(`${scope}|${sourceAddress}|${email}`).digest('hex');
 }
 
+// Per-account counter (email only, any IP). The first lock needs 5 failures in 15 minutes; after that each
+// further failure within 24 hours locks again for twice as long (15, 30, 60, 120, then 240 minutes at most).
+const ACCOUNT_LOCK_WINDOW_MS = 24 * 60 * 60 * 1000;
+const ACCOUNT_LOCK_STEPS = 4;
+const accountLockDuration = step => LOGIN_LOCK_MS * 2 ** Math.min(Math.max(step, 0), ACCOUNT_LOCK_STEPS);
+
+function loginAccountKey(req) {
+  const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 254);
+  if (!email) return null;
+  const hashSecret = process.env.LOGIN_ATTEMPT_SECRET || process.env.ADMIN_SESSION_SECRET || sessionSecret;
+  return crypto.createHmac('sha256', hashSecret).update(`email||${email}`).digest('hex');
+}
+
 async function loginLockExpiry(key) {
   const now = new Date();
   if (dbReady) {
@@ -6135,19 +6148,33 @@ async function loginLockExpiry(key) {
   const entry = loginAttempts.get(key);
   if (!entry) return null;
   if (entry.lockedUntil && entry.lockedUntil > now.getTime()) return new Date(entry.lockedUntil);
-  if (entry.lockedUntil) loginAttempts.delete(key);
+  if (entry.lockedUntil && !entry.escalating) loginAttempts.delete(key);
   return null;
 }
 
-async function recordLoginFailure(key, threshold = MAX_LOGIN_FAILURES) {
+async function recordLoginFailure(key, threshold = MAX_LOGIN_FAILURES, { escalating = false } = {}) {
   const now = Date.now();
   if (dbReady) {
     const resetWindow = {
       $or: [
         { $eq: [{ $ifNull: ['$windowStart', null] }, null] },
-        { $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }
+        escalating
+          ? {
+            $or: [
+              { $lte: ['$windowStart', new Date(now - ACCOUNT_LOCK_WINDOW_MS)] },
+              { $and: [{ $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }, { $lt: [{ $ifNull: ['$failures', 0] }, threshold] }] }
+            ]
+          }
+          : { $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }
       ]
     };
+    let lockedUntil = { $cond: [{ $gte: ['$failures', threshold] }, new Date(now + LOGIN_LOCK_MS), null] };
+    if (escalating) {
+      lockedUntil = null;
+      for (let step = 0; step <= ACCOUNT_LOCK_STEPS; step++) {
+        lockedUntil = { $cond: [{ $gte: ['$failures', threshold + step] }, new Date(now + accountLockDuration(step)), lockedUntil] };
+      }
+    }
     const updates = [
       {
         $set: {
@@ -6158,8 +6185,8 @@ async function recordLoginFailure(key, threshold = MAX_LOGIN_FAILURES) {
       },
       {
         $set: {
-          lockedUntil: { $cond: [{ $gte: ['$failures', threshold] }, new Date(now + LOGIN_LOCK_MS), null] },
-          expiresAt: new Date(now + LOGIN_LOCK_MS)
+          lockedUntil,
+          expiresAt: new Date(now + (escalating ? ACCOUNT_LOCK_WINDOW_MS : LOGIN_LOCK_MS))
         }
       }
     ];
@@ -6174,12 +6201,16 @@ async function recordLoginFailure(key, threshold = MAX_LOGIN_FAILURES) {
   if (process.env.VERCEL) throw new Error('Persistent login protection is unavailable.');
 
   let entry = loginAttempts.get(key);
-  if (!entry || now - entry.windowStart >= LOGIN_LOCK_MS) {
-    entry = { windowStart: now, failures: 0 };
+  const windowAge = entry ? now - entry.windowStart : Infinity;
+  const windowExpired = escalating
+    ? windowAge >= ACCOUNT_LOCK_WINDOW_MS || (windowAge >= LOGIN_LOCK_MS && entry.failures < threshold)
+    : windowAge >= LOGIN_LOCK_MS;
+  if (!entry || windowExpired) {
+    entry = { windowStart: now, failures: 0, escalating };
   }
   entry.failures += 1;
   if (entry.failures >= threshold) {
-    entry.lockedUntil = now + LOGIN_LOCK_MS;
+    entry.lockedUntil = now + (escalating ? accountLockDuration(entry.failures - threshold) : LOGIN_LOCK_MS);
   }
   loginAttempts.set(key, entry);
 }
@@ -6205,7 +6236,12 @@ function sendLoginLockResponse(res, lockedUntil) {
 
 async function checkLoginSourceLock(req, res) {
   try {
-    const expiries = await Promise.all([loginLockExpiry(loginAttemptKey(req)), loginLockExpiry(loginAttemptKey(req, 'source'))]);
+    const accountKey = loginAccountKey(req);
+    const expiries = await Promise.all([
+      loginLockExpiry(loginAttemptKey(req)),
+      loginLockExpiry(loginAttemptKey(req, 'source')),
+      accountKey ? loginLockExpiry(accountKey) : null
+    ]);
     const lockedUntil = expiries.find(Boolean);
     if (!lockedUntil) return false;
     sendLoginLockResponse(res, lockedUntil);
@@ -6222,6 +6258,8 @@ async function countLoginSourceFailure(req, res) {
   try {
     await recordLoginFailure(sourceKey);
     await recordLoginFailure(loginAttemptKey(req, 'source'), 100);
+    const accountKey = loginAccountKey(req);
+    if (accountKey) await recordLoginFailure(accountKey, MAX_LOGIN_FAILURES, { escalating: true });
     return await checkLoginSourceLock(req, res);
   } catch (error) {
     console.error('Login protection unavailable:', error.name);
@@ -6233,6 +6271,8 @@ async function countLoginSourceFailure(req, res) {
 async function clearLoginSourceFailures(req, res) {
   try {
     await clearLoginFailures(loginAttemptKey(req));
+    const accountKey = loginAccountKey(req);
+    if (accountKey) await clearLoginFailures(accountKey);
     return true;
   } catch (error) {
     console.error('Login protection unavailable:', error.name);
@@ -6715,6 +6755,8 @@ app.post('/api/admin/logout', async (req, res) => {
 const PASSWORD_RESET_TTL_MS = 20 * 60 * 1000;
 const PASSWORD_RECOVERY_WINDOW_MS = 15 * 60 * 1000;
 const PASSWORD_RECOVERY_MAX_REQUESTS = 10;
+const PASSWORD_RECOVERY_SOURCE_WINDOW_MS = 60 * 60 * 1000;
+const PASSWORD_RECOVERY_SOURCE_MAX_REQUESTS = 10;
 const PASSWORD_RECOVERY_MESSAGE = 'If an account exists for this email, a password reset link has been sent.';
 
 function hashResetToken(token) {
@@ -6755,33 +6797,36 @@ async function limitPasswordResetRequests(req, res, next) {
   }
 
   const now = Date.now();
-  const sourceHash = loginAttemptKey(req);
-  const resetWindow = {
-    $or: [
-      { $eq: [{ $ifNull: ['$windowStart', null] }, null] },
-      { $lte: ['$windowStart', new Date(now - PASSWORD_RECOVERY_WINDOW_MS)] }
-    ]
-  };
-  const updates = [
-    {
-      $set: {
-        sourceHash,
-        windowStart: { $cond: [resetWindow, new Date(now), '$windowStart'] },
-        count: { $cond: [resetWindow, 1, { $add: [{ $ifNull: ['$count', 0] }, 1] }] },
-        expiresAt: new Date(now + PASSWORD_RECOVERY_WINDOW_MS)
+  async function countRequest(sourceHash, windowMs) {
+    const resetWindow = {
+      $or: [
+        { $eq: [{ $ifNull: ['$windowStart', null] }, null] },
+        { $lte: ['$windowStart', new Date(now - windowMs)] }
+      ]
+    };
+    const updates = [
+      {
+        $set: {
+          sourceHash,
+          windowStart: { $cond: [resetWindow, new Date(now), '$windowStart'] },
+          count: { $cond: [resetWindow, 1, { $add: [{ $ifNull: ['$count', 0] }, 1] }] },
+          expiresAt: new Date(now + windowMs)
+        }
       }
-    }
-  ];
-
-  try {
-    let entry;
+    ];
     try {
-      entry = await PasswordRecoveryRateLimit.findOneAndUpdate({ sourceHash }, updates, { upsert: true, new: true }).lean();
+      return await PasswordRecoveryRateLimit.findOneAndUpdate({ sourceHash }, updates, { upsert: true, new: true }).lean();
     } catch (error) {
       if (error.code !== 11000) throw error;
-      entry = await PasswordRecoveryRateLimit.findOneAndUpdate({ sourceHash }, updates, { new: true }).lean();
+      return await PasswordRecoveryRateLimit.findOneAndUpdate({ sourceHash }, updates, { new: true }).lean();
     }
-    if (entry.count > PASSWORD_RECOVERY_MAX_REQUESTS) {
+  }
+
+  try {
+    // One bucket per IP and email, plus one per IP across all emails (stops mail bombing many addresses).
+    const entry = await countRequest(loginAttemptKey(req), PASSWORD_RECOVERY_WINDOW_MS);
+    const sourceEntry = await countRequest(loginAttemptKey(req, 'recovery-source'), PASSWORD_RECOVERY_SOURCE_WINDOW_MS);
+    if (entry.count > PASSWORD_RECOVERY_MAX_REQUESTS || sourceEntry.count > PASSWORD_RECOVERY_SOURCE_MAX_REQUESTS) {
       return res.status(429).json({ message: 'Too many password recovery requests. Please try again in 15 minutes.' });
     }
     next();
@@ -8729,13 +8774,6 @@ app.use((error, req, res, next) => {
   const code = ({ 400: 'INVALID_REQUEST', 401: 'SIGN_IN_REQUIRED', 403: 'ACCESS_DENIED', 404: 'NOT_FOUND',
     408: 'REQUEST_TIMEOUT', 409: 'CONFLICT', 413: 'PAYLOAD_TOO_LARGE', 422: 'VALIDATION_FAILED',
     429: 'TOO_MANY_REQUESTS', 500: 'INTERNAL_ERROR', 503: 'SERVICE_UNAVAILABLE' })[status] || 'REQUEST_FAILED';
-  const message = isMalformedJson ? 'The request could not be read. Check the submitted form and try again.'
-    : isPayloadTooLarge ? 'This upload is larger than the allowed limit. Choose a smaller file or remove large attachments.'
-    : isDuplicate ? `This information already exists${Object.keys(error.keyPattern || {}).length ? ` (${Object.keys(error.keyPattern).join(', ')}).` : '. Check for a duplicate name or email address.'}`
-    : isValidation ? `Some submitted information needs to be corrected${details.length ? `: ${details.map((item) => item.field.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[._-]+/g, ' ')).join(', ')}.` : '.'}`
-    : status === 409 ? 'This action conflicts with the latest saved information. Refresh and try again.'
-    : status === 503 ? 'The service is temporarily unavailable. Your changes have not been confirmed as saved.'
-    : 'Something went wrong while processing this request. Please try again.';
   const details = isMalformedJson
     ? [{ field: 'request', message: 'The form data was incomplete or incorrectly formatted.' }]
     : isPayloadTooLarge
@@ -8748,6 +8786,13 @@ app.use((error, req, res, next) => {
             message: fieldError.kind === 'required' ? 'This field is required.' : 'Check the value entered for this field.'
           }))
           : error.name === 'CastError' ? [{ field: error.path, message: 'Use a valid value for this field.' }] : [];
+  const message = isMalformedJson ? 'The request could not be read. Check the submitted form and try again.'
+    : isPayloadTooLarge ? 'This upload is larger than the allowed limit. Choose a smaller file or remove large attachments.'
+    : isDuplicate ? `This information already exists${Object.keys(error.keyPattern || {}).length ? ` (${Object.keys(error.keyPattern).join(', ')}).` : '. Check for a duplicate name or email address.'}`
+    : isValidation ? `Some submitted information needs to be corrected${details.length ? `: ${details.map((item) => item.field.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[._-]+/g, ' ')).join(', ')}.` : '.'}`
+    : status === 409 ? 'This action conflicts with the latest saved information. Refresh and try again.'
+    : status === 503 ? 'The service is temporarily unavailable. Your changes have not been confirmed as saved.'
+    : 'Something went wrong while processing this request. Please try again.';
   if (req.path.startsWith('/api/')) {
     return res.status(status).json({ status, code, message, ...(details.length ? { details } : {}) });
   }
