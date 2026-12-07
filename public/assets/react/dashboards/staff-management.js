@@ -1,1 +1,1 @@
-import{n as e,t}from"../chunks/staff-management-gWTqqpJu.js";import{n}from"../chunks/mount-Bs13u76v.js";n({App:t,panel:e});
+import{n as e,t}from"../chunks/staff-management-Bm_tglT5.js";import{n}from"../chunks/mount-Bs13u76v.js";n({App:t,panel:e});

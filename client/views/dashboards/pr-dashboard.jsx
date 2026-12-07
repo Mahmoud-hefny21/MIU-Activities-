@@ -15,7 +15,7 @@ export function Head() {
       <link rel="manifest" href="/manifest.webmanifest" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
       <title>{"PR Dashboard · MIU Activities"}</title>
@@ -38,7 +38,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
       <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
       <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
@@ -115,7 +115,7 @@ export function Body() {
             <div className="top-actions">
               <a className="secondary-btn" href="/?explore=clubs">Home</a>
               {' '}
-              <a className="secondary-btn" href="/">Back</a>
+              <a className="secondary-btn" href="/" data-history-back="">Back</a>
             </div>
           </div>
           {' '}
@@ -329,7 +329,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <Slot name="BUNDLE:dashboard-sidebar" />
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <Slot name="BUNDLE:report-dashboard-panels" />
       <Slot name="BUNDLE:staff-overview-card" />

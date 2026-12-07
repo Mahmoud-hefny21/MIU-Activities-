@@ -30,7 +30,7 @@ test('the React form has the same markup as the HTML-string form', () => {
 });
 
 test('saving a rating PUTs it and shows the server message', async () => {
-  answers['/api/feedback/club/7'] = { message: 'Thanks, saved.' };
+  answers['/api/feedback/club/7'] = { saved: true, message: 'Thanks, saved.' };
   render(<StudentFeedbackForm kind="club" item={{ id: 7 }} />);
   expect($('#studentFeedbackStyle')).not.toBeNull();
   fireEvent.change($('select'), { target: { value: '4' } });

@@ -3,9 +3,10 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { App as EventForm } from '../../client/views/pages/event-form.jsx';
 import { App as PermitForm } from '../../client/views/pages/entry-permit-form.jsx';
-import { App as ClubContent } from '../../client/views/pages/club-content.jsx';
+import { App as ClubContent, Body as ClubContentBody } from '../../client/views/pages/club-content.jsx';
+import { App as FeedForm, Body as FeedFormBody } from '../../client/views/pages/feed-form.jsx';
 
-let session, content, sent;
+let session, content, sent, reads, mutationResult;
 const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 beforeEach(() => {
   session = { authenticated: true, club: { name: 'Robotics', role: 'president' } };
@@ -15,13 +16,16 @@ beforeEach(() => {
     { id: 3, type: 'event', title: 'Review', status: 'pending_pr' }
   ];
   sent = [];
+  reads = [];
+  mutationResult = { id: 1, status: 'draft' };
   window.MiuUI = { plainWords: value => value.replaceAll('_', ' '), facultyAdvisorText: value => value };
   window.FeedMedia = { isVideo: () => false };
   window.formatSiteTime = value => value;
   window.confirm = () => true;
   window.fetch = async (url, init = {}) => {
     const path = String(url);
-    if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, body: init.body && JSON.parse(init.body) }); return reply({ status: 'draft' }); }
+    if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, headers: init.headers, body: init.body && JSON.parse(init.body) }); return reply(mutationResult); }
+    reads.push(path);
     if (path === '/api/club-auth/session') return reply(session);
     if (path === '/api/club/heads') return reply([{ committee: 'Media', email: 'm@x.test' }]);
     if (path === '/api/club/content') return reply(content);
@@ -40,6 +44,25 @@ test('signed-out visitors see the sign-in message and no studio', async () => {
   expect($('#contentLayout').hidden).toBe(true);
 });
 
+test.each([
+  [ClubContentBody, ClubContent, '/api/club/year-plan'],
+  [FeedFormBody, FeedForm, '/api/club/stories']
+])('private studio panels only read their API after the session check', async (Body, App, endpoint) => {
+  session = { authenticated: false };
+  render(<Body />);
+  render(<App />);
+  await settle();
+  expect(reads).toContain('/api/club-auth/session');
+  expect(reads).not.toContain(endpoint);
+  cleanup();
+  reads = [];
+  session = { authenticated: true, club: { name: 'Robotics', role: 'president' } };
+  render(<Body />);
+  render(<App />);
+  await settle();
+  expect(reads).toContain(endpoint);
+});
+
 test('a president sees only this module\'s content, edits it and saves a draft with the head assignment', async () => {
   render(<EventForm />);
   await settle();
@@ -55,8 +78,19 @@ test('a president sees only this module\'s content, edits it and saves a draft w
   await act(async () => { fireEvent.submit($('#contentForm')); });
   await settle();
   expect(sent[0]).toMatchObject({ path: '/api/club/content/1', method: 'PUT', body: { title: 'Expo', location: 'Hall', submit: false, assignedHeadEmail: 'm@x.test', attendanceAudience: 'members' } });
-  expect($('#formFeedback').textContent).toBe('Saved as draft.');
+  expect($('#formFeedback').textContent).toBe('Saved as draft. Submit for review to publish it.');
   expect($('#formTitle').textContent).toBe('New event');
+});
+
+test('an unconfirmed event write preserves the draft form and shows no success', async () => {
+  mutationResult = { message: 'OK' };
+  render(<EventForm />);
+  await settle();
+  fireEvent.change($('#titleInput'), { target: { value: 'Still editing' } });
+  await act(async () => { fireEvent.submit($('#contentForm')); });
+  expect(sent[0].headers['X-Miu-Silent']).toBe('1');
+  expect($('#titleInput').value).toBe('Still editing');
+  expect($('#formFeedback').textContent).toContain('Could not confirm');
 });
 
 test('submitting an event without an audience or image is refused before any request', async () => {
@@ -94,10 +128,12 @@ test('the content hub filters by status and committee heads only see their assig
   fireEvent.click(document.querySelector('.content-status-chip.is-review'));
   expect([...document.querySelectorAll('.content-card')].map(card => card.hidden)).toEqual([true, true, false]);
   cleanup();
+  reads = [];
   session = { authenticated: true, club: { name: 'Robotics', role: 'head', hasAssignedContent: true } };
   render(<ClubContent />);
   await settle();
   expect($('#studioTitle').textContent).toBe('Robotics · Assigned content');
   expect($('.module-cards').closest('.panel').classList.contains('hidden')).toBe(true);
   expect($('.content-card a.mini-btn').getAttribute('href')).toBe('/pages/event-form.html?edit=1');
+  expect(reads).not.toContain('/api/club/year-plan');
 });

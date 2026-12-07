@@ -7,7 +7,7 @@ function attendanceStore(seed = {}) {
   const faults = {};
   const query = fn => ({ select() { return this; }, session() { return this; }, sort() { return this; }, limit() { return this; }, lean: async () => clone(fn()), then(resolve,reject) { return Promise.resolve().then(fn).then(resolve,reject); } });
   const models = {};
-  for (const name of ['Club','UniversityContent','Application','StudentAccount','EventRegistration','AttendanceRecord','AttendanceSession','AttendanceAssignment','AttendanceActivityClosure','AuditLog','DeviceBinding']) {
+  for (const name of ['Club','UniversityContent','Application','StudentAccount','EventRegistration','AttendanceRecord','AttendanceSession','AttendanceAssignment','AttendanceActivityClosure','AuditLog','DeviceBinding','CirclePass']) {
     rows[name] ||= [];
     const find = filter => rows[name].find(row => matches(row,filter));
     models[name] = {
@@ -23,12 +23,16 @@ function attendanceStore(seed = {}) {
         const created=[];
         for(const value of values){
           // AttendanceRecord.deviceHash is unique per event, like the SQL index (clubId, itemType, eventRequestId, deviceHash).
-          for(const key of ['accountEventKey','registrationKey','deviceHash'])if(value[key]&&rows[name].some(row=>row[key]===value[key]&&(key!=='deviceHash'||name!=='AttendanceRecord'||(row.clubId===value.clubId&&row.itemType===value.itemType&&row.eventRequestId===value.eventRequestId))))throw Object.assign(new Error('Duplicate'),{code:11000});
+          for(const key of ['accountEventKey','registrationKey','deviceHash','passKey','circleCode'])if(value[key]&&rows[name].some(row=>row[key]===value[key]&&(key!=='deviceHash'||name!=='AttendanceRecord'||(row.clubId===value.clubId&&row.itemType===value.itemType&&row.eventRequestId===value.eventRequestId))))throw Object.assign(new Error('Duplicate'),{code:11000});
           const row={...clone(value),_id:crypto.randomBytes(12).toString('hex')};rows[name].push(row);created.push(row);
         }
         return created;
       },
-      deleteOne: async filter=>{const i=rows[name].findIndex(row=>matches(row,filter));if(i>=0)rows[name].splice(i,1);}
+      deleteOne: async filter => {
+        const index = rows[name].findIndex(row => matches(row, filter));
+        if (index >= 0) rows[name].splice(index, 1);
+        return { acknowledged: true, deletedCount: index >= 0 ? 1 : 0 };
+      }
     };
   }
   const database={startSession:async()=>({endSession:async()=>{},withTransaction:async fn=>{

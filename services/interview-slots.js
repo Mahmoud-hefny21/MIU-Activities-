@@ -162,8 +162,9 @@ function registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, 
         if (kept.capacity < booked) return res.status(409).json({ message: `${slotLabel(old)} already has ${booked} bookings; seats cannot be fewer than that.` });
         if (kept.date !== old.date || kept.start !== old.start || kept.end !== old.end) return res.status(409).json({ message: `${slotLabel(old)} already has bookings, so its day and time cannot change.` });
       }
-      await Club.updateOne({ id: clubId, archivedAt: null }, { $set: { interviewSlots: slots } }, { runValidators: true });
-      res.json({ message: 'Interview times saved.', slots: slots.map((slot) => ({ ...slot, label: slotLabel(slot), booked: counts.get(slot.id) || 0, past: isPast(slot) })) });
+      const result = await Club.updateOne({ id: clubId, archivedAt: null }, { $set: { interviewSlots: slots } }, { runValidators: true });
+      if (result.matchedCount !== 1) return res.status(409).json({ message: 'The club changed before interview times could be saved.' });
+      res.json({ saved: true, message: 'Interview times saved.', slots: slots.map((slot) => ({ ...slot, label: slotLabel(slot), booked: counts.get(slot.id) || 0, past: isPast(slot) })) });
     } catch (error) {
       console.error('Interview slots save failed:', error.name);
       res.status(503).json({ message: 'Interview times could not be saved. Please try again.' });

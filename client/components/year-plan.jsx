@@ -20,7 +20,7 @@ function describe(plan) {
   return published;
 }
 
-export function YearPlanPanel() {
+export function YearPlanPanel({ enabled }) {
   const [plan, setPlan] = useState(null);
   const [status, setStatus] = useState({ text: '', error: false });
   const [skipped, setSkipped] = useState([]);
@@ -30,7 +30,7 @@ export function YearPlanPanel() {
     .then(response => (response.ok ? response.json() : null))
     .then(result => { if (result) { setPlan(result); say(describe(result)); } })
     .catch(() => {});
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { if (enabled) void load(); }, [enabled]);
 
   async function upload(event) {
     const input = event.currentTarget;

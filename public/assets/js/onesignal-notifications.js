@@ -169,10 +169,11 @@
       }), 10000, 'ONESIGNAL_CONFIG_TIMEOUT');
       if (!configResponse.ok) throw new Error(`NOTIFICATION_CONFIG_HTTP_${configResponse.status}`);
       const config = await configResponse.json();
-      if (!config.enabled || !config.appId) {
+      const originMismatch = config.origin && config.origin !== location.origin;
+      if (!config.enabled || !config.appId || originMismatch) {
         sdkUnavailable = true;
         notificationConfigMissing = true;
-        sdkUnavailableMessage = 'Push notifications are not configured for this site yet.';
+        sdkUnavailableMessage = originMismatch ? 'Push notifications are unavailable on this address.' : 'Push notifications are not configured for this site yet.';
         render();
         return null;
       }
@@ -227,10 +228,13 @@
       render();
       return oneSignalInstance;
     })().catch((error) => {
-      sdkUnavailableMessage = error.message === 'ONESIGNAL_SDK_TIMEOUT'
+      const networkUnavailable = error.name === 'TypeError' || /^NOTIFICATION_CONFIG_(HTTP_|TIMEOUT)/.test(error.message);
+      sdkUnavailableMessage = networkUnavailable
+        ? 'The notification service could not be reached. Check the connection and retry.'
+        : error.message === 'ONESIGNAL_SDK_TIMEOUT'
         ? 'OneSignal took too long to start. Check the connection and retry.'
         : (error.message || 'OneSignal could not start. Check the connection and retry.').slice(0, 220);
-      console.warn('Push notifications are currently unavailable:', error.name || 'Error', error.message || '');
+      if (!networkUnavailable) console.warn('Push notifications are currently unavailable:', error.name || 'Error', error.message || '');
       sdkUnavailable = true;
       render();
       return null;
@@ -320,7 +324,8 @@
       return;
     }
     if (settingsError) {
-      await setSession(currentSession);
+      if (currentSession) await setSession(currentSession);
+      else await prepareFirstVisitPrompt();
       return;
     }
     toggle.disabled = true;
@@ -412,7 +417,9 @@
       const OneSignal = await loadOneSignal();
       if (OneSignal) maybeShowNotificationWelcome();
     } catch (error) {
-      console.warn('First-visit notification prompt could not be prepared:', error.name || 'Error');
+      if (currentSession) return;
+      settingsError = 'Notification settings could not be reached. Check your connection and retry.';
+      render();
     }
   }
 

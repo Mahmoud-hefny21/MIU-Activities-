@@ -66,8 +66,8 @@ test('duplicate submit events while the backend is pending make one request', as
   assert.equal(h.snapshot().resets, 0); assert.equal(h.snapshot().timers, 0);
   h.resolve(); await first; h.tick(); assert.equal(h.snapshot().closes, 1);
 });
-test('editing an existing application keeps its existing save behavior', async () => {
-  const h = harness({ status: 200 });
+test('editing an existing application confirms the matching saved record', async () => {
+  const h = harness({ status: 200, result: { id: 123, clubId: 1 } });
   h.context.state.editingMyForm = { id: 123, token: 'fixture-token' };
   h.context.state.myForms = [];
   h.context.loadMyForms = async () => {};
@@ -76,6 +76,15 @@ test('editing an existing application keeps its existing save behavior', async (
   assert.equal(h.snapshot().closes, 0);
   assert.equal(h.snapshot().resets, 0);
   assert.equal(h.button.disabled, false);
+});
+test('editing requires the server to return the same application', async () => {
+  const h = harness({ status: 200, result: { id: 456 } });
+  h.context.state.editingMyForm = { id: 123, token: 'fixture-token' };
+  h.context.state.myForms = [];
+  h.context.loadMyForms = async () => {};
+  await h.submit();
+  assert.match(h.feedback.textContent, /did not confirm/);
+  assert.equal(h.snapshot().resets, 0);
 });
 test('manual close remains available while submitting and after success; reopening is not reset or closed by an old response', async () => {
   const h = harness({ deferred: true }); const first = h.submit();

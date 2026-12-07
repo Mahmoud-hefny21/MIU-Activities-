@@ -22,16 +22,16 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/pages/miu-events-dashboard.css?v=20261202hero5" />
       <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261202sharemenu" />
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
-      <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/public-live-data.js?v=20261207local1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
       <script src="/assets/js/pwa-register.js?v=20261130update1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
       <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
@@ -152,7 +152,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   const [message, setMessage] = useState({ text: '' });
   const [busy, setBusy] = useState(false);
   const [wasReset, setWasReset] = useState(false);
-  const upload = useRef({ previewUrl: '', key: '', signature: '', file: null, image: null });
+  const upload = useRef({ previewUrl: '', key: '', signature: '', file: null, image: null, saved: null });
   const element = id => formRef.current.elements[id] || document.getElementById(id);
 
   useEffect(() => {
@@ -212,7 +212,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   function onReset() {
     setEditing(null);
     setWasReset(true);
-    Object.assign(upload.current, { key: '', signature: '', file: null, image: null });
+    Object.assign(upload.current, { key: '', signature: '', file: null, image: null, saved: null });
     formRef.current.dataset.miuDirty = 'false';
     dropPreview();
     // The browser restores the defaults after this event.
@@ -235,12 +235,31 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
       } else if (imageChoice === 'custom' && editing) payload.imageChoice = 'keep';
       if (editing) payload.updatedAt = editing.updatedAt || editing.createdAt || null;
       const body = JSON.stringify(payload);
-      if (upload.current.signature !== body) { upload.current.key = crypto.randomUUID(); upload.current.signature = body; }
-      await request(editing ? `/api/miu-events/content/${editing.id}` : '/api/miu-events/content', { method: editing ? 'PUT' : 'POST', headers: { 'Idempotency-Key': upload.current.key }, body });
+      const submission = upload.current;
+      if (submission.signature !== body) {
+        Object.assign(submission, { key: crypto.randomUUID(), signature: body, saved: null });
+      }
+      const saved = submission.saved || await request(editing ? `/api/miu-events/content/${editing.id}` : '/api/miu-events/content', {
+        method: editing ? 'PUT' : 'POST', headers: { 'Idempotency-Key': submission.key, 'X-Miu-Silent': '1' }, body
+      });
+      if (!Number.isSafeInteger(saved?.id) || saved.id < 1 || saved.type !== payload.type || (editing && saved.id !== editing.id)) {
+        throw new Error('Could not confirm this update was saved. Check the published list before trying again.');
+      }
+      submission.saved = saved;
+      window.miuLiveData?.invalidate(['universityContent']);
+      if (isEvent) {
+        let published;
+        try { published = await request(`/api/university-content/${saved.id}`, { cache: 'no-store' }); }
+        catch { /* The write may have completed even though the public read failed. */ }
+        if (published?.id !== saved.id || published.type !== 'event'
+          || published.title !== saved.title || published.date !== saved.date || published.time !== saved.time
+          || new Date(published.updatedAt).getTime() !== new Date(saved.updatedAt).getTime()) {
+          throw new Error('The event was saved, but public visibility could not be confirmed. Retry without changing the form to check again.');
+        }
+      }
       const wasEditing = Boolean(editing);
       form.reset();
       setMessage({ text: wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.' });
-      window.miuLiveData?.invalidate(['universityContent']);
       await reload();
     } catch (error) { setMessage({ text: error.message, error: true }); }
     finally { setBusy(false); }

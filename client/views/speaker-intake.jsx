@@ -29,8 +29,8 @@ export function Head() {
       <meta name="application-name" content="MIU Activities" />
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
       {/* Same 5-button bottom bar as the rest of the site on phones and tablets. */}
-      <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261207bar3" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
       <Slot name="BUNDLE:bottom-bar" />
     </>
   );
@@ -154,6 +154,7 @@ export function App() {
       const result = await requestJson(`/api/public/speaker-invites/${encodeURIComponent(token)}/submit`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
+      if (result.saved !== true) throw new Error('Could not confirm your response was submitted.');
       form.reset();
       setSent(true);
       setFormMessage({ text: result.message || 'Thank you for your interest! Your response has been submitted successfully.', error: false });

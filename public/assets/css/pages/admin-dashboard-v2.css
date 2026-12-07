@@ -301,7 +301,8 @@ html.admin-v2-shell::-webkit-scrollbar, .admin-v2::-webkit-scrollbar,
 }
 @media (max-width: 540px) {
   .admin-v2 .v2-management-content :is(.supervisor-admin-form, .staff-role-assignment, .supervisor-record) { padding: 14px; }
-  .admin-v2 .v2-management-content :is(.staff-account-grid, .staff-role-clubs) { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .v2-management-content .staff-account-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .v2-management-content .club-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 240px; }
   .admin-v2 .v2-management-content .supervisor-form-footer { align-items: stretch; flex-direction: column; }
   .admin-v2 #toolContent .v2-filter-form label { flex-basis: 100%; }
   .admin-v2 #toolContent .v2-record-actions { flex-shrink: 1; }

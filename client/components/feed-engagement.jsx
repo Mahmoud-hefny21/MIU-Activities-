@@ -153,7 +153,8 @@ function Comment({ comment, parentId, api }) {
     setBusy(true);
     try {
       const result = await api.call(`/comments/${comment.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text }) });
-      setState(value => ({ ...value, body: result.comment?.body || text, edited: true }));
+      if (result?.comment?.id !== comment.id || typeof result.comment.body !== 'string') throw new Error('Could not confirm the comment was updated.');
+      setState(value => ({ ...value, body: result.comment.body, edited: true }));
       setMode('');
       api.status(null);
     } catch (error) { api.fail(error); }
@@ -283,6 +284,7 @@ export function FeedComments({ feedKey, onClose, onSummary }) {
     },
     async remove(id, parentId) {
       const summary = await request(`${endpoint}/${feedKey}/comments/${id}`, { method: 'DELETE' });
+      if (summary?.deleted !== true) throw new Error('Could not confirm the comment was deleted.');
       onSummary(feedKey, summary);
       if (!alive.current) return;
       setComments(list => {
@@ -308,6 +310,7 @@ export function FeedComments({ feedKey, onClose, onSummary }) {
     setStatus(null);
     try {
       const summary = await request(`${endpoint}/${feedKey}/comments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft.current) });
+      if (!/^[a-f0-9]{24}$/.test(summary?.comment?.id || '')) throw new Error('Could not confirm the comment was posted.');
       onSummary(feedKey, summary);
       if (!alive.current) return;
       setText('');

@@ -9,7 +9,10 @@
   const fetchedAt = new Map();
   const REUSE_MS = 5000;
   const nativeFetch = window.fetch.bind(window);
-  let source, notification, fallbackTimer;
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  let source, notification, fallbackTimer, reconnectTimer;
+  let revisionRequest;
+  let reconnectDelay = 1500;
   let initialConnectionEstablished = false;
   const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const set = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ } };
@@ -33,6 +36,14 @@
     notify();
   };
   const stopFallback = () => { clearTimeout(fallbackTimer); fallbackTimer = null; };
+  const closeStream = () => {
+    source?.close();
+    source = null;
+    revisionRequest?.abort();
+    revisionRequest = null;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  };
   const startFallback = () => {
     if (fallbackTimer || document.visibilityState !== 'visible' || navigator.onLine === false) return;
     fallbackTimer = setTimeout(() => {
@@ -86,36 +97,85 @@
     if (Object.keys(keys).some(name => dirty(name))) notify();
     return () => watchers.delete(run);
   };
-  const connect = () => {
-    if (document.visibilityState !== 'visible' || navigator.onLine === false) { source?.close(); source = null; stopFallback(); return; }
+  const revisionUrl = () => '/api/site/public-data-stream?since=' + encodeURIComponent(get(tokenKey) || '');
+  async function pollRevision() {
+    if (revisionRequest) return;
+    const controller = new AbortController();
+    revisionRequest = controller;
+    let delay = 3000;
+    try {
+      const response = await nativeFetch(revisionUrl() + '&once=1', { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('Public data revision is unavailable');
+      const revision = await response.json();
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(revision.keys) || typeof revision.token !== 'string') throw new Error('Invalid public data revision');
+      stopFallback();
+      reconnectDelay = 1500;
+      if (revision.keys.length) invalidate(revision.keys, 'e' + revision.token);
+      else if (Object.keys(keys).some(name => dirty(name))) notify();
+      set(tokenKey, revision.token);
+    } catch {
+      if (controller.signal.aborted) return;
+      startFallback();
+      delay = reconnectDelay;
+      reconnectDelay = Math.min(30000, reconnectDelay * 2);
+    } finally {
+      if (revisionRequest === controller) {
+        revisionRequest = null;
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connect(true);
+        }, delay);
+      }
+    }
+  }
+  const connect = (retrying = false) => {
+    if (document.visibilityState !== 'visible' || navigator.onLine === false) { closeStream(); stopFallback(); return; }
+    if (source || reconnectTimer) return;
+    // The local watch process is replaced during builds. A short revision read
+    // leaves no open stream for Windows to reset when that happens.
+    if (local) { void pollRevision(); return; }
     const isReconnect = initialConnectionEstablished;
     initialConnectionEstablished = true;
-    if (!source && typeof EventSource !== 'undefined') {
-      source = new EventSource('/api/site/public-data-stream?since=' + encodeURIComponent(get(tokenKey) || ''));
-      source.addEventListener('invalidate', event => {
+    if (typeof EventSource !== 'undefined') {
+      const stream = source = new EventSource(revisionUrl());
+      const connected = () => {
+        reconnectDelay = 1500;
         stopFallback();
+      };
+      stream.addEventListener('invalidate', event => {
+        connected();
         const shared = event.lastEventId ? 'e' + event.lastEventId : '';
         try { invalidate(JSON.parse(event.data).keys, shared); } catch { invalidate(undefined, shared); }
         if (event.lastEventId) set(tokenKey, event.lastEventId);
       });
-      source.addEventListener('ready', event => {
-        stopFallback();
+      stream.addEventListener('ready', event => {
+        connected();
         if (event.lastEventId) set(tokenKey, event.lastEventId);
         // A failed fetch remains dirty and is retried on the next connection.
-        if (Object.keys(keys).some(name => dirty(name))) notify();
+        if (retrying === true || Object.keys(keys).some(name => dirty(name))) notify();
       });
-      source.addEventListener('error', startFallback);
+      stream.addEventListener('error', () => {
+        if (source !== stream) return;
+        closeStream();
+        startFallback();
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connect(true);
+        }, reconnectDelay);
+        reconnectDelay = Math.min(30000, reconnectDelay * 2);
+      });
     }
     if (typeof EventSource === 'undefined') startFallback();
     // Each page already starts its own initial data reads. Watchers should
     // refresh on invalidations or later reconnects, not repeat those reads.
-    if (isReconnect) notify();
+    if (isReconnect && retrying !== true) notify();
   };
   window.miuLiveData = { watch, invalidate };
   document.addEventListener('visibilitychange', connect);
   window.addEventListener('online', connect);
   window.addEventListener('offline', connect);
-  window.addEventListener('pagehide', () => { source?.close(); source = null; stopFallback(); });
+  window.addEventListener('pagehide', () => { closeStream(); stopFallback(); });
   window.addEventListener('pageshow', connect);
   window.addEventListener('storage', event => {
     if (Object.values(keys).includes(event.key) || event.key?.startsWith('miu:public-dirty:')) {

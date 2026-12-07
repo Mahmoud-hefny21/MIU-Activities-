@@ -122,7 +122,7 @@ function registerClubStories(app, { Club, SiteSetting, ensureReady, requireLiveD
       const displayName = String(student.name || '').trim().split(/\s+/)[0].replace(/@.*/, '').slice(0, 80) || 'MIU student';
       const record = { _id: idFor(key, account, 'comment', requestId), entryKey: key, accountKey: account, kind: 'comment', body, displayName };
       await model.updateOne({ _id: record._id }, { $setOnInsert: record }, { upsert: true });
-      res.json(await summary(key, account));
+      res.json({ ...await summary(key, account), comment: { id: record._id } });
     } catch (error) { failed(res, error); }
   });
 }

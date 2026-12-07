@@ -42,11 +42,27 @@
         }
         if (!await window.miuConfirmAction('Archive this club? It will leave the active website and can be restored from Archived clubs.')) return;
         busy = true; render();
+        const clubId = button.dataset.archiveClub;
+        const archivedClub = ordered.find(club => String(club.id) === clubId);
+        const archivedIndex = ordered.findIndex(club => String(club.id) === clubId);
         try {
-          await request(`/api/admin/clubs/${encodeURIComponent(button.dataset.archiveClub)}/archive`, { method: 'POST', body: '{}' });
-          ordered = ordered.filter(club => String(club.id) !== button.dataset.archiveClub);
+          await request(`/api/admin/clubs/${encodeURIComponent(clubId)}/archive`, { method: 'POST', headers: { 'X-Miu-Silent': '1' }, body: '{}' });
+          ordered = ordered.filter(club => String(club.id) !== clubId);
           feedback.textContent = 'Club archived.';
-        } catch (error) { feedback.textContent = error.message; }
+          window.showSavedToast?.({
+            title: 'Club archived',
+            undoLabel: 'Undo',
+            undoneTitle: 'Club restored',
+            onUndo: async () => {
+              await request(`/api/admin/clubs/${encodeURIComponent(clubId)}/restore`, { method: 'POST', headers: { 'X-Miu-Silent': '1' }, body: '{}' });
+              if (archivedClub && !ordered.some(club => String(club.id) === clubId)) {
+                ordered.splice(Math.max(0, archivedIndex), 0, archivedClub);
+                render();
+              }
+              feedback.textContent = 'Club restored.';
+            }
+          });
+        } catch (error) { feedback.textContent = error.message; window.showSavedToast?.({ title: error.message || 'Could not archive club', variant: 'error' }); }
         finally { busy = false; render(); }
       };
       return;
@@ -56,23 +72,74 @@
     const archivedClubs = selected === 'new' ? await read('/api/admin/clubs/archived').catch(() => []) : [];
     if (current) current = { ...current, ...await read(`/api/admin/dashboard-clubs/${encodeURIComponent(current.id)}`) };
     const club = current || {};
-    root().innerHTML = `<form id="clubEditorForm" class="v2-form v2-editor-grid" autocomplete="off">
-      ${field(escape, 'name', 'Club name', club.name, 'text', true, 'maxlength="80"')}
-      ${field(escape, 'committee', 'Main committee', club.committee, 'text', true, 'maxlength="100"')}
-      ${field(escape, 'category', 'Category', club.category, 'text', true, 'maxlength="80"')}
-      ${field(escape, 'tagline', 'Tagline', club.tagline, 'text', true, 'maxlength="140"')}
-      <label>Registration status<select name="status">${['open', 'opening-soon', 'full', 'closed'].map(status => `<option value="${status}" ${status === club.status ? 'selected' : ''}>${escape(status)}</option>`).join('')}</select></label>
-      <label>Image display<select name="imageFit"><option value="contain">Fit full image</option><option value="cover" ${club.imageFit === 'cover' ? 'selected' : ''}>Fill image area</option></select></label>
-      <label class="v2-checkbox"><input type="checkbox" name="pinned" ${club.pinned ? 'checked' : ''}>Pin club when registration is open</label>
-      <p class="v2-panel-note">No application limit while registration is open.</p>
-      <label class="v2-wide">Description<textarea name="description" required maxlength="1200">${escape(club.description)}</textarea></label>
-      <label class="v2-wide">Requirements<textarea name="requirements" required maxlength="600">${escape(club.requirements)}</textarea></label>
-      <label class="v2-club-intro-field">Application introduction<textarea name="applicationIntro" maxlength="240" rows="3" placeholder="Optional text shown to students before they apply">${escape(club.applicationIntro)}</textarea><small>Optional. Shown before the application questions.</small></label>
-      <label class="v2-club-image-field">Club image${club.image ? `<img class="v2-club-preview" src="${escape(club.image)}" alt="Current club image">` : ''}<input name="photo" type="file" accept="image/png,image/jpeg,image/webp" ${current ? '' : 'required'}><small>${current ? 'Leave empty to keep the current image.' : 'Upload the club image.'}</small></label>
-      ${current ? '' : `<fieldset id="clubInitialAccount" class="v2-wide v2-editor-grid"><legend>Club Google accounts</legend>${field(escape, 'clubLoginEmail', 'President MIU Google email', '', 'email', true, 'maxlength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autocomplete="section-club-president email" autocapitalize="none" spellcheck="false"')}${field(escape, 'supervisorEmail', 'Faculty Advisor MIU Google email (optional)', '', 'email', false, 'maxlength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autocomplete="section-club-supervisor email" autocapitalize="none" spellcheck="false"')}<small class="v2-wide">Use MIU Google to sign in. Leave the Faculty Advisor empty to assign one later from Staff accounts &amp; roles.</small></fieldset>`}
-      <button class="v2-action v2-wide" type="submit">Save club</button></form>`;
-    document.getElementById('clubEditorForm').addEventListener('submit', event => saveForm(event, async form => {
-      const payload = { ...current, ...Object.fromEntries(new FormData(form)), pinned: form.elements.pinned.checked };
+    const categories = [...new Set(data.map(item => String(item.category || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const statusLabels = { open: 'Open for recruitment', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' };
+    const socialText = (Array.isArray(club.socialLinks) ? club.socialLinks : []).join('\n');
+    root().innerHTML = `<form id="clubEditorForm" class="v2-form v2-club-editor" autocomplete="off">
+      <section class="v2-club-section">
+        <header class="v2-club-section-head">
+          <h3>Club profile</h3>
+          <p>Shown on the clubs directory card and the club’s public page.</p>
+        </header>
+        <div class="v2-club-section-grid">
+          ${field(escape, 'name', 'Club name', club.name, 'text', true, 'maxlength="80" placeholder="e.g., MIU-MUNAL"')}
+          <label>Category<input name="category" type="text" value="${escape(club.category)}" required maxlength="80" list="clubCategorySuggestions" placeholder="e.g., Technology, Cultural, Media"><datalist id="clubCategorySuggestions">${categories.map(cat => `<option value="${escape(cat)}"></option>`).join('')}</datalist></label>
+          <label class="v2-wide">Tagline<input name="tagline" type="text" value="${escape(club.tagline)}" required maxlength="140" placeholder="One short sentence shown under the club name"></label>
+          <label class="v2-wide">About the club<textarea name="description" required maxlength="1200" rows="4" placeholder="What the club does, activities, and mission">${escape(club.description)}</textarea></label>
+          <div class="v2-wide v2-club-logo-picker">
+            <div class="v2-club-logo-thumb" id="clubLogoPreviewBox">${club.image ? `<img class="v2-club-preview" src="${escape(club.image)}" alt="Current club logo">` : '<span>No logo</span>'}</div>
+            <label class="v2-club-logo-input">Club logo${current ? ' (optional)' : ''}<input name="photo" type="file" accept="image/png,image/jpeg,image/webp" ${current ? '' : 'required'}><small>${current ? 'Leave empty to keep the current logo. PNG, JPG or WebP.' : 'Upload a square club logo (PNG, JPG or WebP).'}</small></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="v2-club-section">
+        <header class="v2-club-section-head">
+          <h3>Registration &amp; links</h3>
+          <p>Control how students apply and connect to the club.</p>
+        </header>
+        <div class="v2-club-section-grid">
+          <label>Registration status<select name="status">${['open', 'opening-soon', 'full', 'closed'].map(status => `<option value="${status}" ${(status === (club.status || 'open')) ? 'selected' : ''}>${escape(statusLabels[status])}</option>`).join('')}</select></label>
+          <label>Main committee <span class="v2-opt">(optional)</span><input name="committee" type="text" value="${escape(club.committee && club.committee !== club.category ? club.committee : '')}" maxlength="100" placeholder="Defaults to category if left empty"></label>
+          <label class="v2-wide v2-checkbox v2-club-pin"><input type="checkbox" name="pinned" ${club.pinned ? 'checked' : ''}><span><strong>Pin club on homepage</strong><small>Keep this club near the top while registration is open.</small></span></label>
+          <label class="v2-wide">Application introduction <span class="v2-opt">(optional)</span><textarea name="applicationIntro" maxlength="240" rows="2" placeholder="Short note shown to students before the application questions">${escape(club.applicationIntro)}</textarea></label>
+          <label class="v2-wide">Social media links <span class="v2-opt">(optional)</span><textarea name="socialLinks" rows="3" placeholder="One https:// link per line (Instagram, TikTok, Facebook, LinkedIn, Website)">${escape(socialText)}</textarea><small>Shown as icons next to the club name on the club profile.</small></label>
+        </div>
+      </section>
+
+      ${current ? '' : `<section id="clubInitialAccount" class="v2-club-section">
+        <header class="v2-club-section-head">
+          <h3>Leadership accounts <span class="v2-opt">(optional)</span></h3>
+          <p>Assign a President and/or Supervisor now, or leave empty to set them up later in Staff &amp; access.</p>
+        </header>
+        <div class="v2-club-section-grid">
+          ${field(escape, 'clubLoginEmail', 'President MIU Google email (optional)', '', 'email', false, 'maxlength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" placeholder="name@miuegypt.edu.eg" autocomplete="section-club-president email" autocapitalize="none" spellcheck="false"')}
+          ${field(escape, 'supervisorEmail', 'Supervisor / Faculty Advisor MIU email (optional)', '', 'email', false, 'maxlength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" placeholder="advisor@miuegypt.edu.eg" autocomplete="section-club-supervisor email" autocapitalize="none" spellcheck="false"')}
+        </div>
+      </section>`}
+
+      <div class="v2-club-editor-actions">
+        <a class="v2-secondary" href="/admin/clubs">← Back to clubs</a>
+        <button class="v2-action" type="submit">${current ? 'Save changes' : 'Create club'}</button>
+      </div>
+    </form>`;
+    const clubForm = document.getElementById('clubEditorForm');
+    clubForm.elements.photo?.addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      const box = document.getElementById('clubLogoPreviewBox');
+      if (!file || !box) return;
+      const previewUrl = URL.createObjectURL(file);
+      box.innerHTML = `<img class="v2-club-preview" src="${escape(previewUrl)}" alt="Selected club logo">`;
+    });
+    clubForm.addEventListener('submit', event => saveForm(event, async form => {
+      const formData = Object.fromEntries(new FormData(form));
+      const payload = {
+        ...current,
+        ...formData,
+        imageFit: 'contain',
+        pinned: form.elements.pinned.checked,
+        socialLinks: String(formData.socialLinks || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+      };
       delete payload.photo;
       delete payload.imagePublicId; delete payload.imageUrl;
       delete payload.applicants; delete payload.members; delete payload.seats;
@@ -92,7 +159,7 @@
       current = saved.club || saved;
       const url = new URL(location.href); url.searchParams.set('club', current.id); history.replaceState(history.state, '', url);
       document.getElementById('clubInitialAccount')?.remove(); form.elements.photo.value = ''; form.elements.photo.required = false;
-      return 'Club saved.';
+      return current ? 'Club saved.' : 'Club created.';
     }));
   };
 })();

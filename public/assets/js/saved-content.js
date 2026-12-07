@@ -40,6 +40,10 @@
     let canonical = id;
     if (account) {
       const data = await request('/api/saved', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, saved }) });
+      if (data?.saved !== saved || typeof data.id !== 'string' || !/^(event|feed):.+/.test(data.id)
+        || (!saved && data.id !== id)) {
+        throw new Error('The change to your saved items could not be confirmed.');
+      }
       canonical = data.id;
       accountKeys = [ ...(saved ? [data.id] : []), ...accountKeys.filter(key => key !== data.id && key !== id) ];
     } else {
@@ -51,14 +55,25 @@
     changed();
     return canonical;
   }
-  // Uses the site-wide toast (shared.js) so it matches every other save/submit message.
-  function toast(saved) {
-    const action = saved && location.pathname !== '/pages/saved.html' ? { label: 'View saved', href: '/pages/saved.html' } : null;
-    window.MiuSaveFeedback?.toast(saved ? 'Saved' : 'Removed from saved', saved ? 'saved' : 'removed', action);
+  // Uses the site-wide pill toast (shared.js / ToastViewport) with real Undo on removal.
+  function toast(saved, canonical, aliases) {
+    const show = window.showSavedToast || window.MiuSaveFeedback?.showSavedToast;
+    if (!show) return;
+    if (saved) {
+      const showView = location.pathname !== '/pages/saved.html';
+      show({ title: 'Saved', ...(showView ? { actionLabel: 'View saved', href: '/pages/saved.html' } : {}) });
+    } else {
+      show({
+        title: 'Removed from saved',
+        undoLabel: 'Undo',
+        undoneTitle: 'Restored to saved',
+        onUndo: async () => { await store(canonical, true, aliases); }
+      });
+    }
   }
   async function set(id, saved, aliases = []) {
     const canonical = await store(id, saved, aliases);
-    toast(saved);
+    toast(saved, canonical, aliases);
     return canonical;
   }
   window.MiuSaved = {

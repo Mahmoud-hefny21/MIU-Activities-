@@ -15,6 +15,7 @@ beforeEach(() => {
   delete window.siteStartup;
   window.fetch = async (url, init = {}) => {
     calls.push(`${init.method || 'GET'} ${url}`);
+    if (init.method === 'POST' && String(url).includes('/registrations')) return reply({ registered: true, message: 'Registered.' }, 201);
     if (String(url).includes('/registrations')) return reply(String(url).startsWith('/api/university') ? { message: 'Open.', registeredCount: 3, capacity: 50, eligible: true } : { message: 'You can register.', eligible: true, registered: false });
     return reply({});
   };
@@ -50,22 +51,23 @@ test('a club event: booth-sheet layout, facts, members note, student registratio
   expect(document.body.classList.contains('modal-open')).toBe(false);
 });
 
-test('an MIU event open to everyone: capacity line, name/email form posts, and no members note', async () => {
+test('an MIU event open to everyone: signed-in student registration uses profile directly without manual inputs', async () => {
   render(<Body />); render(<EventModal />);
   await act(async () => { window.openEventModal({ id: 9, university: true, organization: { name: 'MIU' }, title: 'Fair', registrationEnabled: true, attendanceAudience: 'all', description: '' }); });
   await settle();
   expect($('#eventModalClub').textContent).toBe('MIU');
   expect($('#eventModalDescription').textContent).toBe('\n\nOpen to all university students, including non-members.');
-  expect($('[data-public-capacity]').textContent).toBe('Open. 3 / 50 places.');
+  expect($('#eventModalForm').className).toBe('student-event-registration-active');
+  expect($('#eventModalName').closest('.field-group').hidden).toBe(true);
+  expect($('#eventModalEmail').closest('.field-group').hidden).toBe(true);
+  expect($('#eventModalFeedback').textContent).toBe('Open. 3 / 50 places.');
   expect($('.booth-sheet-cta').getAttribute('href')).toBe('/pages/event.html?university=9');
   expect($('.booth-sheet-logo').hidden).toBe(true);
-  fireEvent.change($('#eventModalName'), { target: { value: 'Ada' } });
-  fireEvent.change($('#eventModalEmail'), { target: { value: 'ada@miuegypt.edu.eg' } });
   await act(async () => { $('#eventModalForm').requestSubmit(); });
   await settle();
   expect(calls).toContain('POST /api/university-content/9/registrations');
-  expect($('#eventModalFeedback a').getAttribute('href')).toBe('/pages/attendance-qr.html?source=miu&clubId=0&eventIndex=9');
-  // Opening another event starts with an empty form.
+  expect($('#eventModalFeedback').textContent).toBe('Registered.');
+  // Opening another event with registration disabled hides the form cleanly.
   await act(async () => { window.openEventModal({ id: 10, university: true, title: 'Talk', registrationEnabled: false }); });
   expect($('#eventModalForm').hidden).toBe(true);
   expect($('#eventModalFeedback').textContent).toBe('');

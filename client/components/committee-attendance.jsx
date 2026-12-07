@@ -175,6 +175,10 @@ export function CommitteeAttendance() {
     const url = `/api/committee/attendance-reviews/${encodeURIComponent(group.clubId)}/${encodeURIComponent(group.itemType)}/${encodeURIComponent(group.eventRequestId)}/approve?audience=${encodeURIComponent(group.attendanceAudience)}`;
     try {
       const result = await api.current(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...(note ? { note } : {}) }) });
+      if (result?.action !== action || !Number.isSafeInteger(result.recordsUpdated) || result.recordsUpdated < 1
+        || (action === 'approve' && !['sso', 'dean', 'complete'].includes(result.nextStage))) {
+        throw new Error('Could not confirm the attendance review was saved.');
+      }
       await loadRecords(false, true);
       const updated = plural(result.recordsUpdated, 'check-in');
       say(action === 'approve' ? `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === 'reject' ? `Rejected ${updated}.` : `Note saved for ${updated}.`);

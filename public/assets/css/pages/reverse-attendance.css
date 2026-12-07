@@ -7,6 +7,7 @@
 .reverse-attendance-page video { width: 100%; max-height: 420px; background: #111827; border-radius: 12px; }
 .reverse-qr:not(:empty) { padding: 0; background: transparent; border: 0; border-radius: 0; width: fit-content; max-width: 100%; margin: 16px auto; box-shadow: none; }
 .reverse-qr img, .reverse-qr canvas { max-width: 100%; height: auto; }
+.activities-circle-pass { display: block; width: min(100%, 280px); height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; }
 .reverse-qr .attendance-qr-art { display: block; width: min(250px, calc(100vw - 64px)); aspect-ratio: 1; border-radius: 50%; }
 .reverse-attendance-result { padding: 16px; margin: 18px 0; border: 2px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
 .reverse-attendance-result[data-color=green] { border-color: #15803d; background: #dcfce7; color: #14532d; }
@@ -65,3 +66,30 @@
 .ra-scanner-capture .reverse-attendance-actions button { width: auto; padding-inline: 18px; }
 .ra-scanner-capture summary { padding-block: 8px; color: var(--text-main); font-weight: 650; cursor: pointer; }
 .ra-scanner-capture button:disabled { opacity: .55; }
+
+/* Clean sign-in card and flat active pill tabs on My Attendance. */
+.reverse-attendance-page .miu-listing-nav a[aria-current="page"] { box-shadow: none !important; }
+.reverse-attendance-page .ra-signin-notice {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 4px;
+  padding: 16px;
+  border: 1px solid #f1dcdc;
+  border-radius: 16px;
+  background: #fdf7f6;
+  color: var(--text-main);
+}
+.reverse-attendance-page .ra-signin-notice .ra-signin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 750;
+}
+:root[data-theme="dark"] .reverse-attendance-page .ra-signin-notice {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}

@@ -14,12 +14,12 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
       <script src="/assets/js/student-fields.js?v=20261120ids1"></script>
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
     </>
   );
 }

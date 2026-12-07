@@ -58,7 +58,8 @@ for (const [field, count] of [['events', 1], ['posts', 1], ['sponsors', 1], ['bo
 assert.equal(publicShape.events[0].title, 'Public event');
 assert.ok(!clubPublishingFields.includes('attendance'), 'Attendance review records are never copied into public club content.');
 const deanHandler = serverSource.match(/app\.post\('\/api\/committee\/requests\/:id\/action'[\s\S]*?\n\}\);/)?.[0] || '';
-assert.ok(deanHandler.includes("if (nextStatus === 'published' && record.type !== 'entry_permit')"), 'Existing public content types still publish after Dean approval.');
+assert.match(deanHandler, /nextStatus === 'published' && record.type !== 'entry_permit'/, 'Public content types still publish after Dean approval.');
+assert.match(deanHandler, /if \(publishesEvent\) \{[\s\S]*?await [^;]+publishLegacyEvent\(/, 'Legacy event approval uses transactional publication.');
 assert.ok(deanHandler.includes("record.type === 'entry_permit' && req.clubAccount.role === 'dean'"), 'The Dean cannot take action on Entry Permits.');
 assert.ok(serverSource.includes("const wasPublished = record.status === 'published'"), 'Returning an internal permit must not treat it as public content.');
 assert.ok(serverSource.includes('function validEntryPermitItems(items)'), 'Entry Permit submissions validate the structured request rows.');

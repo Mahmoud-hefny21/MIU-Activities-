@@ -10,6 +10,7 @@ function catalog() {
     QuizSubmission: require('../services/quiz-analytics').QuizSubmission,
     ...require('../services/workflow-models'),
     ...require('../services/attendance-device-model'),
+    ...require('../services/circle-pass-model'),
     ...require('../services/custom-staff-role-model')
   };
   // Parent order is explicit; references cannot be inferred from field names.

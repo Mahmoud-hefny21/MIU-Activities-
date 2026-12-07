@@ -11,7 +11,7 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react.production.js
+// node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -397,7 +397,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react.development.js
+// node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -1176,7 +1176,7 @@ var require_react_development = /* @__PURE__ */ __commonJSMin(((exports, module)
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/index.js
+// node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_production();
 	else module.exports = require_react_development();
@@ -1350,7 +1350,7 @@ function renderPage(module, { script, preloads, spa }) {
 	} : htmlProps;
 	return "<!DOCTYPE html>\n" + renderStatic((0, import_react.createElement)("html", rootProps, head, (0, import_react.createElement)("body", bodyProps, (0, import_react.createElement)(Body)))) + "\n";
 }
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react-jsx-runtime.production.js
+// node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
 * react-jsx-runtime.production.js
@@ -1384,7 +1384,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/cjs/react-jsx-runtime.development.js
+// node_modules/react/cjs/react-jsx-runtime.development.js
 /**
 * @license React
 * react-jsx-runtime.development.js
@@ -1595,7 +1595,7 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react/jsx-runtime.js
+// node_modules/react/jsx-runtime.js
 var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
@@ -1642,7 +1642,7 @@ function Head$46() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "icon",
@@ -1770,7 +1770,7 @@ function Head$45() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "icon",
@@ -1885,7 +1885,7 @@ function Head$44() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -1941,7 +1941,7 @@ function Head$44() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -1952,7 +1952,7 @@ function Body$47() {
 			"data-react-root": true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -2043,6 +2043,7 @@ function App$39() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ note: new FormData(formRef.current).get("note") })
 			});
+			if (result?.savedToDatabase !== true) throw new Error("Could not confirm your attendance was recorded.");
 			setFeedback({
 				text: result.message,
 				error: false
@@ -3049,6 +3050,7 @@ function MessageComposer({ onSent }) {
 				method: "POST",
 				body: JSON.stringify(payload)
 			});
+			if (typeof result?.id !== "string" || !result.id || result.channel !== payload.channel) throw new Error("Could not confirm the message was saved for delivery.");
 			form.reset();
 			setChannel("email");
 			requestId.current = crypto.randomUUID();
@@ -3813,6 +3815,13 @@ function HistoryValues({ values, fields = [] }) {
 		})
 	});
 }
+async function saveRequestAction(url, data, payload) {
+	const result = await request$5(url, {
+		method: "POST",
+		body: JSON.stringify(payload)
+	});
+	if (result?.id !== data.id || result.workflow?.revision !== data.workflow.revision + 1) throw new Error("Could not confirm the action was saved. Refresh before retrying.");
+}
 function Decision({ data, flow, stage, base, reload }) {
 	const [comment, setComment] = (0, import_react.useState)("");
 	const [revisionFields, setRevisionFields] = (0, import_react.useState)([]);
@@ -3845,10 +3854,7 @@ function Decision({ data, flow, stage, base, reload }) {
 				emails: data.actions.includes("assign") ? reviewers : [],
 				target: data.actions.includes("forward") ? target : void 0
 			};
-			await request$5(`${base}/decision`, {
-				method: "POST",
-				body: JSON.stringify(payload)
-			});
+			await saveRequestAction(`${base}/decision`, data, payload);
 			await reload();
 		} catch (error) {
 			setFeedback(error.message, true);
@@ -3956,15 +3962,12 @@ function RequestView({ data, kind, id, reload }) {
 	const formRef = (0, import_react.useRef)(null);
 	const reviewRemove = data.actions.includes("remove_media") ? async (url) => {
 		try {
-			await request$5(`${base}/decision`, {
-				method: "POST",
-				body: JSON.stringify({
-					revision: flow.revision,
-					action: "remove_media",
-					mediaUrl: url,
-					reviewRole: document.querySelector("[data-workflow-decision] [name=reviewRole]")?.value,
-					comment: ""
-				})
+			await saveRequestAction(`${base}/decision`, data, {
+				revision: flow.revision,
+				action: "remove_media",
+				mediaUrl: url,
+				reviewRole: document.querySelector("[data-workflow-decision] [name=reviewRole]")?.value,
+				comment: ""
 			});
 			await reload();
 			return true;
@@ -4031,12 +4034,9 @@ function RequestView({ data, kind, id, reload }) {
 				})) : control.value;
 				if (JSON.stringify(value) !== JSON.stringify(data.values[field.id])) changes[field.id] = value;
 			}
-			await request$5(`/api/workflow/requests/${kind}/${id}/resubmit`, {
-				method: "POST",
-				body: JSON.stringify({
-					revision: flow.revision,
-					changes
-				})
+			await saveRequestAction(`${base}/resubmit`, data, {
+				revision: flow.revision,
+				changes
 			});
 			await reload();
 		} catch (error) {
@@ -4216,7 +4216,7 @@ function Head$43() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -4241,14 +4241,14 @@ function Head$43() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/workflow.css?v=20261202media1"
+			href: "/assets/css/pages/workflow.css?v=20261207clubs1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -4257,7 +4257,7 @@ function Head$43() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -4452,7 +4452,7 @@ function App$38() {
 		})
 	] });
 }
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react-dom/cjs/react-dom.production.js
+// node_modules/react-dom/cjs/react-dom.production.js
 /**
 * @license React
 * react-dom.production.js
@@ -4604,7 +4604,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// ../../../../Desktop/MIU-Activities-project/MIU-Activities/node_modules/react-dom/cjs/react-dom.development.js
+// node_modules/react-dom/cjs/react-dom.development.js
 /**
 * @license React
 * react-dom.development.js
@@ -5099,6 +5099,11 @@ function CommitteeAttendance() {
 					...note ? { note } : {}
 				})
 			});
+			if (result?.action !== action || !Number.isSafeInteger(result.recordsUpdated) || result.recordsUpdated < 1 || action === "approve" && ![
+				"sso",
+				"dean",
+				"complete"
+			].includes(result.nextStage)) throw new Error("Could not confirm the attendance review was saved.");
 			await loadRecords(false, true);
 			const updated = plural$3(result.recordsUpdated, "check-in");
 			say(action === "approve" ? `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === "reject" ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
@@ -5363,6 +5368,11 @@ function AttendanceApprovals() {
 					...note ? { note } : {}
 				})
 			});
+			if (data?.action !== action || !Number.isSafeInteger(data.recordsUpdated) || data.recordsUpdated < 1 || action === "approve" && ![
+				"sso",
+				"dean",
+				"complete"
+			].includes(data.nextStage)) throw new Error("Could not confirm the attendance review was saved.");
 			s.cached = null;
 			s.loadedAt = 0;
 			const confirmation = action === "note" ? `Note saved for all ${data.recordsUpdated} attendance record(s).` : action === "reject" ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.` : data.nextStage === "complete" ? `Final approval saved for ${data.recordsUpdated} attendance record(s).` : `Approved all ${data.recordsUpdated} attendance record(s). Sent to ${data.nextStage.toUpperCase()} for review.`;
@@ -7468,7 +7478,7 @@ async function submitFeedbackForm(form) {
 		return null;
 	}
 	const data = await response.json();
-	if (!response.ok) throw new Error(data.message);
+	if (!response.ok || data.saved !== true) throw new Error(!response.ok && data.message ? data.message : "Could not confirm your response was saved.");
 	return data.message;
 }
 function StudentFeedbackForm({ kind, item }) {
@@ -7836,7 +7846,7 @@ function Head$42() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Dean Dashboard · MIU Activities" }),
@@ -7918,7 +7928,7 @@ function Head$42() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -8107,6 +8117,7 @@ function Body$42() {
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 											className: "secondary-btn",
 											href: "/",
+											"data-history-back": "",
 											children: "Back"
 										})
 									]
@@ -8668,7 +8679,7 @@ function Body$42() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -8714,7 +8725,7 @@ function Head$41() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "English Dashboard · MIU Activities" }),
@@ -8785,7 +8796,7 @@ function Head$41() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -8904,6 +8915,7 @@ function Body$41() {
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 											className: "secondary-btn",
 											href: "/",
+											"data-history-back": "",
 											children: "Back"
 										})
 									]
@@ -9109,7 +9121,7 @@ function Body$41() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -9710,7 +9722,7 @@ var ago$1 = (value) => {
 	return hours < 1 ? "Less than an hour ago" : `${hours} h ago`;
 };
 var plural$2 = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
-function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel story-share-panel" }) {
+function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel story-share-panel", enabled = true }) {
 	const base = mode === "miu" ? "/api/miu-events/stories" : "/api/club/stories";
 	const [data, setData] = (0, import_react.useState)(null);
 	const [status, setStatus] = (0, import_react.useState)("");
@@ -9729,8 +9741,8 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 		setBusy("");
 	};
 	(0, import_react.useEffect)(() => {
-		load();
-	}, []);
+		if (enabled) load();
+	}, [enabled]);
 	async function run(key, task) {
 		try {
 			await task();
@@ -9745,13 +9757,14 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 			index: item?.index
 		};
 		window.MiuStoryLayoutEditor.open(item, data.author || "", async (layout) => {
-			await request$3(mode === "miu" ? base : `${base}/share`, {
+			const result = await request$3(mode === "miu" ? base : `${base}/share`, {
 				method: "POST",
 				body: JSON.stringify({
 					...payload,
 					layout
 				})
 			});
+			if (!Number.isSafeInteger(result?.story?.id) || result.story.id < 1) throw new Error("Could not confirm the story was posted.");
 			await load();
 			setStatus("Shared to your story.");
 		});
@@ -9762,7 +9775,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 			return;
 		}
 		setBusy("remove" + id);
-		await request$3(`${base}/${id}`, { method: "DELETE" });
+		if ((await request$3(`${base}/${id}`, { method: "DELETE" }))?.deleted !== true) throw new Error("Could not confirm the story was removed.");
 		await load();
 		setStatus("Story removed.");
 	});
@@ -9783,13 +9796,14 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 				publicId: uploaded.publicId
 			} : { url: uploaded.url });
 		}
-		await request$3(base, {
+		const result = await request$3(base, {
 			method: "POST",
 			body: JSON.stringify({
 				media,
 				caption: document.getElementById("storyCaptionInput").value
 			})
 		});
+		if (!Number.isSafeInteger(result?.story?.id) || result.story.id < 1) throw new Error("Could not confirm the story was posted.");
 		await load();
 		setStatus("Posted to the MIU story.");
 	});
@@ -9962,14 +9976,14 @@ function Head$40() {
 			rel: "stylesheet",
 			href: "/assets/css/story-share-card.css?v=20261202sharemenu"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
@@ -9988,7 +10002,7 @@ function Head$40() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -10236,7 +10250,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 		key: "",
 		signature: "",
 		file: null,
-		image: null
+		image: null,
+		saved: null
 	});
 	const element = (id) => formRef.current.elements[id] || document.getElementById(id);
 	(0, import_react.useEffect)(() => {
@@ -10339,7 +10354,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 			key: "",
 			signature: "",
 			file: null,
-			image: null
+			image: null,
+			saved: null
 		});
 		formRef.current.dataset.miuDirty = "false";
 		dropPreview();
@@ -10386,19 +10402,33 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 			} else if (imageChoice === "custom" && editing) payload.imageChoice = "keep";
 			if (editing) payload.updatedAt = editing.updatedAt || editing.createdAt || null;
 			const body = JSON.stringify(payload);
-			if (upload.current.signature !== body) {
-				upload.current.key = crypto.randomUUID();
-				upload.current.signature = body;
-			}
-			await request$2(editing ? `/api/miu-events/content/${editing.id}` : "/api/miu-events/content", {
+			const submission = upload.current;
+			if (submission.signature !== body) Object.assign(submission, {
+				key: crypto.randomUUID(),
+				signature: body,
+				saved: null
+			});
+			const saved = submission.saved || await request$2(editing ? `/api/miu-events/content/${editing.id}` : "/api/miu-events/content", {
 				method: editing ? "PUT" : "POST",
-				headers: { "Idempotency-Key": upload.current.key },
+				headers: {
+					"Idempotency-Key": submission.key,
+					"X-Miu-Silent": "1"
+				},
 				body
 			});
+			if (!Number.isSafeInteger(saved?.id) || saved.id < 1 || saved.type !== payload.type || editing && saved.id !== editing.id) throw new Error("Could not confirm this update was saved. Check the published list before trying again.");
+			submission.saved = saved;
+			window.miuLiveData?.invalidate(["universityContent"]);
+			if (isEvent) {
+				let published;
+				try {
+					published = await request$2(`/api/university-content/${saved.id}`, { cache: "no-store" });
+				} catch {}
+				if (published?.id !== saved.id || published.type !== "event" || published.title !== saved.title || published.date !== saved.date || published.time !== saved.time || new Date(published.updatedAt).getTime() !== new Date(saved.updatedAt).getTime()) throw new Error("The event was saved, but public visibility could not be confirmed. Retry without changing the form to check again.");
+			}
 			const wasEditing = Boolean(editing);
 			form.reset();
 			setMessage({ text: wasEditing ? "Changes saved across the public website." : "Published. The update is now visible on the public website." });
-			window.miuLiveData?.invalidate(["universityContent"]);
 			await reload();
 		} catch (error) {
 			setMessage({
@@ -11472,7 +11502,7 @@ function Head$39() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "PR Dashboard · MIU Activities" }),
@@ -11550,7 +11580,7 @@ function Head$39() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -11750,6 +11780,7 @@ function Body$39() {
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 											className: "secondary-btn",
 											href: "/",
+											"data-history-back": "",
 											children: "Back"
 										})
 									]
@@ -12223,7 +12254,7 @@ function Body$39() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -12265,7 +12296,7 @@ function Head$38() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Security Office Dashboard · MIU Activities" }),
@@ -12336,7 +12367,7 @@ function Head$38() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -12432,6 +12463,7 @@ function Body$38() {
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 									className: "secondary-btn",
 									href: "/",
+									"data-history-back": "",
 									children: "Back"
 								})]
 							})]
@@ -12612,7 +12644,7 @@ function Body$38() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -12646,7 +12678,7 @@ function Head$37() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -12710,7 +12742,7 @@ function Head$37() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -12817,6 +12849,7 @@ function Body$37() {
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 									className: "secondary-btn",
 									href: "/",
+									"data-history-back": "",
 									children: "Back"
 								})]
 							})
@@ -12930,7 +12963,7 @@ function Body$37() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -12961,7 +12994,7 @@ function Head$36() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff roles · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -12986,14 +13019,14 @@ function Head$36() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/supervisor-management.css?v=20261202undo1"
+			href: "/assets/css/pages/supervisor-management.css?v=20261207ref1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -13024,7 +13057,7 @@ function Head$36() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -13124,15 +13157,18 @@ function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
 				className: "staff-role-clubs",
 				hidden: !scoped,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Assigned clubs" }), data.clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					className: "supervisor-assignment",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "checkbox",
-						value: club.id,
-						checked: row.clubIds.includes(Number(club.id)),
-						onChange: (event) => toggleClub(Number(club.id), event.target.checked)
-					}), club.name]
-				}, club.id))]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Assigned clubs" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "club-picker-grid",
+					children: data.clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "supervisor-assignment",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "checkbox",
+							value: club.id,
+							checked: row.clubIds.includes(Number(club.id)),
+							onChange: (event) => toggleClub(Number(club.id), event.target.checked)
+						}), club.name]
+					}, club.id))
+				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 				className: "staff-role-committee",
@@ -13661,7 +13697,7 @@ function Head$35() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Faculty Advisor Dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -13707,7 +13743,7 @@ function Head$35() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -13729,7 +13765,7 @@ function Head$35() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -15119,7 +15155,7 @@ function Head$34() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Manage Faculty Advisors · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -15144,14 +15180,14 @@ function Head$34() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/supervisor-management.css?v=20261202undo1"
+			href: "/assets/css/pages/supervisor-management.css?v=20261207ref1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -15182,7 +15218,7 @@ function Head$34() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -15370,15 +15406,18 @@ function App$29({ standalone = true, onReady }) {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
 						id: "supervisorAssignments",
 						ref: assignmentsRef,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Assigned clubs" }), data?.clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							className: "supervisor-assignment",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "checkbox",
-								value: club.id,
-								checked: selected.has(club.id),
-								onChange: (event) => toggleClub(club.id, event.target.checked)
-							}), club.name]
-						}, club.id))]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Assigned clubs" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "club-picker-grid",
+							children: data?.clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "supervisor-assignment",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "checkbox",
+									value: club.id,
+									checked: selected.has(club.id),
+									onChange: (event) => toggleClub(club.id, event.target.checked)
+								}), club.name]
+							}, club.id))
+						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "supervisor-form-footer",
@@ -17299,40 +17338,45 @@ function UpcomingSlide({ item, active, onClick }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "event-slide-copy" + (attendance ? " has-attendance" : ""),
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: String(item.title || "Event") }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "event-slide-club",
-						children: String(item.clubName || "")
-					}),
-					!isEvent ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "content-type-badge feed",
-						children: badge
-					}) : null,
-					meta ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "event-slide-meta",
-						children: meta
-					}) : null,
 					attendance ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "event-attendance-status",
 						children: "Attendance taken"
 					}) : null,
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-						className: "event-slide-cta",
-						type: "button",
-						"aria-label": (isEvent ? "View event" : "Read update") + ": " + (item.title || (isEvent ? "Event" : "Announcement")),
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "miu-slide-action-label",
-								children: isEvent ? "View Event" : "Read Update"
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								"aria-hidden": "true",
-								children: "→"
-							})
-						]
+					!isEvent ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "content-type-badge feed",
+						children: badge
+					}) : null,
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: String(item.title || "Event") }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "event-slide-club",
+						children: String(item.clubName || "")
 					})
 				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "miu-slide-footer",
+				children: [meta ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "event-slide-meta",
+					children: meta
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "event-slide-meta",
+					"aria-hidden": "true"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					className: "event-slide-cta",
+					type: "button",
+					"aria-label": (isEvent ? "View event" : "Read update") + ": " + (item.title || (isEvent ? "Event" : "Announcement")),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "miu-slide-action-label",
+							children: isEvent ? "View Event" : "Read Update"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: "→"
+						})
+					]
+				})]
 			})
 		]
 	});
@@ -17946,6 +17990,7 @@ async function submitApplication(event) {
 		const result = await response.json();
 		if (!response.ok) throw new Error(result.message || (editing ? "Could not save your changes." : "Could not submit the application."));
 		if (!editing && (response.status !== 201 || !result.application?.id || Number(result.application.clubId) !== Number(payload.clubId) || typeof result.managementToken !== "string" || !result.managementToken.trim())) throw new Error("The server accepted the form but could not link it to My Forms. Check with the club before submitting again to avoid a duplicate application.");
+		if (editing && String(result?.id ?? "") !== String(editing.id)) throw new Error("The server did not confirm these application changes.");
 		if (!editing) rememberMyForm(result.application.id, result.managementToken);
 		if (formVersion !== submission.version || !views.application.classList.contains("active")) return;
 		if (editing) {
@@ -18777,6 +18822,39 @@ function EventInfoPopup() {
 		onClose: close
 	}, open.key), document.body);
 }
+// client/components/saved-toast.jsx
+var BUS_EVENT = "miu:saved-toast";
+function normalizeOptions(options) {
+	if (typeof options === "string") return {
+		title: options,
+		variant: "ok"
+	};
+	const opts = options && typeof options === "object" ? options : {};
+	return {
+		id: Date.now() + Math.random(),
+		title: typeof opts.title === "string" && opts.title.trim() ? opts.title.trim() : "Saved",
+		variant: opts.variant === "error" ? "error" : "ok",
+		undoLabel: typeof opts.undoLabel === "string" && opts.undoLabel.trim() ? opts.undoLabel.trim() : "Undo",
+		undoneTitle: typeof opts.undoneTitle === "string" && opts.undoneTitle.trim() ? opts.undoneTitle.trim() : "Undone",
+		onUndo: typeof opts.onUndo === "function" ? opts.onUndo : null,
+		actionLabel: typeof opts.actionLabel === "string" && opts.actionLabel.trim() ? opts.actionLabel.trim() : "View",
+		href: typeof opts.href === "string" && opts.href.trim() ? opts.href.trim() : "",
+		onAction: typeof opts.onAction === "function" ? opts.onAction : null
+	};
+}
+function showSavedToast(options) {
+	if (typeof window === "undefined") return;
+	const payload = normalizeOptions(options);
+	if (window.__miuToastViewportActive) {
+		window.dispatchEvent(new CustomEvent(BUS_EVENT, { detail: payload }));
+		return;
+	}
+	if (typeof window.MiuSaveFeedback?.showSavedToast === "function") {
+		window.MiuSaveFeedback.showSavedToast(payload);
+		return;
+	}
+	window.dispatchEvent(new CustomEvent(BUS_EVENT, { detail: payload }));
+}
 // client/components/event-registration.jsx
 var signInUrl = () => "/pages/applicant-login.html?redirect=" + encodeURIComponent(location.pathname + location.search + location.hash);
 function qrHref(endpoint, eventRequestId) {
@@ -18830,11 +18908,8 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 		if (response.status === 401) {
 			const identity = data.code === "STUDENT_SESSION_REQUIRED";
 			setFeedback({
-				text: (identity ? "You’re signed in to a staff account. Verify your MIU email with Google to register." : "Sign in with your university student account to register.") + " ",
-				link: {
-					href: signInUrl(),
-					text: identity ? "Continue with Google" : "Sign in"
-				},
+				text: identity ? "Signed in as staff — verify your MIU student email with Google to register." : "Sign in with your MIU student account to register.",
+				link: null,
 				error: false
 			});
 			setStudent((value) => ({
@@ -18848,8 +18923,9 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 			return null;
 		}
 		if (!response.ok) throw new Error(data.message || "Could not check registration.");
+		const messageWithCapacity = data.capacity != null && !data.registered ? `${data.message} ${data.registeredCount} / ${data.capacity} places.` : data.message;
 		setFeedback({
-			text: data.message,
+			text: messageWithCapacity,
 			link: null,
 			error: false
 		});
@@ -18974,20 +19050,43 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 		});
 		try {
 			const timeout = AbortSignal.timeout ? AbortSignal.timeout(3e4) : null;
+			const headers = {
+				"Content-Type": "application/json",
+				...method === "DELETE" ? { "X-Miu-Silent": "1" } : {}
+			};
 			const response = await fetch(endpoint, {
 				method,
 				credentials: "same-origin",
-				headers: { "Content-Type": "application/json" },
+				headers,
 				body: "{}",
 				signal: timeout && AbortSignal.any ? AbortSignal.any([signal.current, timeout]) : signal.current
 			});
 			const data = await response.json().catch(() => ({}));
-			if (!response.ok) throw new Error(data.message || "Could not confirm registration.");
+			if (!response.ok || data.registered !== (method === "POST")) throw new Error(data.message || "Could not confirm registration.");
 			await status();
 			if (method === "POST" && data.registered) setFeedback({
 				text: data.alreadyRegistered ? "You are registered for this event. Registration is not proof of physical attendance." : data.message,
 				link: null,
 				error: false
+			});
+			if (method === "DELETE" && data.cancelled === true) showSavedToast({
+				title: "Registration cancelled",
+				undoLabel: "Undo",
+				undoneTitle: "Registration restored",
+				onUndo: async () => {
+					const res = await fetch(endpoint, {
+						method: "POST",
+						credentials: "same-origin",
+						headers: {
+							"Content-Type": "application/json",
+							"X-Miu-Silent": "1"
+						},
+						body: "{}"
+					});
+					const restored = await res.json().catch(() => ({}));
+					if (!res.ok || restored.registered !== true) throw new Error(restored.message || "Could not restore registration.");
+					await status();
+				}
 			});
 		} catch (error) {
 			if (signal.current?.aborted) return;
@@ -19027,7 +19126,7 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 				})
 			});
 			const result = await response.json().catch(() => ({}));
-			if (!response.ok) throw new Error(result.message || "This form was not saved. Please try again.");
+			if (!response.ok || result.registered !== true) throw new Error(result.message || "This form was not saved. Please try again.");
 			setFeedback({
 				text: result.message || "You are registered for this event.",
 				link: {
@@ -19218,20 +19317,15 @@ function registrationFor(event) {
 		hidden: false
 	};
 	const id = event.universityContentId || event.id;
-	if (event.registrationEnabled === true && event.attendanceAudience !== "members") return {
-		mode: "capacity",
-		endpoint: `/api/university-content/${id}/registrations`,
-		hidden: false
-	};
 	if (event.registrationEnabled === true) return {
 		mode: "student",
 		endpoint: `/api/university-content/${encodeURIComponent(id)}/registrations`,
 		hidden: false
 	};
 	return {
-		mode: "public",
+		mode: "student",
 		endpoint: `/api/university-content/${encodeURIComponent(id)}/registrations`,
-		hidden: event.registrationEnabled === false
+		hidden: true
 	};
 }
 function EventModal() {
@@ -19700,16 +19794,20 @@ function InterviewSlots() {
 		}
 	}
 	async function save(next, done) {
-		if (s.busy) return;
+		if (s.busy) return false;
 		s.busy = true;
 		say("Saving…");
 		try {
-			s.slots = (await request$1("PUT", { slots: next })).slots || [];
+			const result = await request$1("PUT", { slots: next });
+			if (result?.saved !== true || !Array.isArray(result.slots)) throw new Error("Could not confirm the interview times were saved.");
+			s.slots = result.slots;
 			show();
 			say(done);
+			return true;
 		} catch (error) {
-			say(error.message, true);
 			await load();
+			say(error.message, true);
+			return false;
 		} finally {
 			s.busy = false;
 		}
@@ -19732,8 +19830,8 @@ function InterviewSlots() {
 				say("The end time must be after the start time.", true);
 				return;
 			}
-			save([...s.slots.map(plain), slot], "Interview time added. Applicants can book it now.").then(() => {
-				if (!el("interviewSlotFeedback").classList.contains("is-error")) {
+			save([...s.slots.map(plain), slot], "Interview time added. Applicants can book it now.").then((saved) => {
+				if (saved) {
 					form.elements.start.value = form.elements.end.value;
 					form.elements.end.value = "";
 				}
@@ -20683,7 +20781,7 @@ function Head$33() {
 			href: "/manifest.webmanifest"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/student-fields.js?v=20261203faculty1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:install-welcome" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
@@ -20692,7 +20790,7 @@ function Head$33() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/auth-route-pending.js?v=20261122csp1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/clubs-page.js?v=20261130clubs1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "MIU Activities" }),
@@ -20708,12 +20806,6 @@ function Head$33() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preconnect",
 			href: "https://res.cloudinary.com"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "preload",
-			as: "image",
-			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp",
-			fetchPriority: "high"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preload",
@@ -20797,7 +20889,7 @@ function Head$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -20805,7 +20897,7 @@ function Head$33() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/home-sections.css?v=20261202stories"
+			href: "/assets/css/pages/home-sections.css?v=20261207slide4"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -25969,7 +26061,7 @@ function Body$33() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -26094,7 +26186,7 @@ function Head$32() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "icon",
@@ -26239,7 +26331,7 @@ var htmlProps$31 = { "lang": "en" };
 function Head$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -26303,7 +26395,7 @@ function Head$31() {
 			content: "MIU Activities"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -26332,7 +26424,7 @@ function Head$31() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -26379,7 +26471,7 @@ function GoogleSignIn({ start }) {
 				const configResponse = await fetch("/api/student-auth/google-config", { cache: "no-store" });
 				const config = await configResponse.json();
 				if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
-					show("Google sign-in is not configured on this server. Use your admin email and password.");
+					show(config.message || "Google sign-in is not configured on this server. Use your admin email and password.");
 					return;
 				}
 				if (!window.google?.accounts?.id) await loadGoogleSdk();
@@ -26675,7 +26767,7 @@ function Head$30() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sign in · MIU Activities" }),
@@ -26749,7 +26841,7 @@ function Head$30() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -26770,7 +26862,7 @@ function Body$30() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/google-signin-button.js?v=20261201pill2" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -26869,19 +26961,6 @@ function App$26() {
 		});
 		(async () => {
 			const redirectMode = googleNeedsRedirect();
-			const googleScript = new Promise((resolve, reject) => {
-				if (window.google?.accounts?.id) {
-					resolve();
-					return;
-				}
-				const script = document.createElement("script");
-				script.src = "https://accounts.google.com/gsi/client";
-				script.async = true;
-				script.onload = resolve;
-				script.onerror = reject;
-				document.head.append(script);
-			});
-			googleScript.catch(() => {});
 			try {
 				const [configResponse, sessionResponse] = await Promise.all([fetch(redirectMode ? `/api/student-auth/google-config?${new URLSearchParams({
 					ux: "redirect",
@@ -26889,10 +26968,19 @@ function App$26() {
 				})}` : "/api/student-auth/google-config", { cache: "no-store" }), fetch("/api/student-auth/session?optional=1", { cache: "no-store" })]);
 				const config = await configResponse.json();
 				if (!active) return;
-				if (!configResponse.ok || !config.enabled) {
-					setFallback(true);
+				if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
+					if (config.message) showGoogleError(config.message);
+					else setFallback(true);
 					return;
 				}
+				if (!window.google?.accounts?.id) await new Promise((resolve, reject) => {
+					const script = document.createElement("script");
+					script.src = "https://accounts.google.com/gsi/client";
+					script.async = true;
+					script.onload = resolve;
+					script.onerror = reject;
+					document.head.append(script);
+				});
 				const linkExistingAccount = sessionResponse.status === 200;
 				const studentSession = linkExistingAccount ? await sessionResponse.json() : null;
 				const onGoogleReady = () => {
@@ -26949,7 +27037,7 @@ function App$26() {
 					};
 					initializeGoogle(config);
 				};
-				googleScript.then(onGoogleReady, () => active && setFallback(true));
+				onGoogleReady();
 			} catch {
 				if (active) setFallback(true);
 			}
@@ -27152,7 +27240,7 @@ function Head$29() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -27231,7 +27319,7 @@ function Head$29() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -27251,7 +27339,7 @@ function Body$29() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -27587,7 +27675,219 @@ function App$25() {
 		})
 	] });
 }
+// src/circle-schedule.js
+var epoch = Date.UTC(2e3, 0, 1);
+function crc16(bytes) {
+	let crc = 65535;
+	for (const byte of bytes) {
+		crc ^= byte << 8;
+		for (let i = 0; i < 8; i++) crc = crc & 32768 ? (crc << 1 ^ 4129) & 65535 : crc << 1 & 65535;
+	}
+	return crc;
+}
+function scheduleRingCode(code, { day, start }) {
+	const days = (Date.parse(day + "T00:00:00Z") - epoch) / 864e5;
+	const [hour, minute] = start?.split(":").map(Number) ?? [];
+	if (!Number.isInteger(days) || days < 0 || days >= 2 ** 17 || !Number.isInteger(hour) || hour < 0 || hour >= 24 || !Number.isInteger(minute) || minute < 0 || minute >= 60) return null;
+	const packed = (days * 2048 + hour * 60 + minute).toString(16).padStart(7, "0");
+	return packed + (crc16((code + "0" + packed).match(/../g).map((byte) => Number.parseInt(byte, 16))) & 4095).toString(16).padStart(3, "0");
+}
+function isScheduleRingCode(code, ring) {
+	const packed = Number.parseInt(ring.slice(0, 7), 16);
+	const minutes = packed % 2048;
+	return scheduleRingCode(code, {
+		day: new Date(epoch + Math.floor(packed / 2048) * 864e5).toISOString().slice(0, 10),
+		start: [Math.floor(minutes / 60), minutes % 60].map((value) => String(value).padStart(2, "0")).join(":")
+	}) === ring;
+}
+// src/circle-decoder.js
+var RING_FRACTIONS_5 = [
+	.42,
+	.54,
+	.66,
+	.78,
+	.9
+];
+var RING_FRACTIONS_6 = [
+	.38,
+	.48,
+	.58,
+	.68,
+	.78,
+	.9
+];
+var SECTORS = 16;
+function lumaAt(data, width, height, x, y) {
+	const ix = Math.round(x);
+	const iy = Math.round(y);
+	if (ix < 0 || iy < 0 || ix >= width || iy >= height) return 255;
+	const idx = width * iy + ix << 2;
+	return .299 * data[idx] + .587 * data[idx + 1] + .114 * data[idx + 2];
+}
+function rgbAt(data, width, height, x, y) {
+	const ix = Math.round(x);
+	const iy = Math.round(y);
+	if (ix < 0 || iy < 0 || ix >= width || iy >= height) return [
+		255,
+		255,
+		255
+	];
+	const idx = width * iy + ix << 2;
+	return [
+		data[idx],
+		data[idx + 1],
+		data[idx + 2]
+	];
+}
+function findDiscBounds(data, width, height) {
+	let minX = width;
+	let maxX = -1;
+	let minY = height;
+	let maxY = -1;
+	const step = Math.max(1, Math.floor(Math.min(width, height) / 180));
+	let count = 0;
+	for (let y = 0; y < height; y += step) for (let x = 0; x < width; x += step) if (lumaAt(data, width, height, x, y) < 62) {
+		if (x < minX) minX = x;
+		if (x > maxX) maxX = x;
+		if (y < minY) minY = y;
+		if (y > maxY) maxY = y;
+		count++;
+	}
+	if (count < 20 || maxX <= minX || maxY <= minY) return null;
+	const w = maxX - minX;
+	const h = maxY - minY;
+	if (Math.abs(w - h) > Math.max(w, h) * .22) return null;
+	return {
+		cx: (minX + maxX) / 2,
+		cy: (minY + maxY) / 2,
+		radius: (w + h) / 4
+	};
+}
+function findOrientationAngleAt(data, width, height, cx, cy, discRadius, fraction) {
+	const r = discRadius * fraction;
+	const samples = 180;
+	let sumSin = 0;
+	let sumCos = 0;
+	let hits = 0;
+	for (let i = 0; i < samples; i++) {
+		const a = i / samples * Math.PI * 2;
+		const [red, green, blue] = rgbAt(data, width, height, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+		if (red > 110 && red - green > 55 && red - blue > 45) {
+			sumCos += Math.cos(a);
+			sumSin += Math.sin(a);
+			hits++;
+		}
+	}
+	if (hits < 2) return null;
+	return Math.atan2(sumSin, sumCos) - Math.PI / SECTORS;
+}
+function decodeLayout(data, width, height, disc, fractions) {
+	const baseAngle = findOrientationAngleAt(data, width, height, disc.cx, disc.cy, disc.radius, fractions[4]);
+	if (baseAngle === null) return null;
+	const step = Math.PI * 2 / SECTORS;
+	const lumas = [];
+	for (let ring = 0; ring < 4; ring++) {
+		const r = disc.radius * fractions[ring];
+		for (let s = 0; s < SECTORS; s++) {
+			const a = baseAngle + (s + .5) * step;
+			const l0 = lumaAt(data, width, height, disc.cx + Math.cos(a) * r, disc.cy + Math.sin(a) * r);
+			const l1 = lumaAt(data, width, height, disc.cx + Math.cos(a - .03) * r, disc.cy + Math.sin(a - .03) * r);
+			const l2 = lumaAt(data, width, height, disc.cx + Math.cos(a + .03) * r, disc.cy + Math.sin(a + .03) * r);
+			lumas.push((l0 + l1 + l2) / 3);
+		}
+	}
+	const minL = Math.min(...lumas);
+	const maxL = Math.max(...lumas);
+	if (maxL - minL < 40) return null;
+	const threshold = (minL + maxL) / 2;
+	const bytes = /* @__PURE__ */ new Uint8Array(8);
+	for (let i = 0; i < 64; i++) if (lumas[i] >= threshold) bytes[i >> 3] |= 1 << 7 - (i & 7);
+	const payload = bytes.slice(0, 6);
+	const expectedCrc = bytes[6] << 8 | bytes[7];
+	if (crc16(payload) !== expectedCrc) return null;
+	const code = Array.from(payload, (b) => b.toString(16).padStart(2, "0")).join("");
+	if (fractions.length < 6) return code;
+	const ringStep = Math.PI * 2 / 40;
+	const ringFraction = fractions[5];
+	function sampleLumaRing(angleOffset) {
+		const vals = [];
+		for (let sector = 0; sector < 40; sector++) {
+			const a = baseAngle + angleOffset + (sector + .5) * ringStep;
+			let sum = 0;
+			let count = 0;
+			for (const dr of [
+				-.008,
+				0,
+				.008
+			]) {
+				const rr = disc.radius * (ringFraction + dr);
+				for (const da of [
+					-.014,
+					0,
+					.014
+				]) {
+					sum += lumaAt(data, width, height, disc.cx + Math.cos(a + da) * rr, disc.cy + Math.sin(a + da) * rr);
+					count++;
+				}
+			}
+			vals.push(sum / count);
+		}
+		const lo = Math.min(...vals);
+		const hi = Math.max(...vals);
+		if (hi - lo < 35) return null;
+		const mid = (lo + hi) / 2;
+		let ring = "";
+		let digit = 0;
+		for (let sector = 0; sector < 40; sector++) {
+			digit = digit << 1 | Number(vals[sector] >= mid);
+			if (sector % 4 === 3) {
+				ring += digit.toString(16);
+				digit = 0;
+			}
+		}
+		return ring;
+	}
+	for (const offset of [
+		0,
+		-.025,
+		.025,
+		-.05,
+		.05
+	]) {
+		const ring = sampleLumaRing(offset);
+		if (ring && isScheduleRingCode(code, ring)) return code + "." + ring;
+	}
+	return null;
+}
+function decodeMiuCircleCode(data, width, height) {
+	const disc = findDiscBounds(data, width, height);
+	if (!disc || disc.radius < 40) return null;
+	return decodeLayout(data, width, height, disc, RING_FRACTIONS_6) ?? decodeLayout(data, width, height, disc, RING_FRACTIONS_5);
+}
 // client/components/reverse-attendance.jsx
+function decodeFrame(pixels) {
+	const { data, width, height } = pixels;
+	return decodeMiuCircleCode(data, width, height);
+}
+async function handleScan(code, handleExistingScan) {
+	if (!code) return false;
+	const response = await fetch("/api/qr/resolve-circle", {
+		method: "POST",
+		credentials: "same-origin",
+		cache: "no-store",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ code })
+	});
+	const body = await response.json().catch(() => ({}));
+	if (!response.ok) {
+		const error = new Error(body.message || body.error || "Could not verify this pass.");
+		error.status = response.status;
+		throw error;
+	}
+	const { payload } = body;
+	if (typeof payload !== "string") throw new Error("Invalid pass response.");
+	return handleExistingScan(payload);
+}
 function attendanceLabel(event) {
 	const organizer = event.source === "miu" ? "Misr International University" : event.logoLabel || "Club event";
 	let day = "Date not set";
@@ -27670,6 +27970,7 @@ function useAttendanceEvents({ student, onChange }) {
 	const [selected, setSelected] = (0, import_react.useState)("");
 	const [selectDisabled, setSelectDisabled] = (0, import_react.useState)(!student);
 	const [refreshing, setRefreshing] = (0, import_react.useState)(false);
+	const [loadError, setLoadError] = (0, import_react.useState)(false);
 	const [status, setStatusState] = (0, import_react.useState)({
 		text: student ? "" : "Loading assigned events…",
 		signIn: false
@@ -27705,6 +28006,7 @@ function useAttendanceEvents({ student, onChange }) {
 		const params = new URLSearchParams(location.search);
 		live.current.refreshing = true;
 		setRefreshing(true);
+		setLoadError(false);
 		setSelectDisabled(true);
 		setStatus("Loading assigned events…");
 		const ticket = ++live.current.generation;
@@ -27729,6 +28031,7 @@ function useAttendanceEvents({ student, onChange }) {
 			await onChange.current.change();
 		} catch (error) {
 			if (ticket !== live.current.generation) return;
+			setLoadError(true);
 			setStatus(attendanceError(error));
 			if (error.status === 401) signIn();
 		} finally {
@@ -27740,11 +28043,12 @@ function useAttendanceEvents({ student, onChange }) {
 		"data-ra-status": "",
 		role: "status",
 		"aria-live": "polite",
-		children: [status.text, status.signIn && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-			className: "secondary-btn",
+		className: status.signIn ? "ra-signin-notice" : void 0,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: status.text }), status.signIn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "primary-btn ra-signin-btn",
 			href: signInHref(),
 			children: "Sign in"
-		})] })]
+		})]
 	});
 	const eventSelect = (props, placeholder) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
 		"data-ra-event": "",
@@ -27757,7 +28061,7 @@ function useAttendanceEvents({ student, onChange }) {
 		},
 		children: !groups ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 			value: "",
-			children: placeholder
+			children: status.signIn ? "Sign in to view events" : loadError ? "Could not load events" : placeholder
 		}) : !groups.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 			value: "",
 			children: "No assigned events"
@@ -27777,7 +28081,8 @@ function useAttendanceEvents({ student, onChange }) {
 		signIn,
 		statusLine,
 		eventSelect,
-		hasEvents: Boolean(groups?.length)
+		hasEvents: Boolean(groups?.length),
+		needsSignIn: status.signIn
 	};
 }
 function useLifecycle(actions) {
@@ -27834,17 +28139,16 @@ function StudentQr() {
 				return;
 			}
 			if (data.available) {
-				await window.ensureQRCode();
 				if (ticket !== live.current.generation || Date.now() + serverOffset >= data.expiresAt) {
 					if (ticket === live.current.generation) timers.current.timer = setTimeout(loadQr, 50);
 					return;
 				}
-				await window.renderAttendanceQr(qrRef.current, data.token, {
-					size: 336,
-					logo: data.qrLogo,
-					label: data.qrLabel,
-					alt: `Rotating attendance QR for ${selectRef.current?.selectedOptions[0]?.textContent || "event"}`
-				});
+				if (!data.qrImageUrl) throw new Error("Circular attendance pass image is unavailable.");
+				const img = document.createElement("img");
+				img.className = "activities-circle-pass";
+				img.alt = `Rotating attendance QR for ${selectRef.current?.selectedOptions[0]?.textContent || "event"}`;
+				img.src = data.qrImageUrl;
+				qrRef.current?.replaceChildren(img);
 			}
 			const deadline = data.available ? data.expiresAt : data.opensAt;
 			const tick = () => {
@@ -27925,12 +28229,16 @@ function StudentQr() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Show this QR code to the person taking attendance. It refreshes every 15 seconds." }),
 		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Registered event", events.eventSelect({ ref: selectRef }, "Loading registered events…")] }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+			hidden: events.needsSignIn,
+			children: ["Registered event", events.eventSelect({ ref: selectRef }, "Loading registered events…")]
+		}),
 		" ",
 		events.statusLine,
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			"data-ra-clock": "",
+			hidden: events.needsSignIn || !clock,
 			children: clock
 		}),
 		" ",
@@ -27939,13 +28247,15 @@ function StudentQr() {
 			className: "reverse-qr",
 			role: "img",
 			"aria-label": "Personal attendance QR",
-			ref: qrRef
+			ref: qrRef,
+			hidden: events.needsSignIn
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 			type: "button",
 			className: "secondary-btn",
 			"data-ra-refresh": "",
+			hidden: events.needsSignIn,
 			disabled: events.refreshing,
 			onClick: () => {
 				if (parseRef(live.current.selected)) onChange.current.change();
@@ -28028,21 +28338,6 @@ function signal(color) {
 		tone.start();
 		tone.stop(audio.currentTime + (color === "green" ? .15 : .4));
 	} catch {}
-}
-var decoderPromise;
-function loadDecoder() {
-	if (window.jsQR) return Promise.resolve();
-	if (!decoderPromise) decoderPromise = new Promise((resolve, reject) => {
-		const script = document.createElement("script");
-		script.src = "/assets/vendor/jsQR.js";
-		script.onload = () => window.jsQR ? resolve() : reject(/* @__PURE__ */ new Error("Attendance code reader unavailable."));
-		script.onerror = () => {
-			decoderPromise = null;
-			reject(/* @__PURE__ */ new Error("Attendance code reader could not load. Check your connection."));
-		};
-		document.head.append(script);
-	});
-	return decoderPromise;
 }
 function Scanner() {
 	const [details, setDetails] = (0, import_react.useState)("");
@@ -28206,7 +28501,54 @@ function Scanner() {
 			setNextDisabled(false);
 		}
 	}
-	async function decode(source, width, height, options = {}) {
+	async function submitCircleCode(code) {
+		if (!code) return false;
+		if (code === s.lastCode && Date.now() - s.lastCodeAt < 4e3) return false;
+		if (!parseRef(live.current.selected)) {
+			showResult({
+				color: "red",
+				message: events.hasEvents ? "Choose the assigned event first, then validate the code." : "No events are assigned to your account, so codes cannot be validated here."
+			});
+			setStatus("Choose an assigned event first.");
+			return false;
+		}
+		if (s.scanning) {
+			setStatus("Still validating the previous code…");
+			return false;
+		}
+		s.lastCode = code;
+		s.lastCodeAt = Date.now();
+		s.scanning = true;
+		s.paused = true;
+		setNextDisabled(true);
+		const ticket = live.current.generation;
+		setStatus("Verifying circular pass…");
+		try {
+			let resolvedPayload;
+			await handleScan(code, (payload) => {
+				resolvedPayload = payload;
+			});
+			if (ticket !== live.current.generation) return false;
+			s.scanning = false;
+			return await submitToken(resolvedPayload, false, true);
+		} catch (error) {
+			if (ticket === live.current.generation) {
+				const failure = {
+					color: "red",
+					message: error.message || "Could not verify this pass."
+				};
+				showResult(failure);
+				setStatus(failure.message);
+				autoResume(failure);
+			}
+			if ([401, 403].includes(error.status)) stopCamera();
+			return Boolean(error.status);
+		} finally {
+			s.scanning = false;
+			setNextDisabled(false);
+		}
+	}
+	function decode(source, width, height) {
 		if (!s.canvas) {
 			s.canvas = document.createElement("canvas");
 			s.context = s.canvas.getContext("2d", { willReadFrequently: true });
@@ -28216,17 +28558,7 @@ function Scanner() {
 		canvas.width = Math.max(1, Math.round(width * scale));
 		canvas.height = Math.max(1, Math.round(height * scale));
 		context.drawImage(source, 0, 0, canvas.width, canvas.height);
-		const image = context.getImageData(0, 0, canvas.width, canvas.height);
-		if (s.detector) {
-			const values = await s.detector.detect(source);
-			if (values[0]?.rawValue) return values[0].rawValue;
-		} else {
-			await loadDecoder();
-			const found = window.jsQR(image.data, image.width, image.height, { inversionAttempts: "dontInvert" })?.data;
-			if (found) return found;
-		}
-		if (options.search || options.circular) return window.decodeCircularAttendanceCode?.(image, options) || "";
-		return "";
+		return decodeFrame(context.getImageData(0, 0, canvas.width, canvas.height)) || "";
 	}
 	async function openCamera() {
 		if (s.window?.state !== "open") return;
@@ -28253,12 +28585,6 @@ function Scanner() {
 				return;
 			}
 			s.stream = opened;
-			s.detector = null;
-			try {
-				if (window.BarcodeDetector && (await window.BarcodeDetector.getSupportedFormats()).includes("qr_code")) s.detector = new window.BarcodeDetector({ formats: ["qr_code"] });
-			} catch {}
-			if (!s.detector) await loadDecoder();
-			if (ticket !== s.cameraGeneration) return;
 			const video = videoRef.current;
 			video.srcObject = s.stream;
 			video.hidden = false;
@@ -28270,7 +28596,7 @@ function Scanner() {
 				videoHidden: false
 			}));
 			s.paused = false;
-			setStatus("Scan the current QR displayed on the student’s device.");
+			setStatus("Scan the current circular pass displayed on the student’s device.");
 			let last = 0;
 			const loop = async (time) => {
 				if (!s.stream || ticket !== s.cameraGeneration) return;
@@ -28282,10 +28608,10 @@ function Scanner() {
 				if (!s.paused && !s.scanning && time - last > 200 && video.readyState >= 2) {
 					last = time;
 					try {
-						const code = await decode(video, video.videoWidth, video.videoHeight);
-						if (code && ticket === s.cameraGeneration) await submitToken(code);
+						const code = decode(video, video.videoWidth, video.videoHeight);
+						if (code && ticket === s.cameraGeneration) await submitCircleCode(code);
 					} catch {
-						setStatus("Could not read this frame. Hold the QR steady or upload an attendance code image.");
+						setStatus("Could not read this frame. Hold the circular pass steady or upload an attendance code image.");
 					}
 				}
 				if (s.stream && ticket === s.cameraGeneration) s.frame = requestAnimationFrame(loop);
@@ -28368,12 +28694,12 @@ function Scanner() {
 			const bitmap = await createImageBitmap(file);
 			let code;
 			try {
-				code = await decode(bitmap, bitmap.width, bitmap.height, { search: true });
+				code = decode(bitmap, bitmap.width, bitmap.height);
 			} finally {
 				bitmap.close();
 			}
-			if (!code) throw new Error("No attendance code was found in this image.");
-			await submitToken(code);
+			if (!code) throw new Error("No circular attendance pass was found in this image.");
+			await submitCircleCode(code);
 		} catch (error) {
 			setStatus(error.message);
 		} finally {
@@ -28696,16 +29022,16 @@ function Head$28() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/reverse-attendance.css?v=20261202undo1"
+			href: "/assets/css/pages/reverse-attendance.css?v=20261207circle2"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -28718,7 +29044,7 @@ function Head$28() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -28768,7 +29094,7 @@ function Head$27() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/reverse-attendance.css?v=20261202undo1"
+			href: "/assets/css/pages/reverse-attendance.css?v=20261207circle2"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -28776,16 +29102,16 @@ function Head$27() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -29241,6 +29567,13 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			setFeedback(error.message);
 		}
 	}
+	function confirmContentSave(result, submit) {
+		const status = result?.status;
+		if (!Number.isSafeInteger(result?.id) || result.id < 1 || (submit ? !(typeof status === "string" && status.startsWith("pending_")) : status !== "draft")) throw new Error("Could not confirm this request was saved. Check the content list before trying again.");
+	}
+	function eventSaveFeedback(submit) {
+		return submit ? "Submitted for review. The event will appear after approval." : "Saved as draft. Submit for review to publish it.";
+	}
 	async function submitExisting(id) {
 		setFeedback("");
 		try {
@@ -29248,7 +29581,10 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			if (!item) throw new Error("This content could not be found.");
 			const response = await fetch(`/api/club/content/${id}`, {
 				method: "PUT",
-				headers: { "Content-Type": "application/json" },
+				headers: {
+					"Content-Type": "application/json",
+					...item.type === "event" ? { "X-Miu-Silent": "1" } : {}
+				},
 				body: JSON.stringify({
 					...item,
 					submit: true
@@ -29256,7 +29592,8 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			});
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Could not submit for review.");
-			setFeedback("Submitted for review.");
+			confirmContentSave(result, true);
+			setFeedback(item.type === "event" ? eventSaveFeedback(true) : "Submitted for review.");
 			await loadContent();
 		} catch (error) {
 			setFeedback(error.message);
@@ -29318,12 +29655,16 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 		try {
 			const response = await fetch(editing ? `/api/club/content/${editing}` : `/api/club/content/${type}`, {
 				method: editing ? "PUT" : "POST",
-				headers: { "Content-Type": "application/json" },
+				headers: {
+					"Content-Type": "application/json",
+					...type === "event" ? { "X-Miu-Silent": "1" } : {}
+				},
 				body: JSON.stringify(payload)
 			});
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Save failed");
-			const saved = !submit ? "Saved as draft." : {
+			confirmContentSave(result, submit);
+			const saved = type === "event" ? eventSaveFeedback(submit) : !submit ? "Saved as draft." : {
 				pending_supervisor: "Submitted to your Faculty Advisor for approval.",
 				pending_english: "Resubmitted to English Department.",
 				pending_security: "Resubmitted to Security Office.",
@@ -29573,7 +29914,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 						})
 					]
 				}),
-				after
+				typeof after === "function" ? after(session.ready) : after
 			]
 		})
 	] });
@@ -29597,7 +29938,7 @@ function Head$26() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Booth Studio · MIU Activities" }),
@@ -29668,7 +30009,7 @@ function Head$26() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -29683,7 +30024,7 @@ function Body$26() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -29811,10 +30152,10 @@ function Head$25() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Booths - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preconnect",
@@ -29907,7 +30248,7 @@ function Head$25() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -29935,7 +30276,7 @@ function Body$25() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -30187,7 +30528,7 @@ function describe$1(plan) {
 	if (request.status === "rejected") return `${published} Your last plan was rejected${request.notice ? `: ${request.notice}` : "."}`;
 	return published;
 }
-function YearPlanPanel() {
+function YearPlanPanel({ enabled }) {
 	const [plan, setPlan] = (0, import_react.useState)(null);
 	const [status, setStatus] = (0, import_react.useState)({
 		text: "",
@@ -30205,8 +30546,8 @@ function YearPlanPanel() {
 		}
 	}).catch(() => {});
 	(0, import_react.useEffect)(() => {
-		load();
-	}, []);
+		if (enabled) load();
+	}, [enabled]);
 	async function upload(event) {
 		const input = event.currentTarget;
 		const file = input.files?.[0];
@@ -30340,7 +30681,7 @@ function Head$24() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Club Content Studio · MIU Activities" }),
@@ -30411,7 +30752,7 @@ function Head$24() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -30426,7 +30767,7 @@ function Body$24() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -30542,7 +30883,7 @@ function App$20() {
 				]
 			}),
 			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(YearPlanPanel, {})
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(YearPlanPanel, { enabled: role === "president" })
 		] })
 	});
 }
@@ -30565,7 +30906,7 @@ function Head$23() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Entry Permit · MIU Activities" }),
@@ -30636,7 +30977,7 @@ function Head$23() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -30651,7 +30992,7 @@ function Body$23() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -30946,7 +31287,7 @@ function Head$22() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Event Studio · MIU Activities" }),
@@ -31017,7 +31358,7 @@ function Head$22() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
@@ -31036,7 +31377,7 @@ function Body$22() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -31316,7 +31657,7 @@ function Head$21() {
 			rel: "stylesheet",
 			href: "/assets/css/pages/event-reports.css?v=20261202undo1"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
@@ -31328,10 +31669,10 @@ function Head$21() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		})
 	] });
@@ -31662,11 +32003,13 @@ function EvaluationForm({ evaluation, endpoint, onSubmitted }) {
 				})
 			});
 			const result = await response.json().catch(() => ({}));
-			setFeedback(response.ok ? result.message : result.message || "Your evaluation could not be saved.");
-			if (response.ok) {
-				setSaved(true);
-				onSubmitted();
+			if (!response.ok || result?.saved !== true) {
+				setFeedback(!response.ok && result?.message || "Your evaluation could not be saved.");
+				return;
 			}
+			setFeedback(result.message);
+			setSaved(true);
+			onSubmitted();
 		} catch {
 			setFeedback("Check your connection and try again.");
 		} finally {
@@ -31860,10 +32203,10 @@ function Head$20() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Event - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preconnect",
@@ -31940,7 +32283,7 @@ function Head$20() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -31964,7 +32307,7 @@ function Body$20() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -32127,7 +32470,7 @@ function App$16() {
 		registration = {
 			hidden: event.registrationEnabled !== true,
 			endpoint,
-			mode: event.attendanceAudience === "members" ? "student" : "capacity"
+			mode: "student"
 		};
 	} else if (event) {
 		if (event.registrationEnabled !== false) audience = event.attendanceAudience === "members" ? "Registration and QR check-in are limited to current club members." : "Open to all university students, including non-members.";
@@ -32294,10 +32637,10 @@ function Head$19() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Events - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preconnect",
@@ -32377,7 +32720,7 @@ function Head$19() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261202toast2",
+			src: "/assets/js/saved-content.js?v=20261207confirm1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -32394,7 +32737,7 @@ function Head$19() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -32422,7 +32765,7 @@ function Body$19() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -32765,7 +33108,7 @@ function Head$18() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Feed Studio · MIU Activities" }),
@@ -32840,7 +33183,7 @@ function Head$18() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
@@ -32867,7 +33210,7 @@ function Body$18() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -32988,7 +33331,10 @@ function App$14() {
 		collect,
 		fill,
 		reset,
-		after: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StorySharePanel, { mode: "club" })] }),
+		after: (ready) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StorySharePanel, {
+			mode: "club",
+			enabled: ready
+		})] }),
 		children: (say) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
 				className: "feed-format-choice",
@@ -33399,9 +33745,10 @@ function Comment({ comment, parentId, api }) {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ body: text })
 			});
+			if (result?.comment?.id !== comment.id || typeof result.comment.body !== "string") throw new Error("Could not confirm the comment was updated.");
 			setState((value) => ({
 				...value,
-				body: result.comment?.body || text,
+				body: result.comment.body,
 				edited: true
 			}));
 			setMode("");
@@ -33694,7 +34041,9 @@ function FeedComments({ feedKey, onClose, onSummary }) {
 			});
 		},
 		async remove(id, parentId) {
-			onSummary(feedKey, await request(`${endpoint}/${feedKey}/comments/${id}`, { method: "DELETE" }));
+			const summary = await request(`${endpoint}/${feedKey}/comments/${id}`, { method: "DELETE" });
+			if (summary?.deleted !== true) throw new Error("Could not confirm the comment was deleted.");
+			onSummary(feedKey, summary);
 			if (!alive.current) return;
 			setComments((list) => {
 				const next = parentId ? list.map((item) => item.id === parentId ? {
@@ -33722,11 +34071,13 @@ function FeedComments({ feedKey, onClose, onSummary }) {
 		setPosting(true);
 		setStatus(null);
 		try {
-			onSummary(feedKey, await request(`${endpoint}/${feedKey}/comments`, {
+			const summary = await request(`${endpoint}/${feedKey}/comments`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(draft.current)
-			}));
+			});
+			if (!/^[a-f0-9]{24}$/.test(summary?.comment?.id || "")) throw new Error("Could not confirm the comment was posted.");
+			onSummary(feedKey, summary);
 			if (!alive.current) return;
 			setText("");
 			draft.current = null;
@@ -34209,6 +34560,7 @@ function Viewer({ viewing, start, onClose }) {
 					requestId
 				})
 			});
+			if (!/^[a-f0-9]{24}$/.test(data?.comment?.id || "")) throw new Error("Could not confirm the comment was posted.");
 			const targetKey = storyApi(target);
 			summaryRequests.current.delete(targetKey);
 			setSummaries((map) => new Map(map).set(targetKey, {
@@ -34592,10 +34944,10 @@ function Head$17() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Community Feed - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preconnect",
@@ -34699,7 +35051,7 @@ function Head$17() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261202toast2",
+			src: "/assets/js/saved-content.js?v=20261207confirm1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -34712,7 +35064,7 @@ function Head$17() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -34732,7 +35084,7 @@ function Body$17() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -35516,7 +35868,7 @@ function Head$16() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -35576,7 +35928,7 @@ function Head$16() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -35596,7 +35948,7 @@ function Body$16() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -35740,7 +36092,7 @@ function Head$15() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -35819,7 +36171,7 @@ function Head$15() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -36081,7 +36433,7 @@ function Body$15() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -36129,7 +36481,7 @@ function Head$14() {
 			rel: "stylesheet",
 			href: "/assets/css/pages/event-reports.css?v=20261202undo1"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
@@ -36141,10 +36493,10 @@ function Head$14() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		})
 	] });
@@ -36493,10 +36845,10 @@ function Head$13() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "MIU Hub - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 			name: "description",
@@ -36576,7 +36928,7 @@ function Head$13() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261202toast2",
+			src: "/assets/js/saved-content.js?v=20261207confirm1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -36593,7 +36945,7 @@ function Head$13() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -36621,7 +36973,7 @@ function Body$13() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -37204,7 +37556,7 @@ function Head$12() {
 			href: "/assets/css/pages/event-reports.css?v=20261202undo1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/student-fields.js?v=20261120ids1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
@@ -37216,10 +37568,10 @@ function Head$12() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		})
 	] });
@@ -37449,7 +37801,7 @@ function Head$11() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Post-event reports · MIU Activities" }),
@@ -37515,7 +37867,7 @@ function Head$11() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -37534,7 +37886,7 @@ function Body$11() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -37992,7 +38344,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
 	}
 	const save = (submit, button) => run(button, async () => {
 		setFeedback(submit ? "Submitting…" : "Saving…");
-		await onSaved((await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}`, {
+		const result = await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}`, {
 			method: "PUT",
 			body: JSON.stringify({
 				revision: report?.revision || 0,
@@ -38001,7 +38353,9 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
 				externalBeneficiaries: external === "" ? null : Number(external),
 				photos
 			})
-		})).message);
+		});
+		if (!Number.isSafeInteger(result?.report?.revision) || result.report.revision !== (report?.revision || 0) + 1 || result.report.status !== (submit ? "pending_supervisor" : "draft")) throw new Error("Could not confirm the report was saved. Check its current status before retrying.");
+		await onSaved(result.message);
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 		className: "per-block per-form",
@@ -38110,14 +38464,17 @@ function DecisionForm({ data, onSaved }) {
 			return;
 		}
 		run(button, async () => {
-			await onSaved((await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}/decision`, {
+			const result = await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}/decision`, {
 				method: "POST",
 				body: JSON.stringify({
 					action,
 					comment,
 					revision: data.event.report.revision
 				})
-			})).message);
+			});
+			const report = result?.report;
+			if (!(action === "request_changes" ? report?.status === "changes_requested" : report?.status === "approved" || /^pending_/.test(report?.status || "")) || report.revision !== data.event.report.revision + 1) throw new Error("Could not confirm the report decision. Check its current status before retrying.");
+			await onSaved(result.message);
 		});
 	}
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -38434,7 +38791,7 @@ function Head$10() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -38513,7 +38870,7 @@ function Head$10() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -38791,7 +39148,7 @@ function Body$10() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -38839,7 +39196,7 @@ function Head$9() {
 			rel: "stylesheet",
 			href: "/assets/css/pages/event-reports.css?v=20261202undo1"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
@@ -38851,10 +39208,10 @@ function Head$9() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		})
 	] });
@@ -39238,7 +39595,7 @@ function Head$8() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -39298,7 +39655,7 @@ function Head$8() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -39318,7 +39675,7 @@ function Body$8() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -39525,24 +39882,24 @@ function Head$7() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
 			href: "/assets/css/pages/saved.css?v=20261202undo1"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/saved-content.js?v=20261202toast2",
+			src: "/assets/js/saved-content.js?v=20261207confirm1",
 			defer: true
 		})
 	] });
@@ -39731,7 +40088,7 @@ function Head$6() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sponsor Studio · MIU Activities" }),
@@ -39802,7 +40159,7 @@ function Head$6() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/cloudinary-upload.js?v=20261123formats1",
@@ -39821,7 +40178,7 @@ function Body$6() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -40017,10 +40374,10 @@ function Head$5() {
 			name: "viewport",
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261206unwatch1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/public-live-data.js?v=20261207local1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Sponsors - MIU Activities" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "preconnect",
@@ -40109,7 +40466,7 @@ function Head$5() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -40137,7 +40494,7 @@ function Body$5() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -40333,7 +40690,7 @@ function Head$4() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Request workflow · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -40350,14 +40707,14 @@ function Head$4() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/workflow.css?v=20261202media1"
+			href: "/assets/css/pages/workflow.css?v=20261207clubs1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/theme.js?v=20261202logo4",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
@@ -40370,7 +40727,7 @@ function Head$4() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -40499,11 +40856,11 @@ function Head$3() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/mobile-sidebars.css?v=20261202undo1"
+			href: "/assets/css/mobile-sidebars.css?v=20261207bar3"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:bottom-bar" })
 	] });
@@ -40702,6 +41059,7 @@ function App$1() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(payload)
 			});
+			if (result.saved !== true) throw new Error("Could not confirm your response was submitted.");
 			form.reset();
 			setSent(true);
 			setFormMessage({
@@ -40877,7 +41235,7 @@ function Head$2() {
 			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Speaker requests · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
@@ -40897,7 +41255,7 @@ function Head$2() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		})
 	] });
 }
@@ -40912,7 +41270,7 @@ function Body$2() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207origin1",
 			defer: true
 		})
 	] });
@@ -40964,7 +41322,7 @@ function Head$1() {
 			href: "https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/student-fields.js?v=20261120ids1" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261203advisor1" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/shared.js?v=20261207confirm1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/search-text.js?v=20261202search1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/site-loading.js?v=20261202setup" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -40986,15 +41344,15 @@ function Head$1() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "TOOL_STYLES" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/admin-dashboard-v2.css?v=20261202undo1"
+			href: "/assets/css/pages/admin-dashboard-v2.css?v=20261207clubs1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/pages/admin-dashboard-ref.css?v=20261202undo1"
+			href: "/assets/css/pages/admin-dashboard-ref.css?v=20261207clubform1"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: "/assets/js/feed-media.js?v=20261120done1" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-dashboard-tools" }),
@@ -41008,11 +41366,11 @@ function Head$1() {
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/layout.js?v=20261207bottom1",
+			src: "/assets/js/layout.js?v=20261207bar3",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/admin-dashboard-editors.js?v=20261207heads1",
+			src: "/assets/js/admin-dashboard-editors.js?v=20261207clubform1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-head-editor" }),
@@ -41026,7 +41384,7 @@ function Head$1() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-card-layout" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "TOOL_SCRIPTS" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: "/assets/js/pages/admin-dashboard-v2.js?v=20261203advisor1",
+			src: "/assets/js/pages/admin-dashboard-v2.js?v=20261207confirm1",
 			defer: true
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
@@ -41695,7 +42053,7 @@ function Body$1() {
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 														id: "toolSearch",
 														type: "search",
-														placeholder: "Search tools…",
+														placeholder: "Search all tools…",
 														autoComplete: "off"
 													})
 												]
@@ -41703,21 +42061,73 @@ function Body$1() {
 										}),
 										" ",
 										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-											className: "v2-layout-controls",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												id: "arrangeCards",
-												className: "v2-action secondary",
-												"aria-pressed": "false",
-												"aria-controls": "widgetGrid",
-												disabled: true,
-												children: "Arrange cards"
-											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-												type: "button",
-												id: "resetCardOrder",
-												className: "v2-action secondary",
-												hidden: true,
-												children: "Reset order"
+											className: "v2-tools-toolbar",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "v2-tools-tabs",
+												role: "tablist",
+												"aria-label": "Management tool sections",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														role: "tab",
+														"data-tools-tab": "all",
+														className: "is-active",
+														"aria-selected": "true",
+														children: "All"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														role: "tab",
+														"data-tools-tab": "staff",
+														"aria-selected": "false",
+														children: "Staff & access"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														role: "tab",
+														"data-tools-tab": "content",
+														"aria-selected": "false",
+														children: "Website & clubs"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														role: "tab",
+														"data-tools-tab": "people",
+														"aria-selected": "false",
+														children: "People & access"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														role: "tab",
+														"data-tools-tab": "events",
+														"aria-selected": "false",
+														children: "Events & attendance"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+														type: "button",
+														role: "tab",
+														"data-tools-tab": "system",
+														"aria-selected": "false",
+														children: "Insights & system"
+													})
+												]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "v2-layout-controls",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													id: "arrangeCards",
+													className: "v2-action secondary",
+													"aria-pressed": "false",
+													"aria-controls": "widgetGrid",
+													disabled: true,
+													children: "Arrange cards"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													type: "button",
+													id: "resetCardOrder",
+													className: "v2-action secondary",
+													hidden: true,
+													children: "Reset order"
+												})]
 											})]
 										}),
 										" ",
@@ -41845,7 +42255,7 @@ function Head() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
-			href: "/assets/css/redesign.css?v=20261203media6"
+			href: "/assets/css/redesign.css?v=20261207dt11"
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: "/assets/js/inline-actions.js?v=20261122csp1",
@@ -41940,7 +42350,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=962410af30",
+		"script": "/assets/react/attendance.js?v=544c199f67",
 		"preloads": [],
 		"spa": false
 	},
@@ -41964,17 +42374,17 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/custom-role-CJqRn-Uw.js",
+			"/assets/react/chunks/custom-role-FhgIwRd7.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/workflow-CviiWETf.js"
+			"/assets/react/chunks/workflow-Cf7trpyP.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=63eef54dfa",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=c194bdf99a",
 		"preloads": [],
 		"spa": false
 	},
@@ -41986,13 +42396,13 @@ var info = [
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=56ac37a02e",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=152a8ca9c3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=d818132eec",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=ac721b984f",
 		"preloads": [],
 		"spa": false
 	},
@@ -42004,31 +42414,31 @@ var info = [
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=1aed22399e",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=e01ec96abd",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=8607949343",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=d75ef3b7ed",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=5d41cd55bb",
+		"script": "/assets/react/index.js?v=2def704fcb",
 		"preloads": [],
 		"spa": false
 	},
@@ -42040,13 +42450,13 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=af374ffa9b",
+		"script": "/assets/react/pages/admin-login.js?v=074f8db2a6",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=9222cece18",
+		"script": "/assets/react/pages/applicant-login.js?v=d8ddd154f8",
 		"preloads": [],
 		"spa": false
 	},
@@ -42058,125 +42468,126 @@ var info = [
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=4f4e72979d",
+		"script": "/assets/react/pages/attendance-qr.js?v=3f8ca0be51",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=2271eb616c",
+		"script": "/assets/react/pages/attendance-scanner.js?v=2b25a7c301",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/booth-form-CHnDxK2u.js",
-			"/assets/react/chunks/content-studio-DyMbUl1c.js",
+			"/assets/react/chunks/booth-form-DjaHbDm-.js",
+			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/booths-IgUZAT0p.js",
+			"/assets/react/chunks/booths-CVQSxKEm.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/club-content-CaMwxQ7F.js",
-			"/assets/react/chunks/content-studio-DyMbUl1c.js",
+			"/assets/react/chunks/club-content-BxgAHtSR.js",
+			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DyMbUl1c.js",
-			"/assets/react/chunks/entry-permit-form-CLbcEr97.js",
+			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
+			"/assets/react/chunks/entry-permit-form-CpBm3P4g.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DyMbUl1c.js",
-			"/assets/react/chunks/event-form-CrWdbPRR.js",
+			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
+			"/assets/react/chunks/event-form-BgtwqKiG.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/event-DOjSvqnX.js",
-			"/assets/react/chunks/event-registration-1s4tGk-M.js",
+			"/assets/react/chunks/event-jigM4buz.js",
+			"/assets/react/chunks/event-registration-DTsiTN_j.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/saved-toast-D2c01EHZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/events-TxdLKVph.js",
+			"/assets/react/chunks/events-DtlHHDU8.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DyMbUl1c.js",
-			"/assets/react/chunks/feed-form-BtXR_WEB.js",
+			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
+			"/assets/react/chunks/feed-form-MPF-Rjj9.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/story-share-panel-BCUPMjTR.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/story-share-panel-DLBGMhKn.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/feed-BPgtYPyh.js",
+			"/assets/react/chunks/feed-Bcj3lGE1.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
@@ -42194,30 +42605,30 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-bQt3QT2d.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/miu-hub-D6wSNZzm.js",
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
-		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/my-attendance-task-CU9VQIf1.js"],
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
+		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/my-attendance-task-Bs2AcB-E.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=29db3d2d80",
+		"script": "/assets/react/pages/post-event-reports.js?v=c79de3915c",
 		"preloads": [],
 		"spa": false
 	},
@@ -42241,42 +42652,42 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
-		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/saved-C_FaKLOX.js"],
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
+		"preloads": ["/assets/react/chunks/jsx-runtime-DU-12f7g.js", "/assets/react/chunks/saved-DJnI1v_0.js"],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DyMbUl1c.js",
+			"/assets/react/chunks/content-studio-ATJwMbAJ.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/sponsor-form-CZylFa0_.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/sponsor-form-DSKkDN4D.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=ea0ccaff3b",
+		"script": "/assets/react/app.js?v=dbc6b19e2c",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/public-content-S-YBN-w6.js",
-			"/assets/react/chunks/sponsors-BC55NZQ1.js",
-			"/assets/react/chunks/student-feedback--9nOBDhg.js"
+			"/assets/react/chunks/public-content-B8JF3IQZ.js",
+			"/assets/react/chunks/sponsors-C5vq9l6c.js",
+			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=e56ec48cc3",
+		"script": "/assets/react/pages/workflow.js?v=25278ec016",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=6a9c90b3c3",
+		"script": "/assets/react/speaker-intake.js?v=de320e3e8f",
 		"preloads": [],
 		"spa": false
 	},
@@ -42300,30 +42711,30 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=962410af30",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=63eef54dfa",
+	"attendance": "/assets/react/attendance.js?v=544c199f67",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=c194bdf99a",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=8a08523f4b",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=56ac37a02e",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=d818132eec",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=152a8ca9c3",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=ac721b984f",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=8a08523f4b",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=1aed22399e",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=d6c9ad1dde",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=8607949343",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=18b29792ac",
-	"index": "/assets/react/index.js?v=5d41cd55bb",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=af374ffa9b",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9222cece18",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=e01ec96abd",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=2225fd2c6c",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=d75ef3b7ed",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=ccf8f86a4d",
+	"index": "/assets/react/index.js?v=2def704fcb",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=074f8db2a6",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=d8ddd154f8",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=4f4e72979d",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=2271eb616c",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=2282ed5fe2",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=3f8ca0be51",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=2b25a7c301",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=2c263e4bdf",
 	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=abfeb61fc5",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=01890912d3",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=29db3d2d80",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=d3c8dc0fd1",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=c79de3915c",
 	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=cc0d4c9e8f",
 	"pages/reset-password": "/assets/react/pages/reset-password.js?v=156f66d5b3",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=e56ec48cc3",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=6a9c90b3c3",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=25278ec016",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=de320e3e8f",
 	"speaker-request": "/assets/react/speaker-request.js?v=8ffc038fbf",
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
 	"admin-club-analytics": "/assets/react/admin-club-analytics.js?v=ccb0cff4b4",
@@ -42332,21 +42743,21 @@ var bundles = {
 	"admin-dashboard-tools": "/assets/react/admin-dashboard-tools.js?v=8a63401127",
 	"admin-event-analytics": "/assets/react/admin-event-analytics.js?v=9f488daf04",
 	"admin-head-editor": "/assets/react/admin-head-editor.js?v=7c163d10f1",
-	"bottom-bar": "/assets/react/bottom-bar.js?v=683e4dc8d6",
+	"bottom-bar": "/assets/react/bottom-bar.js?v=2023a12ec9",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=542be673d4",
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=cb19e1ca0d",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=2efa502f95",
-	"event-modal": "/assets/react/event-modal.js?v=3ac92fc3d4",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=6d3c18731e",
+	"event-modal": "/assets/react/event-modal.js?v=94782e7ed8",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=772567e38e",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",
 	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=07e72f6bce",
 	"staff-overview-card": "/assets/react/staff-overview-card.js?v=fd3ecd6ef6",
 	"student-attendance": "/assets/react/student-attendance.js?v=9c9f114dd8",
-	"student-feedback": "/assets/react/student-feedback.js?v=78fc447ca5",
+	"student-feedback": "/assets/react/student-feedback.js?v=b4c554419b",
 	"swipe-back": "/assets/react/swipe-back.js?v=eb5357268b",
-	"workflow": "/assets/react/workflow.js?v=2be47f524d"
+	"workflow": "/assets/react/workflow.js?v=e1d52988c3"
 };
 var modules = [
 	_404_exports,

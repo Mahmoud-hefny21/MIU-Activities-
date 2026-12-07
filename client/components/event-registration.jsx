@@ -5,6 +5,7 @@
 // - 'public': plain name/email form (posts name/email to the endpoint).
 // The markup and classes match the old form so the page looks the same.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { showSavedToast } from './saved-toast.jsx';
 
 const signInUrl = () => '/pages/applicant-login.html?redirect=' + encodeURIComponent(location.pathname + location.search + location.hash);
 
@@ -37,15 +38,16 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
     const data = await response.json();
     if (response.status === 401) {
       const identity = data.code === 'STUDENT_SESSION_REQUIRED';
-      setFeedback({ text: (identity ? 'You’re signed in to a staff account. Verify your MIU email with Google to register.' : 'Sign in with your university student account to register.') + ' ',
-        link: { href: signInUrl(), text: identity ? 'Continue with Google' : 'Sign in' }, error: false });
+      setFeedback({ text: identity ? 'Signed in as staff — verify your MIU student email with Google to register.' : 'Sign in with your MIU student account to register.',
+        link: null, error: false });
       // Registering needs a signed-in student: the button goes to sign-in, then back here.
       setStudent(value => ({ ...value, needsSignIn: true }));
       setSubmit({ text: identity ? 'Verify MIU account' : 'Sign in to register', disabled: false });
       return null;
     }
     if (!response.ok) throw new Error(data.message || 'Could not check registration.');
-    setFeedback({ text: data.message, link: null, error: false });
+    const messageWithCapacity = data.capacity != null && !data.registered ? `${data.message} ${data.registeredCount} / ${data.capacity} places.` : data.message;
+    setFeedback({ text: messageWithCapacity, link: null, error: false });
     setSubmit({ text: data.registered ? 'Already registered' : data.full ? 'Full Capacity' : 'Register for event', disabled: data.registered || !data.eligible });
     setStudent({ needsSignIn: false, cancel: Boolean(data.cancellationAllowed), qr: Boolean(data.registered), eventRequestId: data.eventRequestId || null });
     return data;
@@ -96,12 +98,26 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
     try {
       // A slow or dropped answer must not leave the button spinning; the server may still have saved it.
       const timeout = AbortSignal.timeout ? AbortSignal.timeout(30000) : null;
-      const response = await fetch(endpoint, { method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      const headers = { 'Content-Type': 'application/json', ...(method === 'DELETE' ? { 'X-Miu-Silent': '1' } : {}) };
+      const response = await fetch(endpoint, { method, credentials: 'same-origin', headers, body: '{}',
         signal: timeout && AbortSignal.any ? AbortSignal.any([signal.current, timeout]) : signal.current });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || 'Could not confirm registration.');
+      if (!response.ok || data.registered !== (method === 'POST')) throw new Error(data.message || 'Could not confirm registration.');
       await status();
       if (method === 'POST' && data.registered) setFeedback({ text: data.alreadyRegistered ? 'You are registered for this event. Registration is not proof of physical attendance.' : data.message, link: null, error: false });
+      if (method === 'DELETE' && data.cancelled === true) {
+        showSavedToast({
+          title: 'Registration cancelled',
+          undoLabel: 'Undo',
+          undoneTitle: 'Registration restored',
+          onUndo: async () => {
+            const res = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Miu-Silent': '1' }, body: '{}' });
+            const restored = await res.json().catch(() => ({}));
+            if (!res.ok || restored.registered !== true) throw new Error(restored.message || 'Could not restore registration.');
+            await status();
+          }
+        });
+      }
     } catch (error) {
       if (signal.current?.aborted) return;
       const message = error.name === 'TimeoutError' ? 'The server is taking too long to answer.' : error.message || 'Could not confirm registration.';
@@ -118,7 +134,7 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
     try {
       const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), email: email.trim() }) });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.message || 'This form was not saved. Please try again.');
+      if (!response.ok || result.registered !== true) throw new Error(result.message || 'This form was not saved. Please try again.');
       setFeedback({ text: result.message || 'You are registered for this event.', link: { href: '/pages/attendance-qr.html?source=miu&clubId=0&eventIndex=' + encodeURIComponent(qrEventId), text: ' Show my attendance QR' }, error: false });
       setName(''); setEmail('');
     } catch (error) {

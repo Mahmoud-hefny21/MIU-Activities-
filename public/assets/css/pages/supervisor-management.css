@@ -16,7 +16,8 @@
 .supervisor-account-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .supervisor-account-fields > label { display: flex; flex-direction: column; gap: 9px; min-width: 0; font-size: .92rem; font-weight: 650; position: relative; }
 .supervisor-management .supervisor-account-fields input { min-height: 48px; font-size: .95rem; }
-.supervisor-management #supervisorAssignments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 16px; min-width: 0; background: var(--bg-panel); }
+.supervisor-management #supervisorAssignments { display: block; margin: 0; padding: 14px; min-width: 0; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); }
+.club-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px 4px 2px 2px; overscroll-behavior: contain; }
 .staff-account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
 .staff-directory-filters { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(240px, .8fr); align-items: start; gap: 16px; margin-top: 20px; }
 .staff-directory-filters > label { display: grid; gap: 8px; min-width: 0; font-size: .9rem; font-weight: 700; }
@@ -75,9 +76,9 @@
 .staff-role-assignment .supervisor-account-fields > label { max-width: 560px; }
 .staff-role-assignment select { width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid var(--border-color); border-radius: 11px; background: var(--bg-panel); color: var(--text-main); font: inherit; }
 .staff-role-assignment select:focus-visible, .staff-role-assignment input:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary-700) 25%, transparent); outline-offset: 2px; }
-.staff-role-clubs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 0; padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
+.staff-role-clubs { display: block; margin: 0; padding: 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
 .staff-role-clubs legend { padding: 0 7px; font-weight: 700; }
-.staff-role-clubs .supervisor-assignment { min-height: 44px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); cursor: pointer; }
+.staff-role-clubs .supervisor-assignment { min-height: 40px; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); font-size: .86rem; cursor: pointer; }
 .staff-role-clubs .supervisor-assignment:has(input:checked) { border-color: var(--primary-700); background: color-mix(in srgb, var(--primary-700) 5%, var(--bg-panel)); }
 .staff-role-clubs input { width: 17px; height: 17px; margin: 0; accent-color: var(--primary-700); }
 .staff-role-committee { max-width: 560px; }
@@ -107,9 +108,289 @@
   .staff-role-assignment { padding: 13px 11px; }
   .supervisor-management .supervisor-record,
   .supervisor-management .staff-account-grid > * { padding: 13px; }
-  .staff-role-clubs { grid-template-columns: minmax(0, 1fr); padding: 11px; }
+  .staff-role-clubs, .supervisor-management #supervisorAssignments { padding: 10px; }
+  .club-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 240px; }
+  .staff-role-clubs .supervisor-assignment, .supervisor-management .supervisor-assignment { min-height: 36px; padding: 7px 8px; gap: 6px; font-size: .82rem; }
   .staff-role-assignment-heading { align-items: flex-start; }
   .supervisor-management .staff-account-actions { width: 100%; }
   .supervisor-management .staff-account-actions > button { flex: 1 1 100%; }
 }
 .supervisor-management-heading a:not(.secondary-btn) { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ==========================================================================
+   MIU Admin Reference Design — Staff & Faculty Advisor Management
+   ========================================================================== */
+.supervisor-management {
+  --sm-burgundy: #8e1b2c;
+  --sm-burgundy-dark: #6e1222;
+  --sm-blush: #fbe9eb;
+  --sm-blush-soft: #fdf6f6;
+  --sm-navy: #1b2340;
+  --sm-border: rgba(142, 27, 44, .11);
+  --sm-shadow: 0 12px 28px -20px rgba(110, 18, 34, .42), 0 2px 8px -4px rgba(27, 35, 64, .08);
+  --sm-shadow-hover: 0 18px 34px -20px rgba(110, 18, 34, .54), 0 4px 12px -6px rgba(27, 35, 64, .1);
+}
+.supervisor-management.v2-management-content { padding: 0; max-width: none; }
+.supervisor-management .supervisor-management-shell {
+  padding: clamp(20px, 2.8vw, 32px);
+  border: 1px solid var(--sm-border);
+  border-radius: 22px;
+  background: var(--bg-panel);
+  box-shadow: var(--sm-shadow);
+}
+.supervisor-management .supervisor-management-heading {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--sm-border);
+}
+.supervisor-management .supervisor-management-heading .committee-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--sm-blush);
+  color: var(--sm-burgundy);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.supervisor-management .supervisor-management-heading h1 {
+  margin: 10px 0 6px;
+  color: var(--sm-navy);
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  font-weight: 850;
+  letter-spacing: -.025em;
+}
+.supervisor-management .staff-access-note {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--sm-border);
+  border-inline-start: 4px solid var(--sm-burgundy);
+  border-radius: 12px;
+  background: var(--sm-blush-soft);
+  color: var(--sm-navy);
+  font-size: .86rem;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.supervisor-management .supervisor-admin-form {
+  margin-top: 20px;
+  padding: clamp(18px, 2.4vw, 26px);
+  border: 1px solid var(--sm-border);
+  border-radius: 20px;
+  background: var(--sm-blush-soft);
+  box-shadow: none;
+}
+.supervisor-management .supervisor-form-heading h2,
+.supervisor-management .supervisor-section-heading h2 {
+  color: var(--sm-navy);
+  font-size: 1.15rem;
+  font-weight: 820;
+  letter-spacing: -.015em;
+}
+.supervisor-management .supervisor-account-fields input,
+.supervisor-management .staff-directory-filters input,
+.supervisor-management .staff-directory-filters select,
+.supervisor-management .staff-role-assignment select,
+.supervisor-management .staff-role-committee input {
+  border: 1.5px solid var(--sm-border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.supervisor-management .supervisor-account-fields input:focus,
+.supervisor-management .staff-directory-filters input:focus,
+.supervisor-management .staff-directory-filters select:focus,
+.supervisor-management .staff-role-assignment select:focus,
+.supervisor-management .staff-role-committee input:focus {
+  border-color: var(--sm-burgundy);
+  box-shadow: 0 0 0 3px rgba(142, 27, 44, .14);
+  outline: none;
+}
+.supervisor-management .staff-role-assignment {
+  border: 1px solid var(--sm-border);
+  border-radius: 18px;
+  background: var(--bg-panel);
+  box-shadow: var(--sm-shadow);
+}
+.supervisor-management .staff-role-assignment-heading {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--sm-border);
+}
+.supervisor-management .staff-role-assignment-heading h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sm-navy);
+  font-size: .96rem;
+  font-weight: 800;
+}
+.supervisor-management .staff-role-assignment-heading .text-button {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+.supervisor-management .staff-role-assignment-heading .text-button:hover:not(:disabled) {
+  background: var(--sm-blush);
+}
+.supervisor-management .staff-role-clubs,
+.supervisor-management #supervisorAssignments {
+  border: 1px solid var(--sm-border);
+  border-radius: 14px;
+  background: var(--sm-blush-soft);
+}
+.supervisor-management .staff-role-clubs legend,
+.supervisor-management #supervisorAssignments legend {
+  color: var(--sm-navy);
+  font-size: .84rem;
+  font-weight: 760;
+}
+.supervisor-management .staff-role-clubs .supervisor-assignment,
+.supervisor-management #supervisorAssignments .supervisor-assignment {
+  border: 1px solid var(--sm-border);
+  border-radius: 11px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-weight: 600;
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+.supervisor-management .staff-role-clubs .supervisor-assignment:hover,
+.supervisor-management #supervisorAssignments .supervisor-assignment:hover {
+  border-color: rgba(142, 27, 44, .35);
+}
+.supervisor-management .staff-role-clubs .supervisor-assignment:has(input:checked),
+.supervisor-management #supervisorAssignments .supervisor-assignment:has(input:checked) {
+  border-color: var(--sm-burgundy);
+  background: var(--sm-blush);
+  color: var(--sm-burgundy-dark);
+}
+.supervisor-management #staffAddRoleBtn {
+  border: 1.5px dashed rgba(142, 27, 44, .32);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--sm-burgundy);
+  font-weight: 760;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+.supervisor-management #staffAddRoleBtn:hover {
+  border-color: var(--sm-burgundy);
+  background: var(--sm-blush);
+}
+.supervisor-management .primary-btn {
+  padding: 11px 24px;
+  min-height: 46px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #a8202f, #7d1426);
+  box-shadow: 0 8px 20px -10px rgba(142, 27, 44, .65);
+  font-weight: 760;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.supervisor-management .primary-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -10px rgba(142, 27, 44, .75);
+  filter: brightness(1.04);
+}
+.supervisor-management .supervisor-management-section {
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid var(--sm-border);
+}
+.supervisor-management .staff-directory-filters {
+  padding: 16px;
+  border: 1px solid var(--sm-border);
+  border-radius: 16px;
+  background: var(--sm-blush-soft);
+}
+.supervisor-management .supervisor-record {
+  border: 1px solid var(--sm-border);
+  border-radius: 18px;
+  background: var(--bg-panel);
+  box-shadow: var(--sm-shadow);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.supervisor-management .supervisor-record:hover {
+  transform: translateY(-2px);
+  border-color: rgba(142, 27, 44, .24);
+  box-shadow: var(--sm-shadow-hover);
+}
+.supervisor-management .supervisor-record h3 {
+  margin: 0 0 6px;
+  color: var(--sm-navy);
+  font-size: .98rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.supervisor-management .staff-role-badges {
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.supervisor-management .staff-role-badges .supervisor-status {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid rgba(142, 27, 44, .16);
+  border-radius: 999px;
+  background: var(--sm-blush);
+  color: var(--sm-burgundy);
+  font-size: .74rem;
+  font-weight: 760;
+}
+.supervisor-management .staff-account-actions {
+  width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid var(--sm-border);
+  align-items: center;
+  justify-content: space-between;
+}
+.supervisor-management .staff-account-actions .secondary-btn {
+  border: 1px solid rgba(142, 27, 44, .25);
+  border-radius: 999px;
+  background: var(--sm-blush-soft);
+  color: var(--sm-burgundy);
+  font-weight: 740;
+  padding: 7px 16px;
+  min-height: 36px;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.supervisor-management .staff-account-actions .secondary-btn:hover {
+  background: var(--sm-burgundy);
+  border-color: var(--sm-burgundy);
+  color: #fff;
+}
+.supervisor-management .staff-delete-account {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+.supervisor-management .staff-delete-account:hover:not(:disabled) {
+  background: rgba(185, 28, 28, .09);
+}
+
+:root[data-theme="dark"] .supervisor-management {
+  --sm-blush: rgba(180, 42, 58, .22);
+  --sm-blush-soft: rgba(255, 255, 255, .035);
+  --sm-navy: var(--text-main);
+  --sm-border: var(--border-color);
+  --sm-shadow: 0 10px 26px -16px rgba(0, 0, 0, .6);
+  --sm-shadow-hover: 0 16px 32px -16px rgba(0, 0, 0, .75);
+}
+:root[data-theme="dark"] .supervisor-management .supervisor-management-heading .committee-label,
+:root[data-theme="dark"] .supervisor-management .staff-role-badges .supervisor-status {
+  color: #ffb3bc;
+}
+:root[data-theme="dark"] .supervisor-management .staff-role-clubs .supervisor-assignment:has(input:checked),
+:root[data-theme="dark"] .supervisor-management #supervisorAssignments .supervisor-assignment:has(input:checked) {
+  color: #ffe4e8;
+}
+:root[data-theme="dark"] .supervisor-management .staff-account-actions .secondary-btn,
+:root[data-theme="dark"] .supervisor-management #staffAddRoleBtn {
+  color: #ffb3bc;
+  border-color: rgba(255, 179, 188, .3);
+}

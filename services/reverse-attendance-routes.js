@@ -1,8 +1,11 @@
+const crypto = require('node:crypto');
 const { fail, attendanceWindow } = require('./event-attendance-context');
+const { createCirclePassStore, parseCircleCode, renderCirclePassPng, resolveCirclePass } = require('./circle-pass');
 // The student dashboard opens check-in by itself: it needs each event's window (opens 30 minutes before the start).
 const checkInWindow = (event) => { try { const w = attendanceWindow(event); return { state: w.state, opensAt: w.opensAt, startsAt: w.startsAt, endsAt: w.endsAt, serverNow: w.serverNow }; } catch { return null; } };
 function registerReverseAttendance(app, deps) {
-  const { service, requireStudentAuth, actorFor, ready, sameOrigin, Club, UniversityContent, EventRegistration, AttendanceRecord } = deps;
+  const { service, requireStudentAuth, actorFor, ready, sameOrigin, Club, UniversityContent, EventRegistration, AttendanceRecord, CirclePass, renderCirclePass = renderCirclePassPng } = deps;
+  const circleStore = CirclePass ? createCirclePassStore({ CirclePass, clock: service?.clock || Date.now }) : null;
   const buckets = new Map();
   const safe = (kind, fn) => async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -20,7 +23,57 @@ function registerReverseAttendance(app, deps) {
   };
   const ref = req => ({ source: req.params.source, clubId: Number(req.params.clubId), eventIndex: Number(req.params.eventIndex), ...(req.query.eventRequestId !== undefined ? { eventRequestId: req.query.eventRequestId } : {}) });
   const route = '/api/reverse-attendance/:source/:clubId/:eventIndex';
-  app.get(route + '/qr', requireStudentAuth, safe('student', async (req, res, student) => res.json(await service.issue(ref(req), student, req, res))));
+  app.get(route + '/qr', requireStudentAuth, safe('student', async (req, res, student) => {
+    const issued = await service.issue(ref(req), student, req, res);
+    if (issued.available && issued.token && circleStore) {
+      const passKey = 'ra:' + crypto.createHash('sha256').update(issued.token).digest('hex').slice(0, 40);
+      const circleCode = await circleStore.getOrCreateCirclePass(passKey, issued.token, {
+        ownerId: String(student._id),
+        eventKey: issued.eventKey || '',
+        eventDate: issued.eventDate || '',
+        expiresAt: issued.expiresAt
+      });
+      const qs = new URLSearchParams({ code: circleCode });
+      if (req.query.eventRequestId !== undefined) qs.set('eventRequestId', String(req.query.eventRequestId));
+      issued.circleCode = circleCode;
+      issued.qrImageUrl = `/api/reverse-attendance/${encodeURIComponent(req.params.source)}/${encodeURIComponent(req.params.clubId)}/${encodeURIComponent(req.params.eventIndex)}/qr/image?${qs}`;
+    }
+    res.json(issued);
+  }));
+  app.get(route + '/qr/image', requireStudentAuth, safe('student', async (req, res, student) => {
+    if (!circleStore) fail(503, 'ATTENDANCE_UNAVAILABLE', 'Circular pass image is temporarily unavailable.');
+    const code = parseCircleCode(req.query.code);
+    if (!code) return res.status(400).json({ error: 'Invalid circle code', message: 'Invalid circle code.' });
+    const ctx = await service.context.resolve(ref(req));
+    const pass = await circleStore.findByCode(code);
+    if (!pass || String(pass.ownerId) !== String(student._id) || pass.eventKey !== ctx.key) {
+      return res.status(404).json({ error: 'Pass not found', message: 'Pass not found or expired.' });
+    }
+    const day = /^\d{4}-\d{2}-\d{2}$/.test(pass.eventDate || '') ? pass.eventDate : undefined;
+    const clubLogo = ctx.source === 'club' ? (ctx.club?.image || '') : '';
+    const png = await renderCirclePass(pass.circleCode, day, clubLogo);
+    res.set('Cache-Control', 'no-store');
+    res.type('png').send(png);
+  }));
+  app.post('/api/qr/resolve-circle', safe('scanner', async (req, res, actor) => {
+    if (!circleStore) fail(503, 'ATTENDANCE_UNAVAILABLE', 'Circular pass resolver is temporarily unavailable.');
+    const handler = resolveCirclePass(circleStore, async (_req, _passKey, pass) => {
+      const [source, clubIdRaw, eventRequestIdRaw] = String(pass.eventKey || '').split(':');
+      const clubId = Number(clubIdRaw), eventRequestId = Number(eventRequestIdRaw);
+      if (!['club', 'miu'].includes(source) || !Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventRequestId)) return false;
+      try {
+        const ctx = await service.context.resolve({
+          source, clubId, eventIndex: source === 'miu' ? eventRequestId : 0, eventRequestId
+        });
+        await service.permission(ctx, actor, req, res);
+        return true;
+      } catch (error) {
+        if (error?.status && error.status < 500) return false;
+        throw error;
+      }
+    });
+    await handler(req, res, error => { throw error; });
+  }));
   app.get(route, safe('scanner', async (req, res, actor) => res.json(await service.overview(ref(req), actor, req, res))));
   app.post(route + '/scan', safe('scanner', async (req, res, actor) => res.json(await service.scan(ref(req), actor, req.body || {}, req, res))));
   app.put(route + '/settings', safe('scanner', async (req, res, actor) => res.json(await service.configure(ref(req), actor, req.body || {}))));

@@ -53,7 +53,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
           delete application.studentClubKey;
         }
       }
-      return res.json({ message: 'Member removed from this club.', totalCount: result.totalCount });
+      return res.json({ deleted: true, message: 'Member removed from this club.', totalCount: result.totalCount });
     } catch (error) {
       console.error('Club member removal failed:', { name: error.name, code: error.code, number: error.number, fields: Object.keys(error.errors || {}) });
       return res.status(503).json({ message: 'Could not remove this member right now. Refresh the list before retrying.' });

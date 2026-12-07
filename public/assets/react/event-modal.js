@@ -1,1 +1,1 @@
-import{t as e}from"./chunks/mount-Bs13u76v.js";import{t}from"./chunks/event-modal-B-iAsQzz.js";import{t as n}from"./chunks/jsx-runtime-DU-12f7g.js";var r=n();e(document.createElement(`div`),(0,r.jsx)(t,{}));
+import{t as e}from"./chunks/mount-Bs13u76v.js";import{t}from"./chunks/event-modal-DBlUKGwz.js";import{t as n}from"./chunks/jsx-runtime-DU-12f7g.js";var r=n();e(document.createElement(`div`),(0,r.jsx)(t,{}));

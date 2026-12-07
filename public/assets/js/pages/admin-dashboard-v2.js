@@ -127,31 +127,38 @@
     if (event.key !== blockedStorageKey) return;
     try { const saved = JSON.parse(event.newValue || '[]'); if (Array.isArray(saved)) { blockedSeen = new Set(saved); paintBlockedBadge(); } } catch { /* Ignore malformed storage updates. */ }
   });
+  let activeToolsTab = category || 'all';
   function feedback(id, message = '', error = false) { $(id).textContent = message; $(id).classList.toggle('is-error', error); }
   function renderTools() {
     const query = $('toolSearch').value.trim().toLowerCase();
-    const matchesCategory = tool => category === 'all' || category === tool.category;
+    const tab = category !== 'all' ? category : activeToolsTab;
+    const matchesCategory = tool => tab === 'all' || tab === tool.category;
     const grouped = !query && !selectedGroup;
     document.body.classList.toggle('v2-tools-compact', !activeTool && !grouped);
     const candidates = grouped
       ? toolGroups.map(group => ({ ...group, matchingTools: group.toolIds.map(id => tools.find(tool => tool.id === id)).filter(matchesCategory) })).filter(group => group.matchingTools.length)
-      : tools.filter(tool => matchesCategory(tool) && (query ? window.MiuSearch.matchesSearch(query, tool.title, tool.description, categories[tool.category]) :selectedGroup.toolIds.includes(tool.id)));
+      : tools.filter(tool => matchesCategory(tool) && (query ? window.MiuSearch.matchesSearch(query, tool.title, tool.description, categories[tool.category]) : selectedGroup.toolIds.includes(tool.id)));
     const visible = window.adminDashboardLayout?.sortTools(candidates) || candidates;
     $('widgetGrid').innerHTML = visible.map(tool => {
-      const href = grouped ? `/admin?group=${tool.key}${category !== 'all' ? '&category=' + category : ''}#managementTools` : route(tool.id);
-      const attrs = `href="${href}" data-tool="${tool.id}"${grouped ? ` data-tool-group="${tool.key}"` : ''}`;
-      const tag = 'a';
-      const hasBlockedBadge = tool.id === 'blocked-requests' || grouped && tool.toolIds.includes('blocked-requests');
-      // Group cards list their tools as direct links, so one click reaches any tool.
-      if (grouped) return `<article class="v2-widget v2-group-card ${tool.color}" data-tool="${tool.id}" data-tool-group="${tool.key}"><a class="v2-widget-cover" href="${href}" aria-label="Open ${escape(tool.title)}"></a><span class="v2-widget-top"><span class="v2-widget-icon">${icon(tool.symbol)}</span><span class="v2-widget-arrow">${icon('arrow')}</span></span><h3>${tool.title}${hasBlockedBadge ? '<span class="v2-request-badge" data-blocked-badge hidden></span>' : ''}</h3><ul class="v2-group-links">${tool.matchingTools.map(item => `<li><a href="${route(item.id)}">${escape(item.title)}</a></li>`).join('')}</ul><span class="v2-widget-label">${tool.matchingTools.length} tools · ${categories[category !== 'all' ? category : tool.category]}</span></article>`;
-      return `<${tag} class="v2-widget ${tool.color}" ${attrs}><span class="v2-widget-top"><span class="v2-widget-icon">${icon(tool.symbol)}</span><span class="v2-widget-arrow">${icon('arrow')}</span></span><h3>${tool.title}${hasBlockedBadge ? '<span class="v2-request-badge" data-blocked-badge hidden></span>' : ''}</h3><p>${tool.description}</p><span class="v2-widget-label">${grouped ? tool.matchingTools.length + ' tools · ' : ''}${categories[category !== 'all' ? category : tool.category]}</span></${tag}>`;
+      const href = grouped ? `/admin?group=${tool.key}${tab !== 'all' ? '&category=' + tab : ''}#managementTools` : route(tool.id);
+      const hasBlockedBadge = tool.id === 'blocked-requests' || (grouped && tool.toolIds.includes('blocked-requests'));
+      if (grouped) {
+        return `<article class="v2-widget v2-group-card ${tool.color}" data-tool="${tool.id}" data-tool-group="${tool.key}"><a class="v2-widget-cover" href="${href}" aria-label="Open ${escape(tool.title)}"></a><div class="v2-group-head"><span class="v2-widget-icon">${icon(tool.symbol)}</span><div class="v2-group-title"><h3>${tool.title}${hasBlockedBadge ? '<span class="v2-request-badge" data-blocked-badge hidden></span>' : ''}</h3><span class="v2-widget-label">${tool.matchingTools.length} tools · ${categories[tab !== 'all' ? tab : tool.category]}</span></div><span class="v2-widget-arrow">${icon('arrow')}</span></div><ul class="v2-group-links">${tool.matchingTools.map(item => `<li><a href="${route(item.id)}">${escape(item.title)}</a></li>`).join('')}</ul></article>`;
+      }
+      return `<a class="v2-widget ${tool.color}" href="${href}" data-tool="${tool.id}"><span class="v2-widget-top"><span class="v2-widget-icon">${icon(tool.symbol)}</span><span class="v2-widget-arrow">${icon('arrow')}</span></span><h3>${tool.title}${hasBlockedBadge ? '<span class="v2-request-badge" data-blocked-badge hidden></span>' : ''}</h3><p>${tool.description}</p><span class="v2-widget-label">${categories[tab !== 'all' ? tab : tool.category]}</span></a>`;
     }).join('');
     $('emptyTools').hidden = visible.length > 0;
     paintBlockedBadge();
     $('toolsHeading').textContent = query ? 'Search results' : selectedGroup?.title || 'Management tools';
     $('toolGroupNavigation').hidden = !selectedGroup && !query;
-    $('toolGroupBack').href = '/admin' + (category !== 'all' ? '?category=' + category : '') + '#managementTools';
-    $('toolsCount').textContent = grouped ? `${visible.length} groups · ${candidates.reduce((total, group) => total + group.matchingTools.length, 0)} tools · Choose a group.` : `${visible.length} ${visible.length === 1 ? 'tool' : 'tools'} · Choose what you want to manage.`;
+    $('toolGroupBack').href = '/admin' + (tab !== 'all' ? '?category=' + tab : '') + '#managementTools';
+    $('toolsCount').textContent = grouped
+      ? `${visible.length} ${visible.length === 1 ? 'group' : 'groups'} · ${candidates.reduce((total, group) => total + group.matchingTools.length, 0)} tools`
+      : `${visible.length} ${visible.length === 1 ? 'tool' : 'tools'}`;
+    document.querySelectorAll('[data-tools-tab]').forEach(button => {
+      const active = !query && button.dataset.toolsTab === tab;
+      button.classList.toggle('is-active', active); button.setAttribute('aria-selected', String(active));
+    });
     document.querySelectorAll('[data-category]').forEach(button => {
       const active = button.dataset.category === category;
       button.classList.toggle('is-active', active); button.setAttribute('aria-pressed', String(active));
@@ -415,6 +422,7 @@
         $('toolContent').innerHTML = `<form class="v2-form" id="homepageForm"><label>Welcome title<input name="title" maxlength="100" required value="${escape(data.title)}"></label><label>Introduction<textarea name="subtitle" maxlength="240" required>${escape(data.subtitle)}</textarea></label><button class="v2-action" type="submit">Save homepage</button></form>`;
         $('homepageForm').addEventListener('submit', event => saveForm(event, async form => {
           const saved = await request(urls.homepage, { method: 'PUT', body: JSON.stringify({ title: form.elements.title.value.trim(), subtitle: form.elements.subtitle.value.trim() }) });
+          if (saved?.saved !== true) throw new Error('Could not confirm the homepage was saved.');
           return 'Homepage saved.';
         }));
       } else if (id === 'recovery') {
@@ -536,11 +544,26 @@
     const version = panelVersion;
     const actions = [...button.parentElement.querySelectorAll('button')]; actions.forEach(item => { item.disabled = true; });
     try {
-      await request(restore ? `/api/admin/clubs/${encodeURIComponent(button.dataset.restore)}/restore` : `/api/admin/applications/${encodeURIComponent(button.dataset.application)}/status`, {
-        method: restore ? 'POST' : 'PATCH', body: JSON.stringify(restore ? {} : { status: button.dataset.status })
+      const clubId = button.dataset.restore;
+      await request(restore ? `/api/admin/clubs/${encodeURIComponent(clubId)}/restore` : `/api/admin/applications/${encodeURIComponent(button.dataset.application)}/status`, {
+        method: restore ? 'POST' : 'PATCH',
+        ...(restore ? { headers: { 'X-Miu-Silent': '1' } } : {}),
+        body: JSON.stringify(restore ? {} : { status: button.dataset.status })
       });
       invalidate();
       if (version === panelVersion) { await showTool(restore ? 'archives' : 'applications'); feedback('toolFeedback', restore ? 'Club restored.' : 'Application updated.'); }
+      if (restore) {
+        window.showSavedToast?.({
+          title: 'Club restored',
+          undoLabel: 'Undo',
+          undoneTitle: 'Club archived',
+          onUndo: async () => {
+            await request(`/api/admin/clubs/${encodeURIComponent(clubId)}/archive`, { method: 'POST', headers: { 'X-Miu-Silent': '1' }, body: '{}' });
+            invalidate();
+            if (version === panelVersion) { await showTool('archives'); feedback('toolFeedback', 'Club archived.'); }
+          }
+        });
+      }
     } catch (error) { if (version === panelVersion) feedback('toolFeedback', error.message, true); }
     finally { actions.forEach(item => { item.disabled = false; }); }
   });
@@ -554,8 +577,18 @@
   });
   document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
     category = button.dataset.category;
+    activeToolsTab = category;
     if (activeTool) { location.assign('/admin?category=' + category); return; }
     selectedGroup = null;
+    const url = new URL(location.href); url.searchParams.set('category', category); url.searchParams.delete('group'); history.replaceState(history.state, '', url);
+    renderTools();
+  }));
+  document.querySelectorAll('[data-tools-tab]').forEach(button => button.addEventListener('click', () => {
+    activeToolsTab = button.dataset.toolsTab;
+    category = activeToolsTab;
+    selectedGroup = null;
+    $('toolSearch').value = '';
+    if ($('adminNavSearch')) $('adminNavSearch').value = '';
     const url = new URL(location.href); url.searchParams.set('category', category); url.searchParams.delete('group'); history.replaceState(history.state, '', url);
     renderTools();
   }));

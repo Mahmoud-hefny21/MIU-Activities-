@@ -34,20 +34,19 @@ export function Head() {
     <>
       <link rel="manifest" href="/manifest.webmanifest" />
       <script src="/assets/js/student-fields.js?v=20261203faculty1"></script>
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <Slot name="BUNDLE:install-welcome" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
+      <script src="/assets/js/public-live-data.js?v=20261207local1"></script>
       <script src="/assets/js/auth-route-pending.js?v=20261122csp1"></script>
       <script src="/assets/js/clubs-page.js?v=20261130clubs1"></script>
       <title>{"MIU Activities"}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="preconnect" href="https://res.cloudinary.com" />
-      <link rel="preload" as="image" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp" fetchPriority="high" />
       <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" data-async-style="" />
       <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
       <noscript>
@@ -69,9 +68,9 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
       <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
       <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261202stories" />
+      <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261207slide4" />
       <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202load1" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
@@ -2266,7 +2265,7 @@ export function Body() {
       <Slot name="BUNDLE:student-feedback" />
       <Slot name="BUNDLE:homepage-copy" />
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <Slot name="BUNDLE:report-dashboard-panels" />
       <dialog id="clubQrDialog" className="club-qr-dialog" aria-labelledby="clubQrTitle">

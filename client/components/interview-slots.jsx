@@ -49,9 +49,15 @@ export function InterviewSlots() {
     catch (error) { say(error.message, true); }
   }
   async function save(next, done) {
-    if (s.busy) return; s.busy = true; say('Saving…');
-    try { s.slots = (await request('PUT', { slots: next })).slots || []; show(); say(done); }
-    catch (error) { say(error.message, true); await load(); }
+    if (s.busy) return false;
+    s.busy = true; say('Saving…');
+    try {
+      const result = await request('PUT', { slots: next });
+      if (result?.saved !== true || !Array.isArray(result.slots)) throw new Error('Could not confirm the interview times were saved.');
+      s.slots = result.slots; show(); say(done);
+      return true;
+    }
+    catch (error) { await load(); say(error.message, true); return false; }
     finally { s.busy = false; }
   }
 
@@ -64,8 +70,8 @@ export function InterviewSlots() {
       const data = new FormData(form);
       const slot = { date: data.get('date'), start: data.get('start'), end: data.get('end'), capacity: Number(data.get('capacity')), location: String(data.get('location') || '').trim() };
       if (slot.end <= slot.start) { say('The end time must be after the start time.', true); return; }
-      void save([...s.slots.map(plain), slot], 'Interview time added. Applicants can book it now.').then(() => {
-        if (!el('interviewSlotFeedback').classList.contains('is-error')) { form.elements.start.value = form.elements.end.value; form.elements.end.value = ''; }
+      void save([...s.slots.map(plain), slot], 'Interview time added. Applicants can book it now.').then(saved => {
+        if (saved) { form.elements.start.value = form.elements.end.value; form.elements.end.value = ''; }
       });
     };
     // Load the first time the president opens this section.

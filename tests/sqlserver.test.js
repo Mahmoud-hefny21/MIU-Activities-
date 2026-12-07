@@ -35,7 +35,8 @@ test('SQL configuration rejects unverified production TLS, bad ports and unsuppo
 test('generated DDL accounts for all declared models, uniqueness, references, global scope and retained review history', () => {
   const sql = schemaSql();
   assert.equal(fs.readFileSync(path.resolve(__dirname, '../database/migrations/001-platform.sql'), 'utf8').replace(/\r\n/g, '\n'), sql);
-  assert.equal(specs.length, 38);
+  assert.equal(specs.length, 39);
+  assert.ok(specs.some(model => model.name === 'CirclePass'));
   assert.ok(specs.some(model => model.name === 'SavedContent'));
   assert.ok(specs.some(model => model.name === 'FeedInteraction'));
   assert.ok(specs.some(model => model.name === 'EventEvaluation'));

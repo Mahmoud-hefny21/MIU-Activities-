@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const clientSource = fs.readFileSync(require.resolve('../public/assets/js/onesignal-notifications.js'), 'utf8');
 
-function createClientHarness({ session, externalId = 'student-1', permissionResult = 'granted' }) {
+function createClientHarness({ session, externalId = 'student-1', permissionResult = 'granted', configuredOrigin = 'http://localhost:1111' }) {
   const calls = { logins: [], logouts: 0, optIns: 0, optOuts: 0, addEmails: [], removeEmails: [], initOptions: null };
   const windowListeners = new Map();
   const deferred = [];
@@ -64,7 +64,7 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
     localStorage: { getItem: () => "seen" },
     console: { warn: () => {} },
     Notification: { permission: 'default' },
-    location: { hostname: 'localhost' },
+    location: { hostname: 'localhost', origin: 'http://localhost:1111' },
     document: {
       // The page-wide click listener (first-tap permission prompt) only needs to register here.
       addEventListener: () => {},
@@ -76,7 +76,7 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
       } }
     },
     fetch: async (url) => {
-      if (url === '/api/notifications/config') return { ok: true, json: async () => ({ enabled: true, appId: '123e4567-e89b-42d3-a456-426614174000' }) };
+      if (url === '/api/notifications/config') return { ok: true, json: async () => ({ enabled: true, appId: '123e4567-e89b-42d3-a456-426614174000', origin: configuredOrigin }) };
       if (url === '/api/notifications/identity') return { ok: identityStatus === 200, status: identityStatus,
         json: async () => ({ externalId: currentExternalId, email: currentSession?.type === 'student' ? 'student@miuegypt.edu.eg' : '',
           emailSupported: currentSession?.type === 'student', emailNotificationsEnabled: false }) };
@@ -117,6 +117,15 @@ function createClientHarness({ session, externalId = 'student-1', permissionResu
     }
   };
 }
+
+test('push setup skips the production SDK on localhost', async () => {
+  const harness = createClientHarness({ session: { authenticated: true, type: 'student' }, configuredOrigin: 'https://miu-activities.vercel.app' });
+  await harness.flush();
+  assert.equal(harness.calls.initOptions, null);
+  assert.deepEqual(harness.calls.logins, []);
+  assert.equal(harness.toggle.disabled, true);
+  assert.match(harness.status.textContent, /unavailable on this address/);
+});
 
 test('restores a signed-in student, opts in only after a click, and reflects subscription changes', async () => {
   const harness = createClientHarness({ session: { authenticated: true, type: 'student' } });

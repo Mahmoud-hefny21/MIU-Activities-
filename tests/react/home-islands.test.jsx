@@ -98,10 +98,11 @@ test('entry permit dialog: one row on open, add/remove rows, submit sends the ro
 
 test('interview times: load when the section opens, empty line, seats and remove', async () => {
   const { InterviewSlots } = await import('../../client/components/interview-slots.jsx');
-  let slots = [], puts = [];
+  let slots = [], puts = [], confirmWrite = false;
   window.fetch = async (url, init = {}) => {
+    if (init.method === 'PUT' && !confirmWrite) return reply({ message: 'OK' });
     if (init.method === 'PUT') { puts.push(JSON.parse(init.body)); slots = JSON.parse(init.body).slots.map((slot, i) => ({ ...slot, id: slot.id || 's' + i, label: `${slot.date} ${slot.start}`, booked: 0 })); }
-    return reply({ slots });
+    return reply({ slots, saved: init.method === 'PUT' });
   };
   render(<Body />); render(<InterviewSlots />);
   const section = $('#presidentInterviewSlots').closest('section');
@@ -116,6 +117,12 @@ test('interview times: load when the section opens, empty line, seats and remove
   await act(async () => { form.requestSubmit(); });
   expect($('#interviewSlotFeedback').textContent).toBe('The end time must be after the start time.');
   form.elements.end.value = '11:00';
+  await act(async () => { form.requestSubmit(); });
+  await settle();
+  expect($('#interviewSlotFeedback').textContent).toBe('Could not confirm the interview times were saved.');
+  expect(form.elements.start.value).toBe('10:00');
+  expect(form.elements.end.value).toBe('11:00');
+  confirmWrite = true;
   await act(async () => { form.requestSubmit(); });
   await settle();
   expect($('#interviewSlotFeedback').textContent).toBe('Interview time added. Applicants can book it now.');

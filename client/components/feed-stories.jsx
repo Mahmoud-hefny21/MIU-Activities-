@@ -214,6 +214,7 @@ function Viewer({ viewing, start, onClose }) {
     setReply(value => ({ ...value, disabled: true }));
     try {
       const data = await storyRequest(target, '/comments', { method: 'POST', body: JSON.stringify({ body, requestId }) });
+      if (!/^[a-f0-9]{24}$/.test(data?.comment?.id || '')) throw new Error('Could not confirm the comment was posted.');
       const targetKey = storyApi(target);
       summaryRequests.current.delete(targetKey);
       setSummaries(map => new Map(map).set(targetKey, { ...data, ...map.get(targetKey), comments: data.comments }));

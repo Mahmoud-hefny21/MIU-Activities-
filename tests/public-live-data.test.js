@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function browser(storage = new Map(), fetcher = async () => new Response('[]')) {
+function browser(storage = new Map(), fetcher = async () => new Response('[]'), origin = 'https://example.test') {
   const timers = new Map(), events = {}, documentEvents = {}, sources = [];
   let id = 0;
   const listen = target => (key, fn) => { (target[key] ||= []).push(fn); };
@@ -14,12 +14,12 @@ function browser(storage = new Map(), fetcher = async () => new Response('[]')) 
       for (const fn of this.events[type] || []) fn({ data: JSON.stringify({ keys }), lastEventId: token });
     }
   }
-  const location = { href: 'https://example.test/pages/feed.html', origin: 'https://example.test' };
+  const location = new URL('/pages/feed.html', origin);
   const document = { visibilityState: 'visible', addEventListener: listen(documentEvents) };
   const navigator = { onLine: true };
   const window = { fetch: fetcher, addEventListener: listen(events) };
   vm.runInNewContext(fs.readFileSync('public/assets/js/public-live-data.js', 'utf8'), {
-    window, document, navigator, location, Request, Response, URL, EventSource,
+    window, document, navigator, location, Request, Response, URL, EventSource, AbortController,
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
     setTimeout: (fn, delay = 0) => { timers.set(++id, { fn, delay }); return id; }, clearTimeout: key => timers.delete(key)
   });
@@ -123,14 +123,46 @@ test('transient stream reconnects keep the cache; bounded fallback refreshes onl
   await app.flush();
   app.sources[0].send('error');
   assert.equal(app.storage.get('miu:public-dirty:universityContent'), undefined, 'A short reconnect gap does not invalidate usable cached content');
-  assert.equal(app.timers.size, 1, 'Only the delayed fallback timer is scheduled');
+  assert.equal(app.sources[0].closed, true, 'Browser automatic reconnect is replaced by controlled retries');
+  assert.equal(app.timers.size, 2, 'One reconnect and one fallback are scheduled');
+  assert.ok(app.runTimer(1500), 'The first reconnect is quick');
+  app.sources[1].send('error');
+  assert.ok(app.runTimer(3000), 'Consecutive failures back off');
   assert.ok(app.runTimer(30000), 'Fallback waits for the live stream to remain down');
   assert.ok(app.storage.get('miu:public-dirty:clubs'));
   assert.ok(app.storage.get('miu:public-dirty:universityContent'));
   assert.ok(app.timers.size >= 1, 'Fallback remains bounded and will refresh again if the stream is still down');
-  app.sources[0].send('error');
-  assert.ok(app.timers.size >= 1, 'Repeated stream errors share the same fallback');
-  app.sources[0].send('ready');
+  app.sources[2].send('ready');
   await app.flush();
   assert.equal(app.timers.size, 0, 'A healthy live stream needs no polling timer');
+  app.sources[2].send('error');
+  assert.ok(app.runTimer(1500), 'A healthy connection clears the retry delay');
+  app.sources[3].send('error');
+  app.visibility('hidden');
+  assert.equal(app.timers.size, 0, 'Hidden pages stop their retries and polling');
+});
+
+test('localhost checks revisions with short requests and preserves the cursor after a failure', async () => {
+  const urls = [];
+  const storage = seed();
+  const app = browser(storage, async url => {
+    urls.push(url);
+    if (urls.length === 2) throw new TypeError('Connection reset');
+    return Response.json({ keys: urls.length === 3 ? ['clubs'] : [], token: `revision-${urls.length}` });
+  }, 'http://localhost:1111');
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  await settle();
+  assert.equal(app.sources.length, 0);
+  assert.match(urls[0], /since=old-token&once=1$/);
+  assert.ok(app.runTimer(3000));
+  await settle();
+  assert.match(urls[1], /since=revision-1&once=1$/);
+  assert.ok(app.runTimer(1500));
+  await settle();
+  assert.equal(urls[2], urls[1]);
+  assert.equal(storage.get('miu:public-live-token'), 'revision-3');
+  assert.equal(storage.get('miu:public-dirty:clubs'), 'erevision-3');
+  assert.equal(storage.get('miu:public-dirty:universityContent'), undefined);
+  app.visibility('hidden');
+  assert.equal(app.runTimer(3000), false);
 });

@@ -83,3 +83,34 @@ test('descriptive Exit buttons return to the single saved previous page', () => 
   clickListener(event);
   assert.deepEqual(calls, ['/immediate']);
 });
+
+test('Back buttons with a leading arrow go back to the previous page, and multi-step Back never bounces forward', () => {
+  const source = fs.readFileSync(require.resolve('../public/assets/js/layout.js'), 'utf8').split('window.formatSiteTime')[0];
+  const calls = []; let clickListener;
+  const storage = new Map();
+  const location = { origin: 'https://clubs.example', href: 'https://clubs.example/page-a', pathname: '/page-a', search: '', hash: '', assign: value => calls.push(value) };
+  const context = {
+    URL, location, window: {}, history: { length: 5, back: () => calls.push('history-back') },
+    document: { referrer: '', addEventListener: (name, callback) => { if (name === 'click') clickListener = callback; } },
+    sessionStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v) }
+  };
+  vm.runInNewContext(source, context);
+
+  // Navigate A -> B -> C via SPA push, then POP back to B, then click "← Back" on B -> must go back toward A, never forward to C.
+  location.pathname = '/page-b'; location.href = 'https://clubs.example/page-b';
+  context.window.MiuLayout.recordNavigation('/page-a', true);
+  location.pathname = '/page-c'; location.href = 'https://clubs.example/page-c';
+  context.window.MiuLayout.recordNavigation('/page-b', true);
+  location.pathname = '/page-b'; location.href = 'https://clubs.example/page-b';
+  context.window.MiuLayout.recordNavigation('/page-c', false);
+
+  const arrowBack = { textContent: '← Back', hasAttribute: () => false, getAttribute: () => '/', closest: () => null };
+  clickListener({ button: 0, target: { closest: () => arrowBack }, preventDefault() {}, stopImmediatePropagation() {} });
+  assert.deepEqual(calls, ['history-back']);
+
+  // Quiz step-back button ([data-fq-back]) must not be hijacked by page-level Back.
+  let prevented = false;
+  const quizBack = { textContent: '← Back', hasAttribute: name => name === 'data-fq-back', getAttribute: () => null, closest: () => null };
+  clickListener({ button: 0, target: { closest: () => quizBack }, preventDefault() { prevented = true; }, stopImmediatePropagation() {} });
+  assert.equal(prevented, false);
+});

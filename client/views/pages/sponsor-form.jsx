@@ -9,7 +9,7 @@ export function Head() {
       <link rel="manifest" href="/manifest.webmanifest" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
       <title>{"Sponsor Studio · MIU Activities"}</title>
@@ -31,7 +31,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <script src="/assets/js/feed-media.js?v=20261120done1"></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
     </>
   );
@@ -45,7 +45,7 @@ export function Body() {
       <main className="app-container" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

@@ -41,6 +41,7 @@ function EditBadge({ member, options, reload }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not update this member.');
+      if (!result?.member?.id || String(result.member.id) !== String(member.id)) throw new Error('Could not confirm the member was updated.');
       await reload();
     } catch (error) {
       setError(error.message);
@@ -78,6 +79,7 @@ function RemoveMember({ member, cancel, reload }) {
       const response = await fetch(`/api/club/members/${encodeURIComponent(member.id)}`, { method: 'DELETE' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not remove this member.');
+      if (result?.deleted !== true) throw new Error('Could not confirm the member was removed.');
       await reload();
     } catch (error) {
       pending.current = false;

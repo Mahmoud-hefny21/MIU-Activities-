@@ -9,7 +9,7 @@ export function Head() {
       <link rel="manifest" href="/manifest.webmanifest" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
       <title>{"Post-event reports · MIU Activities"}</title>
@@ -29,7 +29,7 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/pages/post-event-reports.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
     </>
   );
 }
@@ -43,7 +43,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/cloudinary-upload.js" defer></script>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
@@ -306,6 +306,10 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
     const result = await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}`, { method: 'PUT', body: JSON.stringify({
       revision: report?.revision || 0, submit, totalParticipants: participants === '' ? null : Number(participants),
       externalBeneficiaries: external === '' ? null : Number(external), photos }) });
+    if (!Number.isSafeInteger(result?.report?.revision) || result.report.revision !== (report?.revision || 0) + 1
+      || result.report.status !== (submit ? 'pending_supervisor' : 'draft')) {
+      throw new Error('Could not confirm the report was saved. Check its current status before retrying.');
+    }
     await onSaved(result.message);
   });
 
@@ -344,6 +348,12 @@ function DecisionForm({ data, onSaved }) {
     run(button, async () => {
       const result = await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}/decision`, { method: 'POST',
         body: JSON.stringify({ action, comment, revision: data.event.report.revision }) });
+      const report = result?.report;
+      const expectedStatus = action === 'request_changes' ? report?.status === 'changes_requested'
+        : report?.status === 'approved' || /^pending_/.test(report?.status || '');
+      if (!expectedStatus || report.revision !== data.event.report.revision + 1) {
+        throw new Error('Could not confirm the report decision. Check its current status before retrying.');
+      }
       await onSaved(result.message);
     });
   }

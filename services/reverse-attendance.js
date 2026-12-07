@@ -111,7 +111,7 @@ function createReverseAttendance(deps) {
     try { binding = await bindDevice(student, req, res); } catch (error) { if (error.code !== 11000) throw error; binding = await bindDevice(student, req, res); }
     const now = clock(), exp = Math.min(now + PERIOD, window.endsAt);
     const token = cipher.seal({ purpose: 'attendance', account: String(student._id), version: student.sessionVersion || 0, event: ctx.key, device: binding.deviceHash, generation: binding.state.generation, iat: now, exp });
-    return { ...window, available: true, token, expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : 'Show this QR to the attendance Faculty Advisor.' };
+    return { ...window, available: true, token, eventKey: ctx.key, eventDate: /^\d{4}-\d{2}-\d{2}$/.test(ctx.event.date || '') ? ctx.event.date : '', expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : 'Show this QR to the attendance Faculty Advisor.' };
   }
   async function scan(ref, actor, body, req, res) {
     const saved = await transaction(async session => {
@@ -182,6 +182,6 @@ function createReverseAttendance(deps) {
       return { savedToDatabase: true, capacity, registeredCount: count, full: capacity !== null && count >= capacity, message: capacity !== null && count > capacity ? 'Capacity saved below existing registrations. All existing registrations are preserved; new registration is closed.' : 'Event capacity and attendance schedule saved.' };
     });
   }
-  return { context, issue, scan, overview, configure, bindDevice, manager, permission, listManagedEvents, transaction };
+  return { context, issue, scan, overview, configure, bindDevice, manager, permission, listManagedEvents, transaction, clock };
 }
 module.exports = { createReverseAttendance, createAttendanceCipher, PERIOD };

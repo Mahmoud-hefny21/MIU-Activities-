@@ -66,22 +66,37 @@
     } catch { return ''; }
   };
   let previous = document.referrer ? safePrevious(document.referrer) : '';
+  let navStack = [];
   try {
     const current = location.pathname + location.search + location.hash;
     const saved = JSON.parse(sessionStorage.getItem('miu:page-navigation') || 'null');
+    if (Array.isArray(saved?.stack)) navStack = saved.stack.map(safePrevious).filter(Boolean).slice(-30);
     if (saved?.current === current) previous = safePrevious(saved.previous) || previous;
     else previous = previous || (saved?.current ? safePrevious(saved.current) : '');
-    sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous }));
+    if (previous && navStack[navStack.length - 1] !== previous) navStack.push(previous);
+    navStack = navStack.slice(-30);
+    sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous, stack: navStack }));
   } catch { /* Private browsing can disable storage. */ }
   // In the React app (pages/... that share one page load), a page change is a router navigation:
   // the page left becomes "previous", and Back goes there without reloading.
   let previousIsHistoryEntry = Boolean(document.referrer && safePrevious(document.referrer) === previous);
   window.MiuLayout = window.MiuLayout || {};
   window.MiuLayout.recordNavigation = (from, viaPush) => {
-    previous = safePrevious(from);
-    previousIsHistoryEntry = Boolean(viaPush && previous);
+    const current = location.pathname + location.search + location.hash;
+    const fromSafe = safePrevious(from);
+    if (viaPush) {
+      if (fromSafe && navStack[navStack.length - 1] !== fromSafe) navStack.push(fromSafe);
+      navStack = navStack.slice(-30);
+      previous = fromSafe;
+      previousIsHistoryEntry = Boolean(previous);
+    } else {
+      // Returning via browser history (POP): step the stack back instead of pointing forward to the page just left.
+      while (navStack.length && navStack[navStack.length - 1] === current) navStack.pop();
+      previous = navStack.length ? navStack[navStack.length - 1] : '';
+      previousIsHistoryEntry = Boolean(previous && history.length > 1);
+    }
     try {
-      sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current: location.pathname + location.search + location.hash, previous }));
+      sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous, stack: navStack }));
     } catch { /* Private browsing can disable storage. */ }
   };
   const go = url => (window.miuNavigate ? window.miuNavigate(url) : location.assign(url));
@@ -104,7 +119,7 @@
   document.addEventListener('click', event => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const control = event.target.closest('[data-history-back], a, button');
-    if (!control || (!control.hasAttribute('data-history-back') && !/^(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))) return;
+    if (!control || control.hasAttribute('data-fq-back') || (!control.hasAttribute('data-history-back') && !/^(?:[←‹«]\s*)?(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))) return;
     if (control.closest('.recovery-card') || /(?:forgot-password|reset-password)/.test(location.pathname)) return;
     event.preventDefault(); event.stopImmediatePropagation();
     window.miuGoBack(control.getAttribute('href') || '/');
@@ -209,13 +224,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const floatingBackRouteChanged = initFloatingBack();
 
   const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261119swipe1'; document.head.append(navigationScript);
-  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261202drawer3';
+  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261207bar3';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
-  const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261207bottom1';
+  let barStarted = false;
+  const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261207bar3';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
   const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261207gesture1';
-  drawerScript.addEventListener('load', () => { document.head.append(bottomBarScript); document.head.append(swipeBackScript); }, { once: true });
+  const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
+  drawerScript.addEventListener('load', startBottomBar, { once: true });
+  drawerScript.addEventListener('error', startBottomBar, { once: true });
   const loadMobileDrawers = () => { if (drawerStarted) return; drawerStarted = true; document.head.append(drawerScript); };
   drawerStyles.addEventListener('load', loadMobileDrawers, { once: true });
   drawerStyles.addEventListener('error', loadMobileDrawers, { once: true });
@@ -255,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     if (!document.querySelector('script[data-miu-push-client]')) {
       const pushClient = document.createElement('script');
-      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261202setup';
+      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261207origin1';
       pushClient.async = true;
       pushClient.dataset.miuPushClient = 'true';
       document.head.appendChild(pushClient);

@@ -17,10 +17,10 @@ test('club member roster keeps search, badge edits, removal feedback and intervi
     .mockResolvedValueOnce(ok(response))
     .mockResolvedValueOnce(ok({ sections: [{ title: 'Intake', questions: [{ key: 'why', label: 'Why?', type: 'textarea', required: true }] }] }))
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Badge unavailable' }) })
-    .mockResolvedValueOnce(ok({}))
+    .mockResolvedValueOnce(ok({ member: { ...member, position: 'Editor', committee: 'Design' } }))
     .mockResolvedValueOnce(ok(response))
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Removal unavailable' }) })
-    .mockResolvedValueOnce(ok({}))
+    .mockResolvedValueOnce(ok({ deleted: true }))
     .mockResolvedValueOnce(ok({ ...response, members: [], committees: [], totalCount: 0 }));
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('state', { clubAccount: { role: 'president' } });

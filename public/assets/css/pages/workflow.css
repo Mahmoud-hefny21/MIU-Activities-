@@ -88,6 +88,10 @@
 .custom-role-member .workflow-section-heading { margin: 0; align-items: end; }
 .custom-role-member label:has(input[type=email]) { flex: 1 1 220px; }
 .custom-role-member input[type=email] { min-width: 0; }
+.custom-role-member [data-member-clubs] .workflow-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 240px; overflow-y: auto; padding: 2px 4px 2px 2px; overscroll-behavior: contain; }
+.custom-role-member [data-member-clubs] .workflow-checks label { padding: 7px 9px; border: 1px solid var(--border-color); border-radius: 8px; font-size: .82rem; background: var(--bg-panel); cursor: pointer; }
+.custom-role-member [data-member-clubs] .workflow-checks label:has(input:checked) { border-color: var(--primary-700); background: color-mix(in srgb, var(--primary-700) 6%, var(--bg-panel)); }
+@media (max-width: 540px) { .custom-role-member [data-member-clubs] .workflow-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ===== Request workflow: readable statuses, quick tabs, approval chain ===== */
 .workflow-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }

@@ -64,10 +64,13 @@ test('member-only MIU registration requires login, checks membership and saves v
   assert.equal((await f.request('GET', 'member')).data.registered, true);
 });
 
-test('all-student MIU registration preserves the public form; database failure stays visible', async t => {
+test('all-student MIU registration requires student login and uses profile identity; database failure stays visible', async t => {
   const f = await fixture(t, { event: { attendanceAudience: 'all_students' } });
-  assert.equal((await f.request('POST', null, { name: 'Guest', email: 'guest@example.edu' })).status, 201);
-  assert.equal(f.registrations[0].email, 'guest@example.edu');
+  assert.equal((await f.request('GET', null)).status, 401);
+  assert.equal((await f.request('POST', null, { name: 'Guest', email: 'guest@example.edu' })).status, 401);
+  assert.equal((await f.request('POST', 'student1', { name: 'Forged', email: 'forged@example.edu' })).status, 201);
+  assert.equal(f.registrations[0].name, 'Account student1');
+  assert.equal(f.registrations[0].email, 'student1@miuegypt.edu.eg');
   const down = await fixture(t, { databaseDown: true });
-  assert.equal((await down.request('POST', null, { name: 'Guest', email: 'guest@example.edu' })).status, 503);
+  assert.equal((await down.request('POST', 'student1', {})).status, 503);
 });

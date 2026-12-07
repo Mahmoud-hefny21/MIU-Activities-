@@ -60,10 +60,11 @@ function registerStudentEvents(app, deps) {
             message: existing ? 'You are registered. Registration is not proof of physical attendance.' : reason || audienceMessage || (event.capacity != null && count >= event.capacity ? 'Full Capacity' : audience === 'members' ? 'Registration is open to current members of this club.' : 'Registration is open to all university students, including non-members.'), full: event.capacity != null && count >= event.capacity, cancellationAllowed, capacity: event.capacity ?? null, registeredCount: count };
         }
         if (req.method === 'DELETE') {
-          if (!existing) return { registered: false, message: 'You are not registered for this event.' };
+          if (!existing) return { registered: false, cancelled: false, message: 'You are not registered for this event.' };
           if (!cancellationAllowed) fail(409, 'Cancellation is not permitted by this event’s rules.');
-          await EventRegistration.deleteOne({ _id: existing._id, email }, { session });
-          return { registered: false, message: 'Your registration was cancelled. Verified attendance records are unchanged.' };
+          const removal = await EventRegistration.deleteOne({ _id: existing._id, email }, { session });
+          if (removal.deletedCount !== 1) fail(409, 'Could not confirm the cancellation. Refresh your registration status.');
+          return { registered: false, cancelled: true, message: 'Your registration was cancelled. Verified attendance records are unchanged.' };
         }
         if (existing) return { registered: true, alreadyRegistered: true, message: 'You are already registered for this event.' };
         if (reason) fail(409, reason);

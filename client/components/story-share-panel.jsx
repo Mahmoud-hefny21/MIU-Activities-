@@ -15,7 +15,7 @@ const ago = value => { const hours = Math.floor((Date.now() - Date.parse(value))
 const plural = count => `${count} photo${count === 1 ? '' : 's'} / video${count === 1 ? '' : 's'}`;
 
 // The club panel is a div.panel; the MIU Events dashboard passes its own tag and classes.
-export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'panel story-share-panel' }) {
+export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'panel story-share-panel', enabled = true }) {
   const base = mode === 'miu' ? '/api/miu-events/stories' : '/api/club/stories';
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('');
@@ -27,7 +27,7 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
     catch { setData(null); }
     setConfirming(''); setBusy('');
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { if (enabled) void load(); }, [enabled]);
 
   async function run(key, task) {
     try { await task(); } catch (error) { setStatus(error.message); setBusy(current => (current === key ? '' : current)); }
@@ -35,7 +35,8 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
   const share = (item, index) => run('share' + index, async () => {
     const payload = mode === 'miu' ? { shareId: item?.id } : { collection: item?.collection, index: item?.index };
     window.MiuStoryLayoutEditor.open(item, data.author || '', async layout => {
-      await request(mode === 'miu' ? base : `${base}/share`, { method: 'POST', body: JSON.stringify({ ...payload, layout }) });
+      const result = await request(mode === 'miu' ? base : `${base}/share`, { method: 'POST', body: JSON.stringify({ ...payload, layout }) });
+      if (!Number.isSafeInteger(result?.story?.id) || result.story.id < 1) throw new Error('Could not confirm the story was posted.');
       await load();
       setStatus('Shared to your story.');
     });
@@ -43,7 +44,8 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
   const removeStory = id => run('remove' + id, async () => {
     if (confirming !== id) { setConfirming(id); return; }
     setBusy('remove' + id);
-    await request(`${base}/${id}`, { method: 'DELETE' });
+    const result = await request(`${base}/${id}`, { method: 'DELETE' });
+    if (result?.deleted !== true) throw new Error('Could not confirm the story was removed.');
     await load(); setStatus('Story removed.');
   });
   const upload = () => run('upload', async () => {
@@ -57,7 +59,8 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
       const uploaded = video ? await window.uploadFeedVideo(file) : await window.uploadImageToCloudinary(file, 'feed');
       media.push(video ? { url: uploaded.url, publicId: uploaded.publicId } : { url: uploaded.url });
     }
-    await request(base, { method: 'POST', body: JSON.stringify({ media, caption: document.getElementById('storyCaptionInput').value }) });
+    const result = await request(base, { method: 'POST', body: JSON.stringify({ media, caption: document.getElementById('storyCaptionInput').value }) });
+    if (!Number.isSafeInteger(result?.story?.id) || result.story.id < 1) throw new Error('Could not confirm the story was posted.');
     await load(); setStatus('Posted to the MIU story.');
   });
 

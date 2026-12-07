@@ -356,59 +356,43 @@ export function initializeBottomBar() {
   });
   navigationObserver.observe(document.querySelector('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
-  // Short pages have nothing to scroll, so a floating bar would sit on the footer:
-  // there the bar becomes a row of pill buttons at the top of the content instead.
-  const host = () => document.querySelector('main') || document.querySelector('.page-shell, .container');
-  let placing = false;
+  // Keep the bottom bar anchored at the bottom (never move inline to the top);
+  // short pages keep the footer below the fold via CSS, and the bar slides away when the footer enters view.
   const place = () => {
-    if (placing || signal.aborted) return;
-    placing = true;
-    const inline = bar.classList.contains('is-inline');
-    const contentHeight = document.documentElement.scrollHeight - (inline ? bar.offsetHeight + 12 : 0);
-    const dashboardCanPlaceInline = bar.dataset.kind === 'dashboard' && !document.querySelector('#myFormsView.active, #headDashboardView.active');
-    const short = dashboardCanPlaceInline && small.matches && contentHeight <= window.innerHeight + 220 && host();
-    if (short && !inline) { bar.classList.add('is-inline'); host().prepend(bar); show(); }
-    else if (!short && inline) { bar.classList.remove('is-inline'); document.body.append(bar); }
-    placing = false;
+    if (bar.classList.contains('is-inline')) bar.classList.remove('is-inline');
+    if (bar.parentNode !== document.body) document.body.append(bar);
   };
-  const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => requestAnimationFrame(place));
-  resizeObserver?.observe(document.body);
-  window.addEventListener('resize', place, { signal });
   const setOn = () => document.body.classList.toggle('has-bottom-bar', small.matches);
   small.addEventListener('change', setOn, { signal });
   setOn();
-  const placementTimer = setTimeout(place, 800);
 
   // Slide away when the footer comes into view; come back as soon as the visitor scrolls up.
   let lastY = window.scrollY, footerVisible = false;
   const show = () => { bar.classList.remove('is-away'); document.body.classList.remove('bottom-bar-away'); };
   const hide = () => { bar.classList.add('is-away'); document.body.classList.add('bottom-bar-away'); };
-  // The footer can be added after the bar starts (Home), so it is looked up on scroll.
-  window.addEventListener('scroll', () => {
+  const syncFooterVisibility = () => {
     const y = window.scrollY;
     const footer = document.querySelector('.site-footer, footer');
     const wasVisible = footerVisible;
     footerVisible = !!footer && footer.getBoundingClientRect().top < window.innerHeight - 40;
-    if (wasVisible && !footerVisible) show();
+    if (!footerVisible || (wasVisible && !footerVisible)) show();
     if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') {
       lastY = y;
-      if (bar.classList.contains('is-inline')) positionSiteMenu();
       return;
     }
-    if (bar.classList.contains('is-inline')) return;
     const atEnd = footerVisible && y + window.innerHeight >= document.documentElement.scrollHeight - 8;
     if (atEnd || (y > lastY + 4 && footerVisible)) hide();
-    else if (y < lastY - 4) show();
+    else if (y < lastY - 4 || y <= 4) show();
     lastY = y;
-  }, { passive: true, signal });
+  };
+  window.addEventListener('scroll', syncFooterVisibility, { passive: true, signal });
+  window.addEventListener('resize', syncFooterVisibility, { passive: true, signal });
 
   return () => {
     controller.abort();
     navigationObserver.disconnect();
-    resizeObserver?.disconnect();
     clearTimeout(hideMenuTimer);
     clearTimeout(rebuildTimer);
-    clearTimeout(placementTimer);
     cancelAnimationFrame(menuFrame);
     root.unmount();
     bar.remove();

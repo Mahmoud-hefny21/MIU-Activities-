@@ -36,11 +36,13 @@ function UpcomingSlide({ item, active, onClick }) {
       <span>{date.toLocaleDateString('en-US', { weekday: 'short' })}</span>
     </time> : null}
     <div className={'event-slide-copy' + (attendance ? ' has-attendance' : '')}>
+      {attendance ? <p className="event-attendance-status">Attendance taken</p> : null}
+      {!isEvent ? <span className="content-type-badge feed">{badge}</span> : null}
       <h3>{String(item.title || 'Event')}</h3>
       <span className="event-slide-club">{String(item.clubName || '')}</span>
-      {!isEvent ? <span className="content-type-badge feed">{badge}</span> : null}
-      {meta ? <p className="event-slide-meta">{meta}</p> : null}
-      {attendance ? <p className="event-attendance-status">Attendance taken</p> : null}
+    </div>
+    <div className="miu-slide-footer">
+      {meta ? <p className="event-slide-meta">{meta}</p> : <span className="event-slide-meta" aria-hidden="true"></span>}
       <button className="event-slide-cta" type="button"
         aria-label={(isEvent ? 'View event' : 'Read update') + ': ' + (item.title || (isEvent ? 'Event' : 'Announcement'))}>
         <span className="miu-slide-action-label">{isEvent ? 'View Event' : 'Read Update'}</span> <span aria-hidden="true">{'\u2192'}</span>

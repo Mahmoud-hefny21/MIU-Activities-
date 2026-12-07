@@ -8,13 +8,13 @@ export function Head() {
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Speaker requests · MIU Activities"}</title>
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
       <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
       <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
     </>
   );
 }
@@ -27,7 +27,7 @@ export function Body() {
       <main className="page-shell" data-react-root></main>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
     </>
   );
 }

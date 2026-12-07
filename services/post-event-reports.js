@@ -488,7 +488,7 @@ function createPostEventReports(deps) {
           if (error.code !== 11000) throw error;
           await Evaluation.updateOne(key, { $set: values }, { runValidators: true });
         }
-        res.json({ message: 'Thank you. Your evaluation was saved; you can edit it until the survey closes.' });
+        res.json({ saved: true, message: 'Thank you. Your evaluation was saved; you can edit it until the survey closes.' });
       } catch (error) {
         console.error('Event evaluation save failed:', error.name);
         res.status(503).json({ message: 'Your evaluation could not be saved. Please try again.' });

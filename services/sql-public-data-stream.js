@@ -1,5 +1,7 @@
 const { readPublicRevision, changedPublicKeys } = require('../database/public-revisions');
 
+const revisionToken = revision => 'sql:' + Buffer.from(JSON.stringify(revision)).toString('base64url');
+
 async function serveSqlPublicDataStream(req, res, { runtime = require('../database/runtime'), duration = 25000, checkInterval = 3000 } = {}) {
   const decode = value => {
     try {
@@ -14,6 +16,10 @@ async function serveSqlPublicDataStream(req, res, { runtime = require('../databa
   try { current = await readPublicRevision(runtime); }
   catch { return res.status(503).json({ message: 'SQL live updates require the public notification migration.' }); }
   if (res.destroyed || res.writableEnded) return;
+  if (req.query.once === '1') {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ keys: changedPublicKeys(previous, current), token: revisionToken(current) });
+  }
   let stopped = false, timer, deadline;
   const stop = () => {
     if (stopped) return;
@@ -28,7 +34,7 @@ async function serveSqlPublicDataStream(req, res, { runtime = require('../databa
   res.write('retry: 1500\n\n');
   const emit = revision => {
     const keys = changedPublicKeys(previous, revision);
-    const token = 'sql:' + Buffer.from(JSON.stringify(revision)).toString('base64url');
+    const token = revisionToken(revision);
     res.write(`id: ${token}\nevent: ${keys.length ? 'invalidate' : 'ready'}\ndata: ${JSON.stringify({ keys })}\n\n`);
     previous = revision;
   };

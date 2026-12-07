@@ -26,7 +26,11 @@ beforeEach(() => {
   delete window.siteStartup;
   window.fetch = async (url, init = {}) => {
     const path = String(url);
-    if (init.method === 'POST') { sent.push({ path, body: JSON.parse(init.body) }); return reply({ recordsUpdated: 1, nextStage: 'dean' }); }
+    if (init.method === 'POST') {
+      const body = JSON.parse(init.body);
+      sent.push({ path, body });
+      return reply({ action: body.action, recordsUpdated: 1, nextStage: 'dean' });
+    }
     if (path === '/api/club-auth/session') return reply({ authenticated: true, club: { role: 'sso' } });
     if (path === '/api/committee/attendance-reviews') return reply(reviews);
     if (path === '/api/committee/attendance-records?clubId=all') return reply([record(), record({ name: 'Ali', email: 'ali@x.test', clubName: 'Art', clubId: 5, eventTitle: 'Gallery', approvalStatus: 'approved' })]);

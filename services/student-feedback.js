@@ -76,7 +76,7 @@ function registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAu
       if (error.code !== 11000) throw error;
       await feedbackModel.updateOne(key, { $set: { value, comment: poll ? '' : comment } }, { runValidators: true });
     }
-    res.json({ message: 'Your response has been saved. Submitting again updates your response.' });
+    res.json({ saved: true, message: 'Your response has been saved. Submitting again updates your response.' });
   }));
 }
 module.exports = { StudentFeedback, parseInteraction, registerFeedbackRoutes };

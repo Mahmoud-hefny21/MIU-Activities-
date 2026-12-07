@@ -24,6 +24,26 @@ async function publishApprovedContent(record, session, { Club, contentClubField,
   club[field] = (club[field] || []).filter(item => Number(item.requestId) !== Number(record.id));
   club[field].push(published);
   await club.save({ session });
+  return { public: !club.archivedAt };
 }
 
-module.exports = { publishApprovedContent };
+async function publishLegacyEvent(record, previousStatus, { database, ContentRequest, ...publication }) {
+  const session = await database.startSession();
+  let publicationResult;
+  try {
+    await session.withTransaction(async () => {
+      const pending = await ContentRequest.findOne({ id: record.id, status: previousStatus }).session(session).lean();
+      if (!pending) throw new WorkflowError(409, 'The event request changed. Refresh the review list before approving it.');
+      publicationResult = await publishApprovedContent(record.toObject(), session, publication);
+      if (!publicationResult.public) {
+        record.clubNotice = 'The event was approved. It will appear on the website when the club is restored.';
+      }
+      await record.save({ session });
+    });
+    return publicationResult;
+  } finally {
+    await session.endSession();
+  }
+}
+
+module.exports = { publishApprovedContent, publishLegacyEvent };

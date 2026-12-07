@@ -27,7 +27,7 @@ test('revision comparisons retain full BIGINT precision and detect SQL target ch
   await assert.rejects(readPublicRevision({ request: () => ({ query: async () => ({ recordset: [] }) }) }), /unavailable/);
 });
 
-async function session({ token, rows = [revision], fail = false } = {}) {
+async function session({ token, rows = [revision], fail = false, once = false } = {}) {
   let reads = 0, end;
   const finished = new Promise(resolve => { end = resolve; });
   const output = [];
@@ -38,14 +38,20 @@ async function session({ token, rows = [revision], fail = false } = {}) {
     return { recordset: [rows[Math.min(reads++, rows.length - 1)]] };
   } }) };
   const res = {
-    code: 200, status(code) { this.code = code; return this; }, json() { end(); },
+    code: 200, status(code) { this.code = code; return this; }, json(data) { this.body = data; end(); },
     on() {}, setHeader() {}, flushHeaders() {}, write(text) { output.push(text); }, end
   };
-  await serveSqlPublicDataStream({ get: () => token, query: {} }, res, { runtime, duration: 25, checkInterval: 2 });
+  await serveSqlPublicDataStream({ get: () => token, query: once ? { once: '1' } : {} }, res, { runtime, duration: 25, checkInterval: 2 });
   await finished;
-  return { output: output.join(''), reads, code: res.code };
+  return { output: output.join(''), reads, code: res.code, body: res.body };
 }
 const tokenFor = value => 'sql:' + Buffer.from(JSON.stringify(value)).toString('base64url');
+
+test('short revision requests read once and return a resumable cursor without opening a stream', async () => {
+  const next = { ...revision, clubs: '9007199254740994' };
+  const result = await session({ token: tokenFor(revision), rows: [next], once: true });
+  assert.deepEqual(result, { code: 200, output: '', reads: 1, body: { keys: ['clubs'], token: tokenFor(next) } });
+});
 
 test('SQL SSE resumes unchanged cached data without requesting full lists', async () => {
   const result = await session({ token: tokenFor(revision) });

@@ -45,9 +45,12 @@ test('booking checks the club list, the date and the seats; own booking is not c
 test('presidents cannot remove a booked time, cut its seats below bookings or move it', async () => {
   const routes = {};
   const app = { get(path, ...handlers) { routes['GET ' + path] = handlers.at(-1); }, put(path, ...handlers) { routes['PUT ' + path] = handlers.at(-1); } };
-  let saved = null;
+  let saved = null, matchedCount = 1;
   const stored = { id: 7, interviewSlots: [slot('aaaaaaaaaaaaaaaa', '2030-01-10', '13:00', '13:15', 3)] };
-  const Club = { findOne: () => chain(stored), updateOne: async (filter, update) => { saved = update.$set.interviewSlots; } };
+  const Club = { findOne: () => chain(stored), updateOne: async (filter, update) => {
+    if (matchedCount) saved = update.$set.interviewSlots;
+    return { acknowledged: true, matchedCount };
+  } };
   const Application = fakeApplications([{ clubId: 7, status: 'pending', interviewSlotId: 'aaaaaaaaaaaaaaaa' }, { clubId: 7, status: 'pending', interviewSlotId: 'aaaaaaaaaaaaaaaa' }]);
   registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth() {}, requireLiveDatabase: () => true, sameOrigin: () => true });
   const call = async (slots, role = 'president') => {
@@ -60,7 +63,11 @@ test('presidents cannot remove a booked time, cut its seats below bookings or mo
   assert.match((await call([{ ...stored.interviewSlots[0], start: '14:00', end: '14:15' }])).body.message, /cannot change/);
   assert.equal(saved, null, 'nothing was saved by the refused requests');
   const ok = await call([{ ...stored.interviewSlots[0], capacity: 5 }, { date: '2030-01-10', start: '14:00', end: '14:15', capacity: 4 }]);
-  assert.equal(ok.code, 200); assert.equal(saved.length, 2); assert.equal(saved[0].capacity, 5);
+  assert.equal(ok.code, 200); assert.equal(ok.body.saved, true); assert.equal(saved.length, 2); assert.equal(saved[0].capacity, 5);
+  matchedCount = 0;
+  const removedClub = await call(stored.interviewSlots);
+  assert.equal(removedClub.code, 409);
+  assert.equal(removedClub.body.saved, undefined);
   assert.match((await call([{ date: '2030-01-10', start: '14:00', end: '14:15', capacity: 1 }, { date: '2030-01-10', start: '14:00', end: '14:30', capacity: 1 }, stored.interviewSlots[0]])).body.message, /same moment/);
 });
 

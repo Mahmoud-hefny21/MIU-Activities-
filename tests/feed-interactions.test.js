@@ -24,7 +24,10 @@ function modelFixture() {
   return {
     async updateOne(filter, { $setOnInsert: record, $set: changes }) {
       const row = rows.find(item => matches(item, filter));
-      if (changes) { if (row) Object.assign(row, changes, { updatedAt: new Date(Date.now() + 5000) }); return; }
+      if (changes) {
+        if (row) Object.assign(row, changes, { updatedAt: new Date(Date.now() + 5000) });
+        return { matchedCount: Number(Boolean(row)) };
+      }
       if (!row) rows.push({ ...record, createdAt: new Date(), updatedAt: new Date() });
     },
     findOne(filter) {
@@ -33,6 +36,7 @@ function modelFixture() {
     async deleteOne(filter) {
       const index = rows.findIndex(row => matches(row, filter));
       if (index >= 0) rows.splice(index, 1);
+      return { deletedCount: Number(index >= 0) };
     },
     async deleteMany(filter) {
       for (let index = rows.length - 1; index >= 0; index--) if (matches(rows[index], filter)) rows.splice(index, 1);
@@ -83,7 +87,14 @@ test('Likes and comments persist per account and post, including retried writes 
   assert.deepEqual((await summary.json()).entries[key], { likes: 1, comments: 0, liked: false });
 
   const body = { body: 'Great photos!', requestId: '12345678-1234-1234-1234-123456789abc' };
-  for (let attempt = 0; attempt < 2; attempt++) assert.equal((await request(`/${key}/comments`, 'POST', body).then(response => response.json())).comments, 1);
+  let postedId;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const posted = await request(`/${key}/comments`, 'POST', body).then(response => response.json());
+    assert.equal(posted.comments, 1);
+    assert.match(posted.comment.id, /^[a-f0-9]{24}$/);
+    if (postedId) assert.equal(posted.comment.id, postedId);
+    postedId = posted.comment.id;
+  }
   assert.equal((await request(`/${key}/comments`, 'GET', null, 'guest')).status, 401);
   const { comments } = await request(`/${key}/comments`, 'GET', null, 'second').then(response => response.json());
   assert.equal(comments.length, 1);
@@ -101,7 +112,9 @@ test('Likes and comments persist per account and post, including retried writes 
   assert.equal((await request(`/${key}/comments/${comments[0].id}`, 'PATCH', { body: 'Great photos, thanks!' })).status, 200);
   const edited = (await request(`/${key}/comments`).then(response => response.json())).comments[0];
   assert.deepEqual([edited.body, edited.canEdit, edited.canDelete, Boolean(edited.editedAt)], ['Great photos, thanks!', true, true, true]);
-  assert.equal((await request(`/${key}/comments/${comments[0].id}`, 'DELETE').then(response => response.json())).comments, 0);
+  const deleted = await request(`/${key}/comments/${comments[0].id}`, 'DELETE').then(response => response.json());
+  assert.equal(deleted.comments, 0);
+  assert.equal(deleted.deleted, true);
   // Moderators (admin session) can delete anyone's comment; students only their own.
   await request(`/${key}/comments`, 'POST', { body: 'Off-topic', requestId: '22345678-1234-1234-1234-123456789abc' }, 'second');
   const [offTopic] = (await request(`/${key}/comments`, 'GET', null, 'admin').then(response => response.json())).comments;

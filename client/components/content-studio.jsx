@@ -207,15 +207,29 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       await loadContent();
     } catch (error) { setFeedback(error.message); }
   }
+  function confirmContentSave(result, submit) {
+    const status = result?.status;
+    if (!Number.isSafeInteger(result?.id) || result.id < 1
+      || (submit ? !(typeof status === 'string' && status.startsWith('pending_')) : status !== 'draft')) {
+      throw new Error('Could not confirm this request was saved. Check the content list before trying again.');
+    }
+  }
+
+  function eventSaveFeedback(submit) {
+    return submit ? 'Submitted for review. The event will appear after approval.'
+      : 'Saved as draft. Submit for review to publish it.';
+  }
+
   async function submitExisting(id) {
     setFeedback('');
     try {
       const item = (await clubContent('Could not load this content.')).find(entry => entry.id === id);
       if (!item) throw new Error('This content could not be found.');
-      const response = await fetch(`/api/club/content/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...item, submit: true }) });
+      const response = await fetch(`/api/club/content/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...(item.type === 'event' ? { 'X-Miu-Silent': '1' } : {}) }, body: JSON.stringify({ ...item, submit: true }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not submit for review.');
-      setFeedback('Submitted for review.');
+      confirmContentSave(result, true);
+      setFeedback(item.type === 'event' ? eventSaveFeedback(true) : 'Submitted for review.');
       await loadContent();
     } catch (error) { setFeedback(error.message); }
   }
@@ -252,10 +266,11 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     if (submit && type === 'sponsor' && !String(payload.sponsorLogo || '').trim()) return refuse('Add the company logo before submitting this sponsor for review.', 'sponsorLogoInput');
     const editing = state.current.editing;
     try {
-      const response = await fetch(editing ? `/api/club/content/${editing}` : `/api/club/content/${type}`, { method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const response = await fetch(editing ? `/api/club/content/${editing}` : `/api/club/content/${type}`, { method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', ...(type === 'event' ? { 'X-Miu-Silent': '1' } : {}) }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Save failed');
-      const saved = !submit ? 'Saved as draft.'
+      confirmContentSave(result, submit);
+      const saved = type === 'event' ? eventSaveFeedback(submit) : !submit ? 'Saved as draft.'
         : ({ pending_supervisor: 'Submitted to your Faculty Advisor for approval.', pending_english: 'Resubmitted to English Department.', pending_security: 'Resubmitted to Security Office.', pending_dean: 'Resubmitted to the Dean.', pending_pr: 'Submitted to PR Department.' })[result.status] || 'Submitted for review.';
       resetForm();
       setFeedback(saved);
@@ -381,7 +396,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
             {summary ? <SummaryList items={items} render={cards} /> : cards()}
           </div>
         </div>
-        {after}
+        {typeof after === 'function' ? after(session.ready) : after}
       </section>
     </>
   );

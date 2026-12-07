@@ -334,46 +334,260 @@ document.addEventListener('click', event => {
 (() => {
   if (window.MiuSaveFeedback || typeof window.fetch !== 'function') return;
   const nativeFetch = window.fetch.bind(window);
-  // Writes that are not "saving" something the person entered: sign-in, tracking, uploads, likes.
+  // Writes that are not "saving" something the person entered: sign-in, tracking, uploads, likes, previews.
   const SILENT = [
-    /\/api\/uploads\//, /visitor-ping/, /\/view$/, /\/logout$/, /\/login$/, /\/api\/admin\/setup$/, /\/student-auth\/google/,
-    /switch-dashboard$/, /qr-challenge$/, /\/api\/ask-ai/, /\/notifications\/[^/]+\/(read|retry)$/, /^\/api\/saved/,
-    /\/like$/, /cv-upload$/, /\/upload$/, /\/my-forms\/access$/, /\/password-reset\//
+    /\/api\/uploads\//, /visitor-ping/, /\/view$/, /(?:\/|-)logout$/, /(?:\/|-)login$/, /\/register$/, /\/verify$/,
+    /\/api\/admin\/setup$/, /\/student-auth\//, /switch-dashboard$/, /qr-challenge$/, /\/api\/qr\/resolve-circle$/,
+    /\/api\/ask-ai/, /\/api\/quiz-analytics/, /\/notifications\/[^/]+\/(read|retry)$/, /^\/api\/saved(?:\/|$)/,
+    /\/like$/, /cv-upload$/, /\/upload$/, /\/my-forms\/access$/, /\/password-reset\//,
+    /\/preview(?:\/|$)/, /\/lookup(?:\/|$)/
   ];
-  const ICONS = {
-    success: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-    error: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5m0 3.5v.5M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>',
-    saved: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>',
-    removed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z"/><path d="M4 4l16 16"/></svg>'
-  };
-  let box, timer;
-  function hide() { if (box) box.classList.remove('is-visible'); }
-  // One toast for the whole site (save, submit, Saved items): same look and place everywhere.
-  // tone: success | error | saved | removed. action: optional { label, href } link button.
-  function toast(message, tone = 'success', action = null) {
-    if (!document.body) return;
-    if (!box) {
-      box = document.createElement('div');
-      box.className = 'miu-action-toast';
-      document.body.append(box);
-      box.addEventListener('pointerenter', () => clearTimeout(timer));
-      box.addEventListener('pointerleave', () => { timer = setTimeout(hide, 2500); });
+  function mutationHasFailed(result) {
+    return result && typeof result === 'object' && (
+      ['ok', 'success', 'savedToDatabase', 'saved'].some(key => result[key] === false)
+      || Boolean(result.error)
+      || ['duplicate', 'device_used', 'verification_required', 'rejected', 'failed'].includes(result.result)
+    );
+  }
+
+  function hasRecordIdentity(record) {
+    const id = record?.id ?? record?._id ?? record?.key;
+    return (Number.isSafeInteger(id) && id > 0) || (typeof id === 'string' && Boolean(id.trim()));
+  }
+
+  function describeSavedMutation(path, method = 'POST', body = null, result = null, status = 200) {
+    const cleanPath = String(path || '').split('?')[0];
+    const verb = String(method || 'POST').toUpperCase();
+    if (!cleanPath.startsWith('/api/') || !['POST', 'PUT', 'PATCH', 'DELETE'].includes(verb)
+      || status < 200 || status >= 300 || SILENT.some(pattern => pattern.test(cleanPath))
+      || mutationHasFailed(result)) return null;
+
+    if (/^\/api\/attendance\/[A-Za-z0-9_-]{43}$/.test(cleanPath)) {
+      return result?.savedToDatabase === true ? 'Attendance recorded' : null;
     }
-    box.dataset.tone = tone;
-    box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
-    box.setAttribute('aria-live', tone === 'error' ? 'assertive' : 'polite');
-    box.innerHTML = `<span class="miu-action-toast-icon">${ICONS[tone] || ICONS.success}</span><span class="miu-action-toast-text"></span>`
-      + (action && action.href ? '<a class="miu-action-toast-action"></a>' : '')
-      + '<button type="button" class="miu-action-toast-close" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-    box.querySelector('.miu-action-toast-text').textContent = message;
-    const link = box.querySelector('.miu-action-toast-action');
-    if (link) { link.href = action.href; link.textContent = action.label; }
-    box.querySelector('.miu-action-toast-close').addEventListener('click', () => { clearTimeout(timer); hide(); });
-    box.classList.remove('is-visible');
-    void box.offsetWidth;
-    box.classList.add('is-visible');
-    clearTimeout(timer);
-    timer = setTimeout(hide, tone === 'error' ? 6000 : action ? 4500 : 3200);
+    if (/^\/api\/committee\/attendance-reviews\/[^/]+\/[^/]+\/[^/]+\/approve$/.test(cleanPath)) {
+      if (result?.action !== body?.action || !Number.isSafeInteger(result?.recordsUpdated) || result.recordsUpdated < 1) return null;
+      if (result.action === 'note') return 'Attendance note saved';
+      if (result.action === 'reject') return 'Attendance rejected';
+      return result.action === 'approve' && ['sso', 'dean', 'complete'].includes(result.nextStage) ? 'Attendance approval recorded' : null;
+    }
+    if (/\/scan(?:\/|$)/.test(cleanPath)) {
+      return result?.result === 'recorded' && result.savedToDatabase === true ? 'Attendance recorded' : null;
+    }
+    if (/\/registrations(?:\/|$)/.test(cleanPath)) {
+      if (verb === 'DELETE') return result?.cancelled === true && result.registered === false ? 'Registration cancelled' : null;
+      if (verb === 'POST') return result?.registered === true ? (result.alreadyRegistered ? 'Already registered' : 'Registered') : null;
+    }
+    if (status === 202) {
+      if (cleanPath === '/api/admin/workflows/messages' && hasRecordIdentity(result)) {
+        if (result.channel === 'notification') return 'In-app notification saved';
+        if (result.emailStatus === 'unconfigured') return 'Message saved. Email delivery is unavailable.';
+        if (result.emailStatus === 'sent') return 'Email sent';
+        if (['pending', 'sending'].includes(result.emailStatus)) return 'Queued for delivery';
+        return null;
+      }
+      return result?.queued === true ? 'Queued for delivery' : null;
+    }
+    if (/^\/api\/(?:admin\/university-content|miu-events\/content)(?:\/\d+)?$/.test(cleanPath) && verb !== 'DELETE') {
+      // These forms report publication after checking the public read.
+      return null;
+    }
+    if (/^\/api\/club\/content\/[^/]+$/.test(cleanPath) && ['POST', 'PUT'].includes(verb)) {
+      if (!hasRecordIdentity(result)) return null;
+      if (body?.submit === true) return /^pending_/.test(result.status || '') ? 'Submitted for review' : null;
+      return result.status === 'draft' ? 'Saved as draft' : null;
+    }
+    const workflowAction = /^\/api\/workflow\/requests\/[^/]+\/([^/]+)\/(decision|resubmit)$/.exec(cleanPath);
+    if (workflowAction) {
+      if (String(result?.id).toLowerCase() !== workflowAction[1].toLowerCase()
+        || !Number.isSafeInteger(body?.revision) || result?.workflow?.revision !== body.revision + 1) return null;
+      if (workflowAction[2] === 'resubmit') return result.workflow.state === 'review' ? 'Resubmitted for review' : null;
+      const labels = { approve: 'Approval recorded', reject: 'Request rejected', request_changes: 'Changes requested',
+        comment: 'Comment posted', forward: 'Request forwarded', assign: 'Reviewers assigned', remove_media: 'Media removed' };
+      return Object.hasOwn(labels, body?.action) ? labels[body.action] : null;
+    }
+    const workflowSettings = /^\/api\/admin\/workflows\/([^/]+)$/.exec(cleanPath);
+    if (workflowSettings && verb === 'PUT') {
+      return result?.type === workflowSettings[1] && Number.isSafeInteger(body?.version)
+        && result.version === body.version + 1 && Array.isArray(result.config?.stages) ? 'Workflow saved' : null;
+    }
+
+    if (cleanPath === '/api/applications' && verb === 'POST') {
+      return status === 201 && hasRecordIdentity(result?.application)
+        && typeof result.managementToken === 'string' && result.managementToken.trim() ? 'Application submitted' : null;
+    }
+
+    if (/^\/api\/speaker-requests(?:\/[^/]+\/resubmit)?$/.test(cleanPath) && ['POST', 'PATCH'].includes(verb)) {
+      return hasRecordIdentity(result) && /^pending_/.test(result.status || '') ? 'Submitted for review' : null;
+    }
+    if (/^\/api\/public\/speaker-invites\/[^/]+\/submit$/.test(cleanPath)) {
+      return result?.saved === true ? 'Response submitted' : null;
+    }
+    if (/^\/api\/post-event-reports\/reports\/[^/]+\/[^/]+(?:\/decision)?$/.test(cleanPath)) {
+      const report = result?.report;
+      if (!Number.isSafeInteger(body?.revision) || report?.revision !== body.revision + 1) return null;
+      if (verb === 'PUT') {
+        if (body.submit === true) return report.status === 'pending_supervisor' ? 'Report submitted for review' : null;
+        return report.status === 'draft' ? 'Report saved as draft' : null;
+      }
+      if (body.action === 'request_changes') return report.status === 'changes_requested' ? 'Changes requested' : null;
+      if (body.action === 'approve') return report.status === 'approved' || /^pending_/.test(report.status) ? 'Report approval recorded' : null;
+      return null;
+    }
+
+    const confirmed = status === 204 || (result && (
+      ['ok', 'success', 'savedToDatabase', 'saved', 'deleted', 'deletedFromDatabase', 'updated', 'sent', 'accepted'].some(key => result[key] === true)
+      || hasRecordIdentity(result) || ['application', 'assignment', 'comment', 'member', 'record', 'request', 'report', 'role', 'story', 'club'].some(key => hasRecordIdentity(result[key]))
+      || (Array.isArray(result) && result.length > 0 && result.every(hasRecordIdentity))
+    ));
+    if (!confirmed) return null;
+
+    if (/\/archive(?:\/|$)/.test(cleanPath)) return 'Archived';
+    if (/\/restore(?:\/|$)/.test(cleanPath)) return 'Restored';
+    if (/\/settings(?:\/|$)/.test(cleanPath) || /\/homepage(?:\/|$)/.test(cleanPath) || /\/club-order(?:\/|$)/.test(cleanPath)) return 'Settings saved';
+    if (/\/approve(?:\/|$)/.test(cleanPath)) return 'Approval recorded';
+    if (/\/reject(?:\/|$)/.test(cleanPath)) return 'Rejected';
+    if (/\/publish(?:\/|$)/.test(cleanPath)) return result?.public === true ? 'Published' : null;
+    if (/\/status(?:\/|$)/.test(cleanPath)) return 'Status updated';
+    if (/\/feedback(?:\/|$)/.test(cleanPath) && ['POST', 'PUT'].includes(verb)) return 'Feedback submitted';
+    if (/\/comments(?:\/|$)/.test(cleanPath)) return verb === 'DELETE' ? 'Comment deleted' : verb === 'PATCH' ? 'Comment updated' : 'Comment posted';
+    if (/\/profile(?:\/|$)/.test(cleanPath)) return 'Profile saved';
+    if (verb === 'DELETE') return 'Deleted';
+    if (verb === 'PATCH') return 'Updated';
+    if (verb === 'PUT') return 'Saved';
+    if (body && typeof body === 'object' && body.id) return 'Updated';
+    if (/\/(clubs|events|posts|booths|sponsors|roles|staff|supervisors|requests|invites|workflows)(?:\/|$)/.test(cleanPath) && verb === 'POST') return 'Created';
+    return 'Saved';
+  }
+
+  const ICONS = {
+    ok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    undo: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+    close: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+  };
+  let region, timer, hovered = false, undoing = false, currentToast = null;
+
+  function clearToastTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+  function hide() {
+    clearToastTimer();
+    undoing = false;
+    currentToast = null;
+    if (region) region.replaceChildren();
+  }
+  function scheduleHide(opts) {
+    clearToastTimer();
+    if (!opts || hovered || undoing) return;
+    timer = setTimeout(hide, opts.onUndo ? 6500 : 3800);
+  }
+
+  function showSavedToast(rawOptions) {
+    const opts = typeof rawOptions === 'string' ? { title: rawOptions } : (rawOptions && typeof rawOptions === 'object' ? rawOptions : {});
+    const normalized = {
+      title: typeof opts.title === 'string' && opts.title.trim() ? opts.title.trim() : 'Saved',
+      variant: opts.variant === 'error' ? 'error' : 'ok',
+      undoLabel: typeof opts.undoLabel === 'string' && opts.undoLabel.trim() ? opts.undoLabel.trim() : 'Undo',
+      undoneTitle: typeof opts.undoneTitle === 'string' && opts.undoneTitle.trim() ? opts.undoneTitle.trim() : 'Undone',
+      onUndo: typeof opts.onUndo === 'function' ? opts.onUndo : null,
+      actionLabel: typeof opts.actionLabel === 'string' && opts.actionLabel.trim() ? opts.actionLabel.trim() : 'View',
+      href: typeof opts.href === 'string' && opts.href.trim() ? opts.href.trim() : '',
+      onAction: typeof opts.onAction === 'function' ? opts.onAction : null
+    };
+    if (window.__miuToastViewportActive) {
+      hide();
+      window.dispatchEvent(new CustomEvent('miu:saved-toast', { detail: normalized }));
+      return;
+    }
+    if (!document.body) return;
+    if (!region || !region.isConnected) {
+      region = document.createElement('div');
+      region.className = 'saved-toast-region';
+      region.setAttribute('aria-live', 'polite');
+      region.setAttribute('aria-atomic', 'true');
+      document.body.append(region);
+    }
+    clearToastTimer();
+    undoing = false;
+    currentToast = normalized;
+
+    const pill = document.createElement('div');
+    pill.className = 'saved-toast' + (normalized.variant === 'error' ? ' is-error' : '');
+    pill.setAttribute('role', 'status');
+    pill.addEventListener('mouseenter', () => { hovered = true; clearToastTimer(); });
+    pill.addEventListener('mouseleave', () => { hovered = false; if (currentToast === normalized && !undoing) scheduleHide(normalized); });
+
+    const icon = document.createElement('span');
+    icon.className = 'saved-toast-icon';
+    icon.innerHTML = normalized.variant === 'error' ? ICONS.error : ICONS.ok;
+    const title = document.createElement('span');
+    title.className = 'saved-toast-title';
+    title.textContent = normalized.title;
+    pill.append(icon, title);
+
+    if (normalized.onUndo) {
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'saved-toast-undo';
+      undoBtn.innerHTML = ICONS.undo;
+      const undoText = document.createElement('span');
+      undoText.textContent = normalized.undoLabel;
+      undoBtn.append(undoText);
+      undoBtn.addEventListener('click', async () => {
+        if (undoing) return;
+        undoing = true;
+        clearToastTimer();
+        undoBtn.disabled = true;
+        undoText.textContent = 'Undoing…';
+        try {
+          await normalized.onUndo();
+          undoing = false;
+          showSavedToast({ title: normalized.undoneTitle || 'Undone', variant: 'ok' });
+        } catch (error) {
+          undoing = false;
+          showSavedToast({ title: error?.message || 'Could not undo.', variant: 'error' });
+        }
+      });
+      pill.append(undoBtn);
+    } else if (normalized.href) {
+      const link = document.createElement('a');
+      link.className = 'saved-toast-action';
+      link.href = normalized.href;
+      link.textContent = normalized.actionLabel;
+      link.addEventListener('click', hide);
+      pill.append(link);
+    } else if (normalized.onAction) {
+      const actionBtn = document.createElement('button');
+      actionBtn.type = 'button';
+      actionBtn.className = 'saved-toast-action';
+      actionBtn.textContent = normalized.actionLabel;
+      actionBtn.addEventListener('click', () => { hide(); normalized.onAction(); });
+      pill.append(actionBtn);
+    }
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'saved-toast-close';
+    closeBtn.setAttribute('aria-label', 'Dismiss');
+    closeBtn.innerHTML = ICONS.close;
+    closeBtn.addEventListener('click', hide);
+    pill.append(closeBtn);
+
+    region.replaceChildren(pill);
+    scheduleHide(normalized);
+  }
+
+  // Backward-compatible wrapper for legacy callers.
+  function toast(message, tone = 'success', action = null) {
+    showSavedToast({
+      title: message || 'Saved',
+      variant: tone === 'error' ? 'error' : 'ok',
+      actionLabel: action?.label,
+      href: action?.href,
+      onAction: action?.onAction,
+      undoLabel: action?.undoLabel,
+      undoneTitle: action?.undoneTitle,
+      onUndo: action?.onUndo
+    });
   }
 
   // The control that started the current action: a form submit or a button click.
@@ -452,36 +666,49 @@ document.addEventListener('click', event => {
   document.addEventListener('change', onEdit, true);
   document.addEventListener('reset', event => { if (event.target instanceof HTMLFormElement) markClean(event.target); }, true);
 
+  function readSilentHeader(headers) {
+    if (!headers) return false;
+    if (headers instanceof Headers) return Boolean(headers.get('X-Miu-Silent'));
+    return Boolean(headers['X-Miu-Silent'] || headers['x-miu-silent']);
+  }
+
   window.fetch = async function saveAwareFetch(input, init) {
     let url, method;
     try {
       url = new URL(input instanceof Request ? input.url : input, location.href);
       method = String(init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
     } catch { return nativeFetch(input, init); }
+    const isSilent = readSilentHeader(init?.headers) || (input instanceof Request && readSilentHeader(input.headers));
     const watched = url.origin === location.origin && url.pathname.startsWith('/api/') && !['GET', 'HEAD', 'OPTIONS'].includes(method)
-      && !SILENT.some(pattern => pattern.test(url.pathname)) && !init?.headers?.['X-Miu-Silent'];
+      && !SILENT.some(pattern => pattern.test(url.pathname)) && !isSilent;
     if (!watched) return nativeFetch(input, init);
     const current = trigger && Date.now() - trigger.at < 2500 ? trigger : { form: null, button: null };
+    trigger = null;
     begin(current);
+    let parsedBody = null;
+    if (typeof init?.body === 'string') { try { parsedBody = JSON.parse(init.body); } catch { /* Not JSON. */ } }
     let response;
     try { response = await nativeFetch(input, init); }
     catch (error) {
       end(current, false);
-      toast('Could not reach the server. Check your connection; your entries are still here.', 'error');
+      if (error?.name !== 'AbortError') showSavedToast({ title: 'Could not reach server', variant: 'error' });
       throw error;
     }
-    end(current, response.ok);
-    let message = '';
-    try { message = (await response.clone().json())?.message || ''; } catch { /* not JSON */ }
-    if (response.ok) {
-      const fallback = method === 'DELETE' ? 'Deleted successfully.' : 'Changes saved successfully!';
-      toast(typeof message === 'string' && message.length && message.length <= 160 ? message : fallback, 'success');
-    } else if (response.status !== 401) {
-      toast(typeof message === 'string' && message ? message : 'Your changes were not saved. Please try again.', 'error');
+    let payload = null;
+    if (response.status !== 204) {
+      try { payload = await response.clone().json(); } catch { /* No confirmed JSON result. */ }
+    }
+    const serverMessage = typeof payload?.message === 'string' ? payload.message.trim() : '';
+    const title = response.ok && !response.redirected ? describeSavedMutation(url.pathname, method, parsedBody, payload, response.status) : null;
+    end(current, Boolean(title));
+    if (title) showSavedToast({ title, variant: 'ok' });
+    else if ((!response.ok && response.status !== 401) || (mutationHasFailed(payload) && !/\/scan(?:\/|$)/.test(url.pathname))) {
+      showSavedToast({ title: serverMessage && serverMessage.length <= 80 ? serverMessage : 'Could not save changes', variant: 'error' });
     }
     return response;
   };
-  window.MiuSaveFeedback = Object.freeze({ toast, markClean });
+  window.showSavedToast = showSavedToast;
+  window.MiuSaveFeedback = Object.freeze({ toast, showSavedToast, markClean, describeSavedMutation });
 })();
 
 // Keep the existing wide-cover treatment for unmarked posters with a plain backdrop.
@@ -796,4 +1023,146 @@ document.addEventListener('load', (event) => {
     };
     probe.src = src;
   }, true);
+})();
+
+// Easy date & time pickers: tap anywhere on a date/time input to open the native picker,
+// plus compact 1-tap quick-select chips below form date/time inputs (works with React and classic forms).
+(() => {
+  if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
+
+  const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+  const setNativeValue = (input, val) => {
+    if (valueSetter) valueSetter.call(input, val);
+    else input.value = val;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  const pad2 = n => String(n).padStart(2, '0');
+  const isoDateOffset = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  };
+
+  const DATE_PRESETS = [
+    { label: 'Today', value: () => isoDateOffset(0) },
+    { label: 'Tomorrow', value: () => isoDateOffset(1) },
+    { label: '+1 week', value: () => isoDateOffset(7) }
+  ];
+  const TIME_PRESETS = [
+    { label: '10:00 AM', value: () => '10:00' },
+    { label: '12:00 PM', value: () => '12:00' },
+    { label: '2:00 PM', value: () => '14:00' },
+    { label: '4:00 PM', value: () => '16:00' },
+    { label: '6:00 PM', value: () => '18:00' }
+  ];
+
+  // Open the native calendar / time picker when clicking anywhere on the input.
+  document.addEventListener('click', (event) => {
+    const input = event.target?.closest?.('input[type="date"], input[type="time"]');
+    if (!input || input.disabled || input.readOnly) return;
+    if (typeof input.showPicker === 'function') {
+      try { input.showPicker(); } catch { /* Safari / unfocused fallback */ }
+    }
+  });
+
+  const bars = new WeakMap();
+  const isEligible = (input) => {
+    if (!(input instanceof HTMLInputElement)) return false;
+    if (input.type !== 'date' && input.type !== 'time') return false;
+    if (input.disabled || input.readOnly || input.hidden) return false;
+    if (input.dataset.noPresets === 'true' || input.dataset.noPresets === '1') return false;
+    if (input.closest('table, td, th, .filter-bar, .table-toolbar, .search-bar, .inline-filters')) return false;
+    return true;
+  };
+
+  const syncBar = (input, bar) => {
+    const current = input.value || '';
+    const min = input.min || '';
+    const max = input.max || '';
+    bar.querySelectorAll('button[data-dt-preset]').forEach(btn => {
+      const targetVal = btn.dataset.dtValue || '';
+      const outOfRange = Boolean(targetVal && ((min && targetVal < min) || (max && targetVal > max)));
+      btn.hidden = outOfRange;
+      const active = Boolean(targetVal && current === targetVal);
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    const clearBtn = bar.querySelector('button[data-dt-clear]');
+    if (clearBtn) clearBtn.hidden = !current || input.required;
+  };
+
+  const attach = (input) => {
+    if (!isEligible(input)) return;
+    const existing = bars.get(input);
+    if (existing && existing.isConnected) {
+      syncBar(input, existing);
+      return;
+    }
+    const bar = document.createElement('div');
+    bar.className = 'miu-dt-presets';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', input.type === 'date' ? 'Quick date choices' : 'Quick time choices');
+    const presets = input.type === 'date' ? DATE_PRESETS : TIME_PRESETS;
+    presets.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'miu-dt-chip';
+      btn.dataset.dtPreset = '1';
+      btn.dataset.dtValue = item.value();
+      btn.textContent = item.label;
+      btn.addEventListener('click', () => {
+        const val = item.value();
+        btn.dataset.dtValue = val;
+        setNativeValue(input, val);
+        syncBar(input, bar);
+      });
+      bar.append(btn);
+    });
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'miu-dt-chip is-clear';
+    clearBtn.dataset.dtClear = '1';
+    clearBtn.textContent = 'Clear';
+    clearBtn.addEventListener('click', () => {
+      setNativeValue(input, '');
+      syncBar(input, bar);
+    });
+    bar.append(clearBtn);
+
+    bar._miuInput = input;
+    bars.set(input, bar);
+    input.after(bar);
+    input.addEventListener('input', () => syncBar(input, bar));
+    input.addEventListener('change', () => syncBar(input, bar));
+    syncBar(input, bar);
+  };
+
+  const scan = () => {
+    document.querySelectorAll('.miu-dt-presets').forEach(bar => {
+      const linked = bar._miuInput;
+      if (!linked || !linked.isConnected || !isEligible(linked)) bar.remove();
+    });
+    document.querySelectorAll('input[type="date"], input[type="time"]').forEach(attach);
+  };
+
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; scan(); });
+  };
+
+  const start = () => {
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(records => {
+        if (records.some(r => [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && !n.classList?.contains('miu-dt-presets')))) {
+          schedule();
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    scan();
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

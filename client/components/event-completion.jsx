@@ -55,8 +55,13 @@ function EvaluationForm({ evaluation, endpoint, onSubmitted }) {
       const response = await fetch(endpoint, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
         body: JSON.stringify({ rating: Number(data.get('rating')), answers, comment: String(data.get('comment') || '') }) });
       const result = await response.json().catch(() => ({}));
-      setFeedback(response.ok ? result.message : (result.message || 'Your evaluation could not be saved.'));
-      if (response.ok) { setSaved(true); onSubmitted(); }
+      if (!response.ok || result?.saved !== true) {
+        setFeedback((!response.ok && result?.message) || 'Your evaluation could not be saved.');
+        return;
+      }
+      setFeedback(result.message);
+      setSaved(true);
+      onSubmitted();
     } catch { setFeedback('Check your connection and try again.'); }
     finally { setBusy(false); }
   }

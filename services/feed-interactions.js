@@ -186,8 +186,9 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
       target = replyKey(parent.parentId || String(parent._id));
     }
     const displayName = String(account.name || '').trim().split(/\s+/)[0].replace(/@.*/, '').slice(0, 80) || 'MIU student';
-    await saveOnce({ _id: interactionId(entryKey, accountKey, 'comment', requestId), entryKey: target, accountKey, kind: 'comment', body, displayName });
-    res.json({ ...(await readSummary([entryKey], accountKey))[entryKey], message: 'Comment posted.' });
+    const id = interactionId(entryKey, accountKey, 'comment', requestId);
+    await saveOnce({ _id: id, entryKey: target, accountKey, kind: 'comment', body, displayName });
+    res.json({ ...(await readSummary([entryKey], accountKey))[entryKey], comment: { id }, message: 'Comment posted.' });
   }));
 
   app.patch('/api/feed-interactions/:key/comments/:id', write(async (req, res, _, accountKey) => {
@@ -201,7 +202,8 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     const comment = await findComment(entryKey, id);
     if (!comment) return res.status(404).json({ message: 'Comment not found.' });
     if (comment.accountKey !== accountKey) return res.status(403).json({ message: 'You can only edit your own comments.' });
-    await model.updateOne({ _id: id, entryKey: comment.entryKey, accountKey, kind: 'comment' }, { $set: { body } }, { runValidators: true });
+    const result = await model.updateOne({ _id: id, entryKey: comment.entryKey, accountKey, kind: 'comment' }, { $set: { body } }, { runValidators: true });
+    if (result.matchedCount !== 1) return res.status(409).json({ message: 'The comment is no longer available to edit.' });
     res.json({ message: 'Comment updated.', comment: { id, body } });
   }));
 
@@ -233,12 +235,13 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     const comment = await findComment(entryKey, id);
     if (!comment) return res.status(404).json({ message: 'Comment not found.' });
     if (comment.accountKey !== accountKey && !moderator) return res.status(403).json({ message: 'You can only delete your own comments.' });
-    await model.deleteOne({ _id: id, entryKey: comment.entryKey, kind: 'comment', ...(moderator ? {} : { accountKey }) });
+    const result = await model.deleteOne({ _id: id, entryKey: comment.entryKey, kind: 'comment', ...(moderator ? {} : { accountKey }) });
+    if (result.deletedCount !== 1) return res.status(409).json({ message: 'The comment is no longer available to delete.' });
     // The comment's hearts go with it; a top-level comment also takes its replies and their hearts.
     const replies = comment.parentId ? [] : await model.find({ entryKey: replyKey(id), kind: 'comment' }).select('_id').lean();
     await model.deleteMany({ entryKey: { $in: [id, ...replies.map(reply => String(reply._id))].map(commentLikeKey) }, kind: 'like' });
     if (replies.length) await model.deleteMany({ entryKey: replyKey(id), kind: 'comment' });
-    res.json({ ...(await readSummary([entryKey], accountKey))[entryKey], message: 'Comment deleted.' });
+    res.json({ ...(await readSummary([entryKey], accountKey))[entryKey], deleted: true, message: 'Comment deleted.' });
   }));
 }
 

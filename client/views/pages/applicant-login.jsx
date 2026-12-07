@@ -10,7 +10,7 @@ export function Head() {
       <link rel="manifest" href="/manifest.webmanifest" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
       <title>{"Sign in · MIU Activities"}</title>
@@ -32,7 +32,7 @@ export function Head() {
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
     </>
   );
 }
@@ -48,7 +48,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/google-signin-button.js?v=20261201pill2"></script>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
@@ -125,15 +125,6 @@ export function App() {
     const showGoogleError = text => active && setGoogle({ text, error: true, busy: false });
     (async () => {
       const redirectMode = googleNeedsRedirect();
-      // Start loading Google's script and both checks at the same time instead of one after another.
-      const googleScript = new Promise((resolve, reject) => {
-        if (window.google?.accounts?.id) { resolve(); return; }
-        const script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client'; script.async = true;
-        script.onload = resolve; script.onerror = reject;
-        document.head.append(script);
-      });
-      googleScript.catch(() => {});
       try {
         const [configResponse, sessionResponse] = await Promise.all([
           fetch(redirectMode ? `/api/student-auth/google-config?${new URLSearchParams({ ux: 'redirect', returnTo: returnTarget() })}` : '/api/student-auth/google-config', { cache: 'no-store' }),
@@ -141,7 +132,21 @@ export function App() {
         ]);
         const config = await configResponse.json();
         if (!active) return;
-        if (!configResponse.ok || !config.enabled) { setFallback(true); return; }
+        if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
+          if (config.message) showGoogleError(config.message);
+          else setFallback(true);
+          return;
+        }
+        if (!window.google?.accounts?.id) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://accounts.google.com/gsi/client';
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+          });
+        }
         const linkExistingAccount = sessionResponse.status === 200;
         const studentSession = linkExistingAccount ? await sessionResponse.json() : null;
         const onGoogleReady = () => {
@@ -187,7 +192,7 @@ export function App() {
           };
           initializeGoogle(config);
         };
-        googleScript.then(onGoogleReady, () => active && setFallback(true));
+        onGoogleReady();
       } catch {
         if (active) setFallback(true);
       }

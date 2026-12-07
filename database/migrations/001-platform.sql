@@ -407,6 +407,27 @@ CREATE UNIQUE NONCLUSTERED INDEX [IX_AuditLog_0_037c92] ON [dbo].[AuditLog] ([id
 CREATE NONCLUSTERED INDEX [IX_AuditLog_1_574b95] ON [dbo].[AuditLog] ([actorEmail] ASC);
 CREATE NONCLUSTERED INDEX [IX_AuditLog_2_1b0586] ON [dbo].[AuditLog] ([timestamp] ASC);
 
+CREATE TABLE [dbo].[CirclePass] (
+  [passKey] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [circleCode] NVARCHAR(12) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [originalPayload] NVARCHAR(2500) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [ownerId] NVARCHAR(40) COLLATE Latin1_General_100_BIN2 NULL,
+  [eventKey] NVARCHAR(120) COLLATE Latin1_General_100_BIN2 NULL,
+  [eventDate] NVARCHAR(16) COLLATE Latin1_General_100_BIN2 NULL,
+  [expiresAt] DATETIME2(3) NOT NULL,
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_CirclePass] PRIMARY KEY ([_id]),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
+CREATE UNIQUE NONCLUSTERED INDEX [IX_CirclePass_0_9a53dd] ON [dbo].[CirclePass] ([passKey] ASC);
+CREATE UNIQUE NONCLUSTERED INDEX [IX_CirclePass_1_e49da3] ON [dbo].[CirclePass] ([circleCode] ASC);
+CREATE NONCLUSTERED INDEX [IX_CirclePass_2_cd5875] ON [dbo].[CirclePass] ([expiresAt] ASC);
+
 CREATE TABLE [dbo].[ContentRequest] (
   [id] BIGINT NOT NULL,
   [clubId] BIGINT NOT NULL,

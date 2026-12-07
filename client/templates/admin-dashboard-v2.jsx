@@ -12,7 +12,7 @@ export function Head() {
       <title>{"Admin Dashboard · MIU Activities"}</title>
       <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <script src="/assets/js/student-fields.js?v=20261120ids1"></script>
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
       <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
@@ -20,16 +20,16 @@ export function Head() {
       <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
       <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
       <Slot name="TOOL_STYLES" />
-      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-v2.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
-      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-ref.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-v2.css?v=20261207clubs1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-ref.css?v=20261207clubform1" />
       <script src="/assets/js/feed-media.js?v=20261120done1"></script>
       <Slot name="BUNDLE:admin-dashboard-tools" />
       <Slot name="BUNDLE:admin-dashboard-data" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/pwa-register.js?v=20261122reset1" defer></script>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
-      <script src="/assets/js/admin-dashboard-editors.js?v=20261207heads1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207bar3" defer></script>
+      <script src="/assets/js/admin-dashboard-editors.js?v=20261207clubform1" defer></script>
       <Slot name="BUNDLE:admin-head-editor" />
       <script src="/assets/js/admin-dashboard-features.js?v=20261207clubstats1" defer></script>
       <Slot name="BUNDLE:admin-committee-registration" />
@@ -37,7 +37,7 @@ export function Head() {
       <Slot name="BUNDLE:admin-club-analytics" />
       <Slot name="BUNDLE:admin-card-layout" />
       <Slot name="TOOL_SCRIPTS" />
-      <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261203advisor1" defer></script>
+      <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261207confirm1" defer></script>
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
   );
@@ -360,15 +360,25 @@ export function Body() {
                 <label className="v2-search">
                   <span data-icon="search"></span>
                   <span className="v2-sr">Search management tools</span>
-                  <input id="toolSearch" type="search" placeholder="Search tools…" autoComplete="off" />
+                  <input id="toolSearch" type="search" placeholder="Search all tools…" autoComplete="off" />
                 </label>
               </div>
               {' '}
-              <div className="v2-layout-controls">
-                <button type="button" id="arrangeCards" className="v2-action secondary" aria-pressed="false" aria-controls="widgetGrid" disabled>
-                  Arrange cards
-                </button>
-                <button type="button" id="resetCardOrder" className="v2-action secondary" hidden>Reset order</button>
+              <div className="v2-tools-toolbar">
+                <div className="v2-tools-tabs" role="tablist" aria-label="Management tool sections">
+                  <button type="button" role="tab" data-tools-tab="all" className="is-active" aria-selected="true">All</button>
+                  <button type="button" role="tab" data-tools-tab="staff" aria-selected="false">{"Staff & access"}</button>
+                  <button type="button" role="tab" data-tools-tab="content" aria-selected="false">{"Website & clubs"}</button>
+                  <button type="button" role="tab" data-tools-tab="people" aria-selected="false">{"People & access"}</button>
+                  <button type="button" role="tab" data-tools-tab="events" aria-selected="false">{"Events & attendance"}</button>
+                  <button type="button" role="tab" data-tools-tab="system" aria-selected="false">{"Insights & system"}</button>
+                </div>
+                <div className="v2-layout-controls">
+                  <button type="button" id="arrangeCards" className="v2-action secondary" aria-pressed="false" aria-controls="widgetGrid" disabled>
+                    Arrange cards
+                  </button>
+                  <button type="button" id="resetCardOrder" className="v2-action secondary" hidden>Reset order</button>
+                </div>
               </div>
               {' '}
               <p id="cardOrderStatus" className="v2-panel-note" role="status" aria-live="polite" hidden></p>

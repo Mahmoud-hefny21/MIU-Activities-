@@ -1,8 +1,32 @@
-// Reverse attendance: the student's rotating QR (/pages/attendance-qr.html) and the scanner that
-// attendance takers use (/pages/attendance-scanner.html and the admin Secure attendance tool).
-// The QR drawing and the circular-code reader stay in /assets/js/attendance-qr-style.js, which the
-// home page shares (window.ensureQRCode, renderAttendanceQr, decodeCircularAttendanceCode).
+// Reverse attendance: the student's rotating circular pass (/pages/attendance-qr.html) and the
+// scanner that attendance takers use (/pages/attendance-scanner.html and the admin Secure attendance tool).
 import { useEffect, useRef, useState } from 'react';
+import { decodeMiuCircleCode } from '../../src/circle-decoder.js';
+
+export function decodeFrame(pixels) {
+  const { data, width, height } = pixels;
+  return decodeMiuCircleCode(data, width, height);
+}
+
+export async function handleScan(code, handleExistingScan) {
+  if (!code) return false;
+  const response = await fetch('/api/qr/resolve-circle', {
+    method: 'POST',
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code })
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(body.message || body.error || 'Could not verify this pass.');
+    error.status = response.status;
+    throw error;
+  }
+  const { payload } = body;
+  if (typeof payload !== 'string') throw new Error('Invalid pass response.');
+  return handleExistingScan(payload);
+}
 
 // Official event label: "Event title — Club · Wed, 22 Oct 2026 · 6:00 PM".
 export function attendanceLabel(event) {
@@ -58,6 +82,7 @@ function useAttendanceEvents({ student, onChange }) {
   const [selected, setSelected] = useState('');
   const [selectDisabled, setSelectDisabled] = useState(!student);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [status, setStatusState] = useState({ text: student ? '' : 'Loading assigned events…', signIn: false });
   const live = useRef({ generation: 0, selected: '', refreshing: false, redirecting: false });
   const setStatus = text => setStatusState({ text, signIn: false });
@@ -74,6 +99,7 @@ function useAttendanceEvents({ student, onChange }) {
     const previous = live.current.selected;
     const params = new URLSearchParams(location.search);
     live.current.refreshing = true; setRefreshing(true);
+    setLoadError(false);
     setSelectDisabled(true);
     setStatus('Loading assigned events…');
     const ticket = ++live.current.generation;
@@ -100,6 +126,7 @@ function useAttendanceEvents({ student, onChange }) {
       await onChange.current.change();
     } catch (error) {
       if (ticket !== live.current.generation) return;
+      setLoadError(true);
       setStatus(attendanceError(error));
       if (error.status === 401) signIn();
     } finally {
@@ -108,20 +135,20 @@ function useAttendanceEvents({ student, onChange }) {
   }
 
   const statusLine = (
-    <p data-ra-status="" role="status" aria-live="polite">
-      {status.text}
-      {status.signIn && <>{' '}<a className="secondary-btn" href={signInHref()}>Sign in</a></>}
+    <p data-ra-status="" role="status" aria-live="polite" className={status.signIn ? 'ra-signin-notice' : undefined}>
+      <span>{status.text}</span>
+      {status.signIn && <a className="primary-btn ra-signin-btn" href={signInHref()}>Sign in</a>}
     </p>
   );
   const eventSelect = (props, placeholder) => (
     <select data-ra-event="" disabled={selectDisabled} value={selected} {...props}
       onChange={event => { select(event.target.value); void onChange.current.change(); }}>
-      {!groups ? <option value="">{placeholder}</option>
+      {!groups ? <option value="">{status.signIn ? 'Sign in to view events' : loadError ? 'Could not load events' : placeholder}</option>
         : !groups.length ? <option value="">No assigned events</option>
           : groups.map(group => <optgroup key={group.name} label={group.name}>{group.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</optgroup>)}
     </select>
   );
-  return { live, loadEvents, refreshing, setStatus, signIn, statusLine, eventSelect, hasEvents: Boolean(groups?.length) };
+  return { live, loadEvents, refreshing, setStatus, signIn, statusLine, eventSelect, hasEvents: Boolean(groups?.length), needsSignIn: status.signIn };
 }
 
 // Pauses work while the page is hidden, and stops on pagehide and when the device goes offline.
@@ -165,9 +192,13 @@ export function StudentQr() {
       setStatus(data.message);
       if (data.attended || data.state === 'closed') { setClock(data.attendedAt ? 'Recorded: ' + new Date(data.attendedAt).toLocaleString() : ''); return; }
       if (data.available) {
-        await window.ensureQRCode();
         if (ticket !== live.current.generation || Date.now() + serverOffset >= data.expiresAt) { if (ticket === live.current.generation) timers.current.timer = setTimeout(loadQr, 50); return; }
-        await window.renderAttendanceQr(qrRef.current, data.token, { size: 336, logo: data.qrLogo, label: data.qrLabel, alt: `Rotating attendance QR for ${selectRef.current?.selectedOptions[0]?.textContent || 'event'}` });
+        if (!data.qrImageUrl) throw new Error('Circular attendance pass image is unavailable.');
+        const img = document.createElement('img');
+        img.className = 'activities-circle-pass';
+        img.alt = `Rotating attendance QR for ${selectRef.current?.selectedOptions[0]?.textContent || 'event'}`;
+        img.src = data.qrImageUrl;
+        qrRef.current?.replaceChildren(img);
       }
       const deadline = data.available ? data.expiresAt : data.opensAt;
       const tick = () => {
@@ -207,14 +238,14 @@ export function StudentQr() {
         <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
       </nav>{' '}
       <p>Show this QR code to the person taking attendance. It refreshes every 15 seconds.</p>{' '}
-      <label>
+      <label hidden={events.needsSignIn}>
         Registered event
         {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
       </label>{' '}
       {events.statusLine}{' '}
-      <p data-ra-clock="">{clock}</p>{' '}
-      <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef}></div>{' '}
-      <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
+      <p data-ra-clock="" hidden={events.needsSignIn || !clock}>{clock}</p>{' '}
+      <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef} hidden={events.needsSignIn}></div>{' '}
+      <button type="button" className="secondary-btn" data-ra-refresh="" hidden={events.needsSignIn} disabled={events.refreshing}
         onClick={() => { if (parseRef(live.current.selected)) void onChange.current.change(); else void events.loadEvents(); }}>Refresh status</button>
     </>
   );
@@ -251,18 +282,6 @@ function signal(color) {
     tone.frequency.value = color === 'green' ? 880 : color === 'yellow' ? 520 : 220; gain.gain.value = 0.08;
     tone.connect(gain).connect(audio.destination); tone.start(); tone.stop(audio.currentTime + (color === 'green' ? 0.15 : 0.4));
   } catch { /* audio unavailable */ }
-}
-
-let decoderPromise;
-function loadDecoder() {
-  if (window.jsQR) return Promise.resolve();
-  if (!decoderPromise) decoderPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script'); script.src = '/assets/vendor/jsQR.js';
-    script.onload = () => window.jsQR ? resolve() : reject(new Error('Attendance code reader unavailable.'));
-    script.onerror = () => { decoderPromise = null; reject(new Error('Attendance code reader could not load. Check your connection.')); };
-    document.head.append(script);
-  });
-  return decoderPromise;
 }
 
 export function Scanner() {
@@ -374,19 +393,43 @@ export function Scanner() {
     } finally { s.scanning = false; setNextDisabled(false); }
   }
 
-  async function decode(source, width, height, options = {}) {
+  async function submitCircleCode(code) {
+    if (!code) return false;
+    if (code === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
+    if (!parseRef(live.current.selected)) {
+      showResult({ color: 'red', message: events.hasEvents ? 'Choose the assigned event first, then validate the code.' : 'No events are assigned to your account, so codes cannot be validated here.' });
+      setStatus('Choose an assigned event first.');
+      return false;
+    }
+    if (s.scanning) { setStatus('Still validating the previous code…'); return false; }
+    s.lastCode = code; s.lastCodeAt = Date.now();
+    s.scanning = true; s.paused = true; setNextDisabled(true);
+    const ticket = live.current.generation; setStatus('Verifying circular pass…');
+    try {
+      let resolvedPayload;
+      await handleScan(code, payload => { resolvedPayload = payload; });
+      if (ticket !== live.current.generation) return false;
+      s.scanning = false;
+      return await submitToken(resolvedPayload, false, true);
+    } catch (error) {
+      if (ticket === live.current.generation) {
+        const failure = { color: 'red', message: error.message || 'Could not verify this pass.' };
+        showResult(failure); setStatus(failure.message);
+        autoResume(failure);
+      }
+      if ([401, 403].includes(error.status)) stopCamera();
+      return Boolean(error.status);
+    } finally { s.scanning = false; setNextDisabled(false); }
+  }
+
+  function decode(source, width, height) {
     if (!s.canvas) { s.canvas = document.createElement('canvas'); s.context = s.canvas.getContext('2d', { willReadFrequently: true }); }
     const { canvas, context } = s;
     const scale = Math.min(1, 1400 / Math.max(width, height));
     canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
     context.drawImage(source, 0, 0, canvas.width, canvas.height);
     const image = context.getImageData(0, 0, canvas.width, canvas.height);
-    // Standard QR (built-in reader or jsQR, about 0.1 s). The older circular code takes seconds to search for,
-    // so only uploaded images try it; the live camera never stalls on it.
-    if (s.detector) { const values = await s.detector.detect(source); if (values[0]?.rawValue) return values[0].rawValue; }
-    else { await loadDecoder(); const found = window.jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' })?.data; if (found) return found; }
-    if (options.search || options.circular) return window.decodeCircularAttendanceCode?.(image, options) || '';
-    return '';
+    return decodeFrame(image) || '';
   }
 
   async function openCamera() {
@@ -398,12 +441,6 @@ export function Scanner() {
       const opened = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       if (ticket !== s.cameraGeneration) { opened.getTracks().forEach(track => track.stop()); return; }
       s.stream = opened;
-      s.detector = null;
-      try {
-        if (window.BarcodeDetector && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) s.detector = new window.BarcodeDetector({ formats: ['qr_code'] });
-      } catch { /* Use the local QR reader when the native detector cannot start. */ }
-      if (!s.detector) await loadDecoder();
-      if (ticket !== s.cameraGeneration) return;
       const video = videoRef.current;
       video.srcObject = s.stream;
       video.hidden = false;
@@ -411,15 +448,15 @@ export function Scanner() {
       if (ticket !== s.cameraGeneration) return;
       setCamera(current => ({ ...current, open: true, videoHidden: false }));
       s.paused = false;
-      setStatus('Scan the current QR displayed on the student’s device.');
+      setStatus('Scan the current circular pass displayed on the student’s device.');
       let last = 0;
       const loop = async time => {
         if (!s.stream || ticket !== s.cameraGeneration) return;
         if (s.window?.endsAt && Date.now() + s.serverOffset >= s.window.endsAt) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
         if (!s.paused && !s.scanning && time - last > 200 && video.readyState >= 2) {
           last = time;
-          try { const code = await decode(video, video.videoWidth, video.videoHeight); if (code && ticket === s.cameraGeneration) await submitToken(code); }
-          catch { setStatus('Could not read this frame. Hold the QR steady or upload an attendance code image.'); }
+          try { const code = decode(video, video.videoWidth, video.videoHeight); if (code && ticket === s.cameraGeneration) await submitCircleCode(code); }
+          catch { setStatus('Could not read this frame. Hold the circular pass steady or upload an attendance code image.'); }
         }
         if (s.stream && ticket === s.cameraGeneration) s.frame = requestAnimationFrame(loop);
       };
@@ -467,9 +504,9 @@ export function Scanner() {
       if (file.size > 10 * 1024 * 1024) throw new Error('Choose an attendance code image up to 10 MB.');
       const bitmap = await createImageBitmap(file);
       let code;
-      try { code = await decode(bitmap, bitmap.width, bitmap.height, { search: true }); } finally { bitmap.close(); }
-      if (!code) throw new Error('No attendance code was found in this image.');
-      await submitToken(code);
+      try { code = decode(bitmap, bitmap.width, bitmap.height); } finally { bitmap.close(); }
+      if (!code) throw new Error('No circular attendance pass was found in this image.');
+      await submitCircleCode(code);
     } catch (error) { setStatus(error.message); }
     finally { input.value = ''; }
   }

@@ -28,9 +28,8 @@ function registrationFor(event) {
   if (!event) return { mode: 'public', endpoint: '', hidden: false };
   if (!event.university) return { mode: 'student', endpoint: `/api/events/${event.clubId}/${event.eventIndex}/registrations${event.requestId > 0 ? '?eventRequestId=' + event.requestId : ''}`, hidden: false };
   const id = event.universityContentId || event.id;
-  if (event.registrationEnabled === true && event.attendanceAudience !== 'members') return { mode: 'capacity', endpoint: `/api/university-content/${id}/registrations`, hidden: false };
   if (event.registrationEnabled === true) return { mode: 'student', endpoint: `/api/university-content/${encodeURIComponent(id)}/registrations`, hidden: false };
-  return { mode: 'public', endpoint: `/api/university-content/${encodeURIComponent(id)}/registrations`, hidden: event.registrationEnabled === false };
+  return { mode: 'student', endpoint: `/api/university-content/${encodeURIComponent(id)}/registrations`, hidden: true };
 }
 
 export function EventModal() {

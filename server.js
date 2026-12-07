@@ -675,14 +675,22 @@ function normalizeApplicationFields(fields) {
 
 async function makeClub(payload, existing, id, verifiedImage = null) {
   const status = ['open', 'opening-soon', 'full', 'closed'].includes(payload.status) ? payload.status : 'open';
+  const category = cleanText(payload.category, 80);
+  const committee = cleanText(payload.committee, 100) || category;
+  const socialLinks = payload.socialLinks === undefined
+    ? (existing?.socialLinks || [])
+    : (Array.isArray(payload.socialLinks) ? payload.socialLinks : String(payload.socialLinks || '').split(/\r?\n/))
+      .map(link => cleanText(link, 240))
+      .filter(link => /^https:\/\/[^\s]+$/i.test(link))
+      .slice(0, 8);
   const club = {
     id,
     sortOrder: existing?.sortOrder ?? id,
     archivedAt: existing?.archivedAt || null,
     pinned: status === 'open' && payload.pinned === true,
     name: cleanText(payload.name, 80),
-    committee: cleanText(payload.committee, 100),
-    category: cleanText(payload.category, 80),
+    committee,
+    category,
     tagline: cleanText(payload.tagline, 140),
     image: existing?.image || '',
     imagePublicId: existing?.imagePublicId || '',
@@ -696,10 +704,11 @@ async function makeClub(payload, existing, id, verifiedImage = null) {
     description: cleanText(payload.description, 1200),
     requirements: cleanText(payload.requirements, 600),
     applicationIntro: cleanText(payload.applicationIntro, 240),
+    socialLinks,
     applicationFields: payload.applicationFields === undefined ? (existing?.applicationFields || []) : normalizeApplicationFields(payload.applicationFields)
   };
 
-  if (!club.name || !club.committee || !club.category || !club.tagline || !club.description || !club.requirements) {
+  if (!club.name || !club.category || !club.tagline || !club.description) {
     return null;
   }
 
@@ -1779,7 +1788,7 @@ app.post('/api/public/speaker-invites/:token/submit', async (req, res) => {
       decisionHistory: [{ action: 'submitted', role: 'speaker', email: validated.value.speakerEmail }]
     };
     const record = await dynamicWorkflowEngine.createNew('speaker', speakerValues, { email: validated.value.speakerEmail, role: 'speaker' });
-    res.status(201).json({ message: 'Thank you for your interest! Your response has been submitted successfully. Our team will contact you soon.' });
+    res.status(201).json({ saved: true, message: 'Thank you for your interest! Your response has been submitted successfully. Our team will contact you soon.' });
   } catch (error) {
     if (uploadedPublicId) await cloudinary.uploader.destroy(uploadedPublicId, { resource_type: 'raw', type: 'authenticated' }).catch(() => {});
     if (error?.code === 11000) return res.status(409).json({ message: 'You already have an active speaker request with this club.' });
@@ -2610,7 +2619,8 @@ app.get('/api/notifications/config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const appId = String(process.env.ONESIGNAL_APP_ID || '').trim();
   const validAppId = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(appId);
-  res.json(validAppId ? { enabled: true, appId } : { enabled: false });
+  const origin = URL.parse(String(process.env.ONESIGNAL_SITE_URL || '').trim())?.origin;
+  res.json(validAppId && /^https?:\/\//.test(origin || '') ? { enabled: true, appId, origin } : { enabled: false });
 });
 
 const { clubExternalId, createContentRequestNotifier } = require('./services/content-request-notifications');
@@ -3074,19 +3084,19 @@ const reverseAttendanceService = require('./services/reverse-attendance').create
 });
 require('./services/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
 require('./services/reverse-attendance-routes').registerReverseAttendance(app, {
-  service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord, ready: () => dbReady, sameOrigin: isSameOriginRequest,
+  service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord,
+  CirclePass: require('./services/circle-pass-model').CirclePass,
+  ready: () => dbReady, sameOrigin: isSameOriginRequest,
   actorFor: async (req, res) => { const staff = await getClubAccountFromRequest(req, res); if (staff) return staff; if (await isAdminSessionValid(req, res)) return { admin: true, role: 'admin', email: adminAuthState?.email || getConfiguredAdminEmail() }; return getStudentAccountFromRequest(req, res); }
 });
-// Existing all-student MIU registration keeps the public form, while member-only
-// MIU events require a signed-in student identity and a verified club membership.
+// All MIU event registrations require a signed-in student identity so name, email and ID
+// come directly from the student's verified profile without manual form entry.
 async function requireMiuMemberRegistrationAuth(req, res, next) {
   const eventId = Number(req.params.id);
   if (!Number.isSafeInteger(eventId) || eventId < 1) return next();
   try {
     if (!requireLiveDatabase(res)) return;
-    const event = await UniversityContent.findOne({ id: eventId, type: 'event' }).select('attendanceAudience').lean();
-    if (event?.attendanceAudience === 'members') return requireStudentAuth(req, res, next);
-    next();
+    return requireStudentAuth(req, res, next);
   } catch {
     res.status(503).json({ message: 'This event registration is temporarily unavailable.' });
   }
@@ -4186,7 +4196,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       return res.status(503).json({ message: 'Attendance could not be confirmed in the database. Please retry only after checking your attendance status.' });
     }
     clearAttendanceScanProofCookie(req, res);
-    res.status(201).json({ message: 'Your attendance was recorded.' });
+    res.status(201).json({ savedToDatabase: true, message: 'Your attendance was recorded.' });
   } catch (error) {
     if (error.code === 11000) {
       clearAttendanceScanProofCookie(req, res);
@@ -6050,7 +6060,15 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
       }
     }
     if (action === 'request_edit') record.clubNotice = `${roleLabel} requested edits: ${comment}`;
-    if (nextStatus === 'published' && record.type !== 'entry_permit') {
+    const publishesEvent = nextStatus === 'published' && record.type === 'event' && action === 'approve';
+    let eventIsPublic;
+    if (publishesEvent) {
+      record.publishedAt = new Date();
+      const publication = await require('./services/workflow-content-publisher').publishLegacyEvent(record, fromStatus, {
+        database: persistence, ContentRequest, Club, contentClubField, clubFieldFor, buildPublishedItem
+      });
+      eventIsPublic = publication.public;
+    } else if (nextStatus === 'published' && record.type !== 'entry_permit' && record.type !== 'event') {
       record.publishedAt = new Date();
       const club = await Club.findOne({ id: record.clubId });
       if (club && record.type === 'year_plan') {
@@ -6064,21 +6082,32 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
         await club.save();
       }
     }
-    await record.save();
-    await notifyContentRequest(record);
-    if (nextStatus === 'published' && record.type !== 'entry_permit') {
-      await dispatchPublishedContentNotifications({
+    if (!publishesEvent) await record.save();
+    const notifyReview = () => notifyContentRequest(record);
+    if (publishesEvent) {
+      void notifyReview().catch(error => console.error('Event review notification failed:', error.name));
+    } else {
+      await notifyReview();
+    }
+    if (nextStatus === 'published' && record.type !== 'entry_permit' && (record.type !== 'event' || publishesEvent)) {
+      const notifyPublication = () => dispatchPublishedContentNotifications({
         source: 'club',
         contentId: record.id,
         revision: record.publishedAt?.getTime() || Date.now(),
         type: record.type,
         title: record.title
       });
+      if (publishesEvent) {
+        if (eventIsPublic) void notifyPublication().catch(error => console.error('Event publication notification failed:', error.name));
+      } else {
+        await notifyPublication();
+      }
     }
     const { _id, __v, ...rest } = record.toObject();
     res.json(rest);
   } catch (error) {
     console.error('Database operation failed:', error.name);
+    if (error instanceof require('./services/workflow-policy').WorkflowError) return res.status(error.status).json({ message: error.message });
     res.status(503).json({ message: 'Could not update request right now.' });
   }
 });
@@ -6216,6 +6245,13 @@ app.get('/api/student-auth/google-config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const clientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
   if (!clientId) return res.json({ enabled: false });
+  if (['localhost', '127.0.0.1', '[::1]', '::1'].includes(req.hostname?.toLowerCase())) {
+    const origin = URL.parse(`${req.protocol}://${req.get('host')}`)?.origin;
+    const localOrigins = (process.env.GOOGLE_LOCAL_ORIGINS || '').split(',').map(value => URL.parse(value.trim())?.origin).filter(Boolean);
+    if (!localOrigins.includes(origin)) {
+      return res.json({ enabled: false, message: 'Google sign-in is unavailable on this local address. Use your email and password.' });
+    }
+  }
   const nonce = crypto.randomBytes(24).toString('base64url');
   const secure = secureCookieSuffix(req);
   const cookies = [`miu_google_nonce=${nonce}; Max-Age=600; HttpOnly; SameSite=Strict; Path=/;${secure}`];
@@ -7892,7 +7928,7 @@ app.put('/api/admin/homepage', async (req, res) => {
     );
     if (!savedSettings) throw new Error('Homepage settings were not saved.');
     homepageSettings = { title: savedSettings.title, subtitle: savedSettings.subtitle };
-    res.json(homepageSettings);
+    res.json({ ...homepageSettings, saved: true });
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
@@ -7938,7 +7974,7 @@ app.post('/api/admin/clubs', async (req, res) => {
     try {
       session.startTransaction();
       await Club.create([club], { session });
-      savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: presidentEmail, clubId: nextId, role: 'president' }));
+      if (presidentEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: presidentEmail, clubId: nextId, role: 'president' }));
       if (supervisorEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: supervisorEmail, clubId: nextId, role: 'supervisor' }));
       await session.commitTransaction();
     } catch (error) {

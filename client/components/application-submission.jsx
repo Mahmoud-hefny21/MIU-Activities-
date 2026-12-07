@@ -85,6 +85,9 @@ export async function submitApplication(event) {
       throw new Error('The server accepted the form but could not link it to My Forms. Check with the club before submitting again to avoid a duplicate application.');
     }
 
+    if (editing && String(result?.id ?? '') !== String(editing.id)) {
+      throw new Error('The server did not confirm these application changes.');
+    }
     if (!editing) rememberMyForm(result.application.id, result.managementToken);
     if (formVersion !== submission.version || !views.application.classList.contains('active')) return;
     if (editing) {

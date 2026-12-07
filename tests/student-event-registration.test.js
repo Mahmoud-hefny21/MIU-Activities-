@@ -22,7 +22,11 @@ async function harness(t, options = {}) {
       findOne: filter => query(registrations.find(r => r.email === filter.email) || null),
       countDocuments: () => query(registrations.length),
       create: async ([value]) => { if (options.writeFailure) throw new Error('DB_DOWN'); registrations.push({ ...value, _id: String(registrations.length + 1) }); },
-      deleteOne: async filter => { const i = registrations.findIndex(r => r._id === filter._id && r.email === filter.email); if (i >= 0) registrations.splice(i, 1); }
+      deleteOne: async filter => {
+        const index = registrations.findIndex(row => row._id === filter._id && row.email === filter.email);
+        if (index >= 0) registrations.splice(index, 1);
+        return { acknowledged: true, deletedCount: index >= 0 ? 1 : 0 };
+      }
     }
   });
   const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); }); t.after(() => new Promise(resolve => server.close(resolve)));
@@ -73,8 +77,11 @@ test('expired, disabled, cancelled, invalid dates and passed deadlines reject re
 });
 test('cancellation is scoped to current student and only enabled by explicit event rules', async t => {
   const f = await harness(t, { event: { cancellationEnabled: true } }); await f.request();
-  assert.equal((await f.request('DELETE', 'other')).data.registered, false); assert.equal(f.registrations.length, 1);
-  assert.equal((await f.request('GET')).data.cancellationAllowed, true); assert.equal((await f.request('DELETE')).status, 200); assert.equal(f.registrations.length, 0);
+  const other = await f.request('DELETE', 'other');
+  assert.equal(other.data.registered, false); assert.equal(other.data.cancelled, false); assert.equal(f.registrations.length, 1);
+  assert.equal((await f.request('GET')).data.cancellationAllowed, true);
+  const cancellation = await f.request('DELETE');
+  assert.equal(cancellation.status, 200); assert.equal(cancellation.data.cancelled, true); assert.equal(f.registrations.length, 0);
   const locked = await harness(t); await locked.request(); assert.equal((await locked.request('DELETE')).status, 409);
 });
 test('database unavailability and query/write failures do not report success', async t => {

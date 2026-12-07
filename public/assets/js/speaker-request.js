@@ -254,6 +254,9 @@
       const endpoint = editingId ? `/api/speaker-requests/${encodeURIComponent(editingId)}/resubmit` : '/api/speaker-requests';
       const method = editingId ? 'PATCH' : 'POST';
       const saved = await requestJson(endpoint, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (!/^[a-f0-9]{24}$/i.test(saved?.id || '') || (editingId && saved.id !== editingId) || !/^pending_/.test(saved.status || '')) {
+        throw new Error('Could not confirm your speaker request was submitted. Check your requests before retrying.');
+      }
       requests = editingId ? requests.map((item) => item.id === saved.id ? saved : item) : [saved, ...requests];
       clearEdit(); renderRequests();
       showMessage(formMessage, saved.hostingType === 'miu'

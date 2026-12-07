@@ -31,7 +31,7 @@ export async function submitFeedbackForm(form) {
     return null;
   }
   const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  if (!response.ok || data.saved !== true) throw new Error(!response.ok && data.message ? data.message : 'Could not confirm your response was saved.');
   return data.message;
 }
 

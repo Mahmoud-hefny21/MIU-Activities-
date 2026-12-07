@@ -12,10 +12,10 @@ export function Head() {
       <link rel="manifest" href="/manifest.webmanifest" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/public-live-data.js?v=20261206unwatch1"></script>
+      <script src="/assets/js/public-live-data.js?v=20261207local1"></script>
       <title>{"Event - MIU Activities"}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -36,7 +36,7 @@ export function Head() {
       <script defer src="/assets/js/pwa-register.js?v=20261130update1"></script>
       <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
       <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261202undo1" />
     </>
   );
@@ -52,7 +52,7 @@ export function Body() {
       </div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
@@ -161,7 +161,7 @@ export function App() {
   if (event && university) {
     if (event.registrationEnabled === true) audience = event.attendanceAudience === 'members' ? 'Registration and QR check-in are limited to current members of any MIU club.' : 'Open to all university students, including non-members.';
     const endpoint = '/api/university-content/' + event.id + '/registrations';
-    registration = { hidden: event.registrationEnabled !== true, endpoint, mode: event.attendanceAudience === 'members' ? 'student' : 'capacity' };
+    registration = { hidden: event.registrationEnabled !== true, endpoint, mode: 'student' };
   } else if (event) {
     if (event.registrationEnabled !== false) audience = event.attendanceAudience === 'members' ? 'Registration and QR check-in are limited to current club members.' : 'Open to all university students, including non-members.';
     registration = { hidden: event.registrationEnabled === false, mode: 'student',

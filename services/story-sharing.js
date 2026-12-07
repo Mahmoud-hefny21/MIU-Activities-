@@ -112,7 +112,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
       if (club) club.stories = (club.stories || []).filter(story => !(story.share && Number(story.id) === id));
       if (!club || club.stories.length === before) throw fail(404, 'Story not found.');
       await club.save();
-      res.json({ message: 'Story removed.' });
+      res.json({ deleted: true, message: 'Story removed.' });
     } catch (error) { send(res, error); }
   });
 
@@ -161,7 +161,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
       if (record) record.stories = (record.stories || []).filter(story => Number(story.id) !== Number(req.params.id));
       if (!record || record.stories.length === before) throw fail(404, 'Story not found.');
       await record.save();
-      res.json({ message: 'Story removed.' });
+      res.json({ deleted: true, message: 'Story removed.' });
     } catch (error) { send(res, error); }
   });
 }

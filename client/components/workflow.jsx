@@ -114,6 +114,9 @@ function MessageComposer({ onSent }) {
     setBusy(true); setFeedback('Submitting message…');
     try {
       const result = await request('/api/admin/workflows/messages', { method: 'POST', body: JSON.stringify(payload) });
+      if (typeof result?.id !== 'string' || !result.id || result.channel !== payload.channel) {
+        throw new Error('Could not confirm the message was saved for delivery.');
+      }
       form.reset(); setChannel('email'); requestId.current = crypto.randomUUID();
       setFeedback(result.channel === 'notification' ? 'In-app notification saved for the recipient.' : result.emailStatus === 'unconfigured' ? `Message saved. Email delivery is waiting for email configuration.${result.channel === 'both' ? ' The in-app notification is available now.' : ''}` : `Email queued for delivery.${result.channel === 'both' ? ' The in-app notification is available now.' : ''}`);
       try { await onSent(); } catch { /* Preserve the successful send result if refreshing the delivery list fails. */ }
@@ -366,6 +369,9 @@ export function AdminWorkflows({ onReady }) {
     setSaving(true); setFeedback('Saving…');
     try {
       const next = await request('/api/admin/workflows/' + row.type, { method: 'PUT', body: JSON.stringify({ version: row.version, config: row.config }) });
+      if (next?.type !== row.type || next.version !== row.version + 1 || !Array.isArray(next.config?.stages)) {
+        throw new Error('Could not confirm the workflow configuration was saved.');
+      }
       setData(current => ({ ...current, definitions: current.definitions.map(item => item.type === next.type ? next : item) }));
       setRow(structuredClone(next));
       setFeedback('Workflow saved. Existing requests retain their current workflow version.');
@@ -536,6 +542,13 @@ function HistoryValues({ values, fields = [] }) {
   );
 }
 
+async function saveRequestAction(url, data, payload) {
+  const result = await request(url, { method: 'POST', body: JSON.stringify(payload) });
+  if (result?.id !== data.id || result.workflow?.revision !== data.workflow.revision + 1) {
+    throw new Error('Could not confirm the action was saved. Refresh before retrying.');
+  }
+}
+
 function Decision({ data, flow, stage, base, reload }) {
   const [comment, setComment] = useState('');
   const [revisionFields, setRevisionFields] = useState([]);
@@ -562,7 +575,7 @@ function Decision({ data, flow, stage, base, reload }) {
       const payload = { revision: flow.revision, action, reviewRole: adminRoles.length ? reviewRole : undefined, comment,
         fields: revisionFields, fieldComments: Object.fromEntries(editable.map(field => [field.id, fieldComments[field.id] || ''])),
         emails: data.actions.includes('assign') ? reviewers : [], target: data.actions.includes('forward') ? target : undefined };
-      await request(`${base}/decision`, { method: 'POST', body: JSON.stringify(payload) });
+      await saveRequestAction(`${base}/decision`, data, payload);
       await reload();
     } catch (error) { setFeedback(error.message, true); setBusy(false); }
   }
@@ -616,8 +629,8 @@ function RequestView({ data, kind, id, reload }) {
   const formRef = useRef(null);
   const reviewRemove = data.actions.includes('remove_media') ? async url => {
     try {
-      await request(`${base}/decision`, { method: 'POST', body: JSON.stringify({ revision: flow.revision, action: 'remove_media', mediaUrl: url,
-        reviewRole: document.querySelector('[data-workflow-decision] [name=reviewRole]')?.value, comment: '' }) });
+      await saveRequestAction(`${base}/decision`, data, { revision: flow.revision, action: 'remove_media', mediaUrl: url,
+        reviewRole: document.querySelector('[data-workflow-decision] [name=reviewRole]')?.value, comment: '' });
       await reload();
       return true;
     } catch (error) { setFeedback(error.message, true); return false; }
@@ -657,7 +670,7 @@ function RequestView({ data, kind, id, reload }) {
           : control.value;
         if (JSON.stringify(value) !== JSON.stringify(data.values[field.id])) changes[field.id] = value;
       }
-      await request(`/api/workflow/requests/${kind}/${id}/resubmit`, { method: 'POST', body: JSON.stringify({ revision: flow.revision, changes }) });
+      await saveRequestAction(`${base}/resubmit`, data, { revision: flow.revision, changes });
       await reload();
     } catch (error) { setFeedback(error.message, true); setBusy(false); }
   }

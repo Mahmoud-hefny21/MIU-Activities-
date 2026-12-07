@@ -54,7 +54,7 @@ export async function openClubPortal(initialSession = null) {
     if (canManageSpeakers && !window.speakerDashboardScriptLoaded) {
       window.speakerDashboardScriptLoaded = true;
       const speakerScript = document.createElement('script');
-      speakerScript.src = '/assets/js/speaker-request.js?v=20261119plain1';
+      speakerScript.src = '/assets/js/speaker-request.js?v=20261207confirm1';
       speakerScript.defer = true;
       speakerScript.onerror = () => { window.speakerDashboardScriptLoaded = false; };
       document.body.append(speakerScript);

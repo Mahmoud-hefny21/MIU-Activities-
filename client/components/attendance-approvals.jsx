@@ -112,6 +112,10 @@ export function AttendanceApprovals() {
       const data = await request(`/api/committee/attendance-reviews/${part(review.clubId)}/${part(review.itemType)}/${part(review.eventRequestId)}/approve?audience=${part(review.attendanceAudience || 'members')}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...(note ? { note } : {}) })
       });
+      if (data?.action !== action || !Number.isSafeInteger(data.recordsUpdated) || data.recordsUpdated < 1
+        || (action === 'approve' && !['sso', 'dean', 'complete'].includes(data.nextStage))) {
+        throw new Error('Could not confirm the attendance review was saved.');
+      }
       s.cached = null; s.loadedAt = 0;
       const confirmation = action === 'note' ? `Note saved for all ${data.recordsUpdated} attendance record(s).`
         : action === 'reject' ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.`

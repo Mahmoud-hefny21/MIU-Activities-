@@ -59,3 +59,49 @@ test('entry permits do not publish club content', async () => {
   });
   assert.equal(queried, false);
 });
+
+test('legacy final event approval saves the club and request in the same transaction', async () => {
+  const { publishLegacyEvent } = require('../services/workflow-content-publisher');
+  const writes = [];
+  const session = {
+    async withTransaction(run) { writes.push('begin'); await run(); writes.push('commit'); },
+    async endSession() { writes.push('end'); }
+  };
+  const record = {
+    id: 31, clubId: 8, type: 'event', title: 'Approved event',
+    toObject() { return { id: this.id, clubId: this.clubId, type: this.type, title: this.title }; },
+    async save(options) { assert.equal(options.session, session); writes.push('request'); }
+  };
+  const club = { events: [{ requestId: 31, capacity: 40 }],
+    async save(options) { assert.equal(options.session, session); writes.push('club'); } };
+  let pending = true;
+  const deps = {
+    database: { startSession: async () => session },
+    ContentRequest: { findOne(filter) {
+      assert.deepEqual(filter, { id: 31, status: 'pending_dean' });
+      return { session: value => { assert.equal(value, session); return { lean: async () => pending ? { id: 31 } : null }; } };
+    } },
+    Club: { findOne: () => ({ session: async () => club }) },
+    contentClubField: { event: 'events' },
+    buildPublishedItem: item => ({ requestId: item.id, title: item.title })
+  };
+  assert.deepEqual(await publishLegacyEvent(record, 'pending_dean', deps), { public: true });
+  assert.deepEqual(writes, ['begin', 'club', 'request', 'commit', 'end']);
+  assert.equal(club.events.length, 1);
+  assert.equal(club.events[0].capacity, 40);
+
+  writes.length = 0;
+  club.archivedAt = new Date('2026-12-01');
+  assert.deepEqual(await publishLegacyEvent(record, 'pending_dean', deps), { public: false });
+  assert.match(record.clubNotice, /when the club is restored/);
+
+  writes.length = 0;
+  deps.Club.findOne = () => ({ session: async () => null });
+  await assert.rejects(publishLegacyEvent(record, 'pending_dean', deps), { status: 409 });
+  assert.deepEqual(writes, ['begin', 'end']);
+
+  writes.length = 0;
+  pending = false;
+  await assert.rejects(publishLegacyEvent(record, 'pending_dean', deps), /request changed/);
+  assert.deepEqual(writes, ['begin', 'end']);
+});

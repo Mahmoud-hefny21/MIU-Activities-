@@ -8,7 +8,7 @@ export function Head() {
   return (
     <>
       <meta charSet="utf-8" />
-      <script src="/assets/js/shared.js?v=20261203advisor1"></script>
+      <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
@@ -28,14 +28,14 @@ export function Head() {
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script src="/assets/js/layout.js?v=20261207bottom1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
       <script src="/assets/js/google-signin-button.js?v=20261201pill2" defer></script>
       <script src="/assets/js/pwa-register.js" defer></script>
       <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261202undo1" />
       <link rel="stylesheet" href="/assets/css/pages/admin-login.css?v=20261202undo1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261203media6" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
     </>
   );
 }
@@ -81,7 +81,7 @@ function GoogleSignIn({ start }) {
         const configResponse = await fetch('/api/student-auth/google-config', { cache: 'no-store' });
         const config = await configResponse.json();
         if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
-          show('Google sign-in is not configured on this server. Use your admin email and password.');
+          show(config.message || 'Google sign-in is not configured on this server. Use your admin email and password.');
           return;
         }
         if (!window.google?.accounts?.id) await loadGoogleSdk();

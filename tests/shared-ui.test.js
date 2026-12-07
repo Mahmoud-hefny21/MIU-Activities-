@@ -5,7 +5,10 @@ const fs = require('node:fs');
 function setup(fetch) {
   const window = {};
   const document = { addEventListener() {} };
-  vm.runInNewContext(fs.readFileSync(require.resolve('../public/assets/js/shared.js'), 'utf8'), { window, fetch, document });
+  class HTMLInputElement {}
+  vm.runInNewContext(fs.readFileSync(require.resolve('../public/assets/js/shared.js'), 'utf8'), {
+    window, fetch, document, HTMLInputElement
+  });
   return window.MiuUI;
 }
 test('modal visibility preserves unrelated classes and adds no lifecycle side effects', () => {
