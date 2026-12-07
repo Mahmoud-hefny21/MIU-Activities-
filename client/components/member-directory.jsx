@@ -3,6 +3,7 @@
 // rosters into #memberDirectoryList. Also keeps the sidebar's "Members" unread badge in step.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { committeePill } from './member-roster.jsx';
 import { whenReady } from '../when-ready.js';
 
 const el = id => document.getElementById(id);
@@ -32,9 +33,9 @@ function Club({ club }) {
             <article className="member-directory-person" key={index}>
               <div>
                 <strong>{member.name || 'Unnamed member'}</strong>
-                <p>{[member.committee, member.position].filter(Boolean).join(' · ') || 'No committee or position'}</p>
+                <p>{member.position || 'Member'}</p>
               </div>
-              <span className="member-directory-level">{member.source === 'accepted-application' ? 'Accepted applicant' : member.memberType === 'senior' ? 'Senior member' : 'New member'}</span>
+              <span className="member-directory-level">{committeePill(member.committee)}</span>
             </article>
           ))}
         </div>

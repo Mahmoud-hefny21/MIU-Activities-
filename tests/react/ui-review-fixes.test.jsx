@@ -97,10 +97,11 @@ test('the roster returns to All if the selected committee loses its last member'
   await act(() => loadClubMembers(true));
 
   const filter = container.querySelector('#memberCommitteeFilter');
-  fireEvent.click([...filter.querySelectorAll('button')].find(button => button.textContent === 'Operations (1)'));
+  fireEvent.click([...filter.querySelectorAll('button')].find(button => button.getAttribute('aria-label') === 'Operations, 1 member'));
   expect(container.querySelectorAll('.member-roster-card:not([hidden])')).toHaveLength(1);
   await act(() => loadClubMembers(true));
 
-  expect(filter.querySelector('[aria-selected="true"]').textContent).toBe('All (2)');
+  expect(filter.querySelector('[aria-selected="true"]').getAttribute('aria-label')).toBe('All, 2 members');
+  expect(filter.querySelector('[aria-selected="true"] .member-committee-chip-count').textContent).toBe('2');
   expect(container.querySelectorAll('.member-roster-card:not([hidden])')).toHaveLength(2);
 });

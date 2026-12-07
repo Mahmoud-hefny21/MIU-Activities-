@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
+// Every member is shown by the committee they belong to (from the club's database record), not by a new/senior level.
+export const committeePill = committee => String(committee || '').trim() ? `${String(committee).trim()} committee` : 'No committee';
 export const normalizeMemberSearch = text => String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
 const text = value => String(value ?? '');
 
@@ -190,7 +192,7 @@ function MemberCard({ member, options, president, reload, reloadAfterRemoval }) 
   }, [mode]);
   const search = normalizeMemberSearch([member.name, member.email, member.universityId, member.committee,
     member.position, member.major, member.phone].filter(Boolean).join(' '));
-  const badge = member.source === 'accepted-application' ? 'Accepted applicant' : member.memberType === 'senior' ? 'Senior member' : 'New member';
+  const badge = committeePill(member.committee);
   return <article className="member-roster-card" data-member-search={search} data-member-committee={String(member.committee || '').trim().toLowerCase()}>
     {mode === 'edit' ? <EditBadge member={member} options={options} reload={reload} />
       : mode === 'remove' ? <RemoveMember member={member} reload={reloadAfterRemoval} cancel={() => {
@@ -198,7 +200,7 @@ function MemberCard({ member, options, president, reload, reloadAfterRemoval }) 
         setMode('');
       }} /> : <>
         <div>
-          <strong>{text(member.name)}</strong><p>{String(member.committee)} {'\u00b7'} {String(member.position)}</p>
+          <strong>{text(member.name)}</strong><p>{String(member.position || 'Member')}</p>
           <MemberDetails member={member} />
         </div>
         <div className="member-roster-actions">

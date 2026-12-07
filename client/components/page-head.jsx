@@ -45,7 +45,7 @@ const VERSIONS = {
   '/assets/css/pages/supervisor-dashboard.css': '20261207clean1',
   '/assets/css/pages/supervisor-management.css': '20261207ref1',
   '/assets/css/pages/workflow.css': '20261207clean1',
-  '/assets/css/redesign.css': '20261207badge1',
+  '/assets/css/redesign.css': '20261207roster1',
   '/assets/css/responsive.css': '20261207menu1',
   '/assets/css/sidebar-clean.css': '20261202undo1',
   '/assets/css/site-polish.css': '20261207ui1',

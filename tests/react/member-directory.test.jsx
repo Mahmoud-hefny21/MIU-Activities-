@@ -42,7 +42,7 @@ test('preloads after startup, opens, lists a club and keeps the unread badge in 
   select.value = '1'; await act(async () => { fireEvent.change(select); });
   const club = $('#memberDirectoryList .member-directory-club');
   expect(club.querySelector('header').textContent).toBe('Chess2 named · 3 total');
-  expect([...club.querySelectorAll('.member-directory-person')].map(row => row.textContent)).toEqual(['AdaHR · HeadSenior member', 'Unnamed memberNo committee or positionAccepted applicant']);
+  expect([...club.querySelectorAll('.member-directory-person')].map(row => row.textContent)).toEqual(['AdaHeadHR committee', 'Unnamed memberMemberNo committee']);
   expect(club.querySelector('.member-directory-note').textContent).toBe('1 members are included in the club total but do not have named profiles yet.');
   select.value = '2'; await act(async () => { fireEvent.change(select); });
   expect($('#memberDirectoryList .member-directory-club').textContent).toBe('Art0 named · 4 totalNo named profiles have been added for this club yet.4 members are included in the club total but do not have named profiles yet.');

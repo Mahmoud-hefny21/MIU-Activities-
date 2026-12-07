@@ -104,7 +104,11 @@ function renderMemberCommitteeFilter(members, committees) {
     const selected = value.toLowerCase() === activeMemberCommitteeFilter.toLowerCase();
     btn.className = `member-committee-chip${selected ? ' is-active' : ''}`;
     btn.setAttribute('aria-selected', String(selected));
-    btn.textContent = `${label} (${count})`;
+    btn.setAttribute('aria-label', `${label}, ${count} member${count === 1 ? '' : 's'}`);
+    const count_ = document.createElement('span');
+    count_.className = 'member-committee-chip-count';
+    count_.textContent = String(count);
+    btn.replaceChildren(label, count_);
     btn.addEventListener('click', () => {
       activeMemberCommitteeFilter = value;
       host.querySelectorAll('.member-committee-chip').forEach((chip) => {

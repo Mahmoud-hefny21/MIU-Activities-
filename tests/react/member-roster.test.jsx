@@ -28,7 +28,8 @@ test('club member roster keeps search, badge edits, removal feedback and intervi
   initializeMemberRoster();
   await act(() => loadClubMembers(true));
   expect(get('memberRosterCount').textContent).toBe('1 listed \u00b7 5 total club members');
-  expect(list.querySelector('.member-type-pill').textContent).toBe('New member');
+  expect(list.querySelector('.member-type-pill').textContent).toBe('Media committee');
+  expect(list.querySelector('.member-roster-card p').textContent).toBe('Writer');
 
   fireEvent.input(get('memberSearchInput'), { target: { value: 'missing' } });
   expect(list.querySelector('article').hidden).toBe(true);

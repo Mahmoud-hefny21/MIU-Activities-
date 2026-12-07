@@ -16,3 +16,9 @@ test('badges list from the top of the club down, Member last', () => {
     'President', 'Vice President', 'Secretary General', 'Assistant Secretary General for Academic Affairs', 'Director General',
     'MUNDP Director', 'MUNDP Associate Director', 'Head of PR', 'Writer', 'Member']);
 });
+
+test('search and committee chips can hide member cards: no layout rule shows a [hidden] card again', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync('public/assets/css/redesign.css', 'utf8');
+  expect(css).toMatch(/#memberManagerDialog \.member-roster-card\[hidden\]\s*\{\s*display: none !important;/);
+});
