@@ -11,7 +11,7 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// node_modules/react/cjs/react.production.js
+// ../MIU-Activities/node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -397,7 +397,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react/cjs/react.development.js
+// ../MIU-Activities/node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -1176,7 +1176,7 @@ var require_react_development = /* @__PURE__ */ __commonJSMin(((exports, module)
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// node_modules/react/index.js
+// ../MIU-Activities/node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_production();
 	else module.exports = require_react_development();
@@ -1350,7 +1350,7 @@ function renderPage(module, { script, preloads, spa }) {
 	} : htmlProps;
 	return "<!DOCTYPE html>\n" + renderStatic((0, import_react.createElement)("html", rootProps, head, (0, import_react.createElement)("body", bodyProps, (0, import_react.createElement)(Body)))) + "\n";
 }
-// node_modules/react/cjs/react-jsx-runtime.production.js
+// ../MIU-Activities/node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
 * react-jsx-runtime.production.js
@@ -1384,7 +1384,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// node_modules/react/cjs/react-jsx-runtime.development.js
+// ../MIU-Activities/node_modules/react/cjs/react-jsx-runtime.development.js
 /**
 * @license React
 * react-jsx-runtime.development.js
@@ -1595,7 +1595,7 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// node_modules/react/jsx-runtime.js
+// ../MIU-Activities/node_modules/react/jsx-runtime.js
 var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
@@ -4452,7 +4452,7 @@ function App$38() {
 		})
 	] });
 }
-// node_modules/react-dom/cjs/react-dom.production.js
+// ../MIU-Activities/node_modules/react-dom/cjs/react-dom.production.js
 /**
 * @license React
 * react-dom.production.js
@@ -4604,7 +4604,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react-dom/cjs/react-dom.development.js
+// ../MIU-Activities/node_modules/react-dom/cjs/react-dom.development.js
 /**
 * @license React
 * react-dom.development.js
