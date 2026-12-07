@@ -36,7 +36,8 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
   const status = useCallback(async () => {
     const response = await fetch(endpoint, { credentials: 'same-origin', cache: 'no-store', signal: signal.current });
     const data = await response.json();
-    if (response.status === 401) {
+    // Signed-out visitors get 200 { signedIn: false } (no console error); the old 401 is still handled.
+    if (response.status === 401 || data.signedIn === false) {
       const identity = data.code === 'STUDENT_SESSION_REQUIRED';
       setFeedback({ text: identity ? 'Signed in as staff — verify your MIU student email with Google to register.' : 'Sign in with your MIU student account to register.',
         link: null, error: false });

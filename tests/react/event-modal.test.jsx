@@ -74,6 +74,23 @@ test('an MIU event open to everyone: signed-in student registration uses profile
   expect($('.booth-sheet-about').hidden).toBe(true);
 });
 
+test('signed-out visitor: status answers 200 { signedIn: false } and shows the sign-in state; the old 401 does too', async () => {
+  for (const [status, body, text, button] of [
+    [200, { signedIn: false, message: 'Sign in with your verified MIU account to check in.' }, 'Sign in with your MIU student account to register.', 'Sign in to register'],
+    [200, { signedIn: false, code: 'STUDENT_SESSION_REQUIRED', message: 'x' }, 'Signed in as staff — verify your MIU student email with Google to register.', 'Verify MIU account'],
+    [401, { message: 'x' }, 'Sign in with your MIU student account to register.', 'Sign in to register']
+  ]) {
+    render(<Body />); render(<EventModal />);
+    window.fetch = async (url, init = {}) => { calls.push(`${init.method || 'GET'} ${url}`); return reply(String(url).includes('/registrations') ? body : {}, String(url).includes('/registrations') ? status : 200); };
+    await act(async () => { window.openEventModal({ id: 9, university: true, title: 'Fair', registrationEnabled: true, attendanceAudience: 'all', description: '' }); });
+    await settle();
+    expect($('#eventModalFeedback').textContent).toBe(text);
+    expect($('#eventModalForm .primary-btn').textContent).toBe(button);
+    expect($('#eventModalForm .primary-btn').disabled).toBe(false);
+    cleanup();
+  }
+});
+
 test('info popup: markup, inert page, report section, Escape closes and focus returns', async () => {
   const { EventInfoPopup } = await import('../../client/components/event-info-popup.jsx');
   window.MiuUI.modals = { open: element => element.classList.remove('hidden'), close: element => element.classList.add('hidden') };

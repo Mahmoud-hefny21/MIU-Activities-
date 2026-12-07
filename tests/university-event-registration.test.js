@@ -55,7 +55,8 @@ async function fixture(t, options = {}) {
 
 test('member-only MIU registration requires login, checks membership and saves verified account identity', async t => {
   const f = await fixture(t, { members: ['member@miuegypt.edu.eg'] });
-  assert.equal((await f.request('GET', null)).status, 401);
+  { const out = await f.request('GET', null); assert.equal(out.status, 200); assert.equal(out.data.signedIn, false); assert.equal(out.data.registered, undefined); }
+  assert.equal((await f.request('POST', null)).status, 401);
   assert.equal((await f.request('GET', 'outsider')).data.eligible, false);
   assert.equal((await f.request('POST', 'outsider', { name: 'Forged', email: 'member@miuegypt.edu.eg' })).status, 403);
   assert.equal((await f.request('POST', 'member', { name: 'Forged', email: 'victim@miuegypt.edu.eg' })).status, 201);
@@ -66,7 +67,8 @@ test('member-only MIU registration requires login, checks membership and saves v
 
 test('all-student MIU registration requires student login and uses profile identity; database failure stays visible', async t => {
   const f = await fixture(t, { event: { attendanceAudience: 'all_students' } });
-  assert.equal((await f.request('GET', null)).status, 401);
+  { const out = await f.request('GET', null); assert.equal(out.status, 200); assert.equal(out.data.signedIn, false); assert.equal(out.data.registered, undefined); }
+  assert.equal((await f.request('POST', null)).status, 401);
   assert.equal((await f.request('POST', null, { name: 'Guest', email: 'guest@example.edu' })).status, 401);
   assert.equal((await f.request('POST', 'student1', { name: 'Forged', email: 'forged@example.edu' })).status, 201);
   assert.equal(f.registrations[0].name, 'Account student1');

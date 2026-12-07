@@ -107,9 +107,21 @@ test('event registration status accepts the existing Google multi-role cookie wi
   const staleStudentCookie = await fetch(url, { headers: { cookie: 'miu_student=invalid; miu_club=valid-staff' } });
   assert.equal(staleStudentCookie.status, 200);
   assert.equal((await staleStudentCookie.json()).eligible, true);
-  assert.equal((await fetch(url)).status, 401);
+  // Signed-out status checks answer 200 { signedIn: false } (no console error) and carry no registration data.
+  const signedOut = await fetch(url);
+  assert.equal(signedOut.status, 200);
+  const signedOutBody = await signedOut.json();
+  assert.equal(signedOutBody.signedIn, false);
+  assert.equal(signedOutBody.code, undefined);
+  assert.deepEqual(Object.keys(signedOutBody).sort(), ['message', 'signedIn']);
   // A staff session without a Google-verified student identity is told exactly what is missing.
   const staffOnly = await fetch(url, { headers: { cookie: 'miu_club=password-staff' } });
-  assert.equal(staffOnly.status, 401);
-  assert.equal((await staffOnly.json()).code, 'STUDENT_SESSION_REQUIRED');
+  assert.equal(staffOnly.status, 200);
+  const staffBody = await staffOnly.json();
+  assert.equal(staffBody.signedIn, false);
+  assert.equal(staffBody.code, 'STUDENT_SESSION_REQUIRED');
+  assert.equal(staffBody.registered, undefined);
+  // Registering and cancelling keep the real 401.
+  assert.equal((await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 401);
+  assert.equal((await fetch(url, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status, 401);
 });

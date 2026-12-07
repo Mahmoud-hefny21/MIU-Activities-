@@ -93,6 +93,6 @@ function registerStudentEvents(app, deps) {
       res.status(error.status || (error.code === 11000 ? 409 : 503)).json({ message: error.status ? error.message : error.code === 11000 ? 'A registration already exists. Reload to check your status.' : 'Registration could not be confirmed. Reload your status before retrying.' });
     } finally { if (session) await session.endSession(); }
   }
-  app.get(route, requireStudentAuth, handle); app.post(route, requireStudentAuth, handle); app.delete(route, requireStudentAuth, handle);
+  app.get(route, require('./signed-out-status').allowSignedOutStatus(requireStudentAuth), handle); app.post(route, requireStudentAuth, handle); app.delete(route, requireStudentAuth, handle);
 }
 module.exports = { registerStudentEvents, eventRules };
