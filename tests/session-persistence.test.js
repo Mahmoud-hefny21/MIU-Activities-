@@ -16,7 +16,8 @@ test('staff session renews during use, survives a day of inactivity, and still e
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('function createClubSession(account'), source.indexOf('function setClubSessionCookie')), context);
   const cookie = context.createClubSession(account);
-  assert.equal(Number(cookie.split('.')[2]) - now, 30 * 24 * 60 * 60 * 1000);
+  assert.equal(cookie.split('.')[0], 'c2');
+  assert.equal(Number(cookie.split('.')[3]) - now, 30 * 24 * 60 * 60 * 1000);
   now += 24 * 60 * 60 * 1000;
   const req = { headers: { cookie: 'miu_club=' + cookie } };
   context.dbReady = false;
@@ -30,7 +31,7 @@ test('staff session renews during use, survives a day of inactivity, and still e
   assert.equal((await context.getClubAccountFromRequest(req, response)).email, account.email);
   assert.match(renewedCookie, /Max-Age=2592000; HttpOnly; SameSite=Strict; Path=\//);
   const nextCookie = renewedCookie.match(/miu_club=([^;]+)/)[1];
-  assert.equal(Number(nextCookie.split('.')[2]) - now, 30 * 24 * 60 * 60 * 1000);
+  assert.equal(Number(nextCookie.split('.')[3]) - now, 30 * 24 * 60 * 60 * 1000);
   now += 30 * 24 * 60 * 60 * 1000 + 1;
   const expiredReq = { headers: { cookie: 'miu_club=' + nextCookie } };
   assert.equal(await context.getClubAccountFromRequest(expiredReq), null);
@@ -43,7 +44,8 @@ test('administrator tokens and persistent cookies share a thirty-day expiry and 
   vm.runInContext(source.slice(source.indexOf('function setAdminSessionCookie('), source.indexOf('async function requireAdmin(')), context);
   let cookie;
   context.setAdminSessionCookie({}, { setHeader: (_name, value) => { cookie = value; } });
-  assert.equal(Number(cookie.split('=')[1].split('.')[0]) - now, 30 * 24 * 60 * 60 * 1000);
+  assert.equal(cookie.split('=')[1].split('.')[0], 'a2');
+  assert.equal(Number(cookie.split('=')[1].split('.')[1]) - now, 30 * 24 * 60 * 60 * 1000);
   assert.match(cookie, /Max-Age=2592000; HttpOnly; SameSite=Strict; Path=\/;Secure;/);
 });
 
@@ -62,6 +64,6 @@ test('active administrator sessions renew before expiry and retain the same revo
   assert.equal(await context.isAdminSessionValid(req, response), true);
   assert.match(renewedCookie, /Max-Age=2592000; HttpOnly; SameSite=Strict; Path=\//);
   const token = renewedCookie.match(/miu_admin=([^;]+)/)[1];
-  assert.equal(Number(token.split('.')[0]) - now, 30 * 24 * 60 * 60 * 1000);
-  assert.equal(Number(token.split('.')[1]), 9);
+  assert.equal(Number(token.split('.')[1]) - now, 30 * 24 * 60 * 60 * 1000);
+  assert.equal(Number(token.split('.')[2]), 9);
 });

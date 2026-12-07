@@ -136,9 +136,9 @@ app.use(httpSecurity.securityHeaders);
 app.use(httpSecurity.stageIndexing());
 app.use(cors(httpSecurity.sameOriginCors));
 app.use('/api', httpSecurity.protectMutations);
-// Base64 expands binary images by roughly one third, so allow enough JSON
-// request space for an image whose decoded size is capped at 10 MiB.
-app.use(express.json({ limit: '15mb' }));
+// JSON bodies are capped at 1 MB; only routes that accept base64 files or images allow 15 MB
+// (enough for an image whose decoded size is capped at 10 MiB). See services/json-body-limits.js.
+app.use(require('./services/json-body-limits').jsonBodyLimits());
 // Public lists cached in memory are refreshed after any successful change request.
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && !/\/view$|visitor|presence|ping/.test(req.path)) res.on('finish', () => { if (res.statusCode < 400) globalThis.miuDataVersion = (globalThis.miuDataVersion || 0) + 1; });
@@ -815,12 +815,16 @@ function emailMatches(email) {
   return typeof email === 'string' && email.trim().toLowerCase() === expectedEmail;
 }
 
+// Signed session values start with a type and version ("a2." admin, "c2." staff, "s2." student,
+// "p2." attendance scan proof, "x2." admin acting) and the HMAC input names that type, so one kind of
+// value can never be accepted as another. Unprefixed values issued before this change are accepted
+// until they expire; the old 2-part admin and 3/4-part club shapes are no longer accepted.
 function createAdminSession() {
   const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
   const version = Number(adminAuthState?.sessionVersion) || 0;
   const payload = `${expiresAt}.${version}`;
-  const signature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
-  return `${payload}.${signature}`;
+  const signature = crypto.createHmac('sha256', sessionSecret).update(`admin:v2|${payload}`).digest('hex');
+  return `a2.${payload}.${signature}`;
 }
 
 async function isSoftwareDevelopmentSession(req, res = null) {
@@ -831,32 +835,34 @@ async function isSoftwareDevelopmentSession(req, res = null) {
     if (!dbReady) throw Object.assign(new Error('Session storage is temporarily unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
   }
   const parts = staffCookie.slice('miu_club='.length).split('.');
-  if (![5, 6].includes(parts.length)) return false;
-  if (parts.length === 6 && parts[2] !== 'software_development') return false;
-  if (parts.length === 5) {
-    let email = '';
-    try { email = Buffer.from(parts[1], 'base64url').toString('utf8').toLowerCase(); } catch { return false; }
-    const cached = clubAccounts.find(item => item.email === email && item.clubId === Number(parts[0]));
-    if (cached && cached.role !== 'software_development') return false;
-  }
+  if (![5, 6].includes(parts[0] === 'c2' ? parts.length - 1 : parts.length)) return false;
+  // A Software Development assignment makes the account an administrator whichever dashboard is selected.
   const staff = await readAdminSessionData(() => getClubAccountFromRequest(req, res), persistence);
-  if (staff?.role === 'software_development') req.securityActor = { email: staff.email, role: staff.role };
-  return staff?.role === 'software_development';
+  const delegated = staff?.role === 'software_development' || staff?.adminIdentity?.kind === 'staff'
+    || (Array.isArray(staff?.roleAssignments) && staff.roleAssignments.some(item => item?.role === 'software_development'));
+  if (delegated && !staff.adminActing) req.securityActor = { email: staff.email, role: 'software_development' };
+  return delegated;
 }
 
 async function isAdminSessionValid(req, res = null) {
   // Delegated administrators use a live, signed and revocable staff identity.
   if (await isSoftwareDevelopmentSession(req, res)) return true;
+  return isMiuAdminCookieValid(req, res);
+}
+
+// The global administrator's own session cookie (miu_admin), without the delegated staff check.
+async function isMiuAdminCookieValid(req, res = null) {
   const cookies = String(req.headers.cookie || '').split(';');
   const adminCookie = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith('miu_admin='));
   if (!adminCookie) return false;
 
   const parts = adminCookie.slice('miu_admin='.length).split('.');
-  const legacy = parts.length === 2;
-  const [expiresAt, versionText, signature] = legacy ? [parts[0], '0', parts[1]] : parts;
+  const typed = parts.length === 4 && parts[0] === 'a2';
+  if (!typed && parts.length !== 3) return false;
+  const [expiresAt, versionText, signature] = typed ? parts.slice(1) : parts;
   const version = Number(versionText);
-  const payload = legacy ? String(expiresAt) : `${expiresAt}.${versionText}`;
-  const expectedSignature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
+  const payload = `${expiresAt}.${versionText}`;
+  const expectedSignature = crypto.createHmac('sha256', sessionSecret).update(typed ? `admin:v2|${payload}` : payload).digest('hex');
   if (!/^\d+$/.test(expiresAt || '') || Number(expiresAt) < Date.now() || !/^[a-f0-9]{64}$/.test(signature || '')) return false;
   if (!Number.isInteger(version) || version < 0) return false;
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedSignature, 'hex'))) return false;
@@ -914,7 +920,7 @@ async function requireMiuEventsDashboard(req, res, next) {
   try {
     const account = await getClubAccountFromRequest(req, res);
     if (account?.role === 'miu_events') { req.clubAccount = account; return next(); }
-    if (account?.role === 'software_development' || await isAdminSessionValid(req, res)) { req.clubAccount = account || null; return next(); }
+    if (account?.role === 'software_development' || await isAdminSessionValid(req, res)) { req.clubAccount = account || null; req.isSiteAdmin = true; return next(); }
     const message = account ? 'MIU Events dashboard access is not assigned to this account.' : 'Sign in with an assigned MIU Events account.';
     return deny(account ? 403 : 401, account ? 'MIU Events dashboard access denied' : 'MIU Events dashboard sign-in required', message);
   } catch (error) {
@@ -941,12 +947,12 @@ function createClubSession(account, assignment = null) {
   const version = Number(account.sessionVersion) || 0;
   if (assignment) {
     const payload = `${Number(assignment.clubId) || 0}.${encodedEmail}.${assignment.role}.${expiresAt}.${version}`;
-    const signature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
-    return `${payload}.${signature}`;
+    const signature = crypto.createHmac('sha256', sessionSecret).update(`club:v2|${payload}`).digest('hex');
+    return `c2.${payload}.${signature}`;
   }
   const payload = `${account.clubId}.${encodedEmail}.${expiresAt}.${version}`;
-  const signature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
-  return `${payload}.${signature}`;
+  const signature = crypto.createHmac('sha256', sessionSecret).update(`club:v2|${payload}`).digest('hex');
+  return `c2.${payload}.${signature}`;
 }
 
 function getInterviewFormScope(account) {
@@ -968,12 +974,17 @@ function getInterviewFormSections(interviewForms, scope) {
   return [];
 }
 
-async function getClubAccountFromRequest(req, res = null) {
+// Reads the signed miu_club cookie only. getClubAccountFromRequest (below) adds the administrator's
+// acting role on top of it.
+async function getSignedClubAccountFromRequest(req, res = null) {
   const cookies = String(req.headers.cookie || '').split(';');
   const clubCookie = cookies.map((cookie) => cookie.trim()).find((cookie) => cookie.startsWith('miu_club='));
   if (!clubCookie) return null;
 
-  const cookieParts = clubCookie.slice('miu_club='.length).split('.');
+  let cookieParts = clubCookie.slice('miu_club='.length).split('.');
+  const typedClubCookie = cookieParts[0] === 'c2';
+  if (typedClubCookie) cookieParts = cookieParts.slice(1);
+  if (![5, 6].includes(cookieParts.length)) return null;
   const [clubIdText] = cookieParts;
   let expiresText;
   let version = 0;
@@ -1020,25 +1031,6 @@ async function getClubAccountFromRequest(req, res = null) {
     signature = newSignature;
     payload = `${clubIdText}.${encodedEmail}.${expiresText}.${versionText}`;
     account = clubAccounts.find((item) => item.clubId === Number(clubIdText) && item.email === email);
-  } else if (cookieParts.length === 4) {
-    const [, encodedEmail, newExpiresText, newSignature] = cookieParts;
-    let email;
-    try {
-      email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase();
-    } catch {
-      return null;
-    }
-    expiresText = newExpiresText;
-    signature = newSignature;
-    payload = `${clubIdText}.${encodedEmail}.${expiresText}`;
-    account = clubAccounts.find((item) => item.clubId === Number(clubIdText) && item.email === email);
-  } else if (cookieParts.length === 3) {
-    // Accept existing president sessions until their normal expiry.
-    const [, legacyExpiresText, legacySignature] = cookieParts;
-    expiresText = legacyExpiresText;
-    signature = legacySignature;
-    payload = `${clubIdText}.${expiresText}`;
-    account = clubAccounts.find((item) => item.clubId === Number(clubIdText) && item.role !== 'head');
   } else {
     return null;
   }
@@ -1046,7 +1038,7 @@ async function getClubAccountFromRequest(req, res = null) {
   if (!/^\d+$/.test(clubIdText || '') || !/^\d+$/.test(expiresText || '')
     || Number(expiresText) < Date.now() || !/^[a-f0-9]{64}$/.test(signature || '')) return null;
 
-  const expectedSignature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
+  const expectedSignature = crypto.createHmac('sha256', sessionSecret).update(typedClubCookie ? `club:v2|${payload}` : payload).digest('hex');
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expectedSignature, 'hex'))) return null;
   if (!dbReady) {
     await ensureReady();
@@ -1086,6 +1078,11 @@ async function getClubAccountFromRequest(req, res = null) {
   return complete(account);
 }
 
+async function getClubAccountFromRequest(req, res = null) {
+  const account = await getSignedClubAccountFromRequest(req, res);
+  return typeof resolveAdminActingAccount === 'function' ? resolveAdminActingAccount(req, res, account) : account;
+}
+
 function setClubSessionCookie(req, res, account, assignment = null) {
   req.securityActor = { email: account.email, role: assignment?.role || account.role };
   const secure = secureCookieSuffix(req);
@@ -1122,11 +1119,143 @@ async function staffDashboardOptionsWithNames(account) {
   } catch { return getStaffDashboardOptions(account); }
 }
 
+// ---- Administrator acting as any role (services/admin-acting.js) ----
+// The administrator is the miu_admin session, or a staff account holding a Software Development
+// assignment (whichever dashboard it has selected). Its chosen role lives in the signed miu_act cookie.
+async function getAdminIdentity(req, res, real) {
+  const actingTools = require('./services/admin-acting');
+  if (real && !real.adminActing && actingTools.hasSoftwareDevelopment(real)) {
+    return { kind: 'staff', email: String(real.email || '').toLowerCase(), version: Number(real.sessionVersion) || 0, base: real };
+  }
+  if (!actingTools.readCookie(req, 'miu_admin')) return null;
+  if (req.__miuAdminCookieValid === undefined) req.__miuAdminCookieValid = await isMiuAdminCookieValid(req, res);
+  if (!req.__miuAdminCookieValid) return null;
+  const email = String(getConfiguredAdminEmail() || '').toLowerCase();
+  if (!email) return null;
+  if (req.__adminBaseAccount === undefined) {
+    req.__adminBaseAccount = dbReady ? await ClubAccount.findOne({ email }).lean().catch(() => null) : null;
+  }
+  return { kind: 'admin', email, version: Number(adminAuthState?.sessionVersion) || 0, base: req.__adminBaseAccount };
+}
+
+async function adminIdentityFromRequest(req, res = null) {
+  return getAdminIdentity(req, res, await getSignedClubAccountFromRequest(req, res));
+}
+
+async function activeClubIds() {
+  if (dbReady) return (await Club.find({ archivedAt: null }).select('id').lean()).map(club => Number(club.id));
+  return clubs.filter(club => !club.archivedAt).map(club => Number(club.id));
+}
+
+async function activeClubExists(clubId) {
+  if (clubs.some(club => Number(club.id) === clubId && !club.archivedAt)) return true;
+  return dbReady ? Boolean(await Club.exists({ id: clubId, archivedAt: null })) : false;
+}
+
+async function firstActiveClubId() {
+  const ids = (await activeClubIds()).filter(id => id > 0).sort((a, b) => a - b);
+  return ids[0] || 0;
+}
+
+async function buildAdminActingAccount(req, selection, identity) {
+  const actingTools = require('./services/admin-acting');
+  const key = `${identity.kind}|${identity.email}|${selection.role}|${selection.clubId}|${selection.committee}`;
+  req.__adminActingCache ||= new Map();
+  if (req.__adminActingCache.has(key)) return req.__adminActingCache.get(key);
+  let account = null;
+  if (require('./services/staff-role-keys').isCustomRole(selection.role)) {
+    const { CustomStaffRole } = require('./services/custom-staff-role-model');
+    const customRole = dbReady ? await CustomStaffRole.findOne({ key: selection.role, enabled: true }).lean() : null;
+    if (customRole) account = actingTools.virtualAccount(selection, identity, { customRole, allClubIds: await activeClubIds() });
+  } else if (selection.role === 'supervisor') {
+    account = actingTools.virtualAccount(selection, identity, { allClubIds: await activeClubIds() });
+  } else if (!actingTools.CLUB_ROLES.includes(selection.role) || await activeClubExists(selection.clubId)) {
+    account = actingTools.virtualAccount(selection, identity);
+  }
+  req.__adminActingCache.set(key, account);
+  return account;
+}
+
+async function resolveAdminActingAccount(req, res, real) {
+  const actingTools = require('./services/admin-acting');
+  const identity = await getAdminIdentity(req, res, real);
+  if (!identity) return real;
+  const selection = req.__adminActingOverride
+    || actingTools.parseActingCookie(sessionSecret, actingTools.readCookie(req, actingTools.ACT_COOKIE), identity);
+  if (!selection) return real;
+  const account = await buildAdminActingAccount(req, selection, identity);
+  if (!account) return real;
+  req.adminActing = true;
+  // Audit records name the real administrator and the role they acted as.
+  req.securityActor = { email: identity.email, role: `admin:${selection.role}`.slice(0, 40) };
+  return account;
+}
+
+function setAdminActingCookie(req, res, selection, identity) {
+  const actingTools = require('./services/admin-acting');
+  const value = selection ? actingTools.actingCookieValue(sessionSecret, selection, identity) : '';
+  res.append('Set-Cookie', actingTools.actingCookieHeader(value, secureCookieSuffix(req)));
+}
+
+// The "My dashboards" list for the administrator: every club, committee and staff dashboard.
+async function adminDashboardChoices(identity) {
+  const { staffRoleAssignments } = require('./services/staff-google-auth');
+  const clubRecords = dbReady ? await Club.find({ archivedAt: null }).select('id name').lean() : clubs.filter(club => !club.archivedAt);
+  const staffRecords = dbReady ? await ClubAccount.find({}).select('role clubId committee roleAssignments').lean() : clubAccounts;
+  const committeesByClub = new Map();
+  for (const assignment of staffRecords.flatMap(account => staffRoleAssignments(account))) {
+    if (assignment.role !== 'head' || !assignment.clubId || !assignment.committee) continue;
+    const list = committeesByClub.get(assignment.clubId) || [];
+    if (!list.some(name => name.toLowerCase() === assignment.committee.toLowerCase())) list.push(assignment.committee);
+    committeesByClub.set(assignment.clubId, list.sort((a, b) => a.localeCompare(b)));
+  }
+  let customRoles = [];
+  if (dbReady) {
+    const { CustomStaffRole } = require('./services/custom-staff-role-model');
+    customRoles = await CustomStaffRole.find({ enabled: true }).select('key name').lean().catch(() => []);
+  }
+  return require('./services/admin-acting').adminDashboardOptions({ clubs: clubRecords, committeesByClub, customRoles,
+    adminRole: identity.kind === 'staff' ? 'software_development' : 'admin' });
+}
+
+// The administrator's own student record (by the administrator's email), created on first need so
+// registrations, QR codes and feedback work with a real student account.
+async function ensureAdminStudentAccount(identity) {
+  const email = String(identity?.email || '').trim().toLowerCase();
+  if (!email || !dbReady) return null;
+  const fields = 'email name universityId major phone age sessionVersion googleSub emailNotificationsEnabled';
+  const existing = await StudentAccount.findOne({ email }).select(fields).lean();
+  if (existing) return existing;
+  try {
+    await StudentAccount.findOneAndUpdate({ email }, { $setOnInsert: { email, name: String(identity.base?.name || 'Administrator').slice(0, 160) } },
+      { upsert: true, new: true, runValidators: true });
+  } catch (error) { if (error.code !== 11000) throw error; }
+  return StudentAccount.findOne({ email }).select(fields).lean();
+}
+
+async function adminStudentAccountFromRequest(req, res) {
+  const identity = await adminIdentityFromRequest(req, res);
+  return identity ? ensureAdminStudentAccount(identity) : null;
+}
+
+// Club routes opened by the administrator without a club role chosen act as a club president.
+async function adminClubFallbackAccount(req, res) {
+  const identity = await adminIdentityFromRequest(req, res);
+  if (!identity) return null;
+  const clubId = await firstActiveClubId();
+  if (!clubId) return null;
+  req.__adminActingOverride = { role: 'president', clubId, committee: '' };
+  return getClubAccountFromRequest(req, res);
+}
+
 async function requireClubAuth(req, res, next) {
   try {
-    const account = await getClubAccountFromRequest(req, res);
+    let account = await getClubAccountFromRequest(req, res);
+    const clubRole = value => value && !['supervisor', 'miu_events', 'software_development'].includes(value.role) && !value.role.startsWith('custom_');
+    // The administrator never meets "use your assigned dashboard": without a club role chosen, it acts as a president.
+    if (!clubRole(account) && typeof adminClubFallbackAccount === 'function') account = await adminClubFallbackAccount(req, res) || account;
     if (!account) return res.status(401).json({ message: 'Club login required.' });
-    if (['supervisor', 'miu_events', 'software_development'].includes(account.role) || account.role.startsWith('custom_')) return res.status(403).json({ message: 'Use your assigned dashboard for access.' });
+    if (!clubRole(account)) return res.status(403).json({ message: 'Use your assigned dashboard for access.' });
     req.clubAccount = account;
     next();
   } catch (error) {
@@ -1140,8 +1269,8 @@ function createStudentSession(account) {
   const encodedEmail = Buffer.from(account.email).toString('base64url');
   const version = Number(account.sessionVersion) || 0;
   const payload = `${encodedEmail}.${expiresAt}.${version}`;
-  const signature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
-  return `${payload}.${signature}`;
+  const signature = crypto.createHmac('sha256', sessionSecret).update(`student:v2|${payload}`).digest('hex');
+  return `s2.${payload}.${signature}`;
 }
 
 function secureCookieSuffix(req) {
@@ -1300,12 +1429,14 @@ async function getStudentAccountFromRequest(req, res, allowGoogleStaff = true) {
 async function getStudentCookieAccount(req, res) {
   const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith('miu_student='));
   if (!cookie) return null;
-  const parts = cookie.slice('miu_student='.length).split('.');
+  let parts = cookie.slice('miu_student='.length).split('.');
+  const typedStudentCookie = parts.length === 5 && parts[0] === 's2';
+  if (typedStudentCookie) parts = parts.slice(1);
   if (parts.length !== 4) return null;
   const [encodedEmail, expiresText, versionText, signature] = parts;
   if (!/^\d+$/.test(expiresText) || Number(expiresText) < Date.now() || !/^\d+$/.test(versionText) || !/^[a-f0-9]{64}$/.test(signature)) return null;
   const payload = `${encodedEmail}.${expiresText}.${versionText}`;
-  const expected = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
+  const expected = crypto.createHmac('sha256', sessionSecret).update(typedStudentCookie ? `student:v2|${payload}` : payload).digest('hex');
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex'))) return null;
   let email;
   try { email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase(); } catch { return null; }
@@ -1320,7 +1451,9 @@ async function getStudentCookieAccount(req, res) {
 async function requireStudentAuth(req, res, next) {
   try {
     if (!dbReady) return res.status(503).json({ message: 'Student sign-in is temporarily unavailable.' });
-    const account = await getStudentAccountFromRequest(req, res);
+    let account = await getStudentAccountFromRequest(req, res);
+    // The administrator uses its own student record (created on first need), never the staff-session note.
+    if (!account && typeof adminStudentAccountFromRequest === 'function') account = await adminStudentAccountFromRequest(req, res);
     if (!account) {
       // A staff session signed in with a password has no verified student identity; say so instead of
       // a generic "sign in", which reads as a login loop to someone who is already signed in.
@@ -1353,6 +1486,24 @@ const SIGNED_IN_PAGES = new Set([
   '/pages/miu-attendance.html', '/pages/attendance-qr.html', '/pages/attendance-scanner.html',
   '/pages/my-attendance-task.html', '/speaker-request.html'
 ]);
+// Opening a role's page as the administrator switches to a fitting role when the current one cannot use
+// it (for example the Dean dashboard acts as Dean, the club dashboard as a president), and keeps it.
+app.use(async (req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/') || !/(?:^|;\s*)miu_(?:admin|club)=/.test(req.headers.cookie || '')) return next();
+  const family = require('./services/admin-acting').pageRoleFamily(req.path, req.query);
+  if (!family) return next();
+  try {
+    const identity = await adminIdentityFromRequest(req, res);
+    if (identity && !family.accepts(await getClubAccountFromRequest(req, res))) {
+      const selection = require('./services/admin-acting').normalizeSelection(await family.selection({ firstClubId: firstActiveClubId, clubExists: activeClubExists }));
+      if (selection && await buildAdminActingAccount(req, selection, identity)) {
+        req.__adminActingOverride = selection;
+        setAdminActingCookie(req, res, selection, identity);
+      }
+    }
+  } catch (error) { console.error('Admin dashboard choice failed:', error.name); }
+  next();
+});
 app.use((req, res, next) => {
   if (req.method !== 'GET' || !SIGNED_IN_PAGES.has(req.path)) return next();
   if (/(?:^|;\s*)miu_(?:admin|club|student)=[^;]+/.test(req.headers.cookie || '')) return next();
@@ -2113,14 +2264,15 @@ function requestCookie(req, name) {
   return String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith(prefix))?.slice(prefix.length) || '';
 }
 
+// In-memory sample records only (never written to the database); the values are deliberately fake.
 let applications = [
   {
     id: 1,
-    studentName: 'Mohamed Medhat',
-    email: 'mohamed2056794@miuegypt.edu.eg',
-    universityId: '2026-05794',
+    studentName: 'Sample Applicant One',
+    email: 'applicant1@example.test',
+    universityId: '00-00001',
     major: 'Electronics and Communication Engineering',
-    phone: '01023311662',
+    phone: '01000000001',
     slot: 'Saturday 1:00 PM - 1:10 PM',
     clubId: 1,
     committee: 'Innovation and Technology Committee',
@@ -2133,11 +2285,11 @@ let applications = [
   },
   {
     id: 2,
-    studentName: 'Mahmoud Hefny',
-    email: 'mahmoud2406700@miuegypt.edu.eg',
-    universityId: '26-06700',
+    studentName: 'Sample Applicant Two',
+    email: 'applicant2@example.test',
+    universityId: '00-00002',
     major: 'Computer Science',
-    phone: '01080243466',
+    phone: '01000000002',
     slot: 'Sunday 2:30 PM - 2:40 PM',
     clubId: 1,
     committee: 'Innovation and Technology Committee',
@@ -2150,11 +2302,11 @@ let applications = [
   },
   {
     id: 3,
-    studentName: 'Omar Mohamed',
-    email: 'omar2607942@miuegypt.edu.eg',
-    universityId: '26-07942',
+    studentName: 'Sample Applicant Three',
+    email: 'applicant3@example.test',
+    universityId: '00-00003',
     major: 'Computer Science',
-    phone: '01092042401',
+    phone: '01000000003',
     slot: 'Tuesday 11:00 AM - 11:10 AM',
     clubId: 1,
     committee: 'Innovation and Technology Committee',
@@ -2167,11 +2319,11 @@ let applications = [
   },
   {
     id: 4,
-    studentName: 'Sarah Ali',
-    email: 'sarahali@miuegypt.edu.eg',
-    universityId: '26-08422',
+    studentName: 'Sample Applicant Four',
+    email: 'applicant4@example.test',
+    universityId: '00-00004',
     major: 'Marketing',
-    phone: '01045558011',
+    phone: '01000000004',
     slot: 'Wednesday 9:00 AM - 9:15 AM',
     clubId: 4,
     committee: 'PR Committee',
@@ -2577,7 +2729,8 @@ app.get('/api/site/account-session', async (req, res) => {
     const studentAccount = await getStudentAccountFromRequest(req, res, false);
     if (studentAccount) {
       const signedStaff = await getClubAccountFromRequest(req, res);
-      const staffDashboards = await staffDashboardOptionsWithNames(signedStaff);
+      const studentAdmin = typeof adminIdentityFromRequest === 'function' ? await adminIdentityFromRequest(req, res) : null;
+      const staffDashboards = studentAdmin ? await adminDashboardChoices(studentAdmin) : await staffDashboardOptionsWithNames(signedStaff);
       return res.json({ authenticated: true, type: 'student', role: 'student', name: studentAccount.name || '', email: studentAccount.email || '', hasStudentDashboard: true, dashboards: staffDashboards });
     }
     const signedStaff = await getClubAccountFromRequest(req, res);
@@ -2588,7 +2741,9 @@ app.get('/api/site/account-session', async (req, res) => {
         : null;
       return res.json({ authenticated: true, type: staff?.role === 'software_development' ? 'club' : 'admin', role: staff?.role === 'software_development' ? staff.role : 'admin',
         name: staff?.role === 'software_development' ? 'Software Development team' : 'Administrator', email: staff?.role === 'software_development' ? staff.email : getConfiguredAdminEmail() || '',
-        dashboards: staff ? getStaffDashboardOptions(staff) : [] });
+        dashboards: typeof adminDashboardChoices === 'function'
+          ? await adminDashboardChoices({ kind: staff?.role === 'software_development' ? 'staff' : 'admin' })
+          : staff ? getStaffDashboardOptions(staff) : [] });
     }
     const clubAccount = signedStaff;
     if (clubAccount) {
@@ -2604,7 +2759,10 @@ app.get('/api/site/account-session', async (req, res) => {
         name: clubAccount.customRoles?.find(role => role.key === clubAccount.role)?.name || (['pr', 'english', 'security', 'sso', 'dean'].includes(clubAccount.role)
           ? `${committeeRoleLabels[clubAccount.role] || clubAccount.role} Dashboard`
           : club?.name || ''),
-        dashboards: await staffDashboardOptionsWithNames(clubAccount)
+        dashboards: await (async () => {
+          const admin = typeof adminIdentityFromRequest === 'function' ? await adminIdentityFromRequest(req, res) : null;
+          return admin ? adminDashboardChoices(admin) : staffDashboardOptionsWithNames(clubAccount);
+        })()
       });
     }
     return res.json({ authenticated: false });
@@ -2955,6 +3113,8 @@ app.post('/api/club-auth/switch-dashboard', async (req, res) => {
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
   if (!dbReady) return res.status(503).json({ message: 'Dashboard access is temporarily unavailable.' });
   try {
+    const admin = typeof adminIdentityFromRequest === 'function' ? await adminIdentityFromRequest(req, res) : null;
+    if (admin) return await switchAdminDashboard(req, res, admin);
     let account = await getClubAccountFromRequest(req, res);
     if (!account && await isAdminSessionValid(req, res)) {
       const email = getConfiguredAdminEmail();
@@ -2980,6 +3140,35 @@ app.post('/api/club-auth/switch-dashboard', async (req, res) => {
     return res.status(503).json({ message: 'Dashboard access is temporarily unavailable.' });
   }
 });
+
+// The administrator may open any dashboard; the choice is validated against the full list and signed.
+async function switchAdminDashboard(req, res, identity) {
+  const role = String(req.body?.role || '');
+  if (role === 'admin' || role === 'software_development') {
+    if (identity.kind === 'staff') {
+      const own = getStaffDashboardOptions(identity.base).find(item => item.role === 'software_development');
+      if (own) setClubSessionCookie(req, res, identity.base, own);
+    }
+    setAdminActingCookie(req, res, null, identity);
+    return res.json({ redirect: '/admin', role });
+  }
+  if (role === 'student') {
+    const studentAccount = await ensureAdminStudentAccount(identity);
+    if (!studentAccount) return res.status(503).json({ message: 'Dashboard access is temporarily unavailable.' });
+    await reverseAttendanceService.bindDevice(studentAccount, req, res);
+    setStudentSessionCookie(req, res, studentAccount);
+    setAdminActingCookie(req, res, null, identity);
+    return res.json({ redirect: '/?myForms=1', role: 'student' });
+  }
+  const choice = (await adminDashboardChoices(identity)).find(item => item.role === role
+    && !['admin', 'software_development'].includes(item.role)
+    && (req.body?.clubId === undefined || item.clubId === Number(req.body.clubId))
+    && (req.body?.committee === undefined || item.committee === String(req.body.committee || '')));
+  if (!choice) return res.status(403).json({ message: 'This dashboard is not available.' });
+  setAdminActingCookie(req, res, choice, identity);
+  res.append('Set-Cookie', `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
+  return res.json({ redirect: choice.href, role: choice.role });
+}
 
 // Logout ends the session on the server, not only in this browser: every session cookie carries its
 // account's sessionVersion, so increasing it makes any copy of the cookie stop working.
@@ -3011,7 +3200,8 @@ app.post('/api/club-auth/logout', async (req, res) => {
   res.setHeader('Set-Cookie', [
     `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`,
     `miu_club=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`,
-    `miu_admin=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`
+    `miu_admin=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`,
+    `miu_act=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`
   ]);
   res.status(204).end();
 });
@@ -3659,9 +3849,9 @@ function isCurrentAttendanceQrChallenge(token, code) {
 function setAttendanceScanProofCookie(req, res, sessionId) {
   const expiresAt = Date.now() + ATTENDANCE_SCAN_PROOF_TTL_MS;
   const payload = `${sessionId}.${expiresAt}`;
-  const signature = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
+  const signature = crypto.createHmac('sha256', sessionSecret).update(`attendance-scan:v2|${payload}`).digest('hex');
   const secure = secureCookieSuffix(req);
-  appendAttendanceCookie(res, `miu_attendance_scan=${payload}.${signature}; Max-Age=180; HttpOnly; SameSite=Strict; Path=/api/attendance/;${secure}`);
+  appendAttendanceCookie(res, `miu_attendance_scan=p2.${payload}.${signature}; Max-Age=180; HttpOnly; SameSite=Strict; Path=/api/attendance/;${secure}`);
 }
 
 function appendAttendanceCookie(res, cookie) {
@@ -3736,10 +3926,12 @@ async function bindMemberAttendanceDevice(assignment, email, req, res) {
 function hasAttendanceScanProof(req, sessionId) {
   const cookie = String(req.headers.cookie || '').split(';').map((part) => part.trim()).find((part) => part.startsWith('miu_attendance_scan='));
   if (!cookie) return false;
-  const parts = cookie.slice('miu_attendance_scan='.length).split('.');
+  let parts = cookie.slice('miu_attendance_scan='.length).split('.');
+  const typedProof = parts.length === 4 && parts[0] === 'p2';
+  if (typedProof) parts = parts.slice(1);
   if (parts.length !== 3 || parts[0] !== String(sessionId) || !/^\d+$/.test(parts[1]) || Number(parts[1]) < Date.now() || !/^[a-f0-9]{64}$/.test(parts[2])) return false;
   const payload = `${parts[0]}.${parts[1]}`;
-  const expected = crypto.createHmac('sha256', sessionSecret).update(payload).digest('hex');
+  const expected = crypto.createHmac('sha256', sessionSecret).update(typedProof ? `attendance-scan:v2|${payload}` : payload).digest('hex');
   return crypto.timingSafeEqual(Buffer.from(parts[2], 'hex'), Buffer.from(expected, 'hex'));
 }
 
@@ -6550,7 +6742,7 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
 
 app.post('/api/student-auth/logout', async (req, res) => {
   const secure = secureCookieSuffix(req);
-  const clearedCookies = ['miu_student', 'miu_club', 'miu_admin'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`);
+  const clearedCookies = ['miu_student', 'miu_club', 'miu_admin', 'miu_act'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`);
   try {
     if (!dbReady || persistence.connection.readyState !== 1) throw new Error('DATABASE_UNAVAILABLE');
     const account = await getStudentAccountFromRequest(req);
@@ -6748,7 +6940,7 @@ app.post('/api/admin/login', async (req, res) => {
 app.post('/api/admin/logout', async (req, res) => {
   if (dbReady) await revokeSessionsOnLogout(req);
   const secure = secureCookieSuffix(req);
-  res.setHeader('Set-Cookie', ['miu_admin', 'miu_club', 'miu_student'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`));
+  res.setHeader('Set-Cookie', ['miu_admin', 'miu_club', 'miu_student', 'miu_act'].map(name => `${name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secure}`));
   res.status(204).end();
 });
 

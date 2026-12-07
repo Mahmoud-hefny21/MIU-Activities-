@@ -223,8 +223,11 @@ function createPostEventReports(deps) {
   }
 
   async function identify(req, res) {
+    // The administrator acting as a role is checked as that role (with its club scope).
+    const acting = await getAccount(req, res);
+    if (acting?.adminActing) return acting;
     if (await isAdminSessionValid(req, res)) return { role: 'admin', email: 'admin' };
-    const account = await getAccount(req, res);
+    const account = acting;
     if (!account) return null;
     return account.role === 'software_development' ? { ...account, role: 'admin' } : account;
   }
