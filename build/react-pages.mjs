@@ -11,7 +11,7 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// ../MIU-Activities/node_modules/react/cjs/react.production.js
+// node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -397,7 +397,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// ../MIU-Activities/node_modules/react/cjs/react.development.js
+// node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -1176,7 +1176,7 @@ var require_react_development = /* @__PURE__ */ __commonJSMin(((exports, module)
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// ../MIU-Activities/node_modules/react/index.js
+// node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_production();
 	else module.exports = require_react_development();
@@ -1350,7 +1350,7 @@ function renderPage(module, { script, preloads, spa }) {
 	} : htmlProps;
 	return "<!DOCTYPE html>\n" + renderStatic((0, import_react.createElement)("html", rootProps, head, (0, import_react.createElement)("body", bodyProps, (0, import_react.createElement)(Body)))) + "\n";
 }
-// ../MIU-Activities/node_modules/react/cjs/react-jsx-runtime.production.js
+// node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
 * react-jsx-runtime.production.js
@@ -1384,7 +1384,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// ../MIU-Activities/node_modules/react/cjs/react-jsx-runtime.development.js
+// node_modules/react/cjs/react-jsx-runtime.development.js
 /**
 * @license React
 * react-jsx-runtime.development.js
@@ -1595,7 +1595,7 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// ../MIU-Activities/node_modules/react/jsx-runtime.js
+// node_modules/react/jsx-runtime.js
 var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
@@ -4452,7 +4452,7 @@ function App$38() {
 		})
 	] });
 }
-// ../MIU-Activities/node_modules/react-dom/cjs/react-dom.production.js
+// node_modules/react-dom/cjs/react-dom.production.js
 /**
 * @license React
 * react-dom.production.js
@@ -4604,7 +4604,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// ../MIU-Activities/node_modules/react-dom/cjs/react-dom.development.js
+// node_modules/react-dom/cjs/react-dom.development.js
 /**
 * @license React
 * react-dom.development.js
@@ -27063,7 +27063,11 @@ function App$26() {
 			});
 			const result = await response.json();
 			if (!response.ok) throw new Error(result.message || "Login failed.");
-			if (studentRequired() && result.role !== "student") {
+			if (studentRequired() && ![
+				"student",
+				"admin",
+				"software_development"
+			].includes(result.role)) {
 				setFeedback({
 					text: STAFF_NOTE,
 					error: true
@@ -42459,7 +42463,7 @@ var info = [
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=d8ddd154f8",
+		"script": "/assets/react/pages/applicant-login.js?v=aff41c8a48",
 		"preloads": [],
 		"spa": false
 	},
@@ -42726,7 +42730,7 @@ var bundles = {
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=ccf8f86a4d",
 	"index": "/assets/react/index.js?v=0eab1eadf6",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=074f8db2a6",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=d8ddd154f8",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=aff41c8a48",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f05c14bc6e",
 	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=3f8ca0be51",
 	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=2b25a7c301",
