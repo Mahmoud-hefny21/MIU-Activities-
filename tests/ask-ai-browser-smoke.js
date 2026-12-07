@@ -1,4 +1,4 @@
-// Browser smoke check for the Ask AI page. Uses only local demo data and never
+// Browser smoke check for the Ask AI page. Uses a local content fixture and never
 // contacts an external AI provider.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,8 +8,23 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 require('../database/runtime').connect = async () => { throw new Error('Offline browser fixture.'); };
+const abuseLimits = require('../services/public-abuse-limits');
+const createAbuseLimits = abuseLimits.publicAbuseLimits;
+const askAi = require('../services/ask-ai');
+const createAskAiRouter = askAi.createAskAiRouter;
+askAi.createAskAiRouter = () => createAskAiRouter({
+  getPublicClubs: async () => [{ id: 1, name: 'Chess Club', status: 'open', description: 'Play chess on campus.' }]
+});
+let requestCount = 0;
+abuseLimits.publicAbuseLimits = options => createAbuseLimits({
+  ...options,
+  ready: () => true,
+  model: { findOneAndUpdate: () => ({ lean: async () => ({ count: ++requestCount }) }) }
+});
 process.env.OPENAI_API_KEY = '';
 const app = require('../server');
+abuseLimits.publicAbuseLimits = createAbuseLimits;
+askAi.createAskAiRouter = createAskAiRouter;
 const browserPath = process.env.FRONTEND_AUDIT_BROWSER || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -130,7 +145,12 @@ async function main() {
     }
 
     const initialUsers = await client.evaluate("document.querySelectorAll('.user-message').length");
-    await client.evaluate("document.getElementById('askAiInput').value='Which clubs can I join?'; document.getElementById('askAiInput').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true,cancelable:true}));");
+    await client.evaluate(`{
+      const input = document.getElementById('askAiInput');
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'Which clubs can I join?');
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'Which clubs can I join?' }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true }));
+    }`);
     assert.equal(await client.evaluate("document.querySelectorAll('.user-message').length"), initialUsers, 'Shift+Enter must not send');
     await client.evaluate("document.getElementById('askAiInput').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));");
     let responded = false;
@@ -143,8 +163,10 @@ async function main() {
     const chat = await client.evaluate("({users:document.querySelectorAll('.user-message').length,answer:[...document.querySelectorAll('.assistant-message')].find((item)=>item.querySelector('.message-meta'))?.querySelector('.message-body')?.innerText||'',sources:document.querySelectorAll('.message-sources a').length,mode:document.querySelector('#askAiMode')?.textContent})");
     assert.equal(chat.users, 1);
     assert.ok(/website data answer/i.test(chat.answer), JSON.stringify(chat));
+    assert.match(chat.answer, /Chess Club/);
     assert.ok(chat.sources > 0, JSON.stringify(chat));
     assert.ok(chat.mode.includes('Website data mode'));
+    assert.equal(requestCount, 1, 'Only Enter without Shift should reach the request limiter');
     await client.evaluate("document.getElementById('clearChatButton').click()");
     assert.equal(await client.evaluate("document.querySelectorAll('.user-message').length"), 0, 'New chat must clear messages');
     assert.equal(await client.evaluate("document.getElementById('askAiSuggestions').hidden"), false, 'New chat must restore suggestions');
