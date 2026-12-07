@@ -123,8 +123,10 @@ function registerReportDownloads(app, deps) {
       if (!['registered', 'verified'].includes(sheet)) return res.status(400).json({ message: 'Choose registered attendees or verified check-ins.' });
       let people;
       if (sheet === 'registered') {
-        const records = await EventRegistration.find({ clubId: event.clubId, eventIndex: event.index, eventTitle: event.title }).select('name email eventIndex eventTitle').lean();
-        people = records.filter(r => r.eventIndex === event.index && r.eventTitle === event.title);
+        const records = await EventRegistration.find({ clubId: event.clubId, eventIndex: event.index, eventTitle: event.title })
+          .select('name email eventIndex eventTitle eventRequestId').lean();
+        people = records.filter(r => r.eventIndex === event.index && r.eventTitle === event.title
+          && (r.eventRequestId == null || event.key.startsWith('request:') && r.eventRequestId === event.attendanceId));
       } else {
         const audienceFilter = audience === 'all_students' ? { attendanceAudience: 'all_students' }
           : { attendanceAudience: { $in: ['members', null] } };

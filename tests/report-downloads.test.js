@@ -133,9 +133,13 @@ test('each event downloads its own verified sheet without other events or clubs'
 test('registered sheet contains registrations rather than check-ins and handles empty events', async t => {
   const { request } = await harness(t, { EventRegistration: { find: filter => q([
     { eventIndex: 0, eventTitle: 'Opening', name: 'Registered Only', email: 'registered@miuegypt.edu.eg' },
+    { eventIndex: 0, eventTitle: 'Opening', eventRequestId: 10, name: 'Current Event', email: 'current@miuegypt.edu.eg' },
+    { eventIndex: 0, eventTitle: 'Opening', eventRequestId: 91, name: 'Replaced Event', email: 'replaced@miuegypt.edu.eg' },
     { eventIndex: 1, eventTitle: 'Closing', name: 'Other event', email: 'other@miuegypt.edu.eg' }
   ].filter(r => r.eventIndex === filter.eventIndex && r.eventTitle === filter.eventTitle)) } });
   const response = await request('/event-sheet.csv?year=2026&clubId=1&eventKey=request:10&sheet=registered');
+  assert.match(response.text, /Current Event/);
+  assert.doesNotMatch(response.text, /Replaced Event/);
   assert.equal(response.status, 200); assert.match(response.text, /Registered Only/);
   assert.match(response.text, /not proof of attendance/); assert.ok(!response.text.includes('Other event'));
   assert.ok(!response.text.includes('Check-in name'));
