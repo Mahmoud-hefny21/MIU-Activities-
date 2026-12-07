@@ -583,8 +583,8 @@
 }
 
 :root[data-theme="dark"] body #homeView .today-events {
-  border-color: rgb(240 120 128 / .3) !important;
-  background: linear-gradient(120deg, #4a0f1a 0%, #6b1626 60%, #7d1d2d 100%) !important;
+  border-color: rgb(143 65 82 / .42) !important;
+  background: linear-gradient(110deg, #341824 0%, #722237 100%) !important;
 }
 :root[data-theme="dark"] body #homeView .today-events-label { color: #fff !important; }
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip {
@@ -708,7 +708,10 @@
 :root[data-theme="dark"] body #homeView .today-event-time { border-left-color: rgb(255 255 255 / .2); color: #f7e3e6; }
 :root[data-theme="dark"] body #homeView .today-event-go { background: rgb(255 255 255 / .14); color: #fff; }
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip img { background: #fff; }
-:root[data-theme="dark"] #homeView .today-events { background: linear-gradient(110deg, #341824 0%, #722237 100%) !important; }
+:root[data-theme="dark"] body #homeView .today-events {
+  border-color: rgb(143 65 82 / .42) !important;
+  background: linear-gradient(110deg, #341824 0%, #722237 100%) !important;
+}
 
 /* Keep the title above the campus photo on phones. */
 

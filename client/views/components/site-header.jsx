@@ -133,18 +133,6 @@ export function Body() {
           </nav>
           {' '}
           <div className="nav-right">
-            <button className="nav-refresh-btn" id="headerRefreshBtn" type="button" aria-label="Refresh page" title="Refresh page">
-              {' '}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M20 7v5h-5"></path>
-                <path d="M4.9 9a8 8 0 0 1 13.2-2L20 12M4 17v-5h5"></path>
-                <path d="M19.1 15a8 8 0 0 1-13.2 2L4 12"></path>
-              </svg>
-              {' '}
-              <span>Refresh</span>
-              {' '}
-            </button>
-            {' '}
             <a className="site-theme-toggle" href="/pages/saved.html" data-nav="saved" aria-label="Saved" title="Saved">
               {' '}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="site-saved-icon">

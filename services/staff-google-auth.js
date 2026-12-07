@@ -35,6 +35,22 @@ function resolveStaffDashboardAssignment(account, role, clubId) {
   return assignments.find(item => item.role === role && item.clubId === clubId) || null;
 }
 
+async function findStaffForVerifiedStudent(ClubAccount, student, decorate = null) {
+  const email = String(student?.email || '').trim().toLowerCase();
+  if (!student?.googleSub || !/^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/.test(email)) return null;
+  const account = await ClubAccount.findOne({ email }).lean();
+  if (!account || account.googleSub && account.googleSub !== student.googleSub) return null;
+  const assignments = staffRoleAssignments(account);
+  if (!assignments.length) return null;
+  if (!account.googleSub) {
+    const linked = await ClubAccount.findOne({ googleSub: student.googleSub }).select('_id').lean();
+    if (linked && String(linked._id) !== String(account._id)) return null;
+  }
+  if (!assignments.some(item => isCustomRole(item.role))) return account;
+  decorate ||= require('./custom-staff-access').decorateCustomStaff;
+  return decorate(account);
+}
+
 async function resolveStaffGoogleAccount(ClubAccount, identity, customDecorator = null) {
   // identity comes exclusively from the existing server-side Google token verifier.
   const account = await ClubAccount.findOne({ email: identity.email }).lean();
@@ -80,4 +96,4 @@ async function resolveAdminGoogleAccount({ AdminAuthState, identity, configuredE
   return saved;
 }
 
-module.exports = { STAFF_ROUTES, STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute, resolveStaffDashboardAssignment, resolveStaffGoogleAccount, resolveAdminGoogleAccount };
+module.exports = { STAFF_ROUTES, STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute, resolveStaffDashboardAssignment, findStaffForVerifiedStudent, resolveStaffGoogleAccount, resolveAdminGoogleAccount };

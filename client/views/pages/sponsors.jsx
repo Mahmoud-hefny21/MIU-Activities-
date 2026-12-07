@@ -21,24 +21,24 @@ export function Head() {
       <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261202pill1" />
-      <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
       <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261202fixedcard2" />
-      <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261207clean1" />
     </>
   );
 }
@@ -53,7 +53,7 @@ export function Body() {
       </div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
@@ -77,7 +77,7 @@ function SponsorCard({ sponsor, onOpen }) {
     <HubCard className="sponsor-timeline-item" data-club={sponsor.clubId} data-idx={sponsor.index} onOpen={onOpen}
       cover={<img className="miu-hub-media university-brand-image" src={image(sponsor.sponsorLogo || sponsor.clubImage || MIU_LOGO, 900)} alt="" loading="lazy" decoding="async" />}
       pill="Sponsor" title={title}
-      meta={<><Meta icon="company">{company || 'Company not listed'}</Meta><Meta icon="people">Supports {sponsor.clubName || 'MIU student activities'}</Meta></>}
+      meta={<>{company ? <Meta icon="company">{company}</Meta> : null}<Meta icon="people">Supports {sponsor.clubName || 'MIU student activities'}</Meta></>}
       description={desc && desc.trim().toLowerCase() !== company.toLowerCase() ? desc : ''}
       publisher={{ image: image(sponsor.clubImage || MIU_LOGO, 160), name: sponsor.clubName || 'MIU Club', role: 'Club Sponsor' }} />
   );
@@ -106,7 +106,7 @@ export function App() {
           <h1 className="miu-ref-hero-title is-burgundy">Sponsors</h1>
           {' '}
           <p className="miu-ref-hero-sub">
-            Approved partners and sponsors supporting student activities at MIU.
+            Partners and sponsors supporting student life at MIU.
           </p>
         </div>
       </div>

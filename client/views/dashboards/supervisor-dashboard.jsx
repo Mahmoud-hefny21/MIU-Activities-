@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/public-content.jsx';
 import { SpeakerInvitations } from '../../components/speaker-invitations.jsx';
+import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 
@@ -16,24 +17,25 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261207overview1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261207ui1" />
       <script src="/assets/js/feed-media.js?v=20261120done1"></script>
-      <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />
+      <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261207hero4" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
   );
@@ -104,8 +106,6 @@ export function Body() {
               <h1 id="supervisorTitle" className="miu-ref-hero-title">Faculty Advisor Dashboard</h1>
               <p id="facultyAdvisorProfile" className="miu-ref-hero-sub" hidden></p>
             </div>
-            {' '}
-            <button className="secondary-btn" id="supervisorRefresh" type="button">Refresh</button>
           </div>
           {' '}
           <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
@@ -294,17 +294,18 @@ function Registrations({ club, ctl }) {
   const time = value => window.formatSiteTime?.(value) || value;
   return (
     <>
-      <h2>Event registrations</h2><p className="supervisor-muted">{`Students registered for ${str(club.name)} events.`}</p>
+      <h2>Event registrations</h2><p className="supervisor-muted">{`Select an event to view ${str(club.name)} registrations and download sheets.`}</p>
       <p className={'supervisor-muted' + (state.error ? ' is-error' : '')} data-registration-message="" role="status" aria-live="polite">{state.message}</p>
       <div className="club-registrations-list" data-registration-list="">
-        {state.events && (state.events.length ? state.events.map((event, index) => (
-          <article key={index} className="club-registration-event">
-            <header><div><h4>{str(event.title)}</h4><p>{[event.date, event.time ? time(event.time) : '', event.location].filter(Boolean).map(str).join(' · ') || 'Date and location not set'}</p></div><strong>{event.registrations?.length || 0}</strong></header>
-            {event.registrations?.length
-              ? <ul>{event.registrations.map((person, at) => <li key={at}><div><strong>{str(person.name)}</strong><a href={`mailto:${str(person.email)}`}>{str(person.email)}</a></div><time>{person.registeredAt ? str(window.formatSiteTime?.(person.registeredAt) || new Date(person.registeredAt).toLocaleString()) : ''}</time></li>)}</ul>
-              : <p className="club-registration-empty">No one has registered yet.</p>}
-          </article>
-        )) : <Empty>No club events are available yet.</Empty>)}
+        {state.events && (
+          <RegistrationCards
+            events={state.events}
+            emptyText="No club events are available yet."
+            cardClass="club-registration-event"
+            headingTag="h4"
+            emptyClass="club-registration-empty"
+          />
+        )}
       </div>
     </>
   );
@@ -582,7 +583,7 @@ export function App() {
   const content = () => el('supervisorContent');
   const feedback = text => { el('supervisorFeedback').textContent = text; };
   const busy = value => content().setAttribute('aria-busy', String(value));
-  const refreshButton = disabled => { el('supervisorRefresh').disabled = disabled; };
+  const refreshButton = disabled => { const btn = el('supervisorRefresh'); if (btn) btn.disabled = disabled; };
   const show = panel => setShown({ panel, key: ++st.key });
   const panelsVisible = () => { el('deanSpeakerInvitePanel').hidden = st.panel !== 'speakerInvite'; content().hidden = st.panel === 'speakerInvite'; };
 
@@ -654,6 +655,7 @@ export function App() {
   }
   function selectPanel(next) {
     st.panel = next;
+    try { localStorage.setItem('miu-dashboard-panel:supervisor', next); } catch {}
     panelsVisible();
     document.querySelectorAll('[data-panel]').forEach(item => {
       const active = item.dataset.panel === next;
@@ -683,16 +685,27 @@ export function App() {
       if (st.panel === 'registrations' && st.data) { render(); return; }
       return st.clubId === null ? initialize() : loadClub(true);
     };
-    refresh.addEventListener('click', onRefresh);
+    refresh?.addEventListener('click', onRefresh);
+    window.addEventListener('dashboard:refresh', onRefresh);
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;
       if (st.panel === 'miuAttendance') void loadMiuAttendance(); else void loadClub(false);
     };
     document.addEventListener('visibilitychange', onVisible);
-    const startup = initialize(); window.siteStartup?.track(startup);
+    const startup = initialize().then(() => {
+      const navEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
+      const isReload = navEntry?.type === 'reload' || (!navEntry && window.performance?.navigation?.type === 1);
+      if (!isReload) return;
+      let savedPanel = '';
+      try { savedPanel = localStorage.getItem('miu-dashboard-panel:supervisor') || ''; } catch {}
+      if (savedPanel && savedPanel !== 'overview' && buttons.some(b => b.dataset.panel === savedPanel)) {
+        selectPanel(savedPanel);
+      }
+    }); window.siteStartup?.track(startup);
     return () => {
       buttons.forEach(button => button.removeEventListener('click', onClick));
-      refresh.removeEventListener('click', onRefresh);
+      refresh?.removeEventListener('click', onRefresh);
+      window.removeEventListener('dashboard:refresh', onRefresh);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);

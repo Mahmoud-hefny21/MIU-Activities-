@@ -43,8 +43,16 @@ export function renderHeadDashboard() {
   const committeeFilter = document.getElementById('applicantCommitteeFilter');
   if (committeeFilter) {
     const selectedCommittee = committeeFilter.value || 'all';
-    const committees = [...new Set(clubApplications.map((app) => String(app.committee || '').trim()).filter(Boolean))]
-      .sort((left, right) => left.localeCompare(right));
+    const committeeMap = new Map();
+    const addCommittee = (value, allowGeneral = false) => {
+      const name = String(value || '').trim();
+      if (!name) return;
+      if (!allowGeneral && name.toLowerCase() === 'general') return;
+      if (!committeeMap.has(name.toLowerCase())) committeeMap.set(name.toLowerCase(), name);
+    };
+    (Array.isArray(state.clubCommittees) ? state.clubCommittees : []).forEach((name) => addCommittee(name, false));
+    clubApplications.forEach((app) => addCommittee(app.committee, true));
+    const committees = [...committeeMap.values()].sort((left, right) => left.localeCompare(right));
     committeeFilter.replaceChildren(new Option('All committees', 'all'));
     committees.forEach((committee) => committeeFilter.add(new Option(committee, committee)));
     if (committees.includes(selectedCommittee)) committeeFilter.value = selectedCommittee;
@@ -138,6 +146,9 @@ export function initializeDashboardApplicants() {
     dialog.addEventListener('close', () => root.unmount(), { once: true });
   });
 
+  window.refreshClubApplicantFilters = () => {
+    if (state.clubAccount) renderHeadDashboard();
+  };
   document.getElementById('applicantSearchFilter')?.addEventListener('input', renderHeadDashboard);
   document.getElementById('applicantStatusFilter')?.addEventListener('change', renderHeadDashboard);
   document.getElementById('applicantCommitteeFilter')?.addEventListener('change', renderHeadDashboard);

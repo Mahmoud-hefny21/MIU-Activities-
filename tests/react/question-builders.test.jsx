@@ -54,7 +54,7 @@ test('both question builders render controls that preserve edits and save the sa
     committee: 'Design', version: 20, sections: [{ ...interviewData.sections[0], title: 'New title' }]
   });
   await act(() => loadInterviewForm());
-  expect(interviewList.textContent).toBe('No interview questions yet. Start from the standard template, or add your own section.');
+  expect(interviewList.textContent).toBe('No interview questions yet.');
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([
     '/api/club/application-form?committee=Design', '/api/club/interview-form?committee=Design',
     '/api/club/application-form', '/api/club/interview-form', '/api/club/interview-form?committee=Design'

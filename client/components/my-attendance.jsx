@@ -84,7 +84,11 @@ export function MyAttendance() {
     const button = document.getElementById('refreshMyAttendanceBtn');
     const refresh = () => { void loadMyAttendance(); };
     button?.addEventListener('click', refresh);
-    return () => button?.removeEventListener('click', refresh);
+    window.addEventListener('dashboard:refresh', refresh);
+    return () => {
+      button?.removeEventListener('click', refresh);
+      window.removeEventListener('dashboard:refresh', refresh);
+    };
   }, []);
   useLayoutEffect(() => {
     if (historyTitle && data) historyTitle.hidden = Boolean(data.error);

@@ -113,14 +113,23 @@ function registerSupervisorDashboard(app, deps) {
         EventRegistration.find({ clubId }).sort({ createdAt: -1 }).lean()
       ]);
       if (!club) return res.status(404).json({ message: 'Assigned club not found.' });
+      const { eventsFor } = require('./event-reports');
+      const keyedEvents = eventsFor(club);
       const events = (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
         const title = String(event?.title || '').trim();
         if (!title) return [];
         const requestId = Number(event.requestId) > 0 ? Number(event.requestId) : null;
+        const keyed = keyedEvents[eventIndex];
         const registrations = records.filter(record => record.eventIndex === eventIndex && record.eventTitle === title
           && (requestId ? (record.eventRequestId === requestId || record.eventRequestId == null) : record.eventRequestId == null));
-        return [{ title, date: String(event.date || ''), time: String(event.time || ''), location: String(event.location || ''),
-          registrations: registrations.map(record => ({ name: record.name, email: record.email, registeredAt: record.createdAt })) }];
+        return [{
+          clubId: club.id,
+          eventKey: keyed?.key || '',
+          attendanceAudience: event.attendanceAudience === 'all_students' ? 'all_students' : 'members',
+          canDownloadSheets: true,
+          title, date: String(event.date || ''), time: String(event.time || ''), location: String(event.location || ''),
+          registrations: registrations.map(record => ({ name: record.name, email: record.email, registeredAt: record.createdAt }))
+        }];
       });
       res.json({ club: { id: club.id, name: club.name }, events });
     } catch { res.status(503).json({ message: 'Could not load registrations for this assigned club.' }); }

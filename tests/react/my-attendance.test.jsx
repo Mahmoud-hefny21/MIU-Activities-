@@ -39,7 +39,7 @@ test('My Attendance preserves QR eligibility, verified history, counts and signe
   expect(history.previousElementSibling.hidden).toBe(false);
   expect(container.querySelector('#studentSidebarVerifiedCount').textContent).toBe('2');
   expect(container.querySelector('#studentProfileEventCount').textContent).toBe('3');
-  await act(async () => { fireEvent.click(container.querySelector('#refreshMyAttendanceBtn')); });
+  await act(async () => { window.dispatchEvent(new CustomEvent('dashboard:refresh')); });
   expect(list.querySelector('.student-attendance-signin a').getAttribute('href')).toBe('/pages/applicant-login.html');
   expect(history.childElementCount).toBe(0);
   expect(history.previousElementSibling.hidden).toBe(true);

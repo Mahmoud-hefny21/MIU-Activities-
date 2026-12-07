@@ -71,8 +71,6 @@
 :root[data-theme="dark"] .nav-link { color: #c6d2e2 !important; }
 :root[data-theme="dark"] .nav-link:hover { background: #1b293d !important; color: #fff !important; }
 :root[data-theme="dark"] .nav-link.active { background: rgba(185, 28, 28, .24) !important; color: var(--miu-dark-accent) !important; }
-:root[data-theme="dark"] #homeView .summary-card span { color: #d0dbe9 !important; }
-:root[data-theme="dark"] #homeView .summary-card strong { color: #ffadb3 !important; }
 :root[data-theme="dark"] #categoryChips .category-chip:not(.active) { color: #d0dbe9 !important; }
 :root[data-theme="dark"] #categoryChips .category-chip:not(.active):hover { background: #22334b !important; color: #fff !important; }
 :root[data-theme="dark"] body :is(.is-error, .error, .message.error, .admin-feedback.is-error, .attendance-review-message.is-error, [data-state="error"]) { color: #ffabb1 !important; }
@@ -164,10 +162,6 @@
   background: #172438 !important;
   border-color: #a92531 !important;
   box-shadow: 0 8px 18px rgba(0, 0, 0, .28);
-}
-:root[data-theme="dark"] body .today-event-badge {
-  background: rgba(185, 28, 28, .2) !important;
-  color: var(--miu-dark-accent) !important;
 }
 :root[data-theme="dark"] body .today-event-title { color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.footer, .site-footer, #site-footer) { color: var(--text-muted); }
@@ -320,8 +314,6 @@
 :root[data-theme="dark"] .site-footer { background-color: #080e18 !important; color: var(--text-muted) !important; border-top-color: #a92531 !important; }
 
 /* Mobile layout adjustments previously colocated here are retained. */
-@media (max-width: 480px) {
-}
 @media (max-width: 760px) {
   .page-shell { padding: 0 0 24px; }
   #site-header { width: 100%; max-width: none; margin: 0; }
@@ -341,8 +333,6 @@
 @media (max-width: 420px) {
   .page-shell { padding-right: 0; padding-left: 0; }
   #site-header { width: 100%; margin-right: 0; margin-left: 0; }
-  .stats-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .summary-card { padding: 14px 12px; }
   .modal-actions { grid-template-columns: 1fr; }
   .application-row { flex-direction: column; }
   .card-actions { gap: 8px; }
@@ -378,7 +368,6 @@
   .my-forms-panel .form-row { display: grid; grid-template-columns: 1fr; }
   .my-form-card { align-items: stretch; flex-direction: column; }
   .my-form-actions > button { flex: 1 1 130px; }
-  .home-form-actions { justify-content: flex-start; }
 }
 @media (max-width: 640px) {
   :root[data-theme="dark"] body .committee-sidebar,

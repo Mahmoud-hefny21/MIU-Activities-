@@ -9,10 +9,13 @@ const fallbackCover = 'https://res.cloudinary.com/dksecydgj/image/upload/v179611
 const text = value => String(value ?? '');
 
 const socialIcons = {
-  instagram: ['Instagram', <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></>],
-  tiktok: ['TikTok', <><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" /><path d="M14 3c.4 2.6 2.2 4.4 5 4.7" /></>],
-  facebook: ['Facebook', <path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V9H6.5v3.5H9V21h3.5v-8.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z" />],
-  linkedin: ['LinkedIn', <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3" /></>],
+  instagram: ['Instagram', <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" /></>],
+  tiktok: ['TikTok', <><path d="M14.5 3.5v10.8a3.7 3.7 0 1 1-3.1-3.65" /><path d="M14.5 3.5c.7 2.4 2.4 4.1 5 4.4" /></>],
+  facebook: ['Facebook', <path d="M15.5 3.5H13a3.5 3.5 0 0 0-3.5 3.5v2.5H7v3.2h2.5V20.5h3.3v-7.8h2.6l.6-3.2h-3.2V7.2a.8.8 0 0 1 .8-.8h1.9z" />],
+  linkedin: ['LinkedIn', <><rect x="3" y="3" width="18" height="18" rx="3.5" /><path d="M8 10.5V16.5M12 16.5v-6M12 13a2.5 2.5 0 0 1 5 0v3.5" /><circle cx="8" cy="7.5" r="1" fill="currentColor" stroke="none" /></>],
+  youtube: ['YouTube', <><rect x="2.5" y="5.5" width="19" height="13" rx="3.5" /><path d="m10.5 9.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none" /></>],
+  x: ['X', <><path d="m4.5 4.5 15 15M19.5 4.5l-15 15" /></>],
+  whatsapp: ['WhatsApp', <><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z" /><path d="M9.5 9.2c.2-.4.5-.5.8-.2l1 1.2c.2.2.2.5 0 .8l-.5.6c.5.9 1.3 1.7 2.2 2.2l.6-.5c.3-.2.6-.2.8 0l1.2 1c.3.3.2.6-.2.8-.8.5-2 .5-3.2-.2a7.5 7.5 0 0 1-2.5-2.5c-.7-1.2-.7-2.4-.2-3.2Z" /></>],
   website: ['Website', <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>]
 };
 
@@ -23,6 +26,9 @@ function socialKind(url) {
   if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return 'tiktok';
   if (host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.com') return 'facebook';
   if (host === 'linkedin.com' || host.endsWith('.linkedin.com')) return 'linkedin';
+  if (host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be') return 'youtube';
+  if (host === 'x.com' || host === 'twitter.com' || host.endsWith('.twitter.com')) return 'x';
+  if (host === 'wa.me' || host === 'whatsapp.com' || host.endsWith('.whatsapp.com')) return 'whatsapp';
   return 'website';
 }
 
@@ -96,6 +102,22 @@ export function ClubProfile({ club, host, applyForClub }) {
         <div className="detail-box" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18M12 14v4M10 16h4" /></svg><strong>{Number.isInteger(club.seats) && club.seats > 0 ? String(club.seats) : 'Unlimited'}</strong><p>Seats</p></div>
         <div className="detail-box" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 8h8m-8 4h8m-8 4h5" /></svg><strong>{String(Number(club.applicants) || 0)}</strong><p>Applications</p></div>
       </div>
+      {Array.isArray(club.committees) && club.committees.length > 0 ? (
+        <section className="detail-section club-committees-section" aria-label={name + ' committees'}>
+          <h3>Committees</h3>
+          <ul className="club-committee-chips">
+            {club.committees.map((item) => {
+              const label = typeof item === 'string' ? item : item?.name;
+              const count = typeof item === 'object' ? Number(item?.count) || 0 : 0;
+              if (!label) return null;
+              return <li key={label} className="club-committee-chip">
+                <span>{label}</span>
+                {count > 0 ? <small>{count}</small> : null}
+              </li>;
+            })}
+          </ul>
+        </section>
+      ) : null}
     </div>
     <dialog className="club-rating-dialog" aria-label={'Rate ' + name}>
       <button className="club-detail-close" data-action="close-rating" type="button" aria-label="Close club rating">{'\u00d7'}</button>

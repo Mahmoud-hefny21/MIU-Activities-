@@ -424,46 +424,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   box-shadow: none !important;
 }
 
-/* Header card: welcome text on the left, campus photo with a pink curved edge on the right */
-#myFormsView .my-forms-panel > .admin-header {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 130px;
-  margin: 0 0 14px !important;
-  padding: 24px !important;
-  border: 1px solid rgba(142, 27, 44, .08) !important;
-  border-radius: 22px !important;
-  background: linear-gradient(180deg, #fff 0%, #fff7f6 100%) !important;
-  box-shadow: var(--cd-shadow);
-}
-:root[data-theme="dark"] #myFormsView .my-forms-panel > .admin-header { background: var(--bg-panel) !important; border-color: var(--border-color) !important; }
-#myFormsView .my-forms-panel > .admin-header > div { position: relative; z-index: 1; max-width: 52%; }
-#myFormsView .my-forms-panel > .admin-header h2 { color: var(--cd-navy); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 850; }
-:root[data-theme="dark"] #myFormsView .my-forms-panel > .admin-header h2 { color: var(--text-main); }
-#myFormsView .my-forms-panel > .admin-header::before,
-#myFormsView .my-forms-panel > .admin-header::after {
-  content: "" !important;
-  position: absolute;
-  inset: 0 0 0 52%;
-  clip-path: ellipse(100% 150% at 100% 100%);
-}
-#myFormsView .my-forms-panel > .admin-header::before {
-  left: calc(52% - 22px);
-  z-index: -2;
-  background: linear-gradient(165deg, #f7dadf, #d9808e) !important;
-}
-#myFormsView .my-forms-panel > .admin-header::after {
-  z-index: -1;
-  background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 100% 17% / cover no-repeat !important;
-}
-@media (max-width: 640px) {
-  #myFormsView .my-forms-panel > .admin-header { padding: 18px !important; }
-  #myFormsView .my-forms-panel > .admin-header > div { max-width: 100%; }
-  #myFormsView .my-forms-panel > .admin-header::before,
-  #myFormsView .my-forms-panel > .admin-header::after { display: none; }
-}
-
 /* Sidebar brand (desktop) */
 .student-sidebar-brand { display: none; align-items: center; gap: 10px; padding: 2px 4px 8px; }
 .student-sidebar-brand img { flex: 0 0 auto; width: 58px; height: 34px; padding: 3px 5px; border-radius: 9px; background: #fff; object-fit: contain; }
@@ -701,13 +661,16 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
     grid-column: 2 !important;
     min-width: 0 !important;
   }
+  html body.home-page #myFormsView .my-forms-panel > .admin-header {
+    grid-row: 2 !important;
+  }
   html body.home-page #myFormsView .my-forms-panel > .student-dashboard-layout > .student-dashboard-sidebar {
     grid-column: 1 !important;
-    grid-row: 2 !important;
+    grid-row: 2 / span 2 !important;
   }
   html body.home-page #myFormsView .my-forms-panel > .student-dashboard-layout > .student-dashboard-main {
     grid-column: 2 !important;
-    grid-row: 2 !important;
+    grid-row: 3 !important;
   }
   html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboard-drawer) {
     background-image: none !important;

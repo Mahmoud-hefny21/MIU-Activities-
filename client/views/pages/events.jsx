@@ -21,26 +21,26 @@ export function Head() {
       <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261202pill1" />
-      <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
       <script src="/assets/js/event-popup-loader.js?v=20261206react1" defer></script>
       <script src="/assets/js/saved-content.js?v=20261207confirm1" defer></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
       <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261202fixedcard2" />
-      <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261207clean1" />
     </>
   );
 }
@@ -55,7 +55,7 @@ export function Body() {
       </div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
@@ -180,7 +180,7 @@ export function App() {
           {' '}
           <h1 className="miu-ref-hero-title">Events</h1>
           {' '}
-          <p className="miu-ref-hero-sub">{"Discover & reserve upcoming events across all MIU clubs."}</p>
+          <p className="miu-ref-hero-sub">{"Discover and reserve upcoming university and club events."}</p>
         </div>
       </div>
       {' '}

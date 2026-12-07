@@ -20,19 +20,19 @@ export function Head() {
         <link rel="preconnect" href="https://accounts.google.com" crossOrigin="" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261202undo1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261207ui1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
     </>
   );
 }
@@ -48,7 +48,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/google-signin-button.js?v=20261201pill2"></script>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
@@ -61,7 +61,8 @@ const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-
 const returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
 // Set by the home page (Apply, Rate) when a staff account is signed in: those need a student account.
 const studentRequired = () => new URLSearchParams(window.location.search).get('student') === '1';
-const STAFF_NOTE = 'You are signed in to a staff account. Applying to a club and rating need your student account: sign in with Google using your MIU email.';
+const LOGO_DARK = '/assets/img/brand/miu-logo-dark.png';
+const STAFF_NOTE = 'Signed in as staff. Student actions require your MIU Google account.';
 
 // Same wording as the header: "Sign In" the first time, "Login" once this browser has signed in before.
 function signedInBefore() {
@@ -222,9 +223,10 @@ export function App() {
 
   return (
     <div className="login-wrap">
-      <img className="club-login-miu-logo" src={LOGO} width="1940" height="800" alt="MIU logo" />{' '}
+      <img className="club-login-miu-logo login-logo-light" src={LOGO} width="1940" height="800" alt="MIU logo" />
+      <img className="club-login-miu-logo login-logo-dark" src={LOGO_DARK} width="1940" height="800" alt="MIU logo" />{' '}
       <h1 id="loginTitle">{wording}</h1>{' '}
-      <p className="sub">Sign in with your university Google account using the button below.</p>{' '}
+      <p className="sub">Sign in with your MIU account.</p>{' '}
       <form id="studentLoginForm" onSubmit={submit}>
         <div className="field-group">
           <label htmlFor="uniId">Email</label>{' '}
@@ -243,7 +245,7 @@ export function App() {
         <p id="googleLoginHint" className="login-foot" hidden={!staffNote}>{staffNote ? STAFF_NOTE : null}</p>{' '}
         <div id="googleLoginButton" className="miu-google-button" ref={buttonHostRef}></div>{' '}
         <button id="googleUnavailableButton" className="google-btn" type="button" hidden={!fallback}
-          onClick={() => setGoogle({ text: 'Google sign-in is not configured yet. Ask the site administrator to enable it.', error: true, busy: false })}>
+          onClick={() => setGoogle({ text: 'Google sign-in is not enabled on this server.', error: true, busy: false })}>
           {' '}<GoogleIcon />{' '}Sign in with Google{' '}
         </button>{' '}
         <p id="googleLoginFeedback" className={'admin-feedback' + (google.error ? ' is-error' : '')} aria-live="polite">{google.text}</p>

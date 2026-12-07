@@ -14,7 +14,12 @@ function registerMiuEventAdmin(app, deps) {
       ]);
       res.setHeader('Cache-Control', 'no-store');
       res.json(events.map(event => ({
-        id: event.id, title: event.title, date: event.date || '', time: event.time || '', location: event.location || '',
+        id: event.id,
+        clubId: 0,
+        eventKey: `request:${event.id}`,
+        attendanceAudience: event.attendanceAudience === 'members' ? 'members' : 'all_students',
+        canDownloadSheets: true,
+        title: event.title, date: event.date || '', time: event.time || '', location: event.location || '',
         registrations: registrations.filter(registration => registration.eventIndex === event.id
           && (registration.eventRequestId === event.id || registration.eventRequestId == null
             && (!registration.eventTitle || registration.eventTitle === event.title)))

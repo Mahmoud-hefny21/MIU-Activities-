@@ -9,6 +9,7 @@ function connectDashboardSidebar() {
   const scope = sidebar.dataset.unreadScope || location.pathname;
   const storageKey = `miu-dashboard-unread:${scope}`;
   const panelStorageKey = `miu-dashboard-panel:${scope}`;
+  const panelMetaKey = `miu-dashboard-panel-meta:${scope}`;
   const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
   const isReloadNavigation = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
   const seen = new Map();
@@ -67,7 +68,9 @@ function connectDashboardSidebar() {
     const target = panels.find((panel) => panel.id === panelId);
     if (!target) return;
     try {
-      if (!(target instanceof HTMLDialogElement)) localStorage.setItem(panelStorageKey, panelId);
+      if (!(target instanceof HTMLDialogElement) || target.classList.contains('committee-inline-panel')) {
+        localStorage.setItem(panelStorageKey, panelId);
+      }
     } catch { /* The selected panel still works when storage is unavailable. */ }
     panels.forEach((panel) => {
       const active = panel === target;
@@ -178,26 +181,58 @@ function connectDashboardSidebar() {
     const panelId = link.dataset.dashboardPanel;
     if (panelId) {
       event.preventDefault();
+      try {
+        localStorage.setItem(panelMetaKey, JSON.stringify({
+          panelId,
+          id: link.id || '',
+          statusMode: link.dataset.statusMode || ''
+        }));
+      } catch { /* Navigation still works without storage. */ }
       showPanel(panelId);
     }
   }, listenerOptions);
 
   let savedPanel = '';
+  let savedMeta = null;
   if (isReloadNavigation) {
     try { savedPanel = localStorage.getItem(panelStorageKey) || ''; } catch { /* Use the page default. */ }
+    try { savedMeta = JSON.parse(localStorage.getItem(panelMetaKey) || 'null'); } catch { savedMeta = null; }
   }
-  const savedPanelLink = [...sidebar.querySelectorAll('[data-dashboard-panel]')]
-    .find((link) => link.dataset.dashboardPanel === savedPanel);
-  const savedPanelExists = savedPanelLink && document.getElementById(savedPanel);
+  const panelLinks = [...sidebar.querySelectorAll('[data-dashboard-panel]')];
+  const savedPanelLink = (savedMeta && savedMeta.panelId === savedPanel
+    ? panelLinks.find((link) => link.dataset.dashboardPanel === savedPanel
+      && (!savedMeta.id || link.id === savedMeta.id)
+      && (!savedMeta.statusMode || (link.dataset.statusMode || '') === savedMeta.statusMode))
+    : null) || panelLinks.find((link) => link.dataset.dashboardPanel === savedPanel);
+  const savedPanelExists = Boolean(savedPanelLink && document.getElementById(savedPanel));
   if (savedPanelExists) {
     sidebar.querySelectorAll('.committee-sidebar-link, .president-sidebar-action, [data-dashboard-section]')
-      .forEach((item) => item.classList.toggle('is-active', item === savedPanelLink));
-    savedPanelLink.setAttribute('aria-current', 'page');
+      .forEach((item) => {
+        item.classList.toggle('is-active', item === savedPanelLink);
+        if (item === savedPanelLink) item.setAttribute('aria-current', 'page');
+        else item.removeAttribute('aria-current');
+      });
   }
   const initialPanel = savedPanelExists
     ? savedPanel
     : sidebar.querySelector('[data-dashboard-panel].is-active')?.dataset.dashboardPanel;
   if (initialPanel) showPanel(initialPanel);
+  // Dynamic inline panels (All Requests, Entry Permits, Attendance Approvals, Event Attendance,
+  // Member Directory) load their data from click handlers attached by sibling React islands.
+  // Trigger the restored sidebar button right after mount so reload stays on the exact panel with live data.
+  if (savedPanelExists && savedPanelLink && savedPanel !== 'committeeOverviewPanel' && savedPanel !== 'ssoOverviewPanel') {
+    const restorePanelId = savedPanel;
+    let userNavigated = false;
+    const cancelRestore = () => { userNavigated = true; };
+    sidebar.addEventListener('click', cancelRestore, { once: true, capture: true, signal: controller.signal });
+    window.setTimeout(() => {
+      if (controller.signal.aborted || userNavigated) return;
+      const activeEl = document.getElementById(restorePanelId);
+      if (!activeEl || activeEl.hidden) return;
+      if (document.getElementById('reportInlinePanel') && !document.getElementById('reportInlinePanel').hidden) return;
+      savedPanelLink.click();
+    }, 60);
+  }
   const initialSection = sidebar.querySelector('.committee-sidebar-link.is-active[data-unread-section], .president-sidebar-action.is-active[data-unread-section], [data-dashboard-section].is-active[data-unread-section]')?.dataset.unreadSection
     || sidebar.querySelector('.committee-sidebar-link.is-active [data-unread-badge]')?.dataset.unreadBadge;
   if (initialSection) window.dashboardUnread.activate(initialSection);

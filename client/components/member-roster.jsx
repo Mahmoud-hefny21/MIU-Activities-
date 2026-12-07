@@ -7,7 +7,7 @@ function MemberDetails({ member }) {
   const answers = Array.isArray(member.interviewAnswers) ? member.interviewAnswers : [];
   const profile = [
     member.universityId && 'MIU ID: ' + (window.MiuStudentFields?.displayMiuId(member.universityId, member.email) ?? member.universityId),
-    member.major && 'Major: ' + member.major, member.phone && 'Phone: ' + member.phone
+    member.major && 'Major: ' + member.major, member.phone && 'Phone: ' + member.phone, member.age && 'Age: ' + member.age
   ].filter(Boolean).join(' \u00b7 ');
   if (!(profile || member.motivation || answers.length || member.interviewNotes || member.interviewRating)) return null;
   return <details className="member-intake-details">
@@ -20,12 +20,28 @@ function MemberDetails({ member }) {
   </details>;
 }
 
+const SENIOR_ROLE = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|secretariat|treasurer|founder|senior|moderator)\b/i;
+
 function EditBadge({ member, options, reload }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const initialPosition = member.position || 'Member';
+  const [selectedCommittee, setSelectedCommittee] = useState(member.committee || '');
+  const [badgeValue, setBadgeValue] = useState(initialPosition);
+  const [memberType, setMemberType] = useState(member.memberType === 'senior' ? 'senior' : 'new');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filterActive, setFilterActive] = useState(false);
   const position = useRef(null);
+  const comboRef = useRef(null);
   const committees = options.canManage && options.committees.length
     ? [...new Set([member.committee, ...options.committees].filter(Boolean))] : [];
+  const committeeLabel = options.committees.find(name => name.trim().toLowerCase() === selectedCommittee.trim().toLowerCase()) || selectedCommittee;
+  const committeeSpecific = Array.isArray(options.committeeBadges?.[committeeLabel]) ? options.committeeBadges[committeeLabel] : [];
+  const allBadges = [...new Set([...committeeSpecific, initialPosition, ...(Array.isArray(options.badges) ? options.badges : []), 'Member'].filter(Boolean))];
+  const query = filterActive ? normalizeMemberSearch(badgeValue) : '';
+  const visibleBadges = query
+    ? allBadges.filter(name => normalizeMemberSearch(name).includes(query))
+    : allBadges;
   useLayoutEffect(() => { position.current?.focus(); }, []);
 
   return <form className="member-role-edit-form" onSubmit={async event => {
@@ -48,11 +64,75 @@ function EditBadge({ member, options, reload }) {
       setBusy(false);
     }
   }}>
-    {committees.length ? <label>Committee<select name="committee" defaultValue={member.committee || committees[0] || ''}>
+    {committees.length ? <label>Committee<select name="committee" value={selectedCommittee || committees[0] || ''} onChange={event => setSelectedCommittee(event.target.value)}>
       {committees.map(committee => <option key={committee} value={committee}>{committee}</option>)}
     </select></label> : null}
-    <label>Badge<input ref={position} name="position" maxLength={100} required defaultValue={member.position || 'Member'} list="clubBadgeOptions" /></label>
-    <label>Member level<select name="memberType" defaultValue={member.memberType === 'senior' ? 'senior' : 'new'}>
+    <label>Badge
+      <div className="badge-combobox" ref={comboRef} onBlur={event => {
+        if (!comboRef.current?.contains(event.relatedTarget)) setMenuOpen(false);
+      }}>
+        <input
+          ref={position}
+          name="position"
+          maxLength={100}
+          required
+          value={badgeValue}
+          autoComplete="off"
+          onFocus={() => { setMenuOpen(true); setFilterActive(false); }}
+          onClick={() => { setMenuOpen(true); setFilterActive(false); }}
+          onChange={event => {
+            setBadgeValue(event.target.value);
+            setFilterActive(true);
+            setMenuOpen(true);
+          }}
+          onKeyDown={event => {
+            if (event.key === 'Escape') setMenuOpen(false);
+            else if (event.key === 'ArrowDown') { setMenuOpen(true); setFilterActive(false); }
+          }}
+        />
+        <button
+          type="button"
+          className="badge-combobox-toggle"
+          aria-label="Show club badges"
+          aria-expanded={menuOpen}
+          tabIndex={-1}
+          onMouseDown={event => event.preventDefault()}
+          onClick={() => {
+            setFilterActive(false);
+            setMenuOpen(open => !open);
+            position.current?.focus();
+          }}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        {menuOpen && visibleBadges.length ? (
+          <ul className="badge-combobox-menu" role="listbox" aria-label="Club badges">
+            {visibleBadges.map(name => (
+              <li key={name}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={name.toLowerCase() === badgeValue.trim().toLowerCase()}
+                  className={`badge-combobox-option${name.toLowerCase() === badgeValue.trim().toLowerCase() ? ' is-selected' : ''}`}
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => {
+                    setBadgeValue(name);
+                    setMemberType(SENIOR_ROLE.test(name) ? 'senior' : 'new');
+                    setFilterActive(false);
+                    setMenuOpen(false);
+                  }}
+                >
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </label>
+    <label>Member level<select name="memberType" value={memberType} onChange={event => setMemberType(event.target.value)}>
       <option value="new">New member</option><option value="senior">Senior member</option>
     </select></label>
     <div className="member-role-edit-actions">
@@ -109,7 +189,7 @@ function MemberCard({ member, options, president, reload, reloadAfterRemoval }) 
   const search = normalizeMemberSearch([member.name, member.email, member.universityId, member.committee,
     member.position, member.major, member.phone].filter(Boolean).join(' '));
   const badge = member.source === 'accepted-application' ? 'Accepted applicant' : member.memberType === 'senior' ? 'Senior member' : 'New member';
-  return <article className="member-roster-card" data-member-search={search}>
+  return <article className="member-roster-card" data-member-search={search} data-member-committee={String(member.committee || '').trim().toLowerCase()}>
     {mode === 'edit' ? <EditBadge member={member} options={options} reload={reload} />
       : mode === 'remove' ? <RemoveMember member={member} reload={reloadAfterRemoval} cancel={() => {
         focusRemove.current = true;

@@ -1,19 +1,8 @@
 import { mountInHost } from '../mount.jsx';
-
-const text = value => String(value ?? '');
+import { RegistrationCards } from './registration-sheet-list.jsx';
 
 function ClubRegistrationList({ events }) {
-  if (!events.length) return <p className="club-registration-empty">No club events are available yet.</p>;
-  return events.map((event, index) => <article key={index} className="club-registration-event">
-    <header><div>
-      <h4>{text(event.title)}</h4>
-      <p>{[event.date, event.time ? (window.formatSiteTime?.(event.time) || event.time) : '', event.location].filter(Boolean).join(' \u00b7 ') || 'Date and location not set'}</p>
-    </div><strong>{String((event.registrations || []).length)}</strong></header>
-    {event.registrations?.length ? <ul>{event.registrations.map((person, position) => <li key={position}>
-      <div><strong>{text(person.name)}</strong><a href={'mailto:' + text(person.email)}>{text(person.email)}</a></div>
-      <time>{person.registeredAt ? text(window.formatSiteTime?.(person.registeredAt) || new Date(person.registeredAt).toLocaleString()) : ''}</time>
-    </li>)}</ul> : <p className="club-registration-empty">No one has registered yet.</p>}
-  </article>);
+  return <RegistrationCards events={events} emptyText="No club events are available yet." cardClass="club-registration-event" headingTag="h4" emptyClass="club-registration-empty" />;
 }
 
 function ClubPortalError({ message, retry }) {
@@ -142,25 +131,31 @@ export async function openClubPortal(initialSession = null) {
     toggleInterviewFormBtn.classList.remove('hidden');
     toggleInterviewFormBtn.setAttribute('aria-expanded', 'false');
     toggleInterviewFormBtn.textContent = 'Manage interview questions';
-    if (club.role === 'president') {
-      const allowedSections = new Set(['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']);
-      let savedSection = '';
-      const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
-      const isReloadNavigation = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
-      if (isReloadNavigation) {
-        try { savedSection = localStorage.getItem(`miu-club-dashboard-section:${club.id}`) || ''; } catch { /* Start at Overview when storage is unavailable. */ }
-      }
-      setPresidentDashboardSection(allowedSections.has(savedSection) ? savedSection : 'presidentOverviewPanel');
-    } else {
-      setPresidentDashboardSection('presidentOverviewPanel');
+    const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
+    const isReloadNavigation = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
+    const allowedSections = new Set(
+      club.role === 'president'
+        ? ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
+        : club.role === 'vice_president'
+          ? ['presidentOverviewPanel', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel']
+          : ['presidentOverviewPanel', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
+    );
+    let savedSection = '';
+    if (isReloadNavigation) {
+      try {
+        savedSection = localStorage.getItem(`miu-club-dashboard-section:${club.id}:${club.role}`)
+          || (club.role === 'president' ? localStorage.getItem(`miu-club-dashboard-section:${club.id}`) : '')
+          || '';
+      } catch { /* Start at Overview when storage is unavailable. */ }
     }
+    setPresidentDashboardSection(allowedSections.has(savedSection) ? savedSection : 'presidentOverviewPanel');
     if (location.hash === '#speakerRequestDashboardPanel' && canManageSpeakers) setPresidentDashboardSection('speakerRequestDashboardPanel');
     document.getElementById('interviewFormHeading').textContent = club.role !== 'head'
       ? 'Club interview questions'
       : `${club.committee} interview questions`;
     document.getElementById('interviewFormDescription').textContent = club.role !== 'head'
-      ? 'These questions are used when you review applicants in your club dashboard.'
-      : 'These questions are used when you review applicants assigned to your committee.';
+      ? 'Questions used when reviewing club applicants.'
+      : 'Questions used when reviewing your committee’s applicants.';
     showView('head');
     document.documentElement.classList.remove('auth-route-pending');
     const dashboardLoads = club.role === 'president'
@@ -192,10 +187,23 @@ export async function openClubPortal(initialSession = null) {
         }
       });
     } else {
-      if (club.role === 'head') window.siteStartup?.afterStartup?.(() => loadClubMembers());
+      if (['head', 'vice_president'].includes(club.role)) window.siteStartup?.afterStartup?.(() => loadClubMembers());
     }
     await Promise.all(dashboardLoads);
     if (club.role === 'president') startApprovalCheckpointLiveUpdates();
+    if (isReloadNavigation) {
+      let savedDialog = '';
+      try { savedDialog = sessionStorage.getItem(`miu-club-dashboard-dialog:${club.id}`) || ''; } catch {}
+      const triggerMap = {
+        memberManagerDialog: 'openMemberManagerBtn',
+        attendanceQrDialog: 'openAttendanceManagerBtn',
+        entryPermitDialog: 'openEntryPermitDialogBtn'
+      };
+      const trigger = triggerMap[savedDialog] && document.getElementById(triggerMap[savedDialog]);
+      if (trigger && !trigger.classList.contains('hidden') && !trigger.disabled) {
+        window.setTimeout(() => trigger.click(), 60);
+      }
+    }
   } catch (error) {
     document.documentElement.classList.remove('auth-route-pending');
     renderClubPortalError(error.message || 'Could not load your club dashboard. Please try again.');
@@ -206,8 +214,11 @@ export async function openClubPortal(initialSession = null) {
 export function setPresidentDashboardSection(sectionId) {
   if (['speakerRequestDashboardPanel', 'speakerInviteDashboardPanel'].includes(sectionId) && !['president', 'head'].includes(state.clubAccount?.role)) sectionId = 'presidentOverviewPanel';
   const sectionIds = ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel', 'reportInlinePanel'];
-  if (state.clubAccount?.role === 'president' && sectionIds.includes(sectionId)) {
-    try { localStorage.setItem(`miu-club-dashboard-section:${state.clubAccount.id}`, sectionId); } catch { /* The section still changes for this visit. */ }
+  if (state.clubAccount?.id && ['president', 'vice_president', 'head'].includes(state.clubAccount.role) && sectionIds.includes(sectionId) && sectionId !== 'reportInlinePanel') {
+    try {
+      localStorage.setItem(`miu-club-dashboard-section:${state.clubAccount.id}:${state.clubAccount.role}`, sectionId);
+      if (state.clubAccount.role === 'president') localStorage.setItem(`miu-club-dashboard-section:${state.clubAccount.id}`, sectionId);
+    } catch { /* The section still changes for this visit. */ }
   }
   sectionIds.forEach((id) => document.getElementById(id)?.classList.toggle('hidden', id !== sectionId));
   toggleInterviewFormBtn.classList.add('hidden');
@@ -248,11 +259,11 @@ export function initializeClubPortal() {
 
   // Overview quick actions that open a dashboard section.
   document.querySelectorAll('[data-quick-section]').forEach((button) => button.addEventListener('click', () => {
-    if (['president', 'head'].includes(state.clubAccount?.role)) setPresidentDashboardSection(button.dataset.quickSection);
+    if (['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) setPresidentDashboardSection(button.dataset.quickSection);
   }));
 
   document.getElementById('presidentOverviewApplicantsBtn')?.addEventListener('click', () => {
-    if (['president', 'head'].includes(state.clubAccount?.role)) setPresidentDashboardSection('presidentApplicantsPanel');
+    if (['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) setPresidentDashboardSection('presidentApplicantsPanel');
     else document.getElementById('applicationsList')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
@@ -262,4 +273,27 @@ export function initializeClubPortal() {
       setPresidentDashboardSection(link.dataset.dashboardSection);
     });
   });
+
+  // Remember open club dashboard dialogs across page reloads so refreshing stays inside the same tool.
+  const dialogTriggers = [
+    ['openMemberManagerBtn', 'memberManagerDialog'],
+    ['openAttendanceManagerBtn', 'attendanceQrDialog'],
+    ['openEntryPermitDialogBtn', 'entryPermitDialog']
+  ];
+  for (const [btnId, dialogId] of dialogTriggers) {
+    document.getElementById(btnId)?.addEventListener('click', () => {
+      if (state.clubAccount?.id) {
+        try { sessionStorage.setItem(`miu-club-dashboard-dialog:${state.clubAccount.id}`, dialogId); } catch {}
+      }
+    });
+    document.getElementById(dialogId)?.addEventListener('close', () => {
+      if (state.clubAccount?.id) {
+        try {
+          if (sessionStorage.getItem(`miu-club-dashboard-dialog:${state.clubAccount.id}`) === dialogId) {
+            sessionStorage.removeItem(`miu-club-dashboard-dialog:${state.clubAccount.id}`);
+          }
+        } catch {}
+      }
+    });
+  }
 }

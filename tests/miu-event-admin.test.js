@@ -57,8 +57,8 @@ test('MIU event registration list is protected and groups registrations under th
   const response = await request('/api/miu-events/registrations', 'miu_events');
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), [
-    { id: 17, title: 'Welcome', date: '2026-10-22', time: '', location: '', registrations: [{ name: 'Student One', email: 'one@miuegypt.edu.eg', registeredAt: '2026-10-01T10:00:00.000Z' }] },
-    { id: 18, title: 'Other', date: '', time: '', location: '', registrations: [{ name: 'Returning Student', email: 'returning@miuegypt.edu.eg' }] }
+    { id: 17, clubId: 0, eventKey: 'request:17', attendanceAudience: 'all_students', canDownloadSheets: true, title: 'Welcome', date: '2026-10-22', time: '', location: '', registrations: [{ name: 'Student One', email: 'one@miuegypt.edu.eg', registeredAt: '2026-10-01T10:00:00.000Z' }] },
+    { id: 18, clubId: 0, eventKey: 'request:18', attendanceAudience: 'all_students', canDownloadSheets: true, title: 'Other', date: '', time: '', location: '', registrations: [{ name: 'Returning Student', email: 'returning@miuegypt.edu.eg' }] }
   ]);
 });
 

@@ -331,13 +331,6 @@ body .committee-inline-panel .attendance-review-panel .attendance-review-actions
   margin: 0 !important;
 }
 
-:root body .quiz-dialog > .quiz-dialog-close {
-  position: absolute !important;
-  top: 12px !important;
-  right: 12px !important;
-  margin: 0 !important;
-}
-
 :root body .club-review-notice-content > .club-review-notice-close {
   position: relative !important;
   float: right !important;

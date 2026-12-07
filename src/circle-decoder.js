@@ -20,7 +20,7 @@ function rgbAt(data, width, height, x, y) {
   return [data[idx], data[idx + 1], data[idx + 2]];
 }
 
-function findDiscBounds(data, width, height) {
+function findDiscBounds(data, width, height, threshold = 62) {
   let minX = width;
   let maxX = -1;
   let minY = height;
@@ -30,7 +30,7 @@ function findDiscBounds(data, width, height) {
 
   for (let y = 0; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
-      if (lumaAt(data, width, height, x, y) < 62) {
+      if (lumaAt(data, width, height, x, y) < threshold) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
@@ -50,26 +50,103 @@ function findDiscBounds(data, width, height) {
   };
 }
 
+// Camera-resilient disc detector: finds circular dark clusters using an adaptive threshold
+// so dark phone bezels, shadows, or bright screen glare around the pass do not distort bounds.
+function findAdaptiveDiscCandidates(data, width, height) {
+  const grid = 96;
+  const gw = Math.max(24, Math.min(grid, Math.round((width / Math.max(width, height)) * grid)));
+  const gh = Math.max(24, Math.min(grid, Math.round((height / Math.max(width, height)) * grid)));
+  const lumas = new Float32Array(gw * gh);
+  let minL = 255;
+  let maxL = 0;
+  for (let gy = 0; gy < gh; gy++) {
+    const sy = Math.min(height - 1, Math.floor(((gy + 0.5) * height) / gh));
+    for (let gx = 0; gx < gw; gx++) {
+      const sx = Math.min(width - 1, Math.floor(((gx + 0.5) * width) / gw));
+      const l = lumaAt(data, width, height, sx, sy);
+      lumas[gy * gw + gx] = l;
+      if (l < minL) minL = l;
+      if (l > maxL) maxL = l;
+    }
+  }
+  if (maxL - minL < 38) return [];
+  const thresholds = [
+    Math.max(68, Math.min(135, minL + (maxL - minL) * 0.34)),
+    Math.max(85, Math.min(150, minL + (maxL - minL) * 0.45)),
+  ];
+  const candidates = [];
+  const frameCx = width / 2;
+  const frameCy = height / 2;
+
+  for (const th of thresholds) {
+    const visited = new Uint8Array(gw * gh);
+    const queue = new Int32Array(gw * gh);
+    for (let start = 0; start < gw * gh; start++) {
+      if (visited[start] || lumas[start] >= th) continue;
+      let head = 0;
+      let tail = 0;
+      queue[tail++] = start;
+      visited[start] = 1;
+      let minGx = gw, maxGx = -1, minGy = gh, maxGy = -1, area = 0;
+      while (head < tail) {
+        const idx = queue[head++];
+        const gx = idx % gw;
+        const gy = (idx - gx) / gw;
+        area++;
+        if (gx < minGx) minGx = gx;
+        if (gx > maxGx) maxGx = gx;
+        if (gy < minGy) minGy = gy;
+        if (gy > maxGy) maxGy = gy;
+        if (gx > 0 && !visited[idx - 1] && lumas[idx - 1] < th) { visited[idx - 1] = 1; queue[tail++] = idx - 1; }
+        if (gx + 1 < gw && !visited[idx + 1] && lumas[idx + 1] < th) { visited[idx + 1] = 1; queue[tail++] = idx + 1; }
+        if (gy > 0 && !visited[idx - gw] && lumas[idx - gw] < th) { visited[idx - gw] = 1; queue[tail++] = idx - gw; }
+        if (gy + 1 < gh && !visited[idx + gw] && lumas[idx + gw] < th) { visited[idx + gw] = 1; queue[tail++] = idx + gw; }
+      }
+      if (area < 28) continue;
+      const touchesAllEdges = minGx === 0 && maxGx === gw - 1 && minGy === 0 && maxGy === gh - 1;
+      if (touchesAllEdges) continue;
+      const bw = ((maxGx - minGx + 1) * width) / gw;
+      const bh = ((maxGy - minGy + 1) * height) / gh;
+      const maxDim = Math.max(bw, bh);
+      if (maxDim < 80 || Math.abs(bw - bh) > maxDim * 0.28) continue;
+      const cx = (((minGx + maxGx + 1) / 2) * width) / gw;
+      const cy = (((minGy + maxGy + 1) / 2) * height) / gh;
+      const radius = (bw + bh) / 4;
+      const dist = Math.hypot(cx - frameCx, cy - frameCy) / Math.max(width, height);
+      candidates.push({ cx, cy, radius, score: radius - dist * 120 });
+    }
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates.slice(0, 4);
+}
+
 function findOrientationAngleAt(data, width, height, cx, cy, discRadius, fraction) {
   const r = discRadius * fraction;
   const samples = 180;
-  let sumSin = 0;
-  let sumCos = 0;
-  let hits = 0;
-
-  for (let i = 0; i < samples; i++) {
-    const a = (i / samples) * Math.PI * 2;
-    const [red, green, blue] = rgbAt(data, width, height, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-    // Detect MIU Burgundy orientation anchor arc
-    if (red > 110 && red - green > 55 && red - blue > 45) {
-      sumCos += Math.cos(a);
-      sumSin += Math.sin(a);
-      hits++;
+  // Try strict MIU Burgundy first, then camera-tolerant burgundy for phone screens under glare.
+  const profiles = [
+    [110, 55, 45],
+    [88, 34, 26],
+  ];
+  for (const [minRed, minRG, minRB] of profiles) {
+    let sumSin = 0;
+    let sumCos = 0;
+    let hits = 0;
+    for (let i = 0; i < samples; i++) {
+      const a = (i / samples) * Math.PI * 2;
+      const [red, green, blue] = rgbAt(data, width, height, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      if (red > minRed && red - green > minRG && red - blue > minRB) {
+        sumCos += Math.cos(a);
+        sumSin += Math.sin(a);
+        hits++;
+      }
+    }
+    if (hits >= 2) {
+      const anchorCenter = Math.atan2(sumSin, sumCos);
+      return anchorCenter - Math.PI / SECTORS;
     }
   }
-  if (hits < 2) return null;
-  const anchorCenter = Math.atan2(sumSin, sumCos);
-  return anchorCenter - Math.PI / SECTORS;
+  return null;
 }
 
 function decodeLayout(data, width, height, disc, fractions) {
@@ -152,9 +229,18 @@ function decodeLayout(data, width, height, disc, fractions) {
 }
 
 export function decodeMiuCircleCode(data, width, height) {
-  const disc = findDiscBounds(data, width, height);
-  if (!disc || disc.radius < 40) return null;
-  // Try seamless 6-ring layout (with integrated schedule ring) first, then 5-ring layout
-  return decodeLayout(data, width, height, disc, RING_FRACTIONS_6)
-    ?? decodeLayout(data, width, height, disc, RING_FRACTIONS_5);
+  const tryDisc = (disc) => {
+    if (!disc || disc.radius < 38) return null;
+    return decodeLayout(data, width, height, disc, RING_FRACTIONS_6)
+      ?? decodeLayout(data, width, height, disc, RING_FRACTIONS_5);
+  };
+  const direct = tryDisc(findDiscBounds(data, width, height, 62));
+  if (direct) return direct;
+  const softer = tryDisc(findDiscBounds(data, width, height, 92));
+  if (softer) return softer;
+  for (const candidate of findAdaptiveDiscCandidates(data, width, height)) {
+    const decoded = tryDisc(candidate);
+    if (decoded) return decoded;
+  }
+  return null;
 }

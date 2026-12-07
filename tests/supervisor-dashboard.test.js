@@ -64,9 +64,18 @@ test('assigned supervisor can view registrations grouped only under current assi
   const { request, filters } = await harness(t);
   const result = await request('/clubs/1/registrations');
   assert.equal(result.status, 200);
-  assert.deepEqual(result.body.events, [{ title: 'Event', date: '', time: '', location: '', registrations: [
-    { name: 'Student One', email: 'student@example.edu', registeredAt: '2026-10-18T08:00:00.000Z' }
-  ] }]);
+  const actual = result.body.events;
+  assert.equal(actual.length, 1);
+  assert.equal(actual[0].clubId, 1);
+  assert.equal(actual[0].attendanceAudience, 'members');
+  assert.equal(actual[0].canDownloadSheets, true);
+  assert.match(actual[0].eventKey, /^(?:request:\d+|legacy:[a-f0-9]{64})$/);
+  assert.deepEqual(
+    { title: actual[0].title, date: actual[0].date, time: actual[0].time, location: actual[0].location, registrations: actual[0].registrations },
+    { title: 'Event', date: '', time: '', location: '', registrations: [
+      { name: 'Student One', email: 'student@example.edu', registeredAt: '2026-10-18T08:00:00.000Z' }
+    ] }
+  );
   assert.deepEqual(filters.find(filter => filter && filter.clubId === 1), { clubId: 1 });
 });
 test('managed club submissions at the supervisor stage appear in the dashboard and use workflow decisions', async t => {

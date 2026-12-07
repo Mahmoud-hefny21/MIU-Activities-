@@ -1,13 +1,17 @@
 const { sendPage } = require('./react-pages');
 const P = require('./workflow-policy');
 const { customDashboardUrl, isCustomRole } = require('./staff-role-keys');
-function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine, actorFor, ready, sameOrigin, requireAdmin, root }) {
-  const safe = handler => async (req, res) => {
+function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine, actorFor, dashboardActorFor, selectDashboardForRequest, ready, sameOrigin, requireAdmin, root }) {
+  // Custom dashboards are opened as the selected staff role, even when the same person also has an admin session.
+  const safe = (handler, forDashboard = false) => async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const page = !req.path.startsWith('/api/') && sendHttpErrorPage;
     try {
       if (!await ready()) return page ? page(res, 503, 'Role storage is temporarily unavailable', 'Please try again in a moment.') : res.status(503).json({ message: 'Role storage is temporarily unavailable.' });
-      const actor = await actorFor(req, res);
+      if (req.path === '/dashboards/custom-role.html' && isCustomRole(req.query.role)) {
+        await selectDashboardForRequest?.(req, res, req.query.role);
+      }
+      const actor = (forDashboard && await dashboardActorFor?.(req, res)) || await actorFor(req, res);
       if (!actor) return page ? page(res, 401, 'Sign in required', 'Sign in with your assigned MIU staff account.') : res.status(401).json({ message: 'Sign in with your assigned MIU staff account.' });
       if (req.method !== 'GET' && !sameOrigin(req)) P.fail(403, 'Reload and try again.');
       await handler(req, res, actor);
@@ -30,11 +34,11 @@ function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine
   }
   app.get('/dashboards/custom-role.html', safe(async (req, res, actor) => {
     assigned(actor, req.query.role); sendPage(res, '/dashboards/custom-role.html');
-  }));
+  }, true));
   app.get('/api/custom-dashboard/:key', safe(async (req, res, actor) => {
     const role = assigned(actor, req.params.key);
     res.json({ key: role.key, name: role.name, description: role.description, modules: role.modules, permissions: role.permissions,
       types: role.requestTypes, scope: role.scope, dashboardUrl: customDashboardUrl(role.key), email: actor.email });
-  }));
+  }, true));
 }
 module.exports = { registerCustomStaffRoleRoutes };

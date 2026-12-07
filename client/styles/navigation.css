@@ -54,31 +54,6 @@
   object-fit: contain;
 }
 
-.brand-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.brand-title {
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: var(--primary-800);
-  line-height: 1.1;
-}
-
-:root[data-theme="dark"] .brand-title {
-  color: #fca5a5;
-}
-
-.brand-subtitle {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-light);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
 .nav-links {
   flex: 1 1 auto;
   min-width: 0;
@@ -144,31 +119,6 @@
   gap: 8px;
 }
 
-.nav-refresh-btn {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  min-height: 40px;
-  padding: 0;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-panel);
-  color: var(--text-main);
-  font: inherit;
-  font-size: .84rem;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-.nav-refresh-btn:hover { border-color: var(--primary-700); background: var(--primary-50); color: var(--primary-800); }
-.nav-refresh-btn:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 2px; }
-.nav-refresh-btn:disabled { opacity: .65; cursor: progress; }
-.nav-refresh-btn svg { width: 17px; height: 17px; }
-.nav-refresh-btn span { display: none; }
-
 .pwa-refresh-indicator {
   position: fixed;
   z-index: 2147483000;
@@ -224,28 +174,6 @@
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(185, 28, 28, 0.3);
 }
-
-.nav-signout-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 10px 13px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-panel);
-  color: var(--text-main);
-  font: inherit;
-  font-size: .84rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.nav-signout-btn:hover { background: var(--bg-soft); border-color: var(--primary-700); }
-.nav-signout-btn:disabled { cursor: wait; opacity: .65; }
-.nav-signout-btn[hidden] { display: none; }
 
 .mobile-menu-toggle {
   display: none;

@@ -16,21 +16,21 @@ export function Head() {
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
       <meta name="robots" content="noindex, nofollow, noarchive" />
       <title>{"Student Support Office · MIU Activities"}</title>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <link rel="stylesheet" href="/assets/css/pages/sso-dashboard.css?v=20261202undo1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261207hero4" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
       <Slot name="BUNDLE:dashboard-sidebar" />
     </>
@@ -95,12 +95,6 @@ export function Body() {
                 PR-approved check-in lists are grouped by event. Approve the full list to send it to the Dean.
               </p>
             </div>
-            <div className="attendance-review-actions">
-              <button className="secondary-btn" type="button" data-refresh-attendance-reviews="">Refresh</button>
-              <button className="calendar-close-btn" type="button" data-close-attendance-reviews="" aria-label="Close attendance reviews">
-                ×
-              </button>
-            </div>
           </header>
           <p data-attendance-review-message="" role="status" aria-live="polite"></p>
           <div data-attendance-review-list=""></div>
@@ -122,7 +116,6 @@ export function Body() {
               Search events, clubs, or attendees
               <input id="committeeAttendanceSearch" type="search" placeholder="Search by event, club, name, or email" />
             </label>
-            <button id="refreshCommitteeAttendanceBtn" className="secondary-btn" type="button">Refresh</button>
           </div>
           {' '}
           <p id="committeeAttendanceFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
@@ -133,7 +126,7 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <Slot name="BUNDLE:report-dashboard-panels" />
       <Slot name="BUNDLE:staff-overview-card" />

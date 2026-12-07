@@ -6,8 +6,6 @@
 }
 
 #miuHubUpdates, .miu-hub-card { scroll-margin-top: calc(var(--sticky-site-header-height, 70px) + 14px); }
-.miu-hub-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
-.miu-hub-toolbar h2 { margin: 0; font-size: clamp(1.03rem, 2.5vw, 1.34rem); line-height: 1.15; letter-spacing: -.035em; }
 .miu-hub-filters { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .miu-hub-list { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 13px; }
@@ -83,28 +81,8 @@
 .miu-hub-cover > .miu-hub-media { width: 100%; height: 100%; object-fit: cover; }
 .miu-hub-cover .feed-video-preview img { width: 100%; height: 100%; object-fit: cover; }
 .miu-hub-upcoming { position: absolute; top: 12px; right: 12px; z-index: 2; padding: 5px 10px; border-radius: 999px; background: var(--miu-grad); color: #fff; font-size: .7rem; font-weight: 750; pointer-events: none; }
-.miu-hub-announcement-media { overflow: hidden; border-radius: 11px; background: var(--bg-soft); }
-.miu-hub-announcement-media > img { max-height: 260px; object-fit: cover; }
-
-.miu-hub-event-summary { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
-.miu-hub-event-copy { display: grid; gap: 4px; min-width: 0; }
-.miu-hub-date {
-  display: grid;
-  place-items: center;
-  gap: 2px;
-  flex: 0 0 47px;
-  padding: 6px 3px;
-  border-radius: 10px;
-  background: var(--miu-grad);
-  color: #fff;
-  font-size: .65rem;
-  line-height: 1.05;
-  text-transform: uppercase;
-}
-.miu-hub-date strong { color: inherit; font-size: 1.3rem; font-weight: 800; }
 .miu-hub-meta { margin: 0; color: var(--text-muted); font-size: .74rem; line-height: 1.3; overflow-wrap: anywhere; }
 .miu-hub-event .miu-hub-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.miu-hub-event-action { display: inline-flex; align-items: center; gap: 9px; justify-self: start; min-height: 38px; padding: 6px 13px; font-size: .77rem; }
 .miu-hub-event-error { margin: 0; font-size: .76rem; }
 .miu-hub-more { display: flex; justify-content: center; }
 #miuHubMore:not([hidden]) { margin-top: 16px; }
@@ -116,10 +94,6 @@
 @media (min-width: 1010px) {
   .miu-hub-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
   .miu-hub-card-body { padding: 15px; }
-}
-
-@media (max-width: 600px) {
-  .miu-hub-toolbar { flex-direction: column; align-items: stretch; }
 }
 
 /* Event cards open their details popup when clicked anywhere. */

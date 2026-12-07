@@ -52,27 +52,28 @@ export function Head() {
       <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202stories" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261207appform1" />
-      <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261202undo1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261207ui1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui2"></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261207ui1" />
       <script src="/assets/js/feed-media.js?v=20261120done1" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261207slide4" />
-      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202load1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261207hero4" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261207hero3" />
     </>
   );
 }
@@ -227,7 +228,7 @@ export function Body() {
                   </h1>
                   {' '}
                   <p className="miu-ref-hero-sub">
-                    {"Explore MIU clubs & activities, see who is recruiting, and apply in a few taps."}
+                    {"Discover student clubs, check recruitment status, and apply."}
                   </p>
                 </div>
               </div>
@@ -312,7 +313,7 @@ export function Body() {
               <h2>Welcome back</h2>
               {' '}
               <p>
-                Sign in with your university/club account. You will be taken to the dashboard you have access to.
+                Sign in with your MIU or club account.
               </p>
               {' '}
               <form id="unifiedLoginForm">
@@ -345,10 +346,11 @@ export function Body() {
             <button id="myFormsBackHomeBtn" className="secondary-btn dashboard-page-back" type="button">Back</button>
             {' '}
             <div className="admin-panel my-forms-panel">
-              <div className="admin-header">
-                <div>
-                  <h2 id="studentDashboardWelcome">Welcome back</h2>
-                  <p>Explore your clubs, manage applications, and track your attendance.</p>
+              <div className="admin-header miu-ref-hero student-dashboard-hero miu-campus-dashboard-hero">
+                <div className="miu-ref-hero-copy">
+                  <span className="admin-eyebrow">STUDENT PORTAL</span>
+                  <h2 id="studentDashboardWelcome" className="miu-ref-hero-title">Welcome back</h2>
+                  <p className="miu-ref-hero-sub">Your clubs, applications, and attendance in one place.</p>
                 </div>
               </div>
               {' '}
@@ -606,7 +608,12 @@ export function Body() {
                         </div>
                         {' '}
                         <div className="field-group">
-                          <label htmlFor="studentProfileMajorInput">Major</label>
+                          <label htmlFor="studentProfileUniversityIdInput">MIU ID</label>
+                          <input id="studentProfileUniversityIdInput" name="universityId" maxLength="12" placeholder="e.g. 2024/06700" title="MIU ID like 2024/06700 (entry year / 5-digit number)" />
+                        </div>
+                        {' '}
+                        <div className="field-group">
+                          <label htmlFor="studentProfileMajorInput">Faculty / Major</label>
                           <input id="studentProfileMajorInput" name="major" maxLength="120" />
                         </div>
                         {' '}
@@ -632,7 +639,7 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">YOUR MEMBERSHIPS</span>
                         <h3 id="studentClubsTitle">My clubs</h3>
-                        <p>Clubs where you are on the member list. Open a club to see its events and news.</p>
+                        <p>Clubs where you are a listed member.</p>
                       </div>
                     </div>
                     {' '}
@@ -646,7 +653,7 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">YOUR CLUB FORMS</span>
                         <h3 id="studentApplicationsTitle">Applications</h3>
-                        <p>Check your application status or update a form that is still open.</p>
+                        <p>Track status or edit open applications.</p>
                       </div>
                     </div>
                     {' '}
@@ -660,11 +667,8 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">YOUR EVENTS</span>
                         <h3 id="studentMyAttendanceTitle">My Attendance QR</h3>
-                        <p>
-                          Events you registered for, your verified check-ins and your attendance history. Open an event’s QR to check in; the scanner verifies it.
-                        </p>
+                        <p>Registered events, QR check-in, and attendance history.</p>
                       </div>
-                      <button id="refreshMyAttendanceBtn" className="secondary-btn" type="button">Refresh</button>
                     </div>
                     {' '}
                     <div id="studentMyAttendanceList" className="student-attendance-list" aria-live="polite">
@@ -682,7 +686,7 @@ export function Body() {
                         <div>
                           <span className="admin-eyebrow">CLUB MEMBERS</span>
                           <h3 id="memberAssignmentsTitle">Event attendance assignments</h3>
-                          <p>Requests assigned to your signed-in MIU email appear here.</p>
+                          <p>Attendance tasks assigned to your MIU email.</p>
                         </div>
                         <button id="refreshMemberAssignmentsBtn" className="secondary-btn" type="button">
                           Refresh
@@ -796,7 +800,7 @@ export function Body() {
                   </select>
                   {' '}
                   <small id="applicationSlotHint" className="application-slot-hint">
-                    Times set by the club president. Full times cannot be chosen.
+                    Available interview times.
                   </small>
                 </div>
                 {' '}
@@ -1153,7 +1157,7 @@ export function Body() {
                           <h4 id="committeeAvailabilityHeading">Application availability</h4>
                           {' '}
                           <p>
-                            Mark a committee as open, full, or closed. Full and closed committees cannot be selected by applicants.
+                            Set each committee as open, full, or closed.
                           </p>
                         </div>
                       </div>
@@ -1181,7 +1185,7 @@ export function Body() {
                         {' '}
                         <input id="committeeHeadEmail" name="email" type="email" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
                         {' '}
-                        <small>The head signs in with this MIU Google account. No password is needed.</small>
+                        <small>Signs in with MIU Google.</small>
                       </div>
                       {' '}
                       <button className="primary-btn" type="submit">Add committee head</button>
@@ -1197,13 +1201,9 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">PUBLIC APPLICATION FORM</span>
                         {' '}
-                        <h3>Manage your club’s form</h3>
+                        <h3>Application form</h3>
                       </div>
                     </div>
-                    {' '}
-                    <p>
-                      Changes here appear on your club’s application page. Add, edit, or remove questions, then save.
-                    </p>
                     {' '}
                     <div className="field-group">
                       <label htmlFor="applicationQuestionScope">Questions for</label>
@@ -1214,15 +1214,13 @@ export function Body() {
                       <div className="field-group">
                         <label htmlFor="presidentApplicationIntro">Form introduction</label>
                         {' '}
-                        <textarea id="presidentApplicationIntro" rows="3" maxLength="500" placeholder="Tell applicants what to expect" />
+                        <textarea id="presidentApplicationIntro" rows="3" maxLength="500" placeholder="Short intro shown to applicants (optional)" />
                       </div>
                       {' '}
                       <div className="qb-heading">
                         <div>
                           <h3>Extra questions</h3>
                           <p className="admin-form-hint">
-                            Asked after the standard fields.
-                            {' '}
                             <span id="presidentQuestionCount">0 of 12 questions</span>
                           </p>
                         </div>
@@ -1261,11 +1259,11 @@ export function Body() {
                       {' '}
                       <div className="president-form-actions">
                         <button id="reloadApplicationQuestionsBtn" className="secondary-btn" type="button">
-                          Reload questions
+                          Reload
                         </button>
                         {' '}
                         <button id="savePresidentApplicationFormBtn" className="primary-btn" type="submit">
-                          Save application form
+                          Save form
                         </button>
                         {' '}
                         <span id="presidentFormUnsaved" className="qb-unsaved" hidden>Unsaved changes</span>
@@ -1285,7 +1283,7 @@ export function Body() {
                     </div>
                     {' '}
                     <p id="interviewFormDescription">
-                      Organize your interview into sections and add the questions you need.
+                      Organize interview sections and questions.
                     </p>
                     {' '}
                     <div className="field-group">
@@ -1307,11 +1305,11 @@ export function Body() {
                     {' '}
                     <div className="president-form-actions">
                       <button id="reloadInterviewQuestionsBtn" className="secondary-btn" type="button">
-                        Reload questions
+                        Reload
                       </button>
                       {' '}
                       <button id="saveInterviewFormBtn" className="primary-btn" type="button">
-                        Save interview form
+                        Save form
                       </button>
                       {' '}
                       <span id="interviewFormUnsaved" className="qb-unsaved" hidden>Unsaved changes</span>
@@ -1754,18 +1752,19 @@ export function Body() {
         {' '}
         <dialog id="memberManagerDialog" className="member-manager-dialog" aria-labelledby="memberManagerTitle">
           <div className="member-dialog-inner">
+            <div className="modal-close-rail">
+              <button id="closeMemberManagerBtn" className="calendar-close-btn booth-sheet-close" type="button" aria-label="Close club members">
+                ×
+              </button>
+            </div>
             <header className="member-dialog-header">
               <div>
                 <span className="admin-eyebrow">PRESIDENT DASHBOARD</span>
                 {' '}
                 <h2 id="memberManagerTitle">Club members</h2>
                 {' '}
-                <p>Add each member’s MIU email so they can receive committee tasks in their student dashboard.</p>
+                <p>Manage club members, committees, and badges.</p>
               </div>
-              {' '}
-              <button id="closeMemberManagerBtn" className="calendar-close-btn" type="button" aria-label="Close club members">
-                ×
-              </button>
             </header>
             {' '}
             <div className="member-dialog-toolbar">
@@ -1802,8 +1801,10 @@ export function Body() {
                 </label>
                 {' '}
                 <label>
-                  Major
-                  <input name="major" maxLength="120" required />
+                  Faculty / Major
+                  <select id="clubMemberMajor" name="major" required>
+                    <option value="">Choose a faculty</option>
+                  </select>
                 </label>
                 {' '}
                 <label>
@@ -1820,7 +1821,15 @@ export function Body() {
                 {' '}
                 <label>
                   Position in committee
-                  <input name="position" id="clubMemberPosition" maxLength="100" placeholder="Enter their committee position" list="clubBadgeOptions" required />
+                  <div className="badge-combobox" id="clubMemberPositionBox">
+                    <input name="position" id="clubMemberPosition" maxLength="100" autoComplete="off" placeholder="Choose or enter committee position" required />
+                    <button type="button" id="clubMemberPositionToggle" className="badge-combobox-toggle" aria-label="Show club positions" aria-expanded="false" tabIndex="-1">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                    <ul id="clubMemberPositionMenu" className="badge-combobox-menu" role="listbox" aria-label="Club positions" hidden></ul>
+                  </div>
                   <datalist id="clubBadgeOptions"></datalist>
                 </label>
                 {' '}
@@ -1877,7 +1886,7 @@ export function Body() {
             <p id="clubMemberFeedback" className="admin-feedback" aria-live="polite"></p>
             {' '}
             <div id="memberSearch" className="member-search" role="search" hidden>
-              <svg className="member-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg className="member-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="m20 20-3.6-3.6"></path>
               </svg>
@@ -1885,11 +1894,13 @@ export function Body() {
               <input id="memberSearchInput" type="search" placeholder="Search name, email, ID, committee or role" aria-label="Search club members" aria-controls="clubMemberList" autoComplete="off" spellCheck="false" enterKeyHint="search" />
               {' '}
               <button id="memberSearchClear" className="member-search-clear" type="button" aria-label="Clear search" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <path d="M18 6 6 18M6 6l12 12"></path>
                 </svg>
               </button>
             </div>
+            {' '}
+            <div id="memberCommitteeFilter" className="member-committee-filter" role="tablist" aria-label="Filter members by committee" hidden></div>
             {' '}
             <p id="memberSearchStatus" className="member-search-status" role="status" aria-live="polite" hidden></p>
             {' '}
@@ -1899,18 +1910,19 @@ export function Body() {
         {' '}
         <dialog id="attendanceQrDialog" className="member-manager-dialog attendance-qr-dialog" aria-labelledby="attendanceDialogTitle">
           <div className="member-dialog-inner attendance-qr-dialog-inner">
+            <div className="modal-close-rail">
+              <button id="closeAttendanceQrBtn" className="calendar-close-btn booth-sheet-close" type="button" aria-label="Close QR code">
+                ×
+              </button>
+            </div>
             <header className="member-dialog-header">
               <div>
                 <span className="admin-eyebrow">CLUB OPERATIONS</span>
                 <h2 id="attendanceDialogTitle">Event attendance</h2>
                 <p id="attendanceDialogDescription">
-                  QR codes are available only for events and booths scheduled today. Codes refresh every 15 seconds.
+                  Today’s events and booths. QR codes refresh every 15 seconds.
                 </p>
               </div>
-              {' '}
-              <button id="closeAttendanceQrBtn" className="calendar-close-btn" type="button" aria-label="Close QR code">
-                ×
-              </button>
             </header>
             {' '}
             <form id="attendanceQrForm" className="attendance-qr-form">
@@ -2038,16 +2050,17 @@ export function Body() {
         {' '}
         <dialog id="entryPermitDialog" className="committee-attendance-dialog entry-permit-dialog" aria-labelledby="entryPermitDialogTitle">
           <div className="committee-attendance-inner">
+            <div className="modal-close-rail">
+              <button id="closeEntryPermitDialogBtn" className="calendar-close-btn booth-sheet-close" type="button" aria-label="Close entry permit form">
+                ×
+              </button>
+            </div>
             <header className="committee-attendance-header">
               <div>
                 <span className="admin-eyebrow">CLUB OPERATIONS</span>
                 <h2 id="entryPermitDialogTitle">New campus entry permit</h2>
-                <p>Submitted requests go to PR, Security, PR for final approval, then the Dean for viewing.</p>
+                <p>Reviewed by PR and Security.</p>
               </div>
-              {' '}
-              <button id="closeEntryPermitDialogBtn" className="calendar-close-btn" type="button" aria-label="Close entry permit form">
-                ×
-              </button>
             </header>
             {' '}
             <form id="dashboardEntryPermitForm" className="entry-permit-form">
@@ -2123,12 +2136,13 @@ export function Body() {
         {' '}
         <div className="calendar-modal hidden" id="calendarModal">
           <div className="calendar-panel">
-            <div className="calendar-head">
-              <div className="calendar-head-title"><h2 id="calendarTitle">Events calendar</h2></div>
-              {' '}
+            <div className="modal-close-rail">
               <button id="calendarClose" className="calendar-close-btn" type="button" aria-label="Close calendar">
                 ×
               </button>
+            </div>
+            <div className="calendar-head">
+              <div className="calendar-head-title"><h2 id="calendarTitle">Events calendar</h2></div>
             </div>
             {' '}
             <div id="calendarGrid" className="calendar-grid"></div>
@@ -2137,9 +2151,11 @@ export function Body() {
         {' '}
         <div className="event-modal hidden" id="calendarDayEventsModal" role="dialog" aria-modal="true" aria-labelledby="calendarDayEventsTitle">
           <section className="event-modal-panel calendar-day-events-panel">
-            <button id="calendarDayEventsClose" className="calendar-close-btn event-modal-close" type="button" aria-label="Close day events">
-              ×
-            </button>
+            <div className="modal-close-rail">
+              <button id="calendarDayEventsClose" className="calendar-close-btn event-modal-close" type="button" aria-label="Close day events">
+                ×
+              </button>
+            </div>
             {' '}
             <h2 id="calendarDayEventsTitle" className="calendar-day-events-title">Events</h2>
             {' '}
@@ -2248,7 +2264,7 @@ export function Body() {
       <Slot name="BUNDLE:student-feedback" />
       <Slot name="BUNDLE:homepage-copy" />
       <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer></script>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <Slot name="BUNDLE:report-dashboard-panels" />
       <dialog id="clubQrDialog" className="club-qr-dialog" aria-labelledby="clubQrTitle">

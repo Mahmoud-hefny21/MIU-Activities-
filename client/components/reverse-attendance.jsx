@@ -101,7 +101,7 @@ function useAttendanceEvents({ student, onChange }) {
     live.current.refreshing = true; setRefreshing(true);
     setLoadError(false);
     setSelectDisabled(true);
-    setStatus('Loading assigned events…');
+    setStatus(student ? 'Loading registered events…' : 'Loading assigned events…');
     const ticket = ++live.current.generation;
     onChange.current.reset();
     try {
@@ -227,26 +227,39 @@ export function StudentQr() {
     online: () => { if (parseRef(live.current.selected)) void onChange.current.change(); }
   };
   useLifecycle(lifecycle);
-  useEffect(() => { void events.loadEvents(); return stop; }, []);
+  const refresh = () => parseRef(live.current.selected) ? onChange.current.change() : events.loadEvents();
+  useEffect(() => {
+    void events.loadEvents();
+    const onRefresh = () => void refresh();
+    window.addEventListener('dashboard:refresh', onRefresh);
+    return () => { window.removeEventListener('dashboard:refresh', onRefresh); stop(); };
+  }, []);
 
   return (
     <>
-      <a className="miu-intro-link" href="/?myForms=1">← My dashboard</a>{' '}
-      <h1>My Attendance</h1>{' '}
+      <header className="ra-scanner-heading ra-student-heading">
+        <div>
+          <a className="ra-back-pill" href="/?myForms=1">← My dashboard</a>
+          <span className="ra-hero-eyebrow">STUDENT ATTENDANCE</span>
+          <h1>My Attendance</h1>
+          <p>Show your QR pass at check-in. Refreshes every 15 seconds.</p>
+        </div>
+      </header>{' '}
       <nav className="miu-listing-nav" aria-label="Attendance pages">
         <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">QR Check-in</a>{' '}
         <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
       </nav>{' '}
-      <p>Show this QR code to the person taking attendance. It refreshes every 15 seconds.</p>{' '}
-      <label hidden={events.needsSignIn}>
-        Registered event
-        {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
-      </label>{' '}
+      <section className="ra-scanner-event" hidden={events.needsSignIn}>
+        <label>
+          Registered event
+          {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
+        </label>
+      </section>{' '}
       {events.statusLine}{' '}
-      <p data-ra-clock="" hidden={events.needsSignIn || !clock}>{clock}</p>{' '}
-      <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef} hidden={events.needsSignIn}></div>{' '}
+      <p data-ra-clock="" className="ra-clock-pill" hidden={events.needsSignIn || !clock}>{clock}</p>{' '}
+      <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef} hidden={events.needsSignIn}></div>
       <button type="button" className="secondary-btn" data-ra-refresh="" hidden={events.needsSignIn} disabled={events.refreshing}
-        onClick={() => { if (parseRef(live.current.selected)) void onChange.current.change(); else void events.loadEvents(); }}>Refresh status</button>
+        onClick={() => void refresh()}>Refresh status</button>
     </>
   );
 }
@@ -295,8 +308,6 @@ export function Scanner() {
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [camera, setCamera] = useState({ open: false, buttonDisabled: true, closeHidden: true, videoHidden: true });
-  const [manualBusy, setManualBusy] = useState(false);
-  const [token, setToken] = useState('');
   const videoRef = useRef(null);
   const verifyRef = useRef(null);
   const onChange = useRef({});
@@ -304,7 +315,7 @@ export function Scanner() {
   const { live, setStatus } = events;
   // Mutable scanner state the camera loop reads between renders.
   const scan = useRef({ stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
-    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, resumeTimer: 0, canvas: null, context: null });
+    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, resumeTimer: 0, canvas: null, context: null, cropStep: 0 });
   const s = scan.current;
   const endpoint = suffix => endpointFor(live.current.selected, suffix);
 
@@ -362,9 +373,9 @@ export function Scanner() {
   }
 
   // Returns true when the server answered (green, yellow or red), false when nothing was sent or it failed.
-  async function submitToken(value, verified = false, manual = false) {
-    // The camera reads the same QR many times a second; a typed or pasted code is always sent.
-    if (!verified && !manual && value === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
+  async function submitToken(value, verified = false, resolved = false) {
+    // The camera reads the same pass many times a second; submitCircleCode already de-duplicates resolved codes.
+    if (!verified && !resolved && value === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
     if (!verified) { s.lastCode = value; s.lastCodeAt = Date.now(); }
     if (!parseRef(live.current.selected)) {
       showResult({ color: 'red', message: events.hasEvents ? 'Choose the assigned event first, then validate the code.' : 'No events are assigned to your account, so codes cannot be validated here.' });
@@ -422,14 +433,33 @@ export function Scanner() {
     } finally { s.scanning = false; setNextDisabled(false); }
   }
 
-  function decode(source, width, height) {
+  function decodeRegion(source, sx, sy, sw, sh, maxDim = 960) {
     if (!s.canvas) { s.canvas = document.createElement('canvas'); s.context = s.canvas.getContext('2d', { willReadFrequently: true }); }
     const { canvas, context } = s;
-    const scale = Math.min(1, 1400 / Math.max(width, height));
-    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
-    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const scale = Math.min(1, maxDim / Math.max(sw, sh));
+    canvas.width = Math.max(1, Math.round(sw * scale));
+    canvas.height = Math.max(1, Math.round(sh * scale));
+    context.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     const image = context.getImageData(0, 0, canvas.width, canvas.height);
     return decodeFrame(image) || '';
+  }
+
+  function decode(source, width, height) {
+    if (!width || !height) return '';
+    const minSide = Math.min(width, height);
+    const squareAt = (fraction) => {
+      const side = Math.max(120, Math.round(minSide * fraction));
+      const sx = Math.max(0, Math.round((width - side) / 2));
+      const sy = Math.max(0, Math.round((height - side) / 2));
+      return decodeRegion(source, sx, sy, Math.min(side, width - sx), Math.min(side, height - sy), 720);
+    };
+    // The video fills the square viewport (object-fit: cover), so the visible area is the centred
+    // square of side minSide and the guide ring covers 74% of it. Read the ring plus a small margin
+    // every frame, and one fallback crop per frame (pass held closer, held further, whole frame).
+    const first = squareAt(0.8);
+    if (first) return first;
+    const step = s.cropStep++ % 3;
+    return step === 0 ? squareAt(0.6) : step === 1 ? squareAt(1.0) : decodeRegion(source, 0, 0, width, height, 900);
   }
 
   async function openCamera() {
@@ -437,9 +467,28 @@ export function Scanner() {
     stopCamera(); const ticket = s.cameraGeneration; setStatus('Requesting camera access…');
     setCamera(current => ({ ...current, buttonDisabled: true, closeHidden: false }));
     try {
-      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('Camera scanning requires HTTPS and a supported browser. You can upload an attendance code image instead.');
-      const opened = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('Camera scanning requires HTTPS and a supported browser.');
+      let opened;
+      try {
+        opened = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1080 }, height: { ideal: 1080 } },
+          audio: false
+        });
+      } catch {
+        opened = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+      }
       if (ticket !== s.cameraGeneration) { opened.getTracks().forEach(track => track.stop()); return; }
+      const [videoTrack] = opened.getVideoTracks();
+      if (videoTrack?.applyConstraints) {
+        const caps = videoTrack.getCapabilities?.() || {};
+        const advanced = [];
+        if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) advanced.push({ focusMode: 'continuous' });
+        if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) advanced.push({ exposureMode: 'continuous' });
+        if (advanced.length) videoTrack.applyConstraints({ advanced }).catch(() => {});
+      }
       s.stream = opened;
       const video = videoRef.current;
       video.srcObject = s.stream;
@@ -448,15 +497,15 @@ export function Scanner() {
       if (ticket !== s.cameraGeneration) return;
       setCamera(current => ({ ...current, open: true, videoHidden: false }));
       s.paused = false;
-      setStatus('Scan the current circular pass displayed on the student’s device.');
+      setStatus('Align the circular MIU pass inside the ring.');
       let last = 0;
       const loop = async time => {
         if (!s.stream || ticket !== s.cameraGeneration) return;
         if (s.window?.endsAt && Date.now() + s.serverOffset >= s.window.endsAt) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
-        if (!s.paused && !s.scanning && time - last > 200 && video.readyState >= 2) {
+        if (!s.paused && !s.scanning && time - last > 100 && video.readyState >= 2) {
           last = time;
           try { const code = decode(video, video.videoWidth, video.videoHeight); if (code && ticket === s.cameraGeneration) await submitCircleCode(code); }
-          catch { setStatus('Could not read this frame. Hold the circular pass steady or upload an attendance code image.'); }
+          catch { setStatus('Could not read this frame. Hold the circular pass steady inside the ring.'); }
         }
         if (s.stream && ticket === s.cameraGeneration) s.frame = requestAnimationFrame(loop);
       };
@@ -464,7 +513,7 @@ export function Scanner() {
     } catch (error) {
       if (ticket !== s.cameraGeneration) return;
       stopCamera();
-      setStatus(error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in browser settings, or upload a current QR image.'
+      setStatus(error.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access in browser settings.'
         : error.name === 'NotReadableError' ? 'The camera is already in use. Close the other app and try again.' : error.message);
     }
   }
@@ -485,31 +534,12 @@ export function Scanner() {
     online: () => { if (parseRef(live.current.selected)) void onChange.current.change(); }
   };
   useLifecycle(lifecycle);
-  useEffect(() => { void events.loadEvents(); return () => { live.current.generation++; stopCamera(); }; }, []);
-
-  async function submitManual(event) {
-    event.preventDefault();
-    // Scanned text can arrive wrapped across lines or with spaces; an attendance code never contains any.
-    const value = token.replace(/\s+/g, '');
-    if (!value) { showResult({ color: 'red', message: 'Paste the scanned attendance code first.' }); return; }
-    if (manualBusy) return;
-    setManualBusy(true);
-    try { if (await submitToken(value, false, true)) setToken(''); }
-    finally { setManualBusy(false); }
-  }
-
-  async function uploadImage(input) {
-    const file = input.files?.[0]; if (!file) return;
-    try {
-      if (file.size > 10 * 1024 * 1024) throw new Error('Choose an attendance code image up to 10 MB.');
-      const bitmap = await createImageBitmap(file);
-      let code;
-      try { code = decode(bitmap, bitmap.width, bitmap.height); } finally { bitmap.close(); }
-      if (!code) throw new Error('No circular attendance pass was found in this image.');
-      await submitCircleCode(code);
-    } catch (error) { setStatus(error.message); }
-    finally { input.value = ''; }
-  }
+  useEffect(() => {
+    void events.loadEvents();
+    const onRefresh = () => { if (s.stream) void loadOverview(); else void events.loadEvents(); };
+    window.addEventListener('dashboard:refresh', onRefresh);
+    return () => { window.removeEventListener('dashboard:refresh', onRefresh); live.current.generation++; stopCamera(); };
+  }, []);
 
   async function saveSettings(event) {
     event.preventDefault();
@@ -537,10 +567,12 @@ export function Scanner() {
     <>
       <header className="ra-scanner-heading">
         <div>
-          <h1>Attendance Scanner</h1>{' '}
-          <p>Check students in for your assigned events.</p>
-        </div>{' '}
-        <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing} onClick={() => void events.loadEvents()}>Refresh events</button>
+          <span className="ra-hero-eyebrow">EVENT ATTENDANCE</span>
+          <h1>Attendance Scanner</h1>
+          <p>Scan student QR passes to check in attendees.</p>
+        </div>
+        <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
+          onClick={() => void events.loadEvents()}>Refresh events</button>
       </header>{' '}
       <section className="ra-scanner-event" aria-label="Assigned event">
         <label htmlFor="scannerEvent">Assigned event</label>{' '}
@@ -550,38 +582,32 @@ export function Scanner() {
       <section className="ra-scanner-capture" aria-label="Scan attendance">
         <div className="ra-scanner-viewport">
           <video data-ra-video="" playsInline muted aria-label="Attendance scanner camera" hidden={camera.videoHidden} ref={videoRef}></video>{' '}
-          <div className="ra-scanner-idle">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10"></path>
-            </svg>{' '}
-            <p>Center the student’s QR code in the camera.</p>
+          <div className="ra-circle-guide" aria-hidden="true" hidden={camera.videoHidden}>
+            <span className="ra-circle-reticle"></span>
+            <span className="ra-circle-hint">Fit circular pass inside ring</span>
+          </div>{' '}
+          <div className="ra-scanner-idle" hidden={!camera.videoHidden}>
+            <div className="ra-idle-ring" aria-hidden="true">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" strokeDasharray="3 2.5"></circle>
+                <circle cx="12" cy="12" r="5"></circle>
+                <circle cx="12" cy="12" r="1.4" fill="currentColor"></circle>
+              </svg>
+            </div>{' '}
+            <p>Align the student’s circular QR pass inside the ring.</p>
           </div>
         </div>{' '}
         {events.statusLine}{' '}
         <div className="reverse-attendance-actions">
           <button type="button" className="primary-btn" data-ra-camera="" hidden={camera.open} disabled={camera.buttonDisabled} onClick={openCamera}>Open scanner</button>{' '}
           <button type="button" className="secondary-btn" data-ra-close="" hidden={camera.closeHidden} onClick={stopCamera}>Close camera</button>
-        </div>{' '}
-        <details>
-          <summary>Upload a QR image or paste a scanned code</summary>{' '}
-          <label>
-            Attendance code image
-            <input data-ra-file="" type="file" accept="image/*" onChange={event => uploadImage(event.target)} />
-          </label>{' '}
-          <form data-ra-manual="" aria-busy={manualBusy || undefined} onSubmit={submitManual}>
-            <label>
-              Scanned attendance code
-              <textarea name="token" required maxLength="2500" autoComplete="off" spellCheck="false" value={token} onChange={event => setToken(event.target.value)} />
-            </label>{' '}
-            <button className="secondary-btn" type="submit" disabled={manualBusy}>{manualBusy ? 'Validating…' : 'Validate scanned code'}</button>
-          </form>
-        </details>
+        </div>
       </section>{' '}
       <section data-ra-result="" className="reverse-attendance-result" role="status" aria-live="polite" hidden={!result} data-color={result ? result.color || 'red' : undefined}>
         {result && <ScanResult value={result} />}
       </section>{' '}
-      <form data-ra-verify="" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
-        <p>Compare the student’s name and university ID with their university card.</p>{' '}
+      <form data-ra-verify="" className="ra-verify-card" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
+        <p>Verify the student’s name and MIU ID against their university card.</p>{' '}
         <label className="reverse-checkbox">
           <input name="verified" type="checkbox" required />{' '}
           I verified this student’s university card
@@ -592,25 +618,29 @@ export function Scanner() {
         </label>{' '}
         <button className="primary-btn" type="submit">Confirm verified attendance</button>
       </form>{' '}
-      <button className="secondary-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>Scan next student</button>{' '}
-      <form data-ra-settings="" hidden={!settings} key={settings?.key} onSubmit={saveSettings}>
-        <h2>{"Capacity & attendance schedule"}</h2>{' '}
-        <p>Lowering capacity preserves existing registrations.</p>{' '}
-        <label>
-          Maximum registrations (blank = unlimited)
-          <input name="capacity" type="number" min="0" max="100000" step="1" defaultValue={settings?.capacity ?? ''} />
-        </label>{' '}
-        <label>
-          Event timezone
-          <input name="timeZone" defaultValue={settings?.timeZone || 'Africa/Cairo'} required maxLength="80" />
-        </label>{' '}
-        <label>
-          Attendance end time (blank = end of event day)
-          <input name="endTime" type="time" defaultValue={settings?.endTime || ''} />
-        </label>{' '}
+      <button className="secondary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>Scan next student</button>{' '}
+      <form data-ra-settings="" className="ra-settings-card" hidden={!settings} key={settings?.key} onSubmit={saveSettings}>
+        <div className="ra-settings-head">
+          <h2>{"Capacity & attendance schedule"}</h2>{' '}
+          <p>Lowering capacity keeps existing registrations.</p>
+        </div>{' '}
+        <div className="ra-settings-grid">
+          <label>
+            Max registrations (blank = unlimited)
+            <input name="capacity" type="number" min="0" max="100000" step="1" defaultValue={settings?.capacity ?? ''} />
+          </label>{' '}
+          <label>
+            Event timezone
+            <input name="timeZone" defaultValue={settings?.timeZone || 'Africa/Cairo'} required maxLength="80" />
+          </label>{' '}
+          <label>
+            Attendance end time
+            <input name="endTime" type="time" defaultValue={settings?.endTime || ''} />
+          </label>
+        </div>{' '}
         <label className="reverse-checkbox">
           <input name="cancellationEnabled" type="checkbox" defaultChecked={settings?.cancellationEnabled === true} />{' '}
-          Allow students to cancel registration before the event starts
+          Allow students to cancel before event starts
         </label>{' '}
         <button className="primary-btn" type="submit" disabled={settingsBusy}>{"Save capacity & schedule"}</button>{' '}
         <p data-ra-settings-feedback="" role="status">{settingsFeedback}</p>

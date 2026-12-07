@@ -1079,6 +1079,7 @@ async function getSignedClubAccountFromRequest(req, res = null) {
 }
 
 async function getClubAccountFromRequest(req, res = null) {
+  if (req.verifiedDashboardAccount) return req.verifiedDashboardAccount;
   const account = await getSignedClubAccountFromRequest(req, res);
   return typeof resolveAdminActingAccount === 'function' ? resolveAdminActingAccount(req, res, account) : account;
 }
@@ -1086,7 +1087,9 @@ async function getClubAccountFromRequest(req, res = null) {
 function setClubSessionCookie(req, res, account, assignment = null) {
   req.securityActor = { email: account.email, role: assignment?.role || account.role };
   const secure = secureCookieSuffix(req);
-  res.setHeader('Set-Cookie', `miu_club=${createClubSession(account, assignment)}; Max-Age=2592000; HttpOnly; SameSite=Strict; Path=/;${secure}`);
+  const cookie = `miu_club=${createClubSession(account, assignment)}; Max-Age=2592000; HttpOnly; SameSite=Strict; Path=/;${secure}`;
+  if (typeof res.append === 'function') res.append('Set-Cookie', cookie);
+  else res.setHeader('Set-Cookie', cookie);
 }
 
 function getStaffDashboardOptions(account) {
@@ -1834,8 +1837,27 @@ const customStaffRoleService = require('./services/custom-staff-roles').createCu
   refreshAccount(account) { const index = clubAccounts.findIndex(item => item.email === account.email); if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account; },
   removeAccount(account) { clubAccounts = clubAccounts.filter(item => item.email !== account.email); }
 });
+async function selectCustomDashboardForRequest(req, res, role) {
+  const current = await getClubAccountFromRequest(req, res);
+  if (current?.role === role) return;
+  const { findStaffForVerifiedStudent, resolveStaffDashboardAssignment } = require('./services/staff-google-auth');
+  const account = current || await findStaffForVerifiedStudent(ClubAccount, await getStudentCookieAccount(req, res));
+  const assignment = resolveStaffDashboardAssignment(account, role, 0);
+  if (!assignment || !account.customRoles?.some(item => item.key === role && item.enabled)) return;
+  setClubSessionCookie(req, res, account, assignment);
+  req.verifiedDashboardAccount = { ...account, ...assignment };
+}
+// The staff account whose selected role is a custom dashboard role (ignores any admin session).
+async function customDashboardActor(req, res) {
+  const account = await getClubAccountFromRequest(req, res);
+  if (!account?.role?.startsWith('custom_')) return null;
+  const assignments = require('./services/staff-google-auth').staffRoleAssignments(account);
+  return { email: account.email.toLowerCase(), role: account.role, assignments: assignments.filter(item => item.role === account.role),
+    customRoles: (account.customRoles || []).filter(role => role.key === account.role), admin: false };
+}
 require('./services/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service: customStaffRoleService, engine: dynamicWorkflowEngine,
-  actorFor: workflowActor, ready: ensureReady, sameOrigin: isSameOriginRequest, requireAdmin, root: __dirname });
+  actorFor: workflowActor, dashboardActorFor: customDashboardActor, selectDashboardForRequest: selectCustomDashboardForRequest,
+  ready: ensureReady, sameOrigin: isSameOriginRequest, requireAdmin, root: __dirname });
 require('./services/workflow-routes').registerWorkflowRoutes(app, { engine: dynamicWorkflowEngine, actorFor: workflowActor,
   requireAdmin, ready: ensureReady, sameOrigin: isSameOriginRequest,
   attachmentUrl: async attachment => {
@@ -2587,9 +2609,40 @@ async function readPublicClubList(req) {
       }
       return record;
     };
+    const committeesByClub = new Map(clubsFromDatabase.map((club) => {
+      const counts = new Map();
+      const labels = new Map();
+      const add = (rawName, inc = 0) => {
+        const clean = String(rawName || '').trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (!labels.has(key)) labels.set(key, clean);
+        counts.set(key, (counts.get(key) || 0) + inc);
+      };
+      for (const member of (Array.isArray(club.memberRoster) ? club.memberRoster : [])) {
+        add(member?.committee, 1);
+      }
+      for (const entry of (Array.isArray(club.committeeAvailability) ? club.committeeAvailability : [])) {
+        add(entry?.committee, 0);
+      }
+      for (const name of getManagedCommittees(club.id, club)) {
+        add(name, 0);
+      }
+      const hasNamed = [...labels.keys()].some((key) => key !== 'general');
+      const items = [...labels.entries()]
+        .filter(([key]) => !hasNamed || key !== 'general')
+        .map(([key, name]) => ({ name, count: counts.get(key) || 0 }))
+        .sort((a, b) => {
+          if (a.name.toLowerCase() === 'board') return -1;
+          if (b.name.toLowerCase() === 'board') return 1;
+          return b.count - a.count || a.name.localeCompare(b.name);
+        });
+      return [club.id, items];
+    }));
     const records = clubsFromDatabase.map((club) => ({
       ...withFeedKeys(toPublicClubRecord(club)),
       members: membersByClub.get(club.id) ?? (Number(club.members) || 0),
+      committees: committeesByClub.get(club.id) || [],
       applicants: applicantsByClub.get(club.id) || 0,
       ratingAverage: ratingByClub.get(String(club._id))?.average || 0,
       ratingCount: ratingByClub.get(String(club._id))?.count || 0
@@ -2726,7 +2779,8 @@ app.get('/api/site/account-session', async (req, res) => {
     // student identity as the primary account in the profile menu.
     const studentAccount = await getStudentAccountFromRequest(req, res, false);
     if (studentAccount) {
-      const signedStaff = await getClubAccountFromRequest(req, res);
+      const signedStaff = await getClubAccountFromRequest(req, res) || (studentAccount.googleSub
+        ? await require('./services/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, studentAccount) : null);
       const studentAdmin = typeof adminIdentityFromRequest === 'function' ? await adminIdentityFromRequest(req, res) : null;
       const staffDashboards = studentAdmin ? await adminDashboardChoices(studentAdmin) : await staffDashboardOptionsWithNames(signedStaff);
       return res.json({ authenticated: true, type: 'student', role: 'student', name: studentAccount.name || '', email: studentAccount.email || '', hasStudentDashboard: true, dashboards: staffDashboards });
@@ -3116,6 +3170,9 @@ app.post('/api/club-auth/switch-dashboard', async (req, res) => {
     if (!account && await isAdminSessionValid(req, res)) {
       const email = getConfiguredAdminEmail();
       if (email) account = await ClubAccount.findOne({ email }).lean();
+    }
+    if (!account && req.body?.role !== 'student' && /(?:^|;\s*)miu_student=/.test(req.headers?.cookie || '')) {
+      account = await require('./services/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, await getStudentCookieAccount(req, res));
     }
     if (!account) return res.status(401).json({ message: 'Sign in to switch dashboards.' });
     if (req.body?.role === 'student') {
@@ -4418,13 +4475,26 @@ app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
       EventRegistration.find({ clubId: req.clubAccount.clubId }).sort({ createdAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
+    const { eventsFor } = require('./services/event-reports');
+    const keyedEvents = eventsFor(club);
     const events = (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
       const title = cleanText(event?.title, 140);
       if (!title) return [];
       const requestId = Number(event.requestId) > 0 ? Number(event.requestId) : null;
+      const keyed = keyedEvents[eventIndex];
       const registrations = records.filter(record => record.eventIndex === eventIndex && record.eventTitle === title
         && (requestId ? (record.eventRequestId === requestId || record.eventRequestId == null) : record.eventRequestId == null));
-      return [{ title, date: cleanText(event.date, 80), time: cleanText(event.time, 40), location: cleanText(event.location, 160), registrations: registrations.map(record => ({ name: record.name, email: record.email, registeredAt: record.createdAt })) }];
+      return [{
+        clubId: club.id,
+        eventKey: keyed?.key || '',
+        attendanceAudience: event.attendanceAudience === 'all_students' ? 'all_students' : 'members',
+        canDownloadSheets: req.clubAccount.role === 'president',
+        title,
+        date: cleanText(event.date, 80),
+        time: cleanText(event.time, 40),
+        location: cleanText(event.location, 160),
+        registrations: registrations.map(record => ({ name: record.name, email: record.email, registeredAt: record.createdAt }))
+      }];
     });
     res.setHeader('Cache-Control', 'no-store');
     res.json(events);
@@ -5025,14 +5095,41 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
     if (!requireLiveDatabase(res)) return;
     const [club, acceptedApplications] = await Promise.all([
       Club.findOne({ id: req.clubAccount.clubId })
-        .select('id name members memberRoster').lean(),
+        .select('id name members memberRoster committeeAvailability applicationFields').lean(),
       Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' })
         .select('id studentName email universityId committee memberPosition memberType updatedAt').sort({ updatedAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
-    const committees = clubCommitteeNames(req.clubAccount.clubId, club.memberRoster || [], acceptedApplications);
+    const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
+    if (cachedClub) {
+      cachedClub.memberRoster = club.memberRoster || [];
+      cachedClub.committeeAvailability = club.committeeAvailability || [];
+    }
+    const committees = clubCommitteeNames(req.clubAccount.clubId, club.memberRoster || [], acceptedApplications, club);
     const badges = clubBadgeNames(club.memberRoster || [], acceptedApplications);
     const listing = buildClubMemberListing(club, acceptedApplications);
+    const committeeBadgeMap = new Map();
+    const committeeCounts = new Map();
+    const committeeLabels = new Map(committees.map(name => [name.toLowerCase(), name]));
+    for (const member of listing.members) {
+      const rawCommittee = String(member.committee || '').trim();
+      const comm = committeeLabels.get(rawCommittee.toLowerCase()) || rawCommittee;
+      const pos = String(member.position || '').trim();
+      if (comm) {
+        committeeCounts.set(comm, (committeeCounts.get(comm) || 0) + 1);
+        if (!committeeBadgeMap.has(comm)) committeeBadgeMap.set(comm, new Map());
+        if (pos) {
+          const map = committeeBadgeMap.get(comm);
+          if (!map.has(pos.toLowerCase())) map.set(pos.toLowerCase(), pos);
+        }
+      }
+    }
+    const committeeBadges = Object.fromEntries(
+      [...committeeBadgeMap.entries()].map(([comm, map]) => {
+        if (!map.has('member')) map.set('member', 'Member');
+        return [comm, [...map.values()].sort((a, b) => a.localeCompare(b))];
+      })
+    );
     const isHead = req.clubAccount.role === 'head';
     const visibleMembers = isHead
       ? listing.members.filter((member) => String(member.committee || '').trim().toLowerCase() === String(req.clubAccount.committee || '').trim().toLowerCase())
@@ -5046,6 +5143,8 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
       totalCount: isHead ? visibleMembers.length : listing.totalCount,
       committees,
       badges,
+      committeeBadges,
+      committeeCounts: Object.fromEntries(committeeCounts),
       canManage: isClubOwner(req.clubAccount)
     });
   } catch (error) {
@@ -5079,10 +5178,10 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     let committee = '';
     if (requestedCommittee) {
       const [rosterClub, accepted] = await Promise.all([
-        Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster.committee').lean(),
+        Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster.committee committeeAvailability applicationFields').lean(),
         Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' }).select('committee').lean()
       ]);
-      committee = clubCommitteeNames(req.clubAccount.clubId, rosterClub?.memberRoster || [], accepted)
+      committee = clubCommitteeNames(req.clubAccount.clubId, rosterClub?.memberRoster || [], accepted, rosterClub)
         .find(name => name.toLowerCase() === requestedCommittee.toLowerCase()) || '';
       if (!committee) return res.status(400).json({ message: 'Choose a committee of this club.' });
     }
@@ -5111,6 +5210,8 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     member.memberType = memberType;
     if (committee) member.committee = committee;
     await club.save();
+    const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
+    if (cachedClub) cachedClub.memberRoster = club.memberRoster || [];
     return res.json({ member: { id: member.id, name: member.name, email: member.email, committee: member.committee, position: member.position, memberType: member.memberType } });
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -5145,11 +5246,11 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
   try {
     if (!requireLiveDatabase(res)) return;
     const [persistedClub, acceptedCommittees] = await Promise.all([
-      Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms memberRoster.committee').lean(),
+      Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms memberRoster.committee committeeAvailability applicationFields').lean(),
       Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' }).select('committee').lean()
     ]);
     if (!persistedClub) return res.status(404).json({ message: 'Club not found.' });
-    const committees = clubCommitteeNames(req.clubAccount.clubId, persistedClub.memberRoster || [], acceptedCommittees);
+    const committees = clubCommitteeNames(req.clubAccount.clubId, persistedClub.memberRoster || [], acceptedCommittees, persistedClub);
     const interviewScope = getInterviewFormScope(req.clubAccount);
     const interviewSections = getInterviewFormSections(persistedClub.interviewForms, interviewScope);
     const questions = interviewSections.flatMap((section) => section.questions || []);

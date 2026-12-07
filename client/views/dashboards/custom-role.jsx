@@ -13,18 +13,20 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js"></script>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
       <link rel="stylesheet" href="/assets/css/pages/pr-dashboard.css" />
-      <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261207clubs1" />
+      <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261207clean1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261207hero4" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261207hero3" />
     </>
   );
 }
@@ -95,13 +97,12 @@ export function App() {
       </aside>
       {' '}
       <section className="committee-card">
-        <div className="committee-top miu-ref-hero">
+        <div className="committee-top miu-ref-hero miu-campus-dashboard-hero">
           <div className="miu-ref-hero-copy">
             <span className="committee-label admin-eyebrow">STAFF DASHBOARD</span>
             <h1 id="customRoleTitle" className="miu-ref-hero-title">{role ? role.name : 'Your dashboard'}</h1>
             <p id="customRoleDescription" className="miu-ref-hero-sub">{role?.description}</p>
           </div>
-          <button id="customRoleRefresh" type="button" className="secondary-btn" onClick={() => location.reload()}>Refresh</button>
         </div>
         <p id="customRoleFeedback" role="status">{feedback}</p>
         {' '}

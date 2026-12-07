@@ -125,6 +125,15 @@ export function initializeQuestionBuilders() {
     select.replaceChildren();
     if (state.clubAccount?.role !== 'head') select.add(new Option(kind === 'application' ? 'Whole club' : 'Club interviews', ''));
     for (const committee of result.committees || []) select.add(new Option(committee, committee));
+    if (Array.isArray(result.committees) && result.committees.length && typeof state === 'object' && state) {
+      const merged = new Map();
+      for (const name of [...(state.clubCommittees || []), ...result.committees]) {
+        const clean = String(name || '').trim();
+        if (clean && clean.toLowerCase() !== 'general' && !merged.has(clean.toLowerCase())) merged.set(clean.toLowerCase(), clean);
+      }
+      state.clubCommittees = [...merged.values()].sort((left, right) => left.localeCompare(right));
+      window.refreshClubApplicantFilters?.();
+    }
     select.value = result.committee || '';
     select.disabled = state.clubAccount?.role === 'head';
     if (kind === 'application') document.getElementById('presidentApplicationIntro').closest('.field-group').classList.toggle('hidden', Boolean(result.committee));
@@ -240,7 +249,7 @@ export function initializeQuestionBuilders() {
         club.applicationIntro = result.applicationIntro;
         club.applicationFields = [...(club.applicationFields || []).filter(f => (f.committee || '') !== (result.committee || '')), ...result.applicationFields];
       }
-      setQuestionFeedback('presidentFormFeedback', 'Application form saved. New applicants will see these changes.');
+      setQuestionFeedback('presidentFormFeedback', 'Application form saved.');
     } catch (error) {
       setQuestionFeedback('presidentFormFeedback', error.message, true);
     } finally {
@@ -345,7 +354,7 @@ export function initializeQuestionBuilders() {
     state.interviewSections.push(...INTERVIEW_TEMPLATE.map(section => ({ key: newKey('s'), title: section.title, questions: section.questions.map(newQuestion) })));
     markQuestionFormDirty('interview');
     renderInterviewSections({ s: first, title: true, scroll: true });
-    setInterviewFeedback('Standard template added. Change anything you need, then save.');
+    setInterviewFeedback('Standard template added. Review and save when ready.');
   });
 
   document.getElementById('saveInterviewFormBtn').addEventListener('click', async () => {

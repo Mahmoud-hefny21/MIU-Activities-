@@ -10,10 +10,10 @@ export function Head() {
       <meta name="theme-color" content="#f8fafc" />
       <title>{"Page not found | MIU Activities"}</title>
       <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261119ui1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />

@@ -72,7 +72,11 @@ export function StudentProfile() {
     };
     const onEdit = () => {
       if (!profile) return;
-      for (const input of form.querySelectorAll('input[name]')) input.value = profile[input.name] || '';
+      for (const input of form.querySelectorAll('input[name], select[name]')) {
+        input.value = input.name === 'universityId' && window.MiuStudentFields
+          ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email)
+          : (profile[input.name] || '');
+      }
       editStatus.textContent = '';
       editor.showModal();
     };

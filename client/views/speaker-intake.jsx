@@ -1,7 +1,5 @@
 // The page at /speaker-intake.html, served by Express (services/react-pages.js) from this file.
-import { Slot } from '../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
-import { FloatingBack } from '../components/floating-back.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -17,21 +15,19 @@ export function Head() {
       <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261202undo1" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261207ui1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      {/* Same 5-button bottom bar as the rest of the site on phones and tablets. */}
-      <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261207bar3" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <Slot name="BUNDLE:bottom-bar" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
 }
@@ -82,7 +78,6 @@ export function Body() {
           </div>
         </div>
       </footer>
-      <script defer src="/assets/js/theme.js?v=20261202logo4"></script>
     </>
   );
 }
@@ -165,22 +160,24 @@ export function App() {
     }
   }
 
+  const hostLabel = invite
+    ? (String(invite.clubName || '').trim().toUpperCase() === 'MIU' ? 'Host: Misr International University' : `Hosted by ${invite.clubName}`)
+    : '';
   return (
     <>
-      <FloatingBack />
-      <section className="committee-card speaker-shell">
-        <header className="committee-top">
-          <div>
-            <span className="committee-label">MIU ACTIVITIES · SPEAKER INVITATION</span>
-            <h1>University Speaker Request Form</h1>
-            <p id="speakerInviteClubName" className="speaker-request-meta">{invite ? `Hosting club: ${invite.clubName}` : ''}</p>
-            <p>We would love to invite you to speak at our university event! Please fill out this short form to help us coordinate with you.</p>
+      <section className="speaker-shell">
+        <header className="miu-ref-hero">
+          <div className="miu-ref-hero-copy">
+            <span className="admin-eyebrow">MIU ACTIVITIES · SPEAKER INVITATION</span>
+            <h1 className="miu-ref-hero-title">Speaker Proposal</h1>
+            <p className="miu-ref-hero-sub">Share your talk details and availability to coordinate your session.</p>
+            <p id="speakerInviteClubName" className="speaker-request-meta">{hostLabel}</p>
           </div>
         </header>
         <p id="speakerInvitePageMessage" className={messageClass(pageMessage)} role="status" aria-live="polite" hidden={!!invite}>{pageMessage.text}</p>
         <section id="speakerInviteFormPanel" className="speaker-panel" hidden={!invite}>
           <form id="publicSpeakerForm" ref={formRef} onSubmit={submit} aria-busy={busy || undefined}>
-            <p className="speaker-form-guidance">Please complete all fields unless they are marked optional.</p>
+            <p className="speaker-form-guidance">All fields are required unless marked optional.</p>
             <label>Full Name<input name="fullName" minLength="2" maxLength="160" autoComplete="name" required /></label>
             <label>{'Job Title & Company'}<input name="jobTitleCompany" minLength="2" maxLength="300" autoComplete="organization-title" required /></label>
             <label>Email Address<input name="email" type="email" maxLength="254" autoComplete="email" required /></label>

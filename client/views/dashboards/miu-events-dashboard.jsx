@@ -3,6 +3,7 @@ import { Slot } from '../../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/story-share-panel.jsx';
+import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard" };
 
@@ -14,25 +15,25 @@ export function Head() {
       <meta name="theme-color" content="#101827" />
       <title>{"MIU Events Dashboard · MIU Activities"}</title>
       <link rel="manifest" href="/manifest.webmanifest" />
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261202undo1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261207ui1" />
       <link rel="stylesheet" href="/assets/css/pages/miu-events-dashboard.css?v=20261202hero5" />
       <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261202sharemenu" />
       <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/public-live-data.js?v=20261207local1"></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
-      <script src="/assets/js/pwa-register.js?v=20261207hidden1" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261202staffhero3" />
+      <script src="/assets/js/pwa-register.js?v=20261207ui3" defer></script>
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/club-dashboard-ref.css?v=20261207hero4" />
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
   );
@@ -471,11 +472,11 @@ function RegistrationsPanel({ openRef }) {
         <div>
           <span className="committee-label">MIU EVENT REGISTRATIONS</span>
           <h2>Registrations</h2>
-          <p>View students registered for each MIU event.</p>
+          <p>Select an event to view registered students or download sheets.</p>
         </div>
         <div className="miu-events-section-actions">
           <button id="refreshMiuRegistrationsBtn" className="secondary-btn" type="button" onClick={load}>
-            Refresh registrations
+            Refresh
           </button>
         </div>
       </header>
@@ -483,17 +484,15 @@ function RegistrationsPanel({ openRef }) {
       <Message id="miuRegistrationsMessage" message={message}>Loading registrations</Message>
       {' '}
       <div id="miuRegistrationsList" className="records">
-        {events && (events.length ? events.map((event, index) => (
-          <article key={index} className="record registration-event">
-            <header className="record-head">
-              <div><h3 className="record-title">{event.title}</h3><p className="record-meta">{[event.date, event.time ? time(event.time) : '', event.location].filter(Boolean).join(' · ') || 'Date and location not set'}</p></div>
-              <strong>{event.registrations?.length || 0}</strong>
-            </header>
-            {event.registrations?.length
-              ? <ul>{event.registrations.map((person, i) => <li key={i}><div><strong>{person.name}</strong><a href={`mailto:${person.email}`}>{person.email}</a></div><time>{person.registeredAt ? (window.formatSiteTime?.(person.registeredAt) || new Date(person.registeredAt).toLocaleString()) : ''}</time></li>)}</ul>
-              : <p className="registration-empty">No one has registered yet.</p>}
-          </article>
-        )) : <p className="empty">No MIU events currently allow registration.</p>)}
+        {events && (
+          <RegistrationCards
+            events={events}
+            emptyText="No MIU events currently allow registration."
+            cardClass="record registration-event"
+            headingTag="h3"
+            emptyClass="empty"
+          />
+        )}
       </div>
     </>
   );

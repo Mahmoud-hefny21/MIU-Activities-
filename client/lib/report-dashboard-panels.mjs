@@ -53,8 +53,21 @@ export function connectReportDashboardPanels() {
     links[mode] = link;
   }
   let miuAttendancePromise, revision = 0, previousAdminTab = null, previousDashboardPanel = '', previousPresidentSection = '';
+  let activeInlineLink = null;
   let backgroundPreloadStarted = false;
   const preloadedDownloadPanels = new Map();
+  const reportStateKey = `miu-report-inline:${scope || location.pathname}`;
+  const navEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
+  const isReloadNav = navEntry?.type === 'reload' || (!navEntry && window.performance?.navigation?.type === 1);
+  const saveReportMode = (mode) => { try { if (mode) sessionStorage.setItem(reportStateKey, mode); else sessionStorage.removeItem(reportStateKey); } catch {} };
+  function ensureStyle(href, marker) {
+    if (document.querySelector(`link[data-${marker}="true"], link[href^="${href.split('?')[0]}"]`)) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset[marker] = 'true';
+    document.head.append(link);
+  }
   async function ensureScript(globalName, src, marker, type = '') {
     if (window[globalName]) return;
     if (pendingPanelScripts.has(globalName)) return pendingPanelScripts.get(globalName);
@@ -139,6 +152,8 @@ export function connectReportDashboardPanels() {
   // JS assets are revalidated on every request (services/static-assets.js), so a fixed ?v= is safe.
   const loadReportDownloads = () => ensureScript('mountReportDownloads', '/assets/react/pages/report-downloads.js?v=20261206react2', 'preloadedReportDownloads', 'module');
   function deactivate() {
+    revision++;
+    saveReportMode('');
     panel.hidden = true; panel.classList.add('hidden');
     if (supervisor) supervisor.hidden = false;
     if (adminTabs && previousAdminTab) {
@@ -156,6 +171,9 @@ export function connectReportDashboardPanels() {
       previousDashboardPanel = '';
     }
     Object.values(links).forEach(link => { link.classList.remove('is-active'); link.removeAttribute('aria-current'); });
+    activeInlineLink?.classList.remove('is-active');
+    activeInlineLink?.removeAttribute('aria-current');
+    activeInlineLink = null;
   }
   back.addEventListener('click', () => {
     if (history.state?.miuDashboardInline) history.back();
@@ -163,16 +181,24 @@ export function connectReportDashboardPanels() {
   }, listenerOptions);
   window.addEventListener('popstate', event => { if (event.state?.miuDashboardInline || !panel.hidden) deactivate(); }, listenerOptions);
   document.addEventListener('click', async event => {
-    const link = event.target.closest('a[href*="/pages/report-downloads.html"], a[href="/pages/miu-attendance.html"]');
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href*="/pages/report-downloads.html"], a[href="/pages/miu-attendance.html"], a[href*="/pages/post-event-reports.html"], a[href*="/pages/workflow.html"]');
     if (!link) {
       if (sidebar.contains(event.target) && event.target.closest('[data-panel], [data-tab], [data-dashboard-section], [data-dashboard-panel]')) deactivate();
       return;
     }
     const url = new URL(link.href, location.origin);
     const isMiuAttendance = url.pathname === '/pages/miu-attendance.html';
+    const isPostEventReports = url.pathname === '/pages/post-event-reports.html';
+    const isWorkflow = url.pathname === '/pages/workflow.html';
     if (isMiuAttendance && !canManageMiuAttendance) return;
-    const mode = isMiuAttendance ? 'miu_attendance' : url.searchParams.get('audience') === 'all_students' ? 'open_attendance' : url.searchParams.get('type') || 'reports';
-    if (!isMiuAttendance && !modes.includes(mode)) return;
+    if (isPostEventReports && (url.searchParams.has('club') || url.searchParams.has('event'))) return;
+    if (isWorkflow && (url.searchParams.has('kind') || url.searchParams.has('id'))) return;
+    const mode = isMiuAttendance ? 'miu_attendance'
+      : isPostEventReports ? 'post_event_reports'
+        : isWorkflow ? 'workflow'
+          : url.searchParams.get('audience') === 'all_students' ? 'open_attendance' : url.searchParams.get('type') || 'reports';
+    if (!isMiuAttendance && !isPostEventReports && !isWorkflow && !modes.includes(mode)) return;
     event.preventDefault();
     const current = ++revision;
     if (panel.hidden) {
@@ -181,9 +207,13 @@ export function connectReportDashboardPanels() {
     }
     if (adminTabs && !previousAdminTab) previousAdminTab = { panel: host.querySelector('.tab-panel.active'), button: sidebar.querySelector('.tab-btn.active') };
     history.pushState({ miuDashboardInline: true }, '', `${location.pathname}${location.search}`);
+    saveReportMode(mode);
     if (president) window.setPresidentDashboardSection?.('reportInlinePanel');
-    else if (supervisor) supervisor.hidden = true;
-    else if (adminTabs) {
+    else if (supervisor) {
+      supervisor.hidden = true;
+      const speakerPanel = document.getElementById('deanSpeakerInvitePanel');
+      if (speakerPanel) speakerPanel.hidden = true;
+    } else if (adminTabs) {
       host.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       sidebar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     } else window.dashboardPanels?.show('reportInlinePanel');
@@ -194,10 +224,40 @@ export function connectReportDashboardPanels() {
     const targetTop = scrollTarget.getBoundingClientRect().top + window.scrollY - 12;
     window.scrollTo({ top: Math.max(0, targetTop), left: 0, behavior: 'instant' });
     sidebar.querySelectorAll('.is-active').forEach(item => item.classList.remove('is-active'));
+    sidebar.querySelectorAll('[aria-current="page"]').forEach(item => item.removeAttribute('aria-current'));
     Object.values(links).forEach(item => item.removeAttribute('aria-current'));
-    (links[mode] || link).classList.add('is-active'); (links[mode] || link).setAttribute('aria-current', 'page');
+    activeInlineLink = links[mode] || sidebar.querySelector(`a[href="${url.pathname}"]`) || link;
+    activeInlineLink.classList.add('is-active'); activeInlineLink.setAttribute('aria-current', 'page');
     panel.replaceChildren(back, document.createTextNode('Loading…'));
     try {
+      if (isPostEventReports) {
+        ensureStyle('/assets/css/pages/post-event-reports.css?v=20261202undo1', 'inlinePostEventStyle');
+        if (!window.MiuCloudinaryUpload) {
+          await new Promise((resolve) => {
+            const script = document.createElement('script');
+            script.src = '/assets/js/cloudinary-upload.js';
+            script.onload = resolve; script.onerror = resolve;
+            document.head.append(script);
+          });
+        }
+        await ensureScript('mountPostEventReports', '/assets/react/pages/post-event-reports.js?v=20261207inline1', 'inlinePostEventReports', 'module');
+        if (current !== revision) return;
+        const root = document.createElement('div');
+        root.className = 'per-page';
+        panel.replaceChildren(back, root);
+        window.mountPostEventReports(root);
+        return;
+      }
+      if (isWorkflow) {
+        ensureStyle('/assets/css/pages/workflow.css?v=20261207clean1', 'inlineWorkflowStyle');
+        await ensureScript('mountWorkflowBoard', '/assets/react/pages/workflow.js?v=20261207inline1', 'inlineWorkflowBoard', 'module');
+        if (current !== revision) return;
+        const root = document.createElement('div');
+        root.className = 'workflow-page';
+        panel.replaceChildren(back, root);
+        window.mountWorkflowBoard(root);
+        return;
+      }
       if (isMiuAttendance) {
         const preloaded = await preloadMiuAttendancePanel();
         if (current !== revision) return;
@@ -236,6 +296,20 @@ export function connectReportDashboardPanels() {
     } catch (error) { if (current === revision) panel.replaceChildren(back, document.createTextNode(error.message)); }
   }, listenerOptions);
   const preloadObserver = scheduleBackgroundPreload();
+  if (isReloadNav) {
+    let savedReportMode = '';
+    try { savedReportMode = sessionStorage.getItem(reportStateKey) || ''; } catch {}
+    if (savedReportMode) {
+      window.setTimeout(() => {
+        if (controller.signal.aborted) return;
+        const targetLink = links[savedReportMode]
+          || (savedReportMode === 'post_event_reports' && sidebar.querySelector('a[href*="/pages/post-event-reports.html"]'))
+          || (savedReportMode === 'workflow' && sidebar.querySelector('a[href*="/pages/workflow.html"]'))
+          || (savedReportMode === 'miu_attendance' && sidebar.querySelector('a[href="/pages/miu-attendance.html"]'));
+        if (targetLink && !targetLink.hidden) targetLink.click();
+      }, 90);
+    }
+  }
 
   return () => {
     revision++;

@@ -62,7 +62,7 @@ test('opening a club mounts the same content sections and preserves the original
   expect(calendar).toHaveBeenCalledWith(club, yearPlan);
 
   act(() => window.openClubDetail(10));
-  expect(host.querySelector('.detail-content-empty').textContent).toBe('New club has not published any events or posts yet. Check back soon or open the calendar.');
+  expect(host.querySelector('.detail-content-empty').textContent).toBe('No events or posts published yet.');
   expect(host.querySelectorAll('[data-club-tab]').length).toBe(2);
   expect(fetch.mock.calls).toEqual([
     ['/api/clubs/9/view', { method: 'POST', cache: 'no-store' }],

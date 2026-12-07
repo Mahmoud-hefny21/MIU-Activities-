@@ -114,6 +114,8 @@ body:not(.has-bottom-bar):has(.floating-back-control:not([hidden])) main { paddi
 .miu-role-badge { display: inline-block; justify-self: start; width: max-content; margin-right: 6px; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .02em; vertical-align: 1px; }
 .miu-role-badge.is-supervisor { background: #eef2ff; color: #3730a3; }
 .miu-role-badge.is-usher { background: #ecfdf5; color: #047857; }
+:root[data-theme="dark"] .miu-role-badge.is-supervisor { background: rgba(99, 102, 241, .2); color: #c7d2fe; }
+:root[data-theme="dark"] .miu-role-badge.is-usher { background: rgba(16, 185, 129, .2); color: #a7f3d0; }
 .miu-attendance-note { color: var(--text-muted, #64748b); font-size: .88rem; }
 
 /* Usher task: "Take my attendance" and "Open attendance scanner" are the same full width, stacked. */

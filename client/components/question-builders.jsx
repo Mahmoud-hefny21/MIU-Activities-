@@ -53,11 +53,11 @@ function QuestionList({ questions, empty, placeholder, optionLimit }) {
 
 export function ApplicationQuestionList({ fields, optionLimit }) {
   return <QuestionList questions={fields} optionLimit={optionLimit} placeholder="e.g. Which year are you in?"
-    empty="No extra questions yet. Your form already asks for name, MIU ID, major, email, phone, photo, committee, age and motivation. Add a question below, or pick a ready one." />;
+    empty="No extra questions yet." />;
 }
 
 export function InterviewSectionList({ sections, questionLimit, optionLimit }) {
-  if (!sections.length) return <p className="qb-empty">No interview questions yet. Start from the standard template, or add your own section.</p>;
+  if (!sections.length) return <p className="qb-empty">No interview questions yet.</p>;
   return sections.map((section, index) => {
     const number = index + 1;
     return <section key={index} className="qb-section" data-s={index}>

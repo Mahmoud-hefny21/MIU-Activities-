@@ -15,106 +15,8 @@
   border-radius: 2px;
   background: linear-gradient(180deg, #c9222a, #fde8e8);
 }
-
-.event-timeline-item {
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
-  margin-bottom: 18px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.event-timeline-item:last-child { margin-bottom: 0; }
-
-.event-timeline-marker {
-  position: absolute;
-  left: -28px;
-  top: 18px;
-  width: 22px;
-  height: 22px;
-  border: 3px solid #c9222a;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 4px #fff;
-}
-
-.event-timeline-content {
-  display: block;
-  width: 100%;
-  max-width: 1200px;
-  padding: 18px 20px;
-  border: 1px solid #f0e3e3;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(201, 34, 42, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.event-timeline-item:hover .event-timeline-content,
-.event-timeline-item:focus-visible .event-timeline-content {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(201, 34, 42, 0.12);
-}
-
-.event-timeline-item:focus-visible { outline: 3px solid #c9222a; outline-offset: 3px; border-radius: 16px; }
 .sponsor-timeline-item { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-
-.event-timeline-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.event-timeline-meta { display: flex; flex-direction: column; gap: 2px; }
-.event-timeline-body { display: flex; flex-direction: column; gap: 8px; }
 .event-timeline-location { color: var(--muted); font-size: .9rem; }
-.event-timeline-link { color: #b71c1c; font-size: .85rem; font-weight: 800; }
-
-.event-timeline-content { padding: 12px 14px; border-color: var(--border-color); background: var(--bg-panel); }
-.event-timeline-header { gap: 9px; margin-bottom: 6px; }
-.event-timeline-header .feed-timeline-avatar { width: 36px; height: 36px; }
-.event-timeline-body { gap: 5px; }
-.event-timeline-body .feed-timeline-title { font-size: 1rem; }
-.event-timeline-body .feed-timeline-text { color: var(--text-muted); }
-.event-timeline-body .event-timeline-link { width: fit-content; margin-top: 3px; }
-.event-timeline-item:has(.feed-timeline-image) .event-timeline-body {
-  position: relative;
-  display: flex;
-  min-height: 140px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 7px;
-  padding-right: 0;
-  padding-left: 148px;
-}
-.event-timeline-body .feed-timeline-text {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-.event-timeline-body .feed-timeline-image {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 130px;
-  height: 130px;
-  max-height: 130px;
-  min-height: 0;
-  margin: 0;
-  border-radius: 12px;
-  object-fit: contain;
-  background: transparent;
-  object-position: center;
-}
-.event-timeline-body .event-timeline-link { margin-top: 2px; }
-
-.event-tile-club {
-  display: inline-block;
-  margin-bottom: 6px;
-  color: var(--gold);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
 
 .event-detail-club {
   display: inline-block;
@@ -180,48 +82,6 @@
 .event-page-description { color: var(--text-muted); line-height: 1.7; white-space: pre-wrap; }
 .event-page-copy #regForm { max-width: 440px; }
 
-.feed-timeline-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.feed-timeline-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #fde8e8;
-  flex-shrink: 0;
-}
-
-.feed-timeline-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.feed-timeline-club {
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: var(--gold);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.feed-timeline-date {
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.feed-timeline-body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .feed-timeline-title {
   margin: 0;
   font-size: 1.05rem;
@@ -230,56 +90,11 @@
   line-height: 1.35;
 }
 
-.feed-timeline-text {
-  margin: 0;
-  font-size: 0.9rem;
-  color: #444;
-  line-height: 1.6;
-}
-
-.feed-timeline-image {
-  width: 100%;
-  max-height: 320px;
-  object-fit: cover;
-  border-radius: 12px;
-  margin-top: 4px;
-}
-
 @media (max-width: 640px) {
   .events-timeline { padding-left: 20px; }
   .events-timeline::before { left: 7px; }
-  .event-timeline-marker { left: -20px; width: 16px; height: 16px; border-width: 2px; top: 16px; }
-  .event-timeline-content { padding: 11px 12px; }
-  .event-timeline-item:has(.feed-timeline-image) .event-timeline-body {
-    min-height: 0;
-    gap: 8px;
-    justify-content: flex-start;
-    padding-right: 0;
-    padding-left: 0;
-  }
-  .event-timeline-content { max-width: 100%; }
-  .event-timeline-body .feed-timeline-image {
-    position: static;
-    order: -1;
-    width: 100%;
-    height: 200px;
-    min-height: 0;
-    max-height: 200px;
-    box-sizing: border-box;
-    padding: 8px;
-    margin: 2px 0 6px;
-    object-fit: contain;
-    object-position: center;
-    background: var(--bg-soft);
-  }
-  .event-timeline-body .event-timeline-link { margin-top: 0; }
   .event-page-content { grid-template-columns: 1fr; gap: 20px; padding: 18px; }
   .event-page-image { width: 100%; height: 220px; max-height: 220px; }
-
-  .feed-timeline-avatar {
-    width: 36px;
-    height: 36px;
-  }
 }
 
 /* ===========================================================================
@@ -294,482 +109,41 @@
 }
 
 /* Upcoming cards: burgundy header with date + white logo tile (photos stay full). */
-.miu-events-ref .miu-up-grid { align-items: stretch; }
-.miu-events-ref .miu-up-card { border-color: #efcdd0; border-radius: 18px; }
-.miu-events-ref .miu-up-media:not(.has-photo) {
-  aspect-ratio: auto;
-  height: 128px;
-  background: linear-gradient(110deg, #341824 0%, #722237 100%);
-}
-.miu-events-ref .miu-up-card:nth-child(4n+2) .miu-up-media:not(.has-photo) { background: linear-gradient(110deg, #401a28 0%, #81313b 100%); }
-.miu-events-ref .miu-up-card:nth-child(4n+3) .miu-up-media:not(.has-photo) { background: linear-gradient(110deg, #4a2028 0%, #864038 100%); }
-.miu-events-ref .miu-up-media.has-photo { aspect-ratio: auto; height: 128px; }
-.miu-events-ref .miu-up-media:not(.has-photo) img {
-  position: absolute;
-  top: 50%;
-  right: 16px;
-  box-sizing: border-box;
-  width: 84px;
-  height: 84px;
-  padding: 7px;
-  border: 1px solid rgb(255 255 255 / .29);
-  border-radius: 14px;
-  background: #fff;
-  object-fit: contain;
-  box-shadow: 0 4px 15px rgb(28 11 18 / .25);
-  transform: translateY(-50%);
-}
-.miu-events-ref .miu-up-date {
-  top: 50%;
-  left: 16px;
-  min-width: 54px;
-  padding: 8px 6px;
-  border: 1px solid rgb(255 255 255 / .22);
-  background: rgb(255 244 241 / .12);
-  box-shadow: none;
-  transform: translateY(-50%);
-}
-.miu-events-ref .miu-up-media.has-photo .miu-up-date { top: 10px; transform: none; background: linear-gradient(160deg, #a8202f, #6e1222); }
-.miu-events-ref .miu-up-featured { top: 10px; right: auto; left: 50%; border: 1px solid #f2d7d8; background: #f9edeb; color: #671f31; box-shadow: none; transform: translateX(-50%); }
-.miu-events-ref .miu-up-body { gap: 7px; padding: 14px 14px 14px; }
-.miu-events-ref .miu-up-body h3 {
-  display: -webkit-box;
-  min-height: 2.5em;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.miu-events-ref .miu-up-row { flex-wrap: nowrap; }
-.miu-events-ref .miu-up-inline { flex: 0 1 auto; overflow: hidden; }
-.miu-events-ref .miu-up-inline > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.miu-events-ref .miu-up-cta { min-height: 40px; margin-top: 6px; }
 
 /* All Events: aligned rows, square logo tiles, 2-line titles, green pill. */
-.miu-events-ref #eventsList.miu-all-grid { align-items: stretch; }
-.miu-events-ref .miu-all-card { align-items: center; min-height: 96px; padding: 12px; border-color: #efcdd0; }
-.miu-events-ref .miu-all-date { flex: 0 0 54px; min-height: 62px; }
-.miu-events-ref .miu-all-thumb {
-  box-sizing: border-box;
-  flex: 0 0 62px;
-  width: 62px;
-  height: 62px;
-  border: 1px solid #efcdd0;
-  border-radius: 14px;
-  background: #fff;
-}
-.miu-events-ref .miu-all-copy { gap: 5px; }
-.miu-events-ref .miu-all-copy > strong {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: normal;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.miu-events-ref .miu-all-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border: 1px solid #d6e8d6;
-  background: #edf6eb;
-  color: #285638;
-}
-.miu-events-ref .miu-all-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-
-@media (max-width: 640px) {
-  .miu-events-ref .miu-up-media:not(.has-photo),
-  .miu-events-ref .miu-up-media.has-photo { height: 112px; }
-  .miu-events-ref .miu-up-media:not(.has-photo) img { width: 72px; height: 72px; }
-  .miu-events-ref .miu-all-card { gap: 10px; padding: 10px; }
-  .miu-events-ref .miu-all-date { flex-basis: 48px; min-height: 56px; }
-  .miu-events-ref .miu-all-thumb { flex-basis: 54px; width: 54px; height: 54px; }
-  .miu-events-ref .miu-all-copy > strong { font-size: .88rem; }
-}
 
 /* Dark mode */
 :root[data-theme="dark"] .miu-events-ref :is(.miu-up-card, .miu-all-card) { border-color: var(--border-color); }
-:root[data-theme="dark"] .miu-events-ref .miu-all-thumb { border-color: #344760; }
-:root[data-theme="dark"] .miu-events-ref .miu-up-featured { border-color: transparent; }
-:root[data-theme="dark"] body .miu-events-ref .miu-all-pill { border-color: #d6e8d6 !important; background: #edf6eb !important; color: #285638 !important; }
 
 /* ===========================================================================
    Upcoming Events = the home page "What is happening at MIU" cards.
    =========================================================================== */
-.miu-events-ref .miu-up-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
-.ev-feat-card {
-  --club-tone: #722237;
-  --club-shadow: #341824;
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 14px;
-  box-sizing: border-box;
-  min-height: 182px;
-  padding: 16px;
-  border: 1px solid rgb(143 65 82 / .42);
-  border-radius: 18px;
-  background: linear-gradient(110deg, var(--club-shadow), var(--club-tone));
-  box-shadow: var(--miu-card-shadow);
-  color: #fff7f6;
-  cursor: pointer;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-.ev-feat-card:nth-child(2) { --club-tone: #81313b; --club-shadow: #401a28; }
-.ev-feat-card:nth-child(3) { --club-tone: #864038; --club-shadow: #4a2028; }
-@media (hover: hover) { .ev-feat-card:hover { transform: translateY(-2px); box-shadow: var(--miu-card-shadow-hover); } }
-.ev-feat-date {
-  display: grid;
-  gap: 2px;
-  box-sizing: border-box;
-  width: 58px;
-  padding: 8px 3px;
-  border: 1px solid rgb(255 255 255 / .22);
-  border-radius: 12px;
-  background: rgb(255 244 241 / .12);
-  color: #fff;
-  text-align: center;
-  line-height: 1;
-}
-.ev-feat-date > span { color: #f7e3e6; font-size: .66rem; font-weight: 700; text-transform: uppercase; }
-.ev-feat-date > strong { color: #fff; font-size: 1.5rem; font-weight: 800; }
-.ev-feat-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
-.ev-feat-tag { padding: 2px 8px; border: 1px solid #f2d7d8; border-radius: 999px; background: #f9edeb; color: #671f31; font-size: .62rem; font-weight: 800; }
-.ev-feat-copy h3 {
-  display: -webkit-box;
-  min-height: 2.4em;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: #fff;
-  font-size: 1.02rem;
-  font-weight: 800;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-.ev-feat-club, .ev-feat-meta {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  color: #f7e3e6;
-  font-size: .76rem;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ev-feat-club { font-weight: 700; }
-.ev-feat-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  margin-top: 4px;
-  padding: 5px 13px;
-  border: 0;
-  border-radius: 999px;
-  background: #fff4f2;
-  color: #781724;
-  font: inherit;
-  font-size: .78rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.ev-feat-cta:hover { background: #fff; text-decoration: underline; }
-.ev-feat-cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.ev-feat-logo {
-  box-sizing: border-box;
-  width: 84px;
-  height: 84px;
-  padding: 7px;
-  border: 1px solid rgb(255 255 255 / .29);
-  border-radius: 14px;
-  background: #fff;
-  object-fit: contain;
-  box-shadow: 0 4px 15px rgb(28 11 18 / .21);
-}
 
 /* Shared green pill (same as RECRUITING on the home page). */
-.ev-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: fit-content;
-  padding: 3px 8px;
-  border: 1px solid #d6e8d6;
-  border-radius: 999px;
-  background: #edf6eb;
-  color: #285638;
-  font-size: .66rem;
-  font-weight: 750;
-  line-height: 1.25;
-}
-.ev-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.ev-pill.is-members { border-color: #f2d7d8; background: #f9edeb; color: #671f31; }
-.ev-pill.is-empty { visibility: hidden; }
 
 /* ===========================================================================
    All Events = MIU Hub cards.
    =========================================================================== */
-.miu-events-ref #eventsList.miu-all-grid { gap: 17px !important; align-items: stretch; }
-.ev-hub-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
-  background: var(--bg-panel);
-  box-shadow: var(--miu-card-shadow);
-  cursor: pointer;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-@media (hover: hover) { .ev-hub-card:hover { transform: translateY(-2px); box-shadow: var(--miu-card-shadow-hover); } }
-.ev-hub-cover { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-soft); }
-.ev-hub-cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ev-hub-cover.is-campus {
-  background: linear-gradient(112deg, rgb(98 18 31 / .52), rgb(98 18 31 / .12)), url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center 57% / cover;
-}
-.ev-hub-type, .ev-hub-upcoming {
-  position: absolute;
-  top: 12px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: .72rem;
-  font-weight: 750;
-}
-.ev-hub-type { left: 12px; background: rgb(255 255 255 / .94); color: var(--miu-navy, #1b2340); box-shadow: 0 4px 12px rgb(27 35 64 / .18); }
-.ev-hub-upcoming { right: 12px; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff; }
-.ev-hub-body { display: flex; flex: 1; flex-direction: column; gap: 9px; padding: 15px 16px 16px; }
-.ev-hub-body h3 {
-  display: -webkit-box;
-  min-height: 2.48em;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--text-main);
-  font-size: 1.05rem;
-  font-weight: 820;
-  line-height: 1.24;
-  overflow-wrap: anywhere;
-}
-.ev-hub-meta { display: grid; gap: 6px; }
-.ev-hub-meta p { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--text-muted); font-size: .8rem; line-height: 1.35; }
-.ev-hub-meta svg { flex: 0 0 15px; width: 15px; height: 15px; color: var(--miu-burgundy, #8e1b2c); }
-.ev-hub-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ev-hub-desc {
-  display: -webkit-box;
-  min-height: 3em;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--text-muted);
-  font-size: .83rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.ev-hub-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-color);
-}
-.ev-hub-publisher { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.ev-hub-publisher img { flex: 0 0 32px; width: 32px; height: 32px; padding: 2px; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 50%; background: #fff; object-fit: contain; }
-.ev-hub-publisher > span { display: grid; gap: 1px; min-width: 0; }
-.ev-hub-publisher strong { overflow: hidden; color: var(--text-main); font-size: .76rem; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
-.ev-hub-publisher small { color: var(--text-muted); font-size: .68rem; line-height: 1.2; }
-.ev-hub-btn {
-  display: grid;
-  flex: 0 0 36px;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #a8202f, #7d1426);
-  color: #fff;
-  font-size: 1.05rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: var(--shadow-primary);
-}
-.ev-hub-btn:focus-visible { outline: 3px solid rgb(155 28 44 / .35); outline-offset: 2px; }
-
-@media (max-width: 1100px) {
-  .miu-events-ref .miu-up-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 640px) {
-  .miu-events-ref .miu-up-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .ev-feat-card { min-height: 160px; padding: 13px; gap: 10px 12px; }
-  .ev-feat-date { width: 52px; }
-  .ev-feat-logo { width: 64px; height: 64px; }
-  .ev-feat-copy h3 { font-size: .95rem; }
-}
 
 /* Dark mode */
-:root[data-theme="dark"] .ev-hub-meta svg { color: var(--miu-dark-accent); }
-:root[data-theme="dark"] .ev-hub-publisher img { border-color: #344760; }
-.miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
-:root[data-theme="dark"] .miu-events-ref .ev-feat-card .ev-feat-copy h3 { color: #fff !important; }
 
 /* Event pictures (often club logos) are shown whole, on a soft blurred copy of
    themselves, never cropped. */
-.ev-hub-cover > .ev-hub-cover-bg {
-  position: absolute;
-  inset: -12px;
-  width: calc(100% + 24px);
-  height: calc(100% + 24px);
-  object-fit: cover;
-  filter: blur(18px) saturate(1.1);
-  opacity: .55;
-  transform: scale(1.05);
-}
-.ev-hub-cover > .ev-hub-cover-img {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 14px;
-  object-fit: contain;
-}
-.ev-hub-cover:has(> .ev-hub-cover-img) { background: #fff; }
-:root[data-theme="dark"] .ev-hub-cover:has(> .ev-hub-cover-img) { background: #111b2b; }
-.ev-hub-cover > :is(.ev-hub-type, .ev-hub-upcoming) { z-index: 1; }
 
 /* Small club logo in the card footer: rounded square, whole logo visible. */
-.ev-hub-publisher img {
-  flex-basis: 36px;
-  width: 36px;
-  height: 36px;
-  padding: 3px;
-  border-radius: 10px;
-  object-fit: contain;
-}
 
 /* ===========================================================================
    All Events card: navy cover with a burgundy wave and the club logo,
    white panel with title, chips and View Details button.
    =========================================================================== */
-.ev-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid #efcdd0;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 14px 32px -18px rgb(110 18 34 / .45);
-  cursor: pointer;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-@media (hover: hover) { .ev-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -18px rgb(110 18 34 / .55); } }
-.ev-card-type {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: #fbe9eb;
-  color: #8a1d2c;
-  font-size: .74rem;
-  font-weight: 800;
-}
-.ev-card-type svg { width: 14px; height: 14px; flex: none; }
-.ev-card-body {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 22px 20px 18px;
-  border-radius: 0;
-  background: #fff;
-  box-shadow: none;
-}
-.ev-card-desc {
-  display: -webkit-box;
-  min-height: 2.9em;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: #6b6f86;
-  font-size: .88rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-.ev-card-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ev-card-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 100%;
-  min-width: 0;
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: #fbf0f1;
-  color: #2b2f45;
-  font-size: .8rem;
-  font-weight: 600;
-}
-.ev-card-chip svg { flex: none; width: 16px; height: 16px; color: #a8202f; }
-.ev-card-chip > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 
 /* Dark mode */
-:root[data-theme="dark"] .ev-card { border-color: var(--border-color); background: var(--bg-panel); }
-:root[data-theme="dark"] .ev-card-body { background: var(--bg-panel); }
-:root[data-theme="dark"] .ev-card-desc { color: var(--text-muted); }
-:root[data-theme="dark"] .ev-card-chip { background: #172438; color: var(--text-main); }
-:root[data-theme="dark"] .ev-card-chip svg { color: var(--miu-dark-accent); }
 
 /* All Events card, matched to the reference design. */
-.ev-card {
-  padding: 0;
-  border: 1px solid #f1d9dc;
-  border-radius: 26px;
-  background: #fbf1f2;
-  box-shadow: 0 18px 36px -22px rgb(110 18 34 / .5);
-}
 /* white panel set inside the card, overlapping the wave */
-.ev-card-desc { font-size: .95rem; }
-.ev-card-chips { gap: 10px; }
-.ev-card-chip { padding: 9px 14px; border-radius: 14px; font-size: .88rem; }
-.ev-card-chip svg { width: 18px; height: 18px; }
-
-:root[data-theme="dark"] .ev-card { border-color: var(--border-color); background: #0e1626; }
 
 /* Upcoming Events timeline: a sliding row (3 / 2 / 1 per view) with dots + arrows. */
-.miu-events-ref .miu-up-grid.ev-timeline {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 2 * 16px) / 3);
-  grid-template-columns: none;
-  gap: 16px;
-  margin-bottom: 10px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.miu-events-ref .miu-up-grid.ev-timeline::-webkit-scrollbar { display: none; }
-.ev-timeline .ev-feat-card { scroll-snap-align: start; }
-.ev-timeline-nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 26px; }
 #upcomingEventsSection[hidden], .ev-timeline-nav[hidden], #allEventsHead[hidden] { display: none !important; }
 #allEventsHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 #allEventsHead h2 { margin: 0; font-size: clamp(.9rem, 4vw, 1.2rem); }
@@ -778,54 +152,18 @@
 #allEventsHead .miu-events-sort { gap: 2px; height: 32px; padding: 0 4px 0 12px; font-size: .72rem; white-space: nowrap; box-shadow: none; }
 #allEventsHead .miu-events-sort span { font-size: .72rem; }
 html body #allEventsHead .miu-events-sort select { height: 30px; min-height: 0; padding: 0 4px; font-size: .78rem !important; font-weight: 750; }
-.ev-timeline-dots { display: flex; flex: 1; justify-content: center; gap: 6px; }
-.ev-timeline-dots button { width: 8px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: #e2c3c7; cursor: pointer; transition: width .2s ease; }
-.ev-timeline-dots button[aria-current="true"] { width: 22px; background: linear-gradient(135deg, #a8202f, #7d1426); }
-.ev-timeline-arrow { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid #efcdd0; border-radius: 50%; background: var(--bg-panel); color: #8a1d2c; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-.ev-timeline-arrow[hidden] { display: none; }
-.ev-timeline-arrow:hover { background: #a8202f; border-color: #a8202f; color: #fff; }
-@media (max-width: 1240px) { .miu-events-ref .miu-up-grid.ev-timeline { grid-auto-columns: calc((100% - 16px) / 2); } }
-@media (max-width: 800px) {
-  .miu-events-ref .miu-up-grid.ev-timeline { grid-auto-columns: 100%; gap: 12px; }
-}
-.miu-events-ref .miu-up-grid.ev-timeline:has(> :only-child) { grid-auto-columns: 100%; }
-@media (max-width: 640px) {
-  .ev-timeline-arrow { display: none; }
-}
-:root[data-theme="dark"] .ev-timeline-dots button { background: #344760; }
-:root[data-theme="dark"] .ev-timeline-arrow { border-color: #344760; color: var(--miu-dark-accent); }
 
 /* Keep the cover controls compact and the logo clear of the details panel. */
 
 
 
 /* Every All Events card has the same inner layout and height. */
-.miu-events-ref #eventsList.miu-all-grid { align-items: stretch; }
-.ev-card-desc { min-height: 2.9em; }
-.ev-card-chips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: calc(2 * 38px + 8px + 26px); align-content: start; }
-.ev-card-chip { width: fit-content; max-width: 100%; box-sizing: border-box; }
-.ev-card-chips .ev-pill { margin-top: 2px; }
 
 /* Panel runs the full card width (no side gaps), chips share a row,
    footer keeps the club name readable. */
-.ev-card-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-height: 84px; }
-.ev-card-chips .ev-pill { flex-basis: 100%; width: fit-content; flex-grow: 0; }
-.ev-card-chips .ev-pill { max-width: max-content; }
-@media (max-width: 640px) {
-  .ev-card-body { gap: 10px; padding: 18px 16px 16px; }
-  .ev-card-desc { font-size: .86rem; }
-  .ev-card-chip { padding: 7px 11px; font-size: .8rem; gap: 6px; }
-  .ev-card-chip svg { width: 16px; height: 16px; }
-}
-@media (max-width: 640px) { .ev-card-chips { min-height: 116px; } }
-.ev-event-image-trigger { border: 0; cursor: zoom-in; }
-.ev-event-image-trigger:focus-visible { outline: 3px solid #ffb5bc; outline-offset: 3px; }
-.ev-event-picture { display: block; width: 100%; height: 100%; object-fit: contain; }
-.ev-feat-logo.ev-event-image-trigger { padding: 6px; }
 
 /* Event cards share the MIU Hub / Feed card size: 20px corners and a 16:9 picture area.
    On phones the page frame has the same 12px side spacing as MIU Hub, so cards are as wide. */
-#eventsList .ev-card { border-radius: 20px; }
 @media (max-width: 740px) {
   html body main.app-container.catalog-page:has(.miu-events-listing) {
     width: 100% !important;
@@ -838,48 +176,3 @@ html body #allEventsHead .miu-events-sort select { height: 30px; min-height: 0; 
 /* All Events card header, built like the Featured Clubs cards: burgundy gradient, event type and
    title in white on the left, white logo tile on the right, bookmark in the top corner.
    An event's own photo sits in the same tile. */
-#eventsList .ev-card-cover {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 14px;
-  height: auto;
-  min-height: 128px;
-  padding: 18px;
-  overflow: hidden;
-  border-radius: 20px 20px 0 0;
-  background: linear-gradient(110deg, #341824, #722237);
-}
-#eventsList .ev-card-head { display: grid; align-content: end; gap: 10px; min-width: 0; }
-#eventsList .ev-card-head .ev-card-type { justify-self: start; background: rgb(255 255 255 / .92); color: #781724; }
-#eventsList .ev-card-head h3 {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  color: #fff;
-  font-size: 1.12rem;
-  font-weight: 820;
-  line-height: 1.25;
-  letter-spacing: -.02em;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow-wrap: anywhere;
-}
-#eventsList .ev-card-cover-logo {
-  position: static;
-  box-sizing: border-box;
-  width: 92px;
-  height: 92px;
-  padding: 6px;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / .29);
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 4px 15px rgb(28 11 18 / .21);
-  transform: none;
-  filter: none;
-}
-#eventsList .ev-card-cover-logo .ev-event-picture { width: 100%; height: 100%; object-fit: contain; }
-#eventsList .ev-card-cover-logo.is-event-photo { padding: 0; }
-#eventsList .ev-card-cover-logo.is-event-photo .ev-event-picture { object-fit: cover; }

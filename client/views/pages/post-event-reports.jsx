@@ -18,18 +18,19 @@ export function Head() {
       <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
       <link rel="stylesheet" href="/assets/css/pages/post-event-reports.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
     </>
   );
 }
@@ -43,7 +44,7 @@ export function Body() {
       {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/cloudinary-upload.js" defer></script>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );
@@ -51,6 +52,7 @@ export function Body() {
 
 // React logic: renders into <main data-react-root>. Presidents report on finished events;
 // Faculty Advisor, PR, English and Dean review them in order. ?club=&event= opens one report.
+export const panel = 'mountPostEventReports';
 const MAX_PHOTOS = 12;
 const STATUS_CLASS = {
   missing: 'is-required', draft: 'is-draft', changes_requested: 'is-changes', approved: 'is-approved',
@@ -407,7 +409,7 @@ function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
   );
 }
 
-export function App() {
+export function App({ standalone = true } = {}) {
   const [status, setStatusState] = useState({ text: LOADING_REPORTS, error: false });
   const [view, setView] = useState(null);
   const [photo, setPhoto] = useState('');
@@ -454,15 +456,18 @@ export function App() {
 
   useEffect(() => {
     void route();
+    if (!standalone) return undefined;
     window.addEventListener('popstate', route);
     return () => window.removeEventListener('popstate', route);
-  }, []);
+  }, [standalone]);
 
   function openDetail(clubId, eventKey) {
-    const url = new URL(location.href);
-    url.searchParams.set('club', clubId);
-    url.searchParams.set('event', eventKey);
-    history.pushState({ per: true }, '', url);
+    if (standalone) {
+      const url = new URL(location.href);
+      url.searchParams.set('club', clubId);
+      url.searchParams.set('event', eventKey);
+      history.pushState({ per: true }, '', url);
+    }
     void loadDetail(clubId, eventKey);
   }
 
@@ -491,13 +496,16 @@ export function App() {
             <div className="committee-label">AFTER THE EVENT</div>{' '}
             <h1 id="perTitle" className="per-title">{title}</h1>
           </div>{' '}
-          <div className="top-actions"><a className="secondary-btn" href="/" data-history-back="">Back</a></div>
+          {standalone ? <div className="top-actions"><a className="secondary-btn" href="/" data-history-back="">Back</a></div> : null}
         </div>{' '}
         <p id="perStatus" className={'admin-feedback' + (status.error ? ' is-error' : '')} role="status" aria-live="polite" hidden={!status.text}>{status.text}</p>{' '}
         {view?.kind === 'overview' && <Overview key={view.version} overview={view.data} onOpen={openDetail} />}
         {view?.kind === 'detail' && (
           <Detail data={view.data} version={view.version} onOpenPhoto={openPhoto}
-            onBack={() => { history.pushState({}, '', location.pathname); void route(); }}
+            onBack={() => {
+              if (standalone) { history.pushState({}, '', location.pathname); void route(); }
+              else { overviewRef.current = null; void showOverview(); }
+            }}
             onSaved={message => saved(message, view.data)} />
         )}
       </section>

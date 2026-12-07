@@ -1,7 +1,4 @@
 .community-feed-page { width: 100%; max-width: 900px; min-width: 0; padding-top: 24px; padding-bottom: 48px; }
-.feed-hero { margin-bottom: 22px; }
-.feed-eyebrow { display: inline-block; margin-bottom: 8px; color: #a51d24; font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
-.feed-hero h1 { margin: 0; }
 .community-feed-panel { padding: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); box-shadow: var(--shadow-md); }
 .community-feed-toolbar { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 20px; }
 .feed-filter { min-height: 38px; padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-soft); color: var(--text-main); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
@@ -10,35 +7,17 @@
 .community-feed-status { margin: 0; padding: 24px 12px; color: var(--text-muted); text-align: center; }
 .community-feed-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .feed-post-card { min-width: 0; padding: 18px 20px; border: 1px solid #f0e3e3; border-radius: 16px; background: var(--bg-panel); box-shadow: 0 4px 16px rgba(201, 34, 42, .06); }
-.feed-post-card .feed-timeline-header { align-items: center; }
-.feed-post-card .feed-timeline-avatar { flex: 0 0 44px; }
-.feed-post-card .feed-timeline-meta { min-width: 0; flex: 1 1 0; overflow-wrap: anywhere; }
-.feed-post-card .feed-timeline-club { overflow-wrap: anywhere; }
-.feed-post-type { flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; background: #fff1f1; color: #a51d24; font-size: .7rem; font-weight: 800; }
-.feed-post-type.type-event { background: #eff6ff; color: #1d4ed8; }
-.feed-post-card .feed-event-meta { font-weight: 700; }
-.feed-event-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.feed-event-footer .feed-timeline-text { flex: 1 1 auto; min-width: 0; }
-.feed-post-action { flex: 0 0 auto; margin: 0; text-align: right; text-decoration: none; white-space: nowrap; }
 @media (max-width: 640px) {
   .community-feed-page { width: 100%; padding: 16px 12px 40px; }
   .community-feed-panel { padding: 14px; }
   .community-feed-toolbar { flex-wrap: nowrap; overflow-x: auto; padding: 2px 1px 8px; }
   .feed-filter { flex: 0 0 auto; }
   .feed-post-card { padding: 14px; }
-  .feed-post-card .feed-timeline-header { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px 10px; }
-  .feed-post-card .feed-timeline-meta { width: 100%; }
-  .feed-post-card .feed-post-type { grid-column: 2; justify-self: start; max-width: 100%; white-space: normal; }
   .feed-post-card .feed-timeline-body,
   .feed-post-card .feed-timeline-title,
   .feed-post-card .feed-timeline-text { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-  .feed-post-type { font-size: .64rem; }
-  .feed-event-footer { align-items: flex-start; flex-wrap: wrap; }
-  .feed-post-action { margin-left: auto; }
 }
-:root[data-theme="dark"] body .feed-eyebrow { color: #f07880; }
 :root[data-theme="dark"] body .feed-post-card { border-color: var(--border-color); }
-:root[data-theme="dark"] body .feed-post-type.type-event { background: rgba(37, 99, 235, .2); color: #9bbcff; }
 
 .app-container.social-feed-page {
   box-sizing: border-box;
@@ -126,16 +105,6 @@
 }
 .feed-social-body { display: grid; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
 .feed-social-body .feed-timeline-title { margin: 0; font-size: 1.02rem; line-height: 1.3; }
-.feed-social-body .feed-social-text { margin: 0; color: var(--text-main); font-size: .88rem; line-height: 1.5; white-space: pre-wrap; }
-.feed-social-body .feed-social-event-meta { margin: 0; color: var(--text-muted); font-size: .76rem; }
-.feed-social-body .feed-open-event { justify-self: start; display: inline-flex; align-items: center; gap: 7px; margin: 1px 0 3px; padding: 6px 12px; min-height: 34px; font-size: .76rem; }
-.feed-social-body .feed-timeline-image { width: 100%; max-width: 100%; margin: 0; }
-
-.feed-photo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 3px; overflow: hidden; border-radius: 11px; }
-.feed-photo-grid-1 { aspect-ratio: 16 / 9; }
-.feed-photo-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); aspect-ratio: 16 / 9; }
-.feed-photo-grid-3 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); aspect-ratio: 16 / 9; }
-.feed-photo-grid-3 .feed-photo:first-child { grid-row: 1 / -1; }
 .feed-photo {
   position: relative;
   display: block;
@@ -150,7 +119,6 @@
 }
 .feed-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .feed-photo:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
-.feed-photo-more { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(21 18 27 / .63); color: #fff; font-size: 1.35rem; font-weight: 800; }
 
 .feed-social-actions {
   display: grid;
@@ -231,10 +199,8 @@
 
 @media (max-width: 640px) {
   .social-feed-page .feed-social-card { padding: 10px; }
-  .feed-photo-grid { aspect-ratio: 4 / 3; }
   .feed-author-image { width: 34px; height: 34px; flex-basis: 34px; }
   .feed-social-body .feed-timeline-title { font-size: .94rem; }
-  .feed-social-body .feed-social-text { font-size: .82rem; }
   .feed-social-actions button { min-height: 36px; }
 }
 
@@ -312,9 +278,66 @@ html body .feed-post-view-body .feed-carousel-track { border-radius: 0; }
 html body .feed-post-view-body :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
 html body .feed-post-view-body .feed-carousel .feed-photo img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Comments: sort menu in the header, your photo beside the box. */
-.feed-comment-sort { flex: none; min-height: 32px; padding: 0 26px 0 10px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-soft); color: var(--text-main); font: inherit; font-size: .78rem; font-weight: 700; }
-html body .feed-discussion .feed-dialog-heading h2 { text-align: left; }
+/* Comments: MIU Hub burgundy header, sleek pill sort control, circular close button. */
+html body #feedComments.feed-discussion .feed-dialog-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 0;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, .12), transparent 55%), linear-gradient(110deg, #341824, #722237);
+  color: #ffffff;
+}
+html body #feedComments.feed-discussion .feed-dialog-heading h2 {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #ffffff !important;
+}
+html body #feedComments.feed-discussion .feed-dialog-heading select.feed-comment-sort {
+  flex: none;
+  width: auto !important;
+  min-width: 0;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 28px 0 12px !important;
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  border-radius: 999px !important;
+  background-color: rgba(255, 255, 255, .14) !important;
+  color: #ffffff !important;
+  font-size: .8rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+html body #feedComments.feed-discussion .feed-dialog-heading select.feed-comment-sort option {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+html body #feedComments.feed-discussion .feed-dialog-heading form {
+  flex: none;
+  margin: 0;
+}
+html body #feedComments.feed-discussion .feed-dialog-heading .feed-dialog-close {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border: 1px solid rgba(255, 255, 255, .28) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, .14) !important;
+  color: #ffffff !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+html body #feedComments.feed-discussion .feed-dialog-heading .feed-dialog-close:hover {
+  background: rgba(255, 255, 255, .26) !important;
+  border-color: rgba(255, 255, 255, .48) !important;
+}
 .feed-comment-me { display: grid; place-items: center; overflow: hidden; width: 30px; height: 30px; margin-right: 8px; }
 .feed-comment-me img { width: 100%; height: 100%; object-fit: cover; }
 html body .feed-discussion .feed-comment-form:not([hidden]) { padding-left: 6px; }
@@ -322,8 +345,8 @@ html body .feed-discussion .feed-comment-form:not([hidden]) { padding-left: 6px;
 /* Phones: comments slide up from the bottom like Instagram, with a grab handle. */
 @media (max-width: 700px) {
   html body .feed-discussion { width: 100%; max-width: 100%; min-height: 0; height: min(82dvh, 720px); max-height: 82dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; border-bottom: 0; animation: feedSheetUp .26s cubic-bezier(.2, .8, .2, 1); }
-  html body .feed-discussion .feed-dialog-heading { position: relative; padding-top: 22px; }
-  html body .feed-discussion .feed-dialog-heading::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; border-radius: 999px; background: var(--border-color); transform: translateX(-50%); }
+  html body #feedComments.feed-discussion .feed-dialog-heading { position: relative; padding: 20px 14px 14px; }
+  html body #feedComments.feed-discussion .feed-dialog-heading::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .36); transform: translateX(-50%); }
   html body .feed-discussion .feed-comment-form:not([hidden]) { margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .feed-post-view { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
 }

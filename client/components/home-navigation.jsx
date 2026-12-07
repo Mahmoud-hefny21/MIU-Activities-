@@ -70,16 +70,19 @@ export function setStudentDashboardSection(sectionName, { updateUrl = true } = {
     url.hash = '';
     window.history.replaceState({}, '', url);
   }
+  persistCurrentViewState();
 }
 const lastAppViewStorageKey = 'miu-last-app-view';
 
 export function persistCurrentViewState() {
   const viewName = Object.keys(views).find((key) => views[key]?.classList.contains('active'));
   if (!viewName || viewName === 'authLoading') return;
+  const activeStudentSection = document.querySelector('.student-dashboard-nav [data-student-section].is-active')?.dataset.studentSection || 'profile';
   const snapshot = {
     viewName,
     clubId: Number(state.selectedClub?.id) || null,
-    editingFormId: Number(state.editingMyForm?.id) || null
+    editingFormId: Number(state.editingMyForm?.id) || null,
+    studentSection: activeStudentSection
   };
   try {
     sessionStorage.setItem(lastAppViewStorageKey, JSON.stringify(snapshot));
@@ -145,6 +148,7 @@ async function restoreLastAppView() {
     }
     await loadMyForms();
     showView('myForms');
+    if (savedView.studentSection) setStudentDashboardSection(savedView.studentSection, { updateUrl: false });
     return true;
   }
   if (savedView.viewName === 'head') {

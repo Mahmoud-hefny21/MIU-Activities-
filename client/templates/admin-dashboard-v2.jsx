@@ -15,20 +15,20 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js?v=20261202setup"></script>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/features.css?v=20261202hero5" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/features.css?v=20261207clean1" />
       <Slot name="TOOL_STYLES" />
-      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-v2.css?v=20261207clubs1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
-      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-ref.css?v=20261207clubform1" />
+      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-v2.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/admin-dashboard-ref.css?v=20261207clean1" />
       <script src="/assets/js/feed-media.js?v=20261120done1"></script>
       <Slot name="BUNDLE:admin-dashboard-tools" />
       <Slot name="BUNDLE:admin-dashboard-data" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/pwa-register.js?v=20261207hidden1" defer></script>
-      <script src="/assets/js/layout.js?v=20261207bar3" defer></script>
+      <script src="/assets/js/pwa-register.js?v=20261207ui3" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/admin-dashboard-editors.js?v=20261207clubform1" defer></script>
       <Slot name="BUNDLE:admin-head-editor" />
       <script src="/assets/js/admin-dashboard-features.js?v=20261207noage1" defer></script>
@@ -37,7 +37,7 @@ export function Head() {
       <Slot name="BUNDLE:admin-club-analytics" />
       <Slot name="BUNDLE:admin-card-layout" />
       <Slot name="TOOL_SCRIPTS" />
-      <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261207confirm1" defer></script>
+      <script src="/assets/js/pages/admin-dashboard-v2.js?v=20261207ui1" defer></script>
       <link rel="stylesheet" href="/assets/css/sidebar-clean.css?v=20261202undo1" />
     </>
   );
@@ -71,9 +71,6 @@ export function Body() {
           </form>
           {' '}
           <div className="nav-right v2-header-actions">
-            <button id="adminNavRefresh" className="v2-header-icon" type="button" aria-label="Refresh current tool" title="Refresh current tool">
-              <span data-icon="refresh"></span>
-            </button>
             <a href="/" className="v2-header-icon" aria-label="View public website" title="View website">
               <span data-icon="external"></span>
             </a>
@@ -170,11 +167,6 @@ export function Body() {
                 <h1>Administration Dashboard</h1>
                 <p>Manage clubs, approvals, events, and university activities.</p>
               </div>
-              {' '}
-              <button className="v2-refresh" id="refreshDashboard" type="button">
-                <span data-icon="refresh"></span>
-                Refresh overview
-              </button>
             </section>
             {' '}
             <section className="v2-summary v2-stat-cards" data-overview-only="" aria-label="Website overview" aria-busy="true" id="dashboardSummary">
@@ -399,7 +391,6 @@ export function Body() {
                 <span id="toolEyebrow" className="v2-eyebrow"></span>
                 <h1 id="toolTitle"></h1>
               </div>
-              <button type="button" id="refreshTool" className="v2-refresh">Refresh data</button>
             </header>
             {' '}
             <p id="toolFeedback" className="v2-feedback" role="status" aria-live="polite"></p>

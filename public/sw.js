@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miu-clubs-static-v73';
+const CACHE_NAME = 'miu-clubs-static-v75';
 const OFFLINE_URL = '/offline.html';
 const MAIN_PAGES = ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html'];
 const PRECACHE_URLS = [
@@ -8,13 +8,13 @@ const PRECACHE_URLS = [
   OFFLINE_URL,
   '/assets/css/offline.css?v=20261202undo1',
   '/manifest.webmanifest',
-  '/assets/css/base.css?v=20261203touch1',
-  '/assets/css/responsive.css',
-  '/assets/css/dark.css?v=20261202load1',
-  '/assets/css/features.css',
+  '/assets/css/base.css?v=20261207clean1',
+  '/assets/css/responsive.css?v=20261207clean1',
+  '/assets/css/dark.css?v=20261207clean1',
+  '/assets/css/features.css?v=20261207clean1',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261202logo4',
-  '/assets/js/layout.js?v=20261206spa1',
+  '/assets/js/layout.js?v=20261207ui1',
   '/assets/js/offline-theme.js?v=20261202logo4',
   '/assets/js/inline-actions.js?v=20261122csp1',
   '/assets/img/brand/miu-logo-dark.png?v=20261202small1',
@@ -127,6 +127,7 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (['localhost', '127.0.0.1', '::1'].includes(self.location.hostname)) return;
 
   // Only these public shells are reused. APIs, forms and account dashboards
   // continue to use the network and their existing authentication checks.

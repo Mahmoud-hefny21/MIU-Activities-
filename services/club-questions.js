@@ -58,12 +58,22 @@ function registerClubQuestions(app, { Club, ClubAccount, requireClubAuth, requir
   }
   async function context(req, source) {
     if (source.clubId !== undefined && Number(source.clubId) !== req.clubAccount.clubId) invalid('You cannot manage another club.', 403);
-    const club = await Club.findOne({ id: req.clubAccount.clubId, archivedAt: null }).select('id updatedAt applicationIntro applicationFields interviewForms questionHistory').lean();
+    const club = await Club.findOne({ id: req.clubAccount.clubId, archivedAt: null }).select('id updatedAt applicationIntro applicationFields interviewForms questionHistory memberRoster committeeAvailability').lean();
     if (!club) invalid('Club not found.', 404);
     const accounts = await ClubAccount.find({ $or: [{ clubId: req.clubAccount.clubId }, { roleAssignments: { $elemMatch: { clubId: req.clubAccount.clubId, role: 'head' } } }] }).select('clubId role committee roleAssignments').lean();
-    const committees = [...new Set(accounts.flatMap(account => [account, ...(account.roleAssignments || [])])
+    const committeeMap = new Map();
+    const addCommittee = value => {
+      const name = String(value || '').trim();
+      if (!name || norm(name) === 'general') return;
+      if (!committeeMap.has(norm(name))) committeeMap.set(norm(name), name);
+    };
+    accounts.flatMap(account => [account, ...(account.roleAssignments || [])])
       .filter(account => account.role === 'head' && account.committee && (account.clubId === undefined || account.clubId === req.clubAccount.clubId))
-      .map(account => account.committee.trim()))];
+      .forEach(account => addCommittee(account.committee));
+    (club.committeeAvailability || []).forEach(item => addCommittee(item?.committee));
+    (club.memberRoster || []).forEach(member => addCommittee(member?.committee));
+    (club.applicationFields || []).forEach(field => addCommittee(field?.committee));
+    const committees = [...committeeMap.values()].sort((left, right) => left.localeCompare(right));
     let committee = source.committee === undefined ? (req.clubAccount.role === 'head' ? req.clubAccount.committee : '') : source.committee;
     if (typeof committee !== 'string') invalid('Choose a valid committee.');
     committee = committee.trim();

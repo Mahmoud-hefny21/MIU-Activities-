@@ -19,18 +19,18 @@ export function Head() {
       <noscript>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
       </noscript>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261202setup" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
       <link rel="stylesheet" href="/assets/css/pages/help.css?v=20261202undo1" />
       <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
       <meta name="application-name" content="MIU Activities" />
-      <script defer src="/assets/js/pwa-register.js?v=20261207hidden1"></script>
-      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
+      <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
     </>
   );
 }
@@ -48,7 +48,7 @@ export function Body() {
             <h1>How can we help?</h1>
             {' '}
             <p>
-              Find your way around club applications, events, and your account. If you need help from a club, use its official university contact channel.
+              Quick answers on club applications, events, and your account.
             </p>
             {' '}
             <a className="primary-btn help-hero-button" href="/#clubGrid">
@@ -139,7 +139,7 @@ export function Body() {
                 <summary>I did not receive a password recovery email. What should I do?</summary>
                 {' '}
                 <p>
-                  {"Check that you entered the email linked to the account and look in your spam folder. Password recovery depends on the site's email service being available. If it still does not arrive, contact your club through its official university channel."}
+                  {"Check your email address and spam folder. If the recovery email still doesn't arrive, contact your club's leadership."}
                 </p>
               </details>
               {' '}
@@ -147,10 +147,10 @@ export function Body() {
                 <summary>Where can I ask about an event or my attendance?</summary>
                 {' '}
                 <p>
-                  Check the event information on the
+                  Check event details on the
                   {' '}
                   <a href="/pages/events.html">events page</a>
-                  . For event-specific questions or an attendance correction, contact the organizing club through its official university channel.
+                  , or reach out to the organizing club for attendance updates.
                 </p>
               </details>
             </section>
@@ -163,7 +163,7 @@ export function Body() {
               <h2 id="contact-title">Contact the right team</h2>
               {' '}
               <p>
-                For questions about a club, application, or event, contact that club through its official university channel. For account access, include the email address on your account, but never send your password.
+                Contact the organizing club directly for application, event, or attendance questions. Never share your account password.
               </p>
               {' '}
               <div className="help-contact-note">
@@ -184,7 +184,7 @@ export function Body() {
       </div>
       {' '}
       <div id="site-footer"></div>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
     </>
   );

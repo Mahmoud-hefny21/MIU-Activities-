@@ -9,8 +9,8 @@ export function Head() {
       <meta name="theme-color" content="#f8fafc" />
       <title>{"{{TITLE}} · MIU Activities"}</title>
       <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261119ui1" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
       <script src="/assets/js/inline-actions.js?v=20261122csp1" defer></script>
     </>
   );

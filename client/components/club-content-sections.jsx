@@ -83,7 +83,7 @@ export function ClubContentSections({ club }) {
   const sections = CLUB_CONTENT_SECTIONS.filter(section => Array.isArray(club[section.key]) && club[section.key].length);
   if (!sections.length) return <section className="detail-section detail-content-section is-empty" data-club-content-type="event" aria-label="Club events">
     <div className="detail-section-heading"><h3>Events</h3></div>
-    <p className="detail-content-empty">{text(club.name)} has not published any events or posts yet. Check back soon or open the calendar.</p>
+    <p className="detail-content-empty">No events or posts published yet.</p>
   </section>;
 
   return sections.map(section => {

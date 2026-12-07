@@ -27,8 +27,8 @@ function EventReport({ report: data, clubId, eventIndex }) {
       <h3 id="eventReportSummaryTitle">Event report</h3>
       {data.reportStatus !== 'approved' ? (
         <p className="event-modal-meta">{data.reportStatus === 'in_review'
-          ? 'This event has ended. Its report is being reviewed; photos and results appear here once it is approved.'
-          : 'This event has ended. Photos and results appear here once the club’s report is approved.'}</p>
+          ? 'Event ended. Report is under review.'
+          : 'Event ended. Photos and results will appear once approved.'}</p>
       ) : (
         <>
           <dl className="event-report-stats">
@@ -119,28 +119,40 @@ function InfoModal({ event, type, onClose }) {
   }, []);
 
   const extra = text(event.text) && text(event.description) && text(event.text) !== text(event.description);
+  const titleText = text(event.title) || text(event.boothName) || text(event.sponsorName) || label;
+  const audienceText = (event.registrationEnabled || event.attendanceEnabled) && ['members', 'all_students'].includes(event.attendanceAudience)
+    ? (event.attendanceAudience === 'members' ? 'Club members only' : 'Open to all MIU students') : '';
   return (
     <div id="eventCardInfoModal" className="event-modal hidden" role="dialog" aria-modal="true" aria-labelledby="eventCardInfoTitle" aria-describedby={description ? 'eventCardInfoDescription' : undefined} ref={modal}
       onClick={click => { if (click.target === modal.current) onClose(true); }}>
-      <article className="event-modal-panel" tabIndex={-1} ref={panel} style={showImage ? undefined : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
-        <div className="modal-close-rail" style={{ gridColumn: '1 / -1' }}>
-          <button type="button" className="calendar-close-btn event-modal-close" style={{ color: 'var(--text-main)' }} aria-label={`Close ${label.toLowerCase()} information`} ref={closeButton} onClick={() => onClose(true)}>×</button>
+      <article className="event-modal-panel booth-sheet event-info-sheet" tabIndex={-1} ref={panel}>
+        <div className="modal-close-rail">
+          <button type="button" className="calendar-close-btn event-modal-close booth-sheet-close" aria-label={`Close ${label.toLowerCase()} information`} ref={closeButton} onClick={() => onClose(true)}>×</button>
         </div>
-        {showImage && (video
-          ? <video className="event-modal-image" controls playsInline preload="none" poster={window.FeedMedia.poster(imageUrl)} aria-label={text(event.title) || 'Feed video'} src={imageUrl} onError={() => setImageGone(true)}></video>
-          : type === 'event'
-            ? <img className="event-modal-image" alt={text(event.title) || `${label} image`} ref={picture} />
-            : <img className={'event-modal-image' + (type === 'sponsor' || source === event.clubImage ? ' university-brand-image' : '')} alt={text(event.title) || `${label} image`} src={imageUrl} onError={() => setImageGone(true)} />)}
-        <div className="event-modal-copy">
-          {text(event.clubName) && <span className="event-modal-club">{text(event.clubName)}</span>}
-          <h2 className="" id="eventCardInfoTitle">{text(event.title) || text(event.boothName) || text(event.sponsorName) || label}</h2>
+        <header className="booth-sheet-head">
+          {showImage && !video ? (
+            <span className="booth-sheet-logo">
+              {type === 'event'
+                ? <img className="event-modal-image" alt={titleText} ref={picture} />
+                : <img className={'event-modal-image' + (type === 'sponsor' || source === event.clubImage ? ' university-brand-image' : '')} alt={titleText} src={imageUrl} onError={() => setImageGone(true)} />}
+            </span>
+          ) : null}
+          <div className="booth-sheet-heading">
+            <span className="booth-sheet-club event-modal-club">{text(event.clubName) || label}</span>
+            <h2 id="eventCardInfoTitle">{titleText}</h2>
+            {event.attendanceEnabled === true ? <p className="booth-sheet-status event-attendance-status is-open">Attendance taken</p> : null}
+          </div>
+        </header>
+        <div className="booth-sheet-body event-modal-copy">
+          {showImage && video ? (
+            <video className="event-modal-image event-info-video" controls playsInline preload="none" poster={window.FeedMedia.poster(imageUrl)} aria-label={titleText} src={imageUrl} onError={() => setImageGone(true)}></video>
+          ) : null}
           {meta && <p className="event-modal-meta">{meta}</p>}
           {description && <p className="event-modal-description" id="eventCardInfoDescription" style={wrap}>{description}</p>}
           {extra && <p className="event-modal-description" style={wrap}>{text(event.description)}</p>}
           {(detailFields[type] || []).filter(([key]) => text(event[key])).map(([key, title]) => <p key={key} className="event-modal-description" style={wrap}>{`${title}: ${text(event[key])}`}</p>)}
-          {typeof event.registrationEnabled === 'boolean' && <p className="event-modal-meta">{'Student registration: ' + (event.registrationEnabled ? 'Enabled' : 'Not enabled')}</p>}
-          {(event.registrationEnabled || event.attendanceEnabled) && ['members', 'all_students'].includes(event.attendanceAudience) && <p className="event-modal-meta">{event.attendanceAudience === 'members' ? 'Club members only' : 'Open to all university students'}</p>}
-          {event.attendanceEnabled === true && <p className="event-attendance-status">Attendance taken</p>}
+          {typeof event.registrationEnabled === 'boolean' && <p className="event-modal-meta">{'Registration: ' + (event.registrationEnabled ? 'Open' : 'Closed')}</p>}
+          {audienceText && <p className="event-modal-meta">{audienceText}</p>}
           {report && <EventReport report={report} clubId={event.reportRef.clubId} eventIndex={event.reportRef.eventIndex} />}
         </div>
       </article>

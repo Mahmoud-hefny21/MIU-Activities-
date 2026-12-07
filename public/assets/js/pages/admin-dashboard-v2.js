@@ -363,7 +363,8 @@
   let overviewVersion = 0;
   async function overview(force = false) {
     const version = ++overviewVersion;
-    $('refreshDashboard').disabled = true; $('dashboardSummary').setAttribute('aria-busy', 'true');
+    if ($('refreshDashboard')) $('refreshDashboard').disabled = true;
+    $('dashboardSummary').setAttribute('aria-busy', 'true');
     if (force) invalidate();
     const results = await Promise.allSettled([urls.clubs, urls.applications, urls.heads, '/api/university-content'].map(read));
     if (version !== overviewVersion) return;
@@ -386,7 +387,8 @@
     }).catch(() => { $('attendedStudents').textContent = '—'; $('attendedEvents').textContent = '—'; });
     const failed = results.find(result => result.status === 'rejected');
     feedback('overviewFeedback', failed ? failed.reason.message : force ? 'Overview updated.' : '', Boolean(failed));
-    $('refreshDashboard').disabled = false; $('dashboardSummary').setAttribute('aria-busy', 'false');
+    if ($('refreshDashboard')) $('refreshDashboard').disabled = false;
+    $('dashboardSummary').setAttribute('aria-busy', 'false');
   }
   const record = (title, detail, actions = '') => `<article class="v2-record"><div><strong>${escape(title)}</strong><p>${escape(detail)}</p></div>${actions ? `<div class="v2-record-actions">${actions}</div>` : ''}</article>`;
   const list = items => `<div class="v2-record-list">${items.length ? items.join('') : '<p class="v2-panel-note">No records to display.</p>'}</div>`;
@@ -601,7 +603,7 @@
     $('adminNavSearch').addEventListener('input', () => { $('toolSearch').value = $('adminNavSearch').value; renderTools(); });
     $('adminNavSearch').form.addEventListener('submit', event => { event.preventDefault(); $('managementTools').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   }
-  $('refreshDashboard').addEventListener('click', () => overview(true));
+  $('refreshDashboard')?.addEventListener('click', () => overview(true));
   $('dashboardDate').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const dirty = () => $('toolContent').dataset.v2Saving === 'true'
     || Boolean(document.querySelector('#toolContent form[data-miu-dirty="true"]'))
@@ -619,7 +621,8 @@
     return true;
   }
   window.miuRefreshPage = () => refreshData(true);
-  $('adminNavRefresh').addEventListener('click', () => window.siteStartup?.track(refreshData(true)));
+  window.addEventListener('dashboard:refresh', () => { void refreshData(true); });
+  $('adminNavRefresh')?.addEventListener('click', () => window.siteStartup?.track(refreshData(true)));
   $('adminNavSignout').addEventListener('click', async () => {
     $('adminNavSignout').disabled = true;
     try {
@@ -629,7 +632,7 @@
       location.assign('/admin/login');
     } catch (error) { feedback(activeTool ? 'toolFeedback' : 'overviewFeedback', error.message, true); $('adminNavSignout').disabled = false; }
   });
-  $('refreshTool').addEventListener('click', () => refreshData(true));
+  $('refreshTool')?.addEventListener('click', () => refreshData(true));
   $('applyUpdates').addEventListener('click', () => refreshData(true));
   window.adminDashboardData.watch(({ keys, local }) => {
     if (local || keys?.includes('blocked-requests')) void refreshBlockedBadge();

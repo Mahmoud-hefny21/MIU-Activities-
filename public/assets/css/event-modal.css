@@ -190,24 +190,6 @@ body.modal-open { overflow: hidden; }
   background: currentColor;
 }
 :root body #eventModal .event-modal-copy .event-attendance-status[hidden] { display: none !important; }
-#eventModal .portal-event-page-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  margin-top: 16px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #a8202f, #7d1426);
-  box-shadow: 0 6px 16px -6px rgb(110 18 34 / .5);
-  color: #fff !important;
-  font-size: .86rem;
-  font-weight: 750;
-  text-decoration: none;
-}
-#eventModal .portal-event-page-link:hover { filter: brightness(1.08); }
-#eventModal .portal-event-page-link:focus-visible { outline: 2px solid #a8202f; outline-offset: 3px; }
-#eventModal .portal-event-page-link[hidden] { display: none; }
 :root[data-theme="dark"] #eventModal .event-modal-image { border-color: var(--border-color); }
 :root[data-theme="dark"] #eventModal .event-modal-club { color: var(--miu-dark-accent); }
 
@@ -222,5 +204,4 @@ body.modal-open { overflow: hidden; }
   #eventModal .event-modal-copy h2 { font-size: 1.3rem; }
   #eventModal .event-modal-meta,
   #eventModal .event-modal-description { font-size: .9rem; }
-  #eventModal .portal-event-page-link { justify-content: center; width: 100%; box-sizing: border-box; }
 }

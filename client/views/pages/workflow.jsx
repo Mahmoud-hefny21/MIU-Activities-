@@ -12,15 +12,16 @@ export function Head() {
       <script src="/assets/js/shared.js?v=20261207confirm1"></script>
       <script src="/assets/js/search-text.js?v=20261202search1"></script>
       <script src="/assets/js/site-loading.js"></script>
-      <link rel="stylesheet" href="/assets/css/base.css?v=20261203touch1" />
-      <link rel="stylesheet" href="/assets/css/responsive.css" />
-      <link rel="stylesheet" href="/assets/css/dark.css?v=20261202load1" />
-      <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261207clubs1" />
+      <link rel="stylesheet" href="/assets/css/base.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/responsive.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/dark.css?v=20261207clean1" />
+      <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261207clean1" />
       <script src="/assets/js/theme.js?v=20261202logo4" defer></script>
-      <script src="/assets/js/layout.js?v=20261207origin1" defer></script>
+      <script src="/assets/js/layout.js?v=20261207ui1" defer></script>
       <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer></script>
-      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261202undo1" />
-      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207dt11" />
+      <link rel="stylesheet" href="/assets/css/site-polish.css?v=20261207ui1" />
+      <link rel="stylesheet" href="/assets/css/redesign.css?v=20261207clean1" />
+      <script defer src="/assets/js/pwa-register.js?v=20261207ui3"></script>
     </>
   );
 }
@@ -37,19 +38,21 @@ export function Body() {
 
 // React logic: renders into <main data-react-root>. ?kind=&id= opens one request; otherwise the
 // approval board for the signed-in account (client/components/workflow.jsx).
-export function App() {
+export const panel = 'mountWorkflowBoard';
+
+export function App({ standalone = true } = {}) {
   const [context, setContext] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
     request('/api/workflow/context').then(setContext).catch(failure => setError(failure.message));
   }, []);
   const params = new URLSearchParams(location.search);
-  const showDetail = params.has('kind') && params.has('id');
+  const showDetail = standalone && params.has('kind') && params.has('id');
   return (
     <>
-      <a href={context?.dashboardUrl || '/club-dashboard'} className="secondary-btn" data-history-back="">Back to dashboard</a>
-      <h1>Request workflow</h1>
-      <p>Review approvals, instructions and requested corrections.</p>
+      {standalone ? <a href={context?.dashboardUrl || '/club-dashboard'} className="secondary-btn" data-history-back="">Back to dashboard</a> : null}
+      <h1>Approval requests</h1>
+      <p>Review approvals and requested changes.</p>
       <div id="workflowWorkspace" aria-live="polite">
         {error ? error : !context ? <p>Loading your requests…</p>
           : showDetail ? <Detail kind={params.get('kind')} id={params.get('id')} onError={failure => setError(failure.message)} />

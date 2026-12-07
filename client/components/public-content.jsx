@@ -277,6 +277,9 @@ export function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club
     <div id={id} className={'event-modal' + (item ? '' : ' hidden')} role="dialog" aria-modal="true" aria-labelledby="detailTitle"
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <article ref={panelRef} className="event-modal-panel booth-sheet">
+        <div className="modal-close-rail">
+          <button id={closeId} className="booth-sheet-close" type="button" aria-label={closeLabel} onClick={onClose}>×</button>
+        </div>
         <header className="booth-sheet-head">
           <span className="booth-sheet-logo"><img id="detailImg" alt="" src={item ? logo || undefined : undefined} /></span>
           {' '}
@@ -287,8 +290,6 @@ export function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club
             {' '}
             <span className={statusClass || 'booth-sheet-status'} id={statusId}>{status}</span>
           </div>
-          {' '}
-          <button id={closeId} className="booth-sheet-close" type="button" aria-label={closeLabel} onClick={onClose}>×</button>
         </header>
         {' '}
         <div className="booth-sheet-body">

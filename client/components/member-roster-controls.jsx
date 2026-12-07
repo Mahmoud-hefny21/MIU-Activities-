@@ -36,6 +36,9 @@ async function loadDirectMemberInterviewQuestions() {
   }
 }
 
+let activeMemberCommitteeFilter = '';
+const SENIOR_POSITION_RE = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|secretariat|treasurer|founder|senior|moderator)\b/i;
+
 // Every typed word must appear somewhere in the member's name, email, ID, committee, position, major or phone.
 function applyMemberSearch() {
   const input = document.getElementById('memberSearchInput');
@@ -44,18 +47,81 @@ function applyMemberSearch() {
   const cards = [...document.querySelectorAll('#clubMemberList .member-roster-card')];
   if (!input || !status) return;
   const terms = normalizeMemberSearch(input.value).split(' ').filter(Boolean);
+  const committeeFilter = activeMemberCommitteeFilter.toLowerCase();
   let shown = 0;
   cards.forEach((card) => {
-    const match = terms.every((term) => (card.dataset.memberSearch || '').includes(term));
+    const matchesCommittee = !committeeFilter || (card.dataset.memberCommittee || '') === committeeFilter;
+    const match = matchesCommittee && terms.every((term) => (card.dataset.memberSearch || '').includes(term));
     card.hidden = !match;
     if (match) shown++;
   });
   if (clear) clear.hidden = !input.value;
-  status.hidden = !terms.length;
-  status.classList.toggle('is-empty', Boolean(terms.length) && shown === 0);
-  status.textContent = !terms.length ? ''
-    : shown ? `${shown} of ${cards.length} member${cards.length === 1 ? '' : 's'} match`
-      : `No members match “${input.value.trim()}”. Try a name, email or committee.`;
+  const hasFilter = Boolean(terms.length || committeeFilter);
+  status.hidden = !hasFilter;
+  status.classList.toggle('is-empty', hasFilter && shown === 0);
+  status.textContent = !hasFilter ? ''
+    : shown ? `${shown} of ${cards.length} member${cards.length === 1 ? '' : 's'}${activeMemberCommitteeFilter ? ` in ${activeMemberCommitteeFilter}` : ' match'}`
+      : `No members match${activeMemberCommitteeFilter ? ` in ${activeMemberCommitteeFilter}` : ''}${input.value.trim() ? ` for “${input.value.trim()}”` : ''}.`;
+}
+
+function renderMemberCommitteeFilter(members, committees) {
+  const host = document.getElementById('memberCommitteeFilter');
+  if (!host) return;
+  const counts = new Map();
+  const labels = new Map();
+  for (const member of members) {
+    const comm = String(member.committee || '').trim();
+    if (!comm) continue;
+    const key = comm.toLowerCase();
+    if (!labels.has(key)) labels.set(key, comm);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  for (const comm of committees) {
+    const clean = String(comm || '').trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (!labels.has(key)) labels.set(key, clean);
+  }
+  const items = [...labels.entries()]
+    .filter(([key]) => (counts.get(key) || 0) > 0)
+    .sort((a, b) => {
+      if (a[0] === 'board') return -1;
+      if (b[0] === 'board') return 1;
+      return (counts.get(b[0]) || 0) - (counts.get(a[0]) || 0) || a[1].localeCompare(b[1]);
+    });
+  if (items.length <= 1) {
+    activeMemberCommitteeFilter = '';
+    host.hidden = true;
+    host.replaceChildren();
+    return;
+  }
+  if (activeMemberCommitteeFilter && !items.some(([key]) => key === activeMemberCommitteeFilter.toLowerCase())) {
+    activeMemberCommitteeFilter = '';
+  }
+  const makeChip = (label, value, count) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.role = 'tab';
+    const selected = value.toLowerCase() === activeMemberCommitteeFilter.toLowerCase();
+    btn.className = `member-committee-chip${selected ? ' is-active' : ''}`;
+    btn.setAttribute('aria-selected', String(selected));
+    btn.textContent = `${label} (${count})`;
+    btn.addEventListener('click', () => {
+      activeMemberCommitteeFilter = value;
+      host.querySelectorAll('.member-committee-chip').forEach((chip) => {
+        const isCurrent = chip === btn;
+        chip.classList.toggle('is-active', isCurrent);
+        chip.setAttribute('aria-selected', String(isCurrent));
+      });
+      applyMemberSearch();
+    });
+    return btn;
+  };
+  host.replaceChildren(
+    makeChip('All', '', members.length),
+    ...items.map(([key, label]) => makeChip(label, label, counts.get(key) || 0))
+  );
+  host.hidden = false;
 }
 export async function loadClubMembers(force = false) {
   if (clubMembersRequestPending) return;
@@ -75,7 +141,21 @@ export async function loadClubMembers(force = false) {
     window.dashboardUnread?.update('clubMembers', members.map((member) => `${member.createdAt || `${member.name}:${member.committee}:${member.position}`}`));
     const committees = Array.isArray(data.committees) ? data.committees : [];
     // The club's committees and badge names, offered when adding a member or editing a badge.
-    clubMemberOptions = { committees, badges: Array.isArray(data.badges) ? data.badges : ['Member'], canManage: data.canManage === true };
+    clubMemberOptions = {
+      committees,
+      badges: Array.isArray(data.badges) ? data.badges : ['Member'],
+      committeeBadges: data.committeeBadges && typeof data.committeeBadges === 'object' ? data.committeeBadges : {},
+      canManage: data.canManage === true
+    };
+    if (typeof state === 'object' && state) {
+      const merged = new Map();
+      for (const name of [...(state.clubCommittees || []), ...committees]) {
+        const clean = String(name || '').trim();
+        if (clean && clean.toLowerCase() !== 'general' && !merged.has(clean.toLowerCase())) merged.set(clean.toLowerCase(), clean);
+      }
+      state.clubCommittees = [...merged.values()].sort((left, right) => left.localeCompare(right));
+      window.refreshClubApplicantFilters?.();
+    }
     const badgeList = document.getElementById('clubBadgeOptions');
     if (badgeList) badgeList.replaceChildren(...clubMemberOptions.badges.map(name => new Option(name)));
     const importButton = document.getElementById('importMembersExcelBtn');
@@ -102,6 +182,7 @@ export async function loadClubMembers(force = false) {
     renderRoster(list, <MemberRoster members={members} options={clubMemberOptions}
       president={state.clubAccount?.role === 'president'} notice={notice} reload={reload}
       reloadAfterRemoval={() => { clubMembersLoadedAt = 0; return reload(); }} />);
+    renderMemberCommitteeFilter(members, committees);
     applyMemberSearch();
     clubMembersLoadedAt = Date.now();
     const note = document.getElementById('clubMemberCountNote');
@@ -127,7 +208,7 @@ function renderRoster(host, content) {
   flushSync(() => root.render(content));
 }
 
-let clubMemberOptions = { committees: [], badges: ['Member'], canManage: false };
+let clubMemberOptions = { committees: [], badges: ['Member'], committeeBadges: {}, canManage: false };
 
 export function initializeMemberRoster() {
   const memberSearchInput = document.getElementById('memberSearchInput');
@@ -164,8 +245,8 @@ export function initializeMemberRoster() {
     if (heading) heading.textContent = isHead ? `${state.clubAccount.committee} members` : 'Club members';
     if (eyebrow) eyebrow.textContent = isHead ? 'COMMITTEE DASHBOARD' : 'PRESIDENT DASHBOARD';
     if (description) description.textContent = isHead
-      ? 'Accepted applicants and listed members in your committee.'
-      : 'Add each member’s MIU email so they can receive committee tasks in their student dashboard.';
+      ? 'Members and accepted applicants in your committee.'
+      : 'Manage club members, committees, and badges.';
     addButton?.classList.toggle('hidden', isHead);
     document.getElementById('clubMemberForm')?.classList.add('hidden');
     document.getElementById('clubMemberFeedback')?.classList.toggle('hidden', isHead);
@@ -238,9 +319,101 @@ export function initializeMemberRoster() {
   document.getElementById('cancelMemberFormBtn')?.addEventListener('click', () => {
     document.getElementById('clubMemberForm')?.classList.add('hidden');
   });
+  const clubMemberMajor = document.getElementById('clubMemberMajor');
+  if (clubMemberMajor && clubMemberMajor.tagName === 'SELECT' && window.MiuStudentFields?.faculties && clubMemberMajor.options.length <= 1) {
+    clubMemberMajor.replaceChildren(
+      new Option('Choose a faculty', ''),
+      ...window.MiuStudentFields.faculties.map(({ name }) => {
+        const option = new Option(name.replace(/^Faculty of /, '').replace(/ and /g, ' & '), name);
+        option.title = name;
+        return option;
+      })
+    );
+  }
+  const memberEmailInput = document.querySelector('#clubMemberForm input[name="email"]');
+  const memberIdInput = document.querySelector('#clubMemberForm input[name="universityId"]');
+  const syncMemberIdFromEmail = () => {
+    if (!memberEmailInput || !memberIdInput || !window.MiuStudentFields) return;
+    if (!memberIdInput.value.trim()) {
+      const derived = window.MiuStudentFields.miuIdFromEmail(memberEmailInput.value);
+      if (derived) memberIdInput.value = derived;
+    }
+  };
+  memberEmailInput?.addEventListener('blur', syncMemberIdFromEmail);
+  memberEmailInput?.addEventListener('change', syncMemberIdFromEmail);
+  memberIdInput?.addEventListener('blur', () => {
+    const normalized = window.MiuStudentFields?.normalizeMiuId(memberIdInput.value);
+    if (normalized) memberIdInput.value = normalized;
+  });
+  const positionInput = document.getElementById('clubMemberPosition');
+  const positionBox = document.getElementById('clubMemberPositionBox');
+  const positionToggle = document.getElementById('clubMemberPositionToggle');
+  const positionMenu = document.getElementById('clubMemberPositionMenu');
+  const memberTypeSelect = document.querySelector('#clubMemberForm select[name="memberType"]');
+  const getDirectBadges = (filterText = '') => {
+    const selectedCommittee = document.getElementById('clubMemberCommittee')?.value || '';
+    const committeeSpecific = Array.isArray(clubMemberOptions.committeeBadges?.[selectedCommittee])
+      ? clubMemberOptions.committeeBadges[selectedCommittee] : [];
+    const all = [...new Set([...committeeSpecific, ...(clubMemberOptions.badges || []), 'Member'].filter(Boolean))];
+    const q = normalizeMemberSearch(filterText);
+    return q ? all.filter((name) => normalizeMemberSearch(name).includes(q)) : all;
+  };
+  const closePositionMenu = () => {
+    if (!positionMenu) return;
+    positionMenu.hidden = true;
+    positionToggle?.setAttribute('aria-expanded', 'false');
+  };
+  const renderPositionMenu = (filterText = '') => {
+    if (!positionMenu || !positionInput) return;
+    const items = getDirectBadges(filterText);
+    if (!items.length) { closePositionMenu(); return; }
+    const currentVal = positionInput.value.trim().toLowerCase();
+    positionMenu.replaceChildren(...items.map((name) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.role = 'option';
+      const selected = name.toLowerCase() === currentVal;
+      btn.setAttribute('aria-selected', String(selected));
+      btn.className = `badge-combobox-option${selected ? ' is-selected' : ''}`;
+      btn.textContent = name;
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => {
+        positionInput.value = name;
+        if (memberTypeSelect) memberTypeSelect.value = SENIOR_POSITION_RE.test(name) ? 'senior' : 'new';
+        closePositionMenu();
+      });
+      li.append(btn);
+      return li;
+    }));
+    positionMenu.hidden = false;
+    positionToggle?.setAttribute('aria-expanded', 'true');
+  };
+  positionInput?.addEventListener('focus', () => renderPositionMenu(''));
+  positionInput?.addEventListener('click', () => renderPositionMenu(''));
+  positionInput?.addEventListener('input', () => {
+    renderPositionMenu(positionInput.value);
+    if (memberTypeSelect && positionInput.value.trim()) {
+      memberTypeSelect.value = SENIOR_POSITION_RE.test(positionInput.value) ? 'senior' : 'new';
+    }
+  });
+  positionInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePositionMenu();
+    else if (e.key === 'ArrowDown') renderPositionMenu('');
+  });
+  positionToggle?.addEventListener('mousedown', (e) => e.preventDefault());
+  positionToggle?.addEventListener('click', () => {
+    if (!positionMenu) return;
+    if (positionMenu.hidden) { renderPositionMenu(''); positionInput?.focus(); }
+    else closePositionMenu();
+  });
+  positionBox?.addEventListener('focusout', (e) => {
+    if (!positionBox.contains(e.relatedTarget)) closePositionMenu();
+  });
   document.getElementById('clubMemberCommittee')?.addEventListener('change', (event) => {
     const position = document.getElementById('clubMemberPosition');
-    position.placeholder = event.currentTarget.value ? `Position in ${event.currentTarget.value}` : 'Enter their committee position';
+    if (position) position.placeholder = event.currentTarget.value ? `Position in ${event.currentTarget.value}` : 'Choose or enter committee position';
+    if (positionMenu && !positionMenu.hidden) renderPositionMenu('');
   });
   document.getElementById('clubMemberForm')?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -269,6 +442,7 @@ export function initializeMemberRoster() {
           universityId: formData.get('universityId'),
           major: formData.get('major'),
           phone: formData.get('phone'),
+          age: formData.get('age'),
           motivation: formData.get('motivation'),
           committee: formData.get('committee'),
           position: formData.get('position'),
@@ -283,7 +457,7 @@ export function initializeMemberRoster() {
       form.reset();
       form.classList.add('hidden');
       document.getElementById('clubMemberPosition').placeholder = 'Enter their committee position';
-      feedback.textContent = `${result.member.name} was added to ${result.member.committee} as ${result.member.position}. The club now shows on their dashboard when they sign in with ${result.member.email}.`;
+      feedback.textContent = `${result.member.name} was added to ${result.member.committee} as ${result.member.position}. The club will show on their student dashboard when they sign in with ${result.member.email}.`;
       await loadClubMembers(true);
     } catch (error) {
       feedback.textContent = error.message;

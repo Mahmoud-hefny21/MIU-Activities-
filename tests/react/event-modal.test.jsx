@@ -109,7 +109,8 @@ test('info popup: markup, inert page, report section, Escape closes and focus re
   expect(trigger.inert).toBe(true);
   expect(document.body.style.overflow).toBe('hidden');
   expect(document.activeElement.getAttribute('aria-label')).toBe('Close event information');
-  expect([...modal.querySelectorAll('.event-modal-copy > *')].map(node => node.textContent)).toEqual(['Chess', 'Expo', 'Sunday, December 20, 2026 · 18:00 PM · Hall', 'Line one', 'Student registration: Enabled', 'Club members only', 'Attendance taken', 'Event reportParticipants (MIU)1,200Student rating4.5 / 5 (2)Open event page to rate it']);
+  expect([...modal.querySelectorAll('.booth-sheet-heading > *')].map(node => node.textContent)).toEqual(['Chess', 'Expo', 'Attendance taken']);
+  expect([...modal.querySelectorAll('.event-modal-copy > *')].map(node => node.textContent)).toEqual(['Sunday, December 20, 2026 · 18:00 PM · Hall', 'Line one', 'Registration: Open', 'Club members only', 'Event reportParticipants (MIU)1,200Student rating4.5 / 5 (2)Open event page to rate it']);
   expect(modal.querySelector('.event-report-link').getAttribute('href')).toBe('/pages/event.html?club=4&event=0');
   fireEvent.keyDown(document, { key: 'Escape' });
   expect($('#eventCardInfoModal')).toBeNull();

@@ -149,7 +149,8 @@ export function AttendanceApprovals() {
       if (s.authorized) loadReviews();
       else say('Sign in with an authorized PR, SSO, or Dean account to review attendance.', true);
     };
-    const onRefresh = () => { loadReviews(); };
+    const onRefresh = () => { s.cached = null; s.loadedAt = 0; loadReviews(); };
+    const onDashboardRefresh = () => { s.cached = null; s.loadedAt = 0; if (dialog?.open) loadReviews(); else refreshBadge(); };
     const onOverview = () => openButton.click();
     const onClose = () => window.dashboardPanels?.showOverview();
     const onVisible = () => { if (document.visibilityState === 'visible' && s.authorized && !dialog.open) refreshBadge(); };
@@ -158,7 +159,7 @@ export function AttendanceApprovals() {
     overview?.addEventListener('click', onOverview);
     close?.addEventListener('click', onClose);
     document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('dashboard:refresh', refreshBadge);
+    window.addEventListener('dashboard:refresh', onDashboardRefresh);
     let timer = 0;
     whenReady(() => request('/api/club-auth/session', { siteStartupNonBlocking: true }).then(session => {
       s.authorized = Boolean(session.authenticated && ['pr', 'sso', 'dean'].includes(session.club?.role));
@@ -174,7 +175,7 @@ export function AttendanceApprovals() {
       overview?.removeEventListener('click', onOverview);
       close?.removeEventListener('click', onClose);
       document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('dashboard:refresh', refreshBadge);
+      window.removeEventListener('dashboard:refresh', onDashboardRefresh);
       window.clearInterval(timer);
     };
   }, []);

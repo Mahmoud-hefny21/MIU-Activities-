@@ -318,13 +318,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileToggle = document.getElementById('mobileMenuToggle');
     const navMenu = document.getElementById('navLinks');
     if (mobileToggle && navMenu) {
+      let navBackdrop = document.getElementById('mobileNavBackdrop');
+      if (!navBackdrop) {
+        navBackdrop = document.createElement('div');
+        navBackdrop.id = 'mobileNavBackdrop';
+        navBackdrop.className = 'mobile-nav-backdrop';
+        navBackdrop.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(navBackdrop);
+      }
       const setNavOpen = (isOpen) => {
         navMenu.classList.toggle('open', isOpen);
+        navBackdrop.classList.toggle('open', isOpen);
         mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         mobileToggle.querySelector('.icon-menu')?.classList.toggle('hidden', isOpen);
         mobileToggle.querySelector('.icon-close')?.classList.toggle('hidden', !isOpen);
         if (isOpen) announceMenuOpen('nav');
       };
+      navBackdrop.addEventListener('click', () => setNavOpen(false));
       mobileToggle.addEventListener('click', () => setNavOpen(!navMenu.classList.contains('open')));
       const closeMobileNav = () => { setNavOpen(false); mobileToggle.focus({ preventScroll: true }); };
       window.matchMedia('(max-width: 1024px)').addEventListener('change', event => {
@@ -812,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // never on staff dashboards, studios, scanners or sign-in/error screens.
   const studentQuizPages = new Set(['/', '/index.html', '/pages/miu-hub.html', '/pages/feed.html', '/pages/events.html',
     '/pages/event.html', '/pages/sponsors.html', '/pages/booths.html', '/pages/help.html', '/pages/privacy-policy.html',
-    '/pages/ask-ai.html', '/pages/attendance-qr.html', '/pages/my-attendance-task.html', '/attendance', '/attendance.html']);
+    '/pages/ask-ai.html']);
   const singlePurposePage = () => !studentQuizPages.has(location.pathname)
     || document.querySelector('.home-action, .retry-action, .error-reference');
   let quizPromise = null;

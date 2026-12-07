@@ -69,6 +69,7 @@ function fixture() {
   evaluate('function toPublicClubRecord(', "app.use('/api/ask-ai'");
   evaluate("app.post('/api/admin/clubs',", "app.put('/api/admin/clubs/order'");
   evaluate("app.get('/api/clubs',", "app.get('/api/university-content'");
+  evaluate('function getManagedCommittees(', '// A club\'s committees:');
   evaluate("app.post('/api/auth/login',", "app.post('/api/admin/setup'");
   evaluate("app.get('/api/club/dashboard',", '// Public event registration');
   const payload = { name: 'Brand New Club', committee: 'New Committee', category: 'Science', tagline: 'New activities',
@@ -154,6 +155,19 @@ test('new club receives a president account and appears in both public API varia
   assert.equal(dashboard.body.id, 51); assert.equal(dashboard.body.role, 'president');
   const wrongPassword = await state.call('POST', '/api/auth/login', { body: { email: state.payload.clubLoginEmail, password: 'wrong-password' } });
   assert.equal(wrongPassword.code, 401);
+});
+
+test('public committee totals do not expose student roster data', async () => {
+  const state = fixture();
+  state.dbClubs[0].memberRoster = [
+    { committee: 'Operations', email: 'student@example.test', name: 'Private Student' },
+    { committee: 'operations', email: 'other@example.test', name: 'Private Member' }
+  ];
+  const response = await state.call('GET', '/api/clubs');
+  assert.equal(response.code, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(response.body[0].committees)), [{ name: 'Operations', count: 2 }]);
+  assert.equal(response.body[0].memberRoster, undefined);
+  assert.doesNotMatch(JSON.stringify(response.body), /example\.test|Private Student/);
 });
 test('account write failure rolls back club creation and does not update the public cache', async () => {
   const state = fixture(); state.failAccount();
