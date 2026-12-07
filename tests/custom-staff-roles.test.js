@@ -22,14 +22,14 @@ function fixture() {
       static get rows() { return store.rows; }
     };
   }
-  const roles = model(), ClubAccount = model(), Club = model(), AuditLog = model(true);
+  const roles = model(), ClubAccount = model(), Club = model(), AuditLog = model(true), definitions = model();
   let lock = Promise.resolve();
   const database = { startSession: async () => ({ withTransaction: async fn => { const previous = lock; let release; lock = new Promise(resolve => release = resolve); await previous;
     const saved = stores.map(store => structuredClone(store.rows)); try { return await fn(); } catch (error) { stores.forEach((store, index) => store.rows = saved[index]); throw error; } finally { release(); }
   }, endSession: async () => {} }) };
   void Club.create({ id: 1, name: 'MUN', archivedAt: null }); void Club.create({ id: 2, name: 'IEEE', archivedAt: null });
-  const service = createCustomRoleService({ database, roles, ClubAccount, Club, AuditLog });
-  return { service, roles, ClubAccount, Club, AuditLog, flags };
+  const service = createCustomRoleService({ database, roles, ClubAccount, Club, AuditLog, definitions });
+  return { service, roles, ClubAccount, Club, AuditLog, definitions, flags };
 }
 test('custom role validation rejects arbitrary administrative powers, invalid scopes, emails and club assignments', () => {
   for (const update of [{ permissions: ['manage_admins'] }, { scope: 'anything' }, { members: [{ email: 'outside@example.test', clubIds: [1] }] }, { members: [{ email: 'a@miuegypt.edu.eg', clubIds: [] }] }, { modules: ['execute_code'] }, { requestTypes: ['users'] }]) assert.throws(() => validateRole({ ...body(), ...update }), P.WorkflowError);
@@ -118,4 +118,43 @@ test('HTTP role management is admin-only and direct dashboard/module APIs enforc
   assert.equal((await call('/api/workflow/requests/content/1/decision', 'staff', 'POST', { action: 'approve' })).status, 403);
   await f.service.save(saved.key, { ...body(), version: 2, members: [] }, admin);
   assert.equal((await call('/api/custom-dashboard/' + saved.key)).status, 401);
+});
+test('a role that an approval stage uses cannot be disabled or narrowed, and the message says where', async () => {
+  const f = fixture(), created = await f.service.save(null, body(), admin);
+  const config = P.defaults('event'); config.stages[0].roles = [created.key]; config.stages[0].permissions = { [created.key]: ['approve', 'history'] };
+  await f.definitions.create({ type: 'event', version: 1, config });
+  const listed = (await f.service.list()).roles[0];
+  assert.deepEqual(listed.usedBy.map(use => [use.type, use.stage, use.permissions]), [['event', 'Faculty Advisor', ['approve', 'history']]]);
+  const save = (version, change) => f.service.save(created.key, { ...body(), version, ...change }, admin);
+  await assert.rejects(save(1, { enabled: false }), error => error instanceof P.WorkflowError && error.status === 409
+    && error.message.includes('Activities team is still used in approval stages') && error.message.includes('"Faculty Advisor" in event approval (needs the role to stay active)')
+    && error.details.usedBy[0].stageId === 'supervisor');
+  await assert.rejects(save(1, { modules: ['notifications'], requestTypes: [], permissions: [] }), /needs the request inbox, event requests and permission to approve and history/);
+  await assert.rejects(save(1, { requestTypes: ['feed'] }), /needs event requests/);
+  await assert.rejects(save(1, { permissions: ['history'] }), /needs permission to approve\)/);
+  assert.equal(f.roles.rows[0].version, 1); assert.equal(f.roles.rows[0].enabled, true); assert.equal(f.AuditLog.rows.length, 1);
+  await save(1, { name: 'Activities crew', description: 'Renamed' });
+  await save(2, { permissions: ['approve', 'history', 'comment'] });
+  f.definitions.rows[0].config = P.defaults('event');
+  await save(3, { enabled: false });
+  assert.equal(f.roles.rows[0].enabled, false); assert.equal((await f.service.list()).roles[0].usedBy.length, 0);
+});
+test('a role that is already unusable in a stage can still be renamed, because the save takes nothing new away', async () => {
+  const f = fixture(), created = await f.service.save(null, body(), admin);
+  const config = P.defaults('event'); config.stages[0].roles = [created.key]; config.stages[0].permissions = { [created.key]: ['approve'] };
+  await f.definitions.create({ type: 'event', version: 1, config });
+  f.roles.rows[0].enabled = false;
+  await f.service.save(created.key, { ...body(), version: 1, enabled: false, name: 'Activities crew' }, admin);
+  assert.equal(f.roles.rows[0].name, 'Activities crew');
+});
+test('workflow validation says why a custom role cannot be used in a stage', () => {
+  const key = 'custom_review', base = { ...body(), key };
+  const config = P.defaults('event'); config.stages[0].roles = [key]; config.stages[0].permissions = { [key]: ['approve'] };
+  const use = role => () => P.validateDefinition(config, 'event', [role]);
+  assert.throws(use({ ...base, enabled: false }), /Activities team is disabled, so it cannot review "Faculty Advisor"\. Remove it from this stage/);
+  assert.throws(use({ ...base, modules: ['notifications'] }), /Activities team does not have the request inbox turned on/);
+  assert.throws(use({ ...base, requestTypes: ['feed'] }), /Activities team is not set up for event requests/);
+  assert.throws(use({ ...base, permissions: ['history'] }), /Activities team cannot receive approve in "Faculty Advisor" because the role does not allow it/);
+  assert.throws(() => P.validateDefinition(config, 'event', []), /eligible roles for supervisor\. A custom role used in this stage no longer exists/);
+  assert.doesNotThrow(use(base));
 });

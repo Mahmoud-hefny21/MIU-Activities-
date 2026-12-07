@@ -20,6 +20,17 @@ const fail = (status, message) => { throw new WorkflowError(status, message); };
 const clone = value => JSON.parse(JSON.stringify(value));
 const clean = (value, max = 2000) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const descriptors = type => Object.entries(fields[type] || {}).map(([id, [label, kind, maxLength, required]]) => ({ id, label, kind, maxLength, required: !!required }));
+// Why a custom role cannot review `type` requests with the permissions a stage grants it. Codes: 'disabled',
+// 'inbox' (request inbox off), 'type' (request type not selected), 'permission' (an action the role does not allow).
+function customRoleProblems(custom, type, granted = []) {
+  const found = [];
+  if (!custom.enabled) found.push('disabled');
+  if (!custom.modules?.includes('requests')) found.push('inbox');
+  if (!custom.requestTypes?.includes(type)) found.push('type');
+  if (granted.some(action => !custom.permissions?.includes(action))) found.push('permission');
+  return found;
+}
+const problemText = { disabled: () => 'is disabled', inbox: () => 'does not have the request inbox turned on', type: type => `is not set up for ${type.replace(/_/g, ' ')} requests` };
 function validateDefinition(input, type, customRoles = []) {
   if (!types.includes(type)) fail(400, 'Unknown request type.');
   if (!input || !Array.isArray(input.stages) || !input.stages.length || input.stages.length > 20) fail(422, 'Add between 1 and 20 stages.');
@@ -27,14 +38,21 @@ function validateDefinition(input, type, customRoles = []) {
     const id = clean(raw.id, 40);
     if (!/^[a-z][a-z0-9_-]{0,39}$/.test(id)) fail(422, 'Stage IDs must be stable lowercase identifiers.');
     const name = clean(raw.name, 100);
-    if (!name || !Array.isArray(raw.roles) || !raw.roles.length || raw.roles.some(role => !roles.includes(role) && !customRoles.some(custom => custom.key === role && custom.enabled && custom.modules.includes('requests') && custom.requestTypes.includes(type)))) fail(422, `Choose a name and eligible roles for ${id}.`);
+    if (!name || !Array.isArray(raw.roles) || !raw.roles.length) fail(422, `Choose a name and eligible roles for ${id}.`);
+    for (const role of raw.roles) {
+      if (roles.includes(role)) continue;
+      const custom = customRoles.find(item => item.key === role);
+      if (!custom) fail(422, `Choose a name and eligible roles for ${id}.${require('./staff-role-keys').isCustomRole(role) ? ' A custom role used in this stage no longer exists.' : ''}`);
+      const [problem] = customRoleProblems(custom, type);
+      if (problem) fail(422, `${custom.name} ${problemText[problem](type)}, so it cannot review "${name}". Remove it from this stage, or update the role first.`);
+    }
     if (!['any', 'all_roles'].includes(raw.approvalRule)) fail(422, 'Choose one reviewer or all assigned roles.');
     const permissions = {};
     for (const role of raw.roles) {
       const allowed = raw.permissions?.[role] || [];
       if (!Array.isArray(allowed) || allowed.some(action => !actions.includes(action))) fail(422, 'Unknown workflow permission.');
-      const custom = customRoles.find(item => item.key === role);
-      if (custom && allowed.some(action => !custom.permissions.includes(action))) fail(422, `${custom.name} cannot receive permissions beyond its role settings.`);
+      const custom = customRoles.find(item => item.key === role), beyond = custom ? allowed.filter(action => !custom.permissions.includes(action)) : [];
+      if (beyond.length) fail(422, `${custom.name} cannot receive ${beyond.map(action => action.replace(/_/g, ' ')).join(', ')} in "${name}" because the role does not allow it. Remove it from the stage, or add it to the role.`);
       permissions[role] = [...new Set(allowed)];
       if (raw.approvalRule === 'all_roles' && !allowed.includes('approve')) fail(422, `Role ${role} needs approval permission in ${name}.`);
     }
@@ -154,4 +172,4 @@ function revisionPatch(record, patch) {
   if (!Object.entries(result).some(([key, value]) => !isDeepStrictEqual(value, record[key]))) fail(422, 'Change at least one requested field before resubmitting.');
   return result;
 }
-module.exports = { roles, types, actions, fields, descriptors, validateDefinition, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, authorize, visibleFields, revisionPatch, WorkflowError, fail, clone, clean };
+module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, authorize, visibleFields, revisionPatch, WorkflowError, fail, clone, clean };

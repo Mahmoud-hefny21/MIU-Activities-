@@ -8,11 +8,13 @@ export async function request(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.message || 'The operation could not be confirmed. Refresh and try again.');
+  // Responses name the custom roles they mention (a disabled one reads "Name (disabled)"), so no screen shows a raw key.
+  if (data?.roleLabels && typeof data.roleLabels === 'object') Object.assign(roleLabels, data.roleLabels);
   return data;
 }
 
 const roleLabels = { admin: 'Admin', software_development: 'Developer', president: 'President', vice_president: 'Vice President', head: 'Committee Head', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', security: 'Security', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
-const roleName = role => roleLabels[role] || role;
+const roleName = role => roleLabels[role] || (String(role).startsWith('custom_') ? 'Custom role' : role);
 const actionLabels = { approve: 'Approve', reject: 'Reject', request_changes: 'Request corrections', comment: 'Add comments', forward: 'Escalate', assign: 'Assign reviewers', history: 'View history', view_all: 'View all in scope' };
 // Readable labels so people never see internal codes like "changes_requested" or "pr".
 const stateLabels = { new: 'New', review: 'Awaiting review', changes_requested: 'Needs corrections', resubmitted: 'Resubmitted', approved: 'Approved', rejected: 'Rejected', published: 'Published' };
@@ -265,7 +267,9 @@ export function Board({ context = {}, onReady }) {
 const DEFAULT_PERMISSIONS = ['approve', 'reject', 'request_changes', 'comment', 'history', 'view_all'];
 
 function StageEditor({ stage, index, config, data, type, saved, open, onToggle, onChange, onAction, count }) {
-  const roles = data.roles.filter(id => !data.roleTypes?.[id] || data.roleTypes[id].includes(type)).map(id => ({ id, label: roleName(id) }));
+  // A role the stage already uses stays listed even when it can no longer be chosen (disabled or limited), so it can be removed.
+  const roleIds = [...new Set([...data.roles, ...stage.roles])];
+  const roles = roleIds.filter(id => stage.roles.includes(id) || !data.roleTypes?.[id] || data.roleTypes[id].includes(type)).map(id => ({ id, label: roleName(id) }));
   const permissions = data.actions.map(id => ({ id, label: actionLabels[id] || id }));
   const fields = data.fields[type];
   const nextName = config.stages.find(item => item.id === stage.next)?.name || 'Final approval';
@@ -304,7 +308,7 @@ function StageEditor({ stage, index, config, data, type, saved, open, onToggle, 
           </div>
           <h4>Role permissions</h4><p className="workflow-note">Configure the selected reviewers.</p>
           <div data-role-permissions="">
-            {data.roles.map(role => (
+            {roleIds.map(role => (
               <details key={role} className="workflow-role-permissions" data-permission-role={role} hidden={!stage.roles.includes(role)}>
                 <summary>{roleName(role)}</summary>
                 <Checks items={permissions.filter(item => !data.rolePermissions?.[role] || data.rolePermissions[role].includes(item.id))} selected={stage.permissions[role] || []} name={'permissions-' + role}
@@ -332,7 +336,6 @@ export function AdminWorkflows({ onReady }) {
   const [error, setError] = useState('');
   useEffect(() => {
     request('/api/admin/workflows').then(result => {
-      Object.assign(roleLabels, result.roleLabels || {});
       setData(result);
       choose(result.definitions[0]);
     }).catch(failure => { setError(failure.message); onReady?.(); });

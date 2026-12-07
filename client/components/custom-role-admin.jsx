@@ -107,6 +107,9 @@ function RoleForm({ role, data, onSaved, feedback: initialFeedback }) {
       </div>
       <label>Short description<input name="description" maxLength={300} defaultValue={role.description} /></label>
       <label className="workflow-toggle"><input name="enabled" type="checkbox" defaultChecked={role.enabled} /> Role active</label>
+      {role.usedBy?.length > 0 && <p className="workflow-note" data-role-usage="">
+        {'Used in approval stages: ' + role.usedBy.map(use => `"${use.stage}" in ${use.workflow}`).join(', ') + '. Remove it from those stages before turning it off or taking away what they need.'}
+      </p>}
       <h3>What appears in the dashboard?</h3>
       <RoleChecks items={data.modules} selected={role.modules} name="modules" />
       <div data-review-settings="" hidden={!review}>

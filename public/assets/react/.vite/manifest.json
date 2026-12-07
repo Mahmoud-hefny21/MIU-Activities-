@@ -264,7 +264,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_workflow-Cf7trpyP.js",
+      "_workflow-Cj8aQMbO.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -473,8 +473,8 @@
     "file": "chunks/when-ready-BJ12tVp0.js",
     "name": "when-ready"
   },
-  "_workflow-Cf7trpyP.js": {
-    "file": "chunks/workflow-Cf7trpyP.js",
+  "_workflow-Cj8aQMbO.js": {
+    "file": "chunks/workflow-Cj8aQMbO.js",
     "name": "workflow",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -731,18 +731,18 @@
     "isEntry": true,
     "imports": [
       "_mount-CpR7ER-z.js",
-      "_workflow-Cf7trpyP.js",
+      "_workflow-Cj8aQMbO.js",
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
   "client/views/dashboards/custom-role.jsx": {
-    "file": "chunks/custom-role-DsWlLvb5.js",
+    "file": "chunks/custom-role-CoeOZDWw.js",
     "name": "custom-role",
     "src": "client/views/dashboards/custom-role.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_workflow-Cf7trpyP.js"
+      "_workflow-Cj8aQMbO.js"
     ]
   },
   "client/views/pages/booth-form.jsx": {

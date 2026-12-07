@@ -407,3 +407,36 @@ test('persisted notifications are private and can be marked read only by their r
   assert.equal((await fetch(base + path, { method: 'POST', headers: { 'x-test-role': 'pr' } })).status, 404);
   assert.equal((await fetch(base + path, { method: 'POST', headers: { 'x-test-role': 'president' } })).status, 200);
 });
+
+test('a workflow that still names a disabled custom role is rejected with the role and stage, then saves once the role is removed', async () => {
+  const f = fixture(), config = P.defaults('event');
+  await f.customRoles.create({ key: 'custom_review', name: 'Review team', enabled: true, scope: 'global', modules: ['requests'], requestTypes: ['event'], permissions: P.actions });
+  config.stages[0].roles = ['custom_review', 'supervisor']; config.stages[0].permissions = { custom_review: ['comment'], supervisor: ['approve', 'reject'] };
+  await f.engine.definition('event'); await f.engine.saveDefinition('event', admin, { version: 1, config });
+  f.customRoles.rows[0].enabled = false;
+  await assert.rejects(f.engine.saveDefinition('event', admin, { version: 2, config }), /Review team is disabled, so it cannot review "Faculty Advisor"\. Remove it from this stage/);
+  config.stages[0].roles = ['supervisor']; delete config.stages[0].permissions.custom_review;
+  assert.equal((await f.engine.saveDefinition('event', admin, { version: 2, config })).version, 3);
+});
+
+test('workflow screens name custom roles, marking a disabled or removed role, instead of exposing the key', async t => {
+  const f = fixture(), config = P.defaults('event');
+  await f.customRoles.create({ key: 'custom_review', name: 'Review team', enabled: true, scope: 'global', modules: ['requests'], requestTypes: ['event'], permissions: ['approve', 'comment'] });
+  config.stages[0].roles = ['custom_review']; config.stages[0].permissions = { custom_review: ['approve'] };
+  await f.engine.definition('event'); await f.engine.saveDefinition('event', admin, { version: 1, config });
+  await f.create();
+  const app = express(); app.use(express.json());
+  registerWorkflowRoutes(app, { engine: f.engine, actorFor: () => admin, ready: async () => true, sameOrigin: () => true, requireAdmin: (req, res, next) => next() });
+  const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
+  const get = async path => (await fetch('http://127.0.0.1:' + server.address().port + path)).json();
+  const labels = async () => [(await get('/api/admin/workflows')).roleLabels, (await get('/api/workflow/requests')).roleLabels, (await get('/api/workflow/requests/content/1')).roleLabels, (await get('/api/admin/workflows/blocked')).roleLabels].map(map => map.custom_review);
+  assert.deepEqual(await labels(), Array(4).fill('Review team'));
+  f.customRoles.rows[0].enabled = false;
+  const disabled = await get('/api/admin/workflows');
+  assert.ok(!disabled.roles.includes('custom_review'), 'A disabled role cannot be chosen for a stage');
+  assert.deepEqual(disabled.roleTypes.custom_review, ['event']); assert.deepEqual(disabled.rolePermissions.custom_review, ['approve', 'comment']);
+  assert.deepEqual(await labels(), Array(4).fill('Review team (disabled)'));
+  f.customRoles.rows.length = 0;
+  assert.deepEqual(await labels(), Array(4).fill('Removed role'));
+  const recipients = await get('/api/admin/workflows/message-recipients'); assert.deepEqual(recipients.roleLabels, {});
+});

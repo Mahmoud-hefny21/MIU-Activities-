@@ -273,7 +273,8 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
   async function saveDefinition(type, actor, body) {
     if (!actor.admin) P.fail(403, 'Administrator workflow access is required.');
     const result = await transaction(async session => {
-      const roleDefinitions = customRoles ? await customRoles.find({ enabled: true }).session(session).lean() : [];
+      // Disabled roles stay in the list so a stage that still uses one is rejected with the reason, not as an unknown role.
+      const roleDefinitions = customRoles ? await customRoles.find().session(session).lean() : [];
       const config = P.validateDefinition(body.config, type, roleDefinitions);
       const previous = await definition(type, session);
       if (body.version !== previous.version) P.fail(409, 'Workflow configuration changed. Reload before saving.');

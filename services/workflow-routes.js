@@ -1,4 +1,5 @@
 const P = require('./workflow-policy');
+const { isCustomRole } = require('./staff-role-keys');
 const displayStageName = stage => stage?.id === 'supervisor' && /^(?:club )?supervisor$/i.test(stage.name)
   ? 'Faculty Advisor' : stage?.name;
 const displayStages = stages => stages.map(stage => ({ ...stage, name: displayStageName(stage) }));
@@ -39,6 +40,14 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const record = await engine.modelFor(item.kind).findOne(engine.filterFor(item.kind, item.requestRef)).lean();
     return !!record && P.mayView(actor, record);
   }
+  // Names for the custom roles a response mentions, so people never see an internal key. A disabled role keeps its
+  // name with a note; a role that no longer exists reads as "Removed role".
+  async function roleLabels(keys) {
+    const wanted = [...new Set(keys.filter(isCustomRole))];
+    if (!wanted.length || !engine.customRoles) return {};
+    const rows = await engine.customRoles.find({ key: { $in: wanted } }).select('key name enabled').lean();
+    return Object.fromEntries(wanted.map(key => { const row = rows.find(item => item.key === key); return [key, !row ? 'Removed role' : row.enabled ? row.name : row.name + ' (disabled)']; }));
+  }
   function requireNotifications(actor) {
     if (actor.role?.startsWith('custom_') && !actor.customRoles?.some(role => role.key === actor.role && role.enabled && role.modules.includes('notifications'))) P.fail(403, 'Notifications are not enabled for this role.');
   }
@@ -57,7 +66,8 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
       values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: { ...flow, definition: displayDefinition(flow.definition), history },
       actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles: actor.admin && stage && flow.state === 'review' ? stage.roles.map(role => ({ id: role, actions: [...new Set([...(stage.permissions[role] || []), 'assign', ...(stage.escalationTargets.length ? ['forward'] : [])])] })) : [],
-      eligibleReviewers: stage && (actor.admin || allowed.includes('assign')) ? (await engine.eligible({ ...record, workflow: { ...flow, assignedEmails: [] } }, stage)).map(account => account.email) : [] };
+      eligibleReviewers: stage && (actor.admin || allowed.includes('assign')) ? (await engine.eligible({ ...record, workflow: { ...flow, assignedEmails: [] } }, stage)).map(account => account.email) : [],
+      roleLabels: await roleLabels([...flow.definition.stages.flatMap(item => item.roles), ...(flow.approvals || []).map(item => item.role), ...flow.history.map(event => event.onBehalfOfRole)]) };
   }
   app.get('/api/workflow/context', safe(async (req, res, actor) => res.json({ admin: !!actor.admin, roles: P.roles, types: P.types,
     ...(actor.role?.startsWith('custom_') ? { dashboardUrl: require('./staff-role-keys').customDashboardUrl(actor.role), modules: actor.customRoles?.find(role => role.key === actor.role)?.modules || [], types: actor.customRoles?.find(role => role.key === actor.role)?.requestTypes || [] } : {}),
@@ -65,8 +75,11 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
   app.get('/api/admin/workflows', requireAdmin, safe(async (req, res, actor) => {
     if (!actor.admin) P.fail(403, 'Administrator access is required.');
     const definitions = await engine.transaction(async session => { const result = []; for (const type of P.types) result.push(await engine.definition(type, session)); return result; });
-    const custom = engine.customRoles ? await engine.customRoles.find({ enabled: true }).lean() : [];
-    res.json({ definitions: definitions.map(displayDefinition), roles: [...P.roles, ...custom.filter(role => role.modules.includes('requests')).map(role => role.key)], roleLabels: { supervisor: 'Faculty Advisor', ...Object.fromEntries(custom.map(role => [role.key, role.name])) }, rolePermissions: Object.fromEntries(custom.map(role => [role.key, role.permissions])), roleTypes: Object.fromEntries(custom.map(role => [role.key, role.requestTypes])), actions: P.actions, fields: Object.fromEntries(P.types.map(type => [type, P.descriptors(type)])) });
+    // Disabled roles are included for their name and limits, so a stage that still uses one can show and remove it.
+    const custom = engine.customRoles ? await engine.customRoles.find().lean() : [];
+    const usable = custom.filter(role => role.enabled && role.modules.includes('requests'));
+    const labels = await roleLabels(definitions.flatMap(definition => definition.config.stages.flatMap(stage => stage.roles)));
+    res.json({ definitions: definitions.map(displayDefinition), roles: [...P.roles, ...usable.map(role => role.key)], roleLabels: { supervisor: 'Faculty Advisor', ...labels, ...Object.fromEntries(custom.map(role => [role.key, role.enabled ? role.name : role.name + ' (disabled)'])) }, rolePermissions: Object.fromEntries(custom.map(role => [role.key, role.permissions])), roleTypes: Object.fromEntries(custom.map(role => [role.key, role.requestTypes])), actions: P.actions, fields: Object.fromEntries(P.types.map(type => [type, P.descriptors(type)])) });
   }));
   app.put('/api/admin/workflows/:type', requireAdmin, safe(async (req, res, actor) => res.json(displayDefinition(await engine.saveDefinition(req.params.type, actor, req.body)))));
   app.get('/api/admin/workflows/blocked', requireAdmin, safe(async (req, res, actor) => {
@@ -89,7 +102,8 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     items.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     const keys = items.map(item => item.key);
     if (summary) return res.json({ total: items.length, keys });
-    res.json({ total: items.length, keys, page, items: items.slice((page - 1) * limit, page * limit) });
+    const shown = items.slice((page - 1) * limit, page * limit);
+    res.json({ total: items.length, keys, page, items: shown, roleLabels: await roleLabels(shown.flatMap(item => item.blocked.missingRoles || [])) });
   }));
   app.get('/api/workflow/requests', safe(async (req, res, actor) => {
     const all = [];
@@ -120,7 +134,8 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     }
     all.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     const named = map => [...map].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-    res.json({ total: all.length, page, items: all.slice((page - 1) * limit, page * limit), filters: { clubs: named(clubs), stages: named(stages) } });
+    const shown = all.slice((page - 1) * limit, page * limit);
+    res.json({ total: all.length, page, items: shown, filters: { clubs: named(clubs), stages: named(stages) }, roleLabels: await roleLabels(shown.flatMap(item => item.roles)) });
   }));
   app.get('/api/workflow/requests/:kind/:id', safe(async (req, res, actor) => { validRef(req); res.json(await shape(req.params.kind, await engine.request(req.params.kind, req.params.id, actor), actor)); }));
   app.post('/api/workflow/requests/:kind/:id/decision', safe(async (req, res, actor) => { validRef(req); res.json(await shape(req.params.kind, await engine.decide(req.params.kind, req.params.id, actor, req.body), actor)); }));
@@ -139,7 +154,8 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
   }));
   app.get('/api/admin/workflows/message-recipients', requireAdmin, safe(async (req, res, actor) => {
     if (!actor.admin) P.fail(403, 'Administrator access is required.');
-    res.json({ recipients: await engine.messageRecipients() });
+    const recipients = await engine.messageRecipients();
+    res.json({ recipients, roleLabels: await roleLabels(recipients.flatMap(item => item.roles)) });
   }));
   app.post('/api/admin/workflows/messages', requireAdmin, safe(async (req, res, actor) => {
     if (!actor.admin) P.fail(403, 'Administrator access is required.');

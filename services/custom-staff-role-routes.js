@@ -18,7 +18,7 @@ function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine
     } catch (error) {
       if (!error.status) console.error('Custom staff role operation failed:', error.name);
       if (page) return page(res, error.status || 503, error.status ? 'Access unavailable' : 'Dashboard is temporarily unavailable', error.status ? error.message : 'Please try again in a moment.');
-      res.status(error.status || 503).json({ message: error.status ? error.message : 'Role changes could not be confirmed. Reload before retrying.' });
+      res.status(error.status || 503).json({ message: error.status ? error.message : 'Role changes could not be confirmed. Reload before retrying.', ...(error.status && error.details ? error.details : {}) });
     }
   };
   const admin = fn => safe(async (req, res, actor) => { if (!actor.admin) P.fail(403, 'Administrator access required.'); await fn(req, res, actor); });

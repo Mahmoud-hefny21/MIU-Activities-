@@ -76,3 +76,18 @@ test('editing keeps version, hides unused assignments and preserves the server e
   expect(get('[data-role-feedback]').textContent).toBe('Already changed.');
   expect(get('[data-role-form] button[type="submit"]').disabled).toBe(false);
 });
+
+test('a role used by approval stages says where, and a refused change keeps the server explanation', async () => {
+  const usedBy = [{ type: 'event', workflow: 'event approval', stageId: 'supervisor', stage: 'Faculty Advisor', permissions: ['approve'] }];
+  const message = 'Review team is still used in approval stages that need what you are changing: "Faculty Advisor" in event approval (needs the role to stay active). Remove the role from those stages in Configure approval stages first.';
+  const fetch = vi.fn().mockResolvedValueOnce(response({ ...base, roles: [{ ...role, usedBy }] })).mockResolvedValueOnce(response({ message, usedBy }, false));
+  const get = await mount(fetch);
+  expect(host.querySelector('[data-role-usage]')).toBeNull();
+  fireEvent.click(get('[data-edit-role="custom_review"]'));
+  expect(get('[data-role-usage]').textContent).toBe('Used in approval stages: "Faculty Advisor" in event approval. Remove it from those stages before turning it off or taking away what they need.');
+  fireEvent.click(get('[name="enabled"]'));
+  await act(async () => { fireEvent.submit(get('[data-role-form]')); });
+  expect(JSON.parse(fetch.mock.calls[1][1].body).enabled).toBe(false);
+  expect(get('[data-role-feedback]').className).toBe('workflow-error');
+  expect(get('[data-role-feedback]').textContent).toBe(message);
+});
