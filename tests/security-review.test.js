@@ -23,12 +23,24 @@ test('IDOR-02 / PRIV-01: a committee head only reviews applications of their own
   assert.equal(canReview({ role: 'head', clubId: 1, committee: 'IT' }, { clubId: 1, committee: 'Media' }), false);
   assert.equal(canReview({ role: 'head', clubId: 1, committee: 'IT' }, { clubId: 2, committee: 'IT' }), false);
   assert.equal(canReview({ role: 'head', clubId: 1, committee: 'IT' }, { clubId: 1, committee: 'IT' }), true);
+  assert.equal(canReview({ role: 'head', clubId: 1, committee: 'IT' }, { clubId: 1, committee: ' it ' }), true);
 });
 
 test('PRIV-02: supervisor, PR or student roles cannot review applications', () => {
   for (const role of ['supervisor', 'pr', 'sso', 'dean', 'miu_events', 'student', undefined]) {
     assert.equal(canReview({ role, clubId: 1, committee: 'IT' }, { clubId: 1, committee: 'IT' }), false, role);
   }
+});
+
+test('public application committees require a head while internal member filters retain roster committees', () => {
+  const roster = [{ committee: 'Former team' }];
+  const ctx = vm.createContext({
+    clubs: [{ id: 1, memberRoster: roster, applicationFields: [{ committee: 'Old form' }] }],
+    clubAccounts: [{ clubId: 1, role: 'head', committee: 'General' }, { clubId: 1, role: 'head', committee: 'Operations' }]
+  });
+  vm.runInContext(slice('function getManagedCommittees', '// Badge names already used'), ctx);
+  assert.deepEqual([...ctx.getManagedCommittees(1)], ['General', 'Operations']);
+  assert.deepEqual([...ctx.clubCommitteeNames(1, roster)], ['Former team', 'General', 'Old form', 'Operations']);
 });
 
 test('IDOR-03: GET /api/club/:id/applications refuses a club id that is not the session club', async t => {
@@ -173,11 +185,12 @@ test('F1 / AUTH-07: admin logout ends the admin session; a developer staff sessi
 
 test('F2 / IDOR-10: application status and delete write only inside the session club (and committee for heads)', () => {
   const ctx = vm.createContext({}); vm.runInContext(slice('function reviewableApplicationFilter', 'function accountCanReviewApplication'), ctx);
-  assert.deepEqual({ ...ctx.reviewableApplicationFilter({ role: 'president', clubId: 1 }, 7) }, { id: 7, clubId: 1 });
-  assert.deepEqual({ ...ctx.reviewableApplicationFilter({ role: 'head', clubId: 1, committee: 'IT' }, 7) }, { id: 7, clubId: 1, committee: 'IT' });
+  const application = { id: 7, clubId: 1, committee: ' it ' };
+  assert.deepEqual({ ...ctx.reviewableApplicationFilter({ role: 'president', clubId: 1 }, application) }, { id: 7, clubId: 1 });
+  assert.deepEqual({ ...ctx.reviewableApplicationFilter({ role: 'head', clubId: 1, committee: 'IT' }, application) }, { id: 7, clubId: 1, committee: ' it ' });
   const status = staticRoute("app.patch('/api/applications/:id/status'");
   assert.match(status, /Application\.findOneAndUpdate\(scope,/); assert.match(status, /Application\.findOne\(scope\)/);
-  assert.match(staticRoute("app.delete('/api/applications/:id', requireClubAuth"), /Application\.deleteOne\(reviewableApplicationFilter\(req\.clubAccount, appId\)\)/);
+  assert.match(staticRoute("app.delete('/api/applications/:id', requireClubAuth"), /Application\.deleteOne\(reviewableApplicationFilter\(req\.clubAccount, application\)\)/);
 });
 
 test('F3 / UPLOAD-02: allowed file formats are part of the signature and sent by the browser uploader', () => {

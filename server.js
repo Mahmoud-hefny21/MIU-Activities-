@@ -2470,13 +2470,14 @@ function requireClubOwner(req, res, next) {
 
 // Database filter for the applications a club account may review: its own club, and for a committee head
 // only its own committee. Writes use it so the permission is re-checked in the database itself.
-function reviewableApplicationFilter(account, id) {
-  return { id, clubId: account.clubId, ...(account.role === 'head' ? { committee: account.committee } : {}) };
+function reviewableApplicationFilter(account, application) {
+  return { id: application.id, clubId: account.clubId, ...(account.role === 'head' ? { committee: application.committee } : {}) };
 }
 
 function accountCanReviewApplication(account, application) {
+  const committee = String(account.committee || '').trim().toLowerCase();
   return ['president', 'vice_president', 'head'].includes(account.role) && application.clubId === account.clubId
-    && (account.role !== 'head' || application.committee === account.committee);
+    && (account.role !== 'head' || Boolean(committee) && String(application.committee || '').trim().toLowerCase() === committee);
 }
 
 registerPublicClubMedia(app, { Club, requireLiveDatabase,
@@ -4440,18 +4441,31 @@ app.get('/api/clubs/:id/committees', (req, res) => {
 });
 
 function getManagedCommittees(clubId) {
-  return [...new Set(clubAccounts
+  const names = new Map();
+  const add = (value) => {
+    const name = String(value || '').trim();
+    if (!name) return;
+    if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
+  };
+  clubAccounts
     .flatMap(account => account.roleAssignments?.length ? account.roleAssignments : [account])
     .filter((account) => account.clubId === clubId && account.role === 'head' && account.committee)
-    .map((account) => account.committee))].sort((left, right) => left.localeCompare(right));
+    .forEach((account) => add(account.committee));
+  return [...names.values()].sort((left, right) => left.localeCompare(right));
 }
 
-// A club's committees: those with a committee head plus the ones its members are already in (for example
-// from the members Excel import), so the club's owners can place a member in any of them.
-function clubCommitteeNames(clubId, roster = [], applications = []) {
+// A club's committees: those with a committee head plus the ones its members or availability settings already use,
+// so the club's owners can place a member or filter applicants across every real committee in the database.
+function clubCommitteeNames(clubId, roster = [], applications = [], clubRecord = clubs.find(item => item.id === clubId)) {
   // "General" is always offered (the import's default too), so a club with no committees yet can still add members.
   const names = new Map([['general', 'General']]);
-  for (const value of [...getManagedCommittees(clubId), ...roster.map(member => member?.committee), ...applications.map(application => application?.committee)]) {
+  for (const value of [
+    ...getManagedCommittees(clubId),
+    ...(clubRecord?.committeeAvailability || []).map(item => item?.committee),
+    ...(clubRecord?.applicationFields || []).map(item => item?.committee),
+    ...roster.map(member => member?.committee),
+    ...applications.map(application => application?.committee)
+  ]) {
     const name = String(value || '').trim();
     if (name && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
   }
@@ -8363,7 +8377,11 @@ app.get('/api/club/applications', requireClubAuth, async (req, res) => {
   const clubId = req.clubAccount.clubId;
   try {
     if (!requireLiveDatabase(res)) return;
-    const records = (await Application.find({ clubId, ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {}) }).sort({ id: 1 }).lean()).map(toApiRecord);
+    const allClubRecords = (await Application.find({ clubId }).sort({ id: 1 }).lean()).map(toApiRecord);
+    const targetCommittee = String(req.clubAccount.committee || '').trim().toLowerCase();
+    const records = req.clubAccount.role === 'head'
+      ? allClubRecords.filter(record => String(record.committee || '').trim().toLowerCase() === targetCommittee)
+      : allClubRecords;
     res.json(records);
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -8376,7 +8394,11 @@ app.get('/api/club/:id/applications', requireClubAuth, async (req, res) => {
   if (clubId !== req.clubAccount.clubId) return res.status(403).json({ message: 'This club account cannot access another club.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const filtered = (await Application.find({ clubId, ...(req.clubAccount.role === 'head' ? { committee: req.clubAccount.committee } : {}) }).sort({ id: 1 }).lean()).map(toApiRecord);
+    const allClubRecords = (await Application.find({ clubId }).sort({ id: 1 }).lean()).map(toApiRecord);
+    const targetCommittee = String(req.clubAccount.committee || '').trim().toLowerCase();
+    const filtered = req.clubAccount.role === 'head'
+      ? allClubRecords.filter(record => String(record.committee || '').trim().toLowerCase() === targetCommittee)
+      : allClubRecords;
     res.json(filtered);
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -8858,7 +8880,7 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
       updates.interviewed = true;
     }
     if (!requireLiveDatabase(res)) return;
-    const scope = reviewableApplicationFilter(req.clubAccount, appId);
+    const scope = reviewableApplicationFilter(req.clubAccount, app);
     const previousApplication = await Application.findOne(scope).select('status').lean();
     if (!previousApplication) return res.status(404).json({ message: 'Application not found.' });
     const updatedApplication = await Application.findOneAndUpdate(scope, { $set: updates }, { new: true }).lean();
@@ -8881,16 +8903,18 @@ app.delete('/api/applications/:id', requireClubAuth, async (req, res) => {
   const appId = Number(req.params.id);
   const applicationIndex = applications.findIndex((item) => item.id === appId);
   if (applicationIndex < 0) return res.status(404).json({ message: 'Application not found.' });
-  if (!accountCanReviewApplication(req.clubAccount, applications[applicationIndex])) {
+  const application = applications[applicationIndex];
+  if (!accountCanReviewApplication(req.clubAccount, application)) {
     return res.status(403).json({ message: 'This account cannot access applications for another committee.' });
   }
 
   try {
     if (!requireLiveDatabase(res)) return;
-    const result = await Application.deleteOne(reviewableApplicationFilter(req.clubAccount, appId));
+    const result = await Application.deleteOne(reviewableApplicationFilter(req.clubAccount, application));
     if (!result.deletedCount) return res.status(404).json({ message: 'Application not found.' });
-    await removeApplicantPhoto(applications[applicationIndex].photoPublicId);
-    applications.splice(applicationIndex, 1);
+    await removeApplicantPhoto(application.photoPublicId);
+    const currentIndex = applications.findIndex(item => item.id === appId);
+    if (currentIndex >= 0) applications.splice(currentIndex, 1);
     res.status(204).end();
   } catch (error) {
     console.error('Database operation failed:', error.name);
