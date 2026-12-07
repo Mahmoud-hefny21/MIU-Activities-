@@ -40,7 +40,8 @@ function harness() {
     { _id: 'h1', email: 'head@example.test', clubId: 1, role: 'head', committee: 'IT', sessionVersion: 0 },
     { _id: 'sv', email: 'advisor@example.test', clubId: 0, role: 'supervisor', assignedClubIds: [1], sessionVersion: 0 },
     { _id: 'sd', email: 'dev@example.test', clubId: 1, role: 'president', sessionVersion: 2, roleAssignments: [
-      { role: 'president', clubId: 1, committee: '', assignedClubIds: [] }, { role: 'software_development', clubId: 0, committee: '', assignedClubIds: [] }] }
+      { role: 'president', clubId: 1, committee: '', assignedClubIds: [] }, { role: 'software_development', clubId: 0, committee: '', assignedClubIds: [] }] },
+    { _id: 'rt', email: 'root@example.test', clubId: 0, role: 'software_development', sessionVersion: 0 }
   ];
   const customRoles = [{ key: 'custom_activities', name: 'Activities team', enabled: true, scope: 'clubs', permissions: [], modules: ['requests'] }];
   const context = {
@@ -63,6 +64,7 @@ function harness() {
   vm.runInContext(slice('function createAdminSession()', 'function setAdminSessionCookie('), context);
   vm.runInContext(slice('function createClubSession(account', 'function setClubSessionCookie'), context);
   vm.runInContext(slice('function setClubSessionCookie(', 'function createStudentSession'), context);
+  vm.runInContext(slice('async function getStudentCookieAccount(', 'async function requireStudentAuth'), context);
   vm.runInContext(slice('async function requireStudentAuth', 'async function getSpeakerRequester'), context);
   let switchHandler;
   context.app = { post: (_path, handler) => { switchHandler = handler; } };
@@ -231,6 +233,57 @@ test('L2: typed values cannot be swapped and legacy club/admin shapes that overl
   assert.equal(await h.context.getClubAccountFromRequest(h.cookie('miu_club=' + proof.split('=')[1])), null);
   const swapped = 'miu_attendance_scan=p2.' + club.split('.').slice(1, 3).join('.') + '.' + club.split('.').at(-1);
   assert.equal(scanContext.hasAttendanceScanProof({ headers: { cookie: swapped } }, '1'), false);
+});
+
+test('no sign-out: every cookie shape issued before the typed values (release 33f9dc0d) still works until it expires', async () => {
+  const h = harness();
+  const b64 = value => Buffer.from(value).toString('base64url');
+  const sign = payload => crypto.createHmac('sha256', SECRET).update(payload).digest('hex');
+  const signed = payload => `${payload}.${sign(payload)}`;
+  const expires = Date.now() + 20 * 24 * 60 * 60 * 1000;
+  // Each value is built exactly as that release built it: createAdminSession (expires.version.sig),
+  // createClubSession (clubId.email.expires.version.sig, or clubId.email.role.expires.version.sig with a
+  // selected dashboard), createStudentSession (email.expires.version.sig) and the attendance scan proof
+  // (sessionId.expires.sig), all signed over the bare payload.
+  const adminOld = 'miu_admin=' + signed(`${expires}.0`);
+  const presidentOld = 'miu_club=' + signed(`1.${b64('president@example.test')}.${expires}.0`);
+  const headOld = 'miu_club=' + signed(`1.${b64('head@example.test')}.head.${expires}.0`);
+  const developerOld = 'miu_club=' + signed(`0.${b64('dev@example.test')}.software_development.${expires}.2`);
+  const rootOld = 'miu_club=' + signed(`0.${b64('root@example.test')}.${expires}.0`);
+
+  assert.equal(await h.context.isAdminSessionValid(h.cookie(adminOld)), true);
+  assert.equal((await h.context.getClubAccountFromRequest(h.cookie(adminOld, h.act({ role: 'dean' })))).role, 'dean', 'the administrator keeps acting');
+  const president = await h.context.getClubAccountFromRequest(h.cookie(presidentOld));
+  assert.deepEqual([president.email, president.role, president.clubId], ['president@example.test', 'president', 1]);
+  const head = await h.context.getClubAccountFromRequest(h.cookie(headOld));
+  assert.deepEqual([head.email, head.role, head.committee], ['head@example.test', 'head', 'IT']);
+  assert.equal(await h.context.isAdminSessionValid(h.cookie(developerOld)), true);
+  assert.equal(await h.context.isAdminSessionValid(h.cookie(rootOld)), true);
+  assert.equal(await h.context.isAdminSessionValid(h.cookie(presidentOld)), false);
+
+  h.context.StudentAccount.rows.push({ email: 'student@example.test', name: 'Student', sessionVersion: 3 });
+  const studentPayload = `${b64('student@example.test')}.${Date.now() + 300 * 24 * 60 * 60 * 1000}.3`;
+  assert.equal((await h.context.getStudentCookieAccount(h.cookie('miu_student=' + signed(studentPayload)), null)).email, 'student@example.test');
+  const staleStudent = `${b64('student@example.test')}.${Date.now() + 300 * 24 * 60 * 60 * 1000}.2`;
+  assert.equal(await h.context.getStudentCookieAccount(h.cookie('miu_student=' + signed(staleStudent)), null), null, 'a revoked version is still refused');
+
+  const scanContext = { crypto, Buffer, Date, sessionSecret: SECRET, ATTENDANCE_SCAN_PROOF_TTL_MS: 180000, secureCookieSuffix: () => '', appendAttendanceCookie() {} };
+  vm.createContext(scanContext);
+  vm.runInContext(slice('function hasAttendanceScanProof(', 'function clearAttendanceScanProofCookie('), scanContext);
+  const sessionId = 'b'.repeat(24);
+  assert.equal(scanContext.hasAttendanceScanProof({ headers: { cookie: 'miu_attendance_scan=' + signed(`${sessionId}.${Date.now() + 60000}`) } }, sessionId), true);
+
+  // An old value that is about to expire is exchanged for the typed value on use, and that works too.
+  const soon = Date.now() + 3 * 24 * 60 * 60 * 1000;
+  const nearEnd = 'miu_club=' + signed(`1.${b64('president@example.test')}.${soon}.0`);
+  const res = h.response();
+  assert.equal((await h.context.getClubAccountFromRequest(h.cookie(nearEnd), res)).email, 'president@example.test');
+  const renewed = res.cookies.find(item => item.startsWith('miu_club=')).split(';')[0];
+  assert.match(renewed, /^miu_club=c2\./);
+  assert.equal((await h.context.getClubAccountFromRequest(h.cookie(renewed))).email, 'president@example.test');
+  // Expired values are still refused, as before.
+  assert.equal(await h.context.getClubAccountFromRequest(h.cookie('miu_club=' + signed(`1.${b64('president@example.test')}.${Date.now() - 1}.0`))), null);
+  assert.equal(await h.context.isAdminSessionValid(h.cookie('miu_admin=' + signed(`${Date.now() - 1}.0`))), false);
 });
 
 test('guard families admit the administrator acting as their role', async t => {
