@@ -122,9 +122,15 @@ export function connectReportDashboardPanels() {
   function startBackgroundPreload() {
     if (backgroundPreloadStarted || !sidebar.getClientRects().length || sidebar.closest('[hidden]')) return false;
     backgroundPreloadStarted = true;
-    const tasks = modes.filter(mode => mode === 'attendance' || mode === 'open_attendance')
+    // Only warm what this role can open: a link hidden for the role (president-only for a committee head) would
+    // only fetch data the server refuses (403).
+    const usable = link => Boolean(link) && !(function hiddenUpTo(node) {
+      for (; node && node !== sidebar.parentElement; node = node.parentElement) if (node.hidden || node.classList.contains('hidden')) return true;
+      return false;
+    })(link);
+    const tasks = modes.filter(mode => (mode === 'attendance' || mode === 'open_attendance') && usable(links[mode]))
       .map(mode => async () => { const preloaded = await preloadDownloadPanel(mode); await preloaded.ready; });
-    if (canManageMiuAttendance) tasks.push(async () => { const preloaded = await preloadMiuAttendancePanel(); await preloaded.ready; });
+    if (canManageMiuAttendance && usable(sidebar.querySelector('a[href="/pages/miu-attendance.html"]'))) tasks.push(async () => { const preloaded = await preloadMiuAttendancePanel(); await preloaded.ready; });
     // Keep requests bounded: load the common attendance list first, then the
     // open-student list and MIU usher form together in the background.
     const first = tasks.shift();

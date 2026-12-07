@@ -256,6 +256,12 @@ html.site-startup-pending .site-loading-indicator { opacity: 0; visibility: hidd
 .hidden {
   display: none !important;
 }
+/* Hidden stays hidden: the .hidden class and the hidden attribute must win over any layout rule, even an
+   id-based "display: grid !important" (that kept search results, role-only tiles and toolbar buttons visible).
+   The :not(#…#…#…) part never matches anything; it only raises this rule's weight above those layout rules. */
+:is(.hidden, [hidden]:not([hidden="until-found"])):not(#miu-hidden-never#miu-hidden-never#miu-hidden-never) {
+  display: none !important;
+}
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }

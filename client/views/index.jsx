@@ -990,7 +990,7 @@ export function Body() {
                     <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
                   </button>
                   {' '}
-                  <a href="#clubRegistrationsPanel" data-dashboard-section="clubRegistrationsPanel">
+                  <a href="#clubRegistrationsPanel" data-dashboard-section="clubRegistrationsPanel" data-club-owner-only="">
                     <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M9 5h6M9 3h6v4H9z"></path>
                       <rect x="5" y="5" width="14" height="16" rx="2"></rect>
@@ -1055,7 +1055,7 @@ export function Body() {
                     <span className="sidebar-label">External speaker request</span>
                   </a>
                   {' '}
-                  <a href="#speakerInviteDashboardPanel" data-dashboard-section="speakerInviteDashboardPanel" data-speaker-manager-only="">
+                  <a href="#speakerInviteDashboardPanel" data-dashboard-section="speakerInviteDashboardPanel" data-speaker-manager-only="" data-president-only="">
                     <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path>
                       <path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path>

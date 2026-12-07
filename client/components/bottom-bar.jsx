@@ -108,6 +108,10 @@ export function initializeBottomBar() {
   };
   const back = () => ({ label: 'Back', icon: 'back', onClick: () => (window.miuGoBack ? window.miuGoBack('/') : history.back()) });
 
+  // A sidebar entry the role may not use is hidden with the hidden attribute or the .hidden class
+  // (president-only items for a committee head); the bar and its menu must not offer it.
+  const hiddenInside = (el, root) => { for (let node = el; node && node !== root; node = node.parentElement) if (node.hidden || node.classList.contains('hidden')) return true; return false; };
+
   function dashboardItems(sidebar) {
     const links = [...sidebar.querySelectorAll(':scope > a, :scope > button, :scope > nav > a, :scope > nav > button')].filter((el) => !el.matches('.dashboard-drawer-close') && labelOf(el) && !/log ?out|sign ?out/i.test(labelOf(el)));
     if (!links.length) return null;
@@ -118,7 +122,7 @@ export function initializeBottomBar() {
     const PRIORITY = [/^my clubs/i, /^pending requests/i, /^club requests/i, /^applicants/i, /^all requests/i, /^attendance approvals/i,
       /^entry permits/i, /^miu events & posts/i, /^registrations/i, /^take miu event attendance/i, /^post-event reports/i];
     const rank = (el) => { const index = PRIORITY.findIndex((pattern) => pattern.test(labelOf(el))); return index < 0 ? 99 : index; };
-    const picks = [...rest].sort((a, b) => rank(a) - rank(b)).slice(0, 2);
+    const picks = rest.filter((el) => !hiddenInside(el, sidebar)).sort((a, b) => rank(a) - rank(b)).slice(0, 2);
     // Sections with work waiting move to the top of the menu under "Needs your attention".
     const prioritise = () => {
       let urgent = 0;
@@ -150,13 +154,13 @@ export function initializeBottomBar() {
           // A label inside a link is that link's text, not a section heading.
           if (node.matches(headingSelector) && node.closest('a, button')) continue;
           if (node.matches(headingSelector)) {
-            if (!node.hidden && node.textContent.trim()) {
+            if (!hiddenInside(node, sidebar) && node.textContent.trim()) {
               const heading = document.createElement('span'); heading.className = 'bottom-bar-menu-heading'; heading.textContent = node.textContent.trim();
               entries.push(heading);
             }
             continue;
           }
-          if (!links.includes(node) || node.hidden || node.closest('[hidden]')) continue;
+          if (!links.includes(node) || hiddenInside(node, sidebar)) continue;
           const el = document.createElement('button'); el.type = 'button'; el.className = 'bottom-bar-menu-item'; el.setAttribute('role', 'menuitem');
           const ownIcon = node.querySelector('svg');
           el.innerHTML = `${ownIcon ? ownIcon.outerHTML : svg(iconFor(node, node === overview))}<span></span>`;

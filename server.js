@@ -284,7 +284,7 @@ app.post('/api/uploads/cloudinary-signature', async (req, res) => {
     }
     if (purpose === 'feed') {
       const account = await getClubAccountFromRequest(req, res);
-      if (!account || !['president', 'head'].includes(account.role)) return res.status(403).json({ message: 'Club president or assigned committee head access is required to upload feed media.' });
+      if (!account || !(account.role === 'president' || await headHasAssignedContent(account))) return res.status(403).json({ message: 'Club president or assigned committee head access is required to upload feed media.' });
     } else if (purpose === 'university') {
       const account = await getClubAccountFromRequest(req, res);
       if (account?.role !== 'miu_events' && !await isAdminSessionValid(req, res)) return res.status(401).json({ message: 'MIU Events dashboard access is required.' });
@@ -1881,7 +1881,8 @@ require('./services/workflow-routes').registerWorkflowRoutes(app, { engine: dyna
 
 app.post('/api/club/speaker-invites', requireClubAuth, requireSpeakerManager, async (req, res) => {
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
-  if (!['president', 'head'].includes(req.clubAccount?.role)) return res.status(403).json({ message: 'Only the club president or a committee head can create speaker invitation links.' });
+  // Invitation links speak for the whole club: the president's. Heads still answer speaker requests assigned to them.
+  if (req.clubAccount?.role !== 'president') return res.status(403).json({ message: 'Only the club president can create speaker invitation links.' });
   if (!requireLiveDatabase(res)) return;
   try {
     const club = await Club.findOne({ id: Number(req.clubAccount.clubId), archivedAt: null }).select('id name').lean();
@@ -3118,6 +3119,17 @@ app.post('/api/events/:clubId/:eventIndex/view', async (req, res) => {
   }
 });
 
+// A committee head works on club content only when the president assigned them a task.
+async function headHasAssignedContent(account) {
+  if (account?.role !== 'head' || !dbReady) return false;
+  return Boolean(await ContentRequest.exists({
+    clubId: account.clubId,
+    assignedHeadEmail: account.email,
+    type: { $ne: 'entry_permit' },
+    status: { $in: ['draft', 'changes_requested', 'rejected'] }
+  }).catch(() => null));
+}
+
 app.get('/api/club-auth/session', async (req, res) => {
   let account;
   try {
@@ -3135,14 +3147,7 @@ app.get('/api/club-auth/session', async (req, res) => {
     });
   }
   const club = account && clubs.find((item) => item.id === account.clubId);
-  const hasAssignedContent = account?.role === 'head' && dbReady
-    ? Boolean(await ContentRequest.exists({
-      clubId: account.clubId,
-      assignedHeadEmail: account.email,
-      type: { $ne: 'entry_permit' },
-      status: { $in: ['draft', 'changes_requested', 'rejected'] }
-    }).catch(() => null))
-    : false;
+  const hasAssignedContent = await headHasAssignedContent(account);
   res.json({
     configured: clubAccounts.length > 0,
     authenticated: Boolean(account && club),
@@ -4482,8 +4487,9 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
 
 // Club admins can view their event registrations.
 app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
-  if (!['president', 'vice_president', 'head'].includes(req.clubAccount.role)) {
-    return res.status(403).json({ message: 'Only club leaders can view registrations.' });
+  // Registrations for the club's events are the president's and vice president's, not a committee's.
+  if (!['president', 'vice_president'].includes(req.clubAccount.role)) {
+    return res.status(403).json({ message: 'Only the club president and vice president can view registrations.' });
   }
   try {
     if (!requireLiveDatabase(res)) return;

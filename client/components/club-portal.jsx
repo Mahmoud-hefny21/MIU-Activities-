@@ -108,6 +108,8 @@ export async function openClubPortal(initialSession = null) {
     presidentSidebar.classList.toggle('hidden', !canViewClubOperations);
     presidentDashboardLayout.classList.toggle('is-president', canViewClubOperations);
     (document.getElementById('presidentDashboardLayout') || presidentSidebar).querySelectorAll('[data-president-only]').forEach((item) => item.classList.toggle('hidden', !isPresident));
+    // Club-wide views for the president and vice president only (event registrations), not committee heads.
+    document.querySelectorAll('[data-club-owner-only]').forEach((item) => item.classList.toggle('hidden', !['president', 'vice_president'].includes(club.role)));
     document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', club.role !== 'president');
     document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
     const attendanceButton = document.getElementById('openAttendanceManagerBtn');

@@ -52,7 +52,8 @@ node --test                   # 630+ node tests; currently 0 failing
 node tests/entry-permit-workflow.js && node tests/speaker-request-workflow.js && node tests/attendance-circular-code.js
 ```
 
-If Vitest says "no tests" or "failed to find suite", delete `node_modules/.vite`.
+If Vitest says "no tests" or "failed to find suite", delete `node_modules/.vite`. If every file still fails that
+way, run Vitest from PowerShell instead of Git Bash (Git Bash runs fail intermittently; the tests are fine).
 The working copy uses CRLF line endings: tests that slice source files must strip `\r`.
 Every slice that changes behaviour gets a Vitest test in `tests/react/` that renders the page's
 `Body`, then the component, with `fetch` mocked, and checks the same DOM the old script produced.
