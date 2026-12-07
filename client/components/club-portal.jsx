@@ -95,6 +95,8 @@ export async function openClubPortal(initialSession = null) {
       contentStudioButton.classList.toggle('hidden', !hasAssignedContent);
       contentStudioButton.textContent = isPresident ? 'Open Content Studio' : 'Assigned content task';
     }
+    // Content Studio is the president's; a committee head only gets it when the president assigns them a task.
+    document.querySelectorAll('[data-assigned-content-only]').forEach(item => item.classList.toggle('hidden', !(isPresident || club.hasAssignedContent === true)));
     const attendanceCommittee = String(club.committee || '').trim().toLowerCase();
     const isItCommitteeHead = club.role === 'head'
       && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || attendanceCommittee.includes('information technology'));

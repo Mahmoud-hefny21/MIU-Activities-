@@ -648,6 +648,9 @@
 
 .attendance-qr-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px; margin: 20px 0; }
 .attendance-qr-form label { display: grid; gap: 7px; font-weight: 700; }
+/* The "all students" option is a checkbox row: the box sits left of its text, not above it. */
+.attendance-qr-form .attendance-all-students-option { display: flex; align-items: flex-start; gap: 12px; text-align: start; font-weight: 650; cursor: pointer; }
+.attendance-qr-form .attendance-all-students-option input[type="checkbox"] { flex: none; width: 20px; height: 20px; min-width: 20px; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: var(--primary-800, #8e1b2c); cursor: pointer; }
 .attendance-qr-form select { min-width: 0; width: 100%; padding: 11px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); color: var(--text-main); }
 .attendance-self-checkin-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: end; gap: 14px; margin: 20px 0; padding: 18px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-soft); }
 .attendance-self-checkin-heading { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 14px; }

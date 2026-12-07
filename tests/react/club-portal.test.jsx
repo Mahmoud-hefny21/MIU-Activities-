@@ -41,3 +41,31 @@ test('club dashboard offers retry and renders registration results and errors', 
   expect(list.childElementCount).toBe(0);
   expect(fetch.mock.calls[2]).toEqual(['/api/club/event-registrations', { credentials: 'same-origin', cache: 'no-store' }]);
 });
+
+test('a committee head sees only their own tiles: president tools and Content Studio stay hidden until assigned', async () => {
+  const { readFileSync } = await import('node:fs');
+  const open = async club => {
+    document.body.innerHTML = renderToStaticMarkup(<Body />);
+    vi.stubGlobal('location', { ...window.location, assign: vi.fn(), replace: vi.fn() });
+    vi.stubGlobal('views', { authLoading: document.getElementById('authLoadingView') });
+    vi.stubGlobal('showView', vi.fn());
+    vi.stubGlobal('state', {});
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })));
+    // The home page's classic scripts define these element constants; the portal reads them as free names.
+    for (const id of ['clubDashboardName', 'clubDashboardLogo', 'presidentHeadManager', 'presidentFormManager', 'presidentSidebar', 'presidentDashboardLayout']) {
+      vi.stubGlobal(id, document.getElementById(id));
+    }
+    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image: '/logo.png', ...club } }).catch(() => {}));
+    const tile = text => [...document.querySelectorAll('.president-quick-card')].find(card => card.textContent.includes(text));
+    return name => tile(name).classList.contains('hidden');
+  };
+  let hidden = await open({ role: 'head', committee: 'IT' });
+  for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(true);
+  expect(hidden('Review applicants')).toBe(false); // their own committee's applicants
+  hidden = await open({ role: 'head', committee: 'IT', hasAssignedContent: true });
+  expect(hidden('Content Studio')).toBe(false);
+  hidden = await open({ role: 'president', committee: '' });
+  for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(false);
+  // The phone layout of these tiles uses display:grid !important; hidden tiles must still be hidden there.
+  expect(readFileSync('public/assets/css/pages/club-dashboard-ref.css', 'utf8')).toMatch(/#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/);
+});

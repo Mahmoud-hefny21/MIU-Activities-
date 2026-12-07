@@ -990,3 +990,7 @@ body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { padding-i
   body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-copy { width: 100%; min-width: 0; }
   body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { font-size: clamp(1.375rem, 5.5vw, 1.9rem); }
 }
+
+/* Tiles a committee head may not use (data-president-only, Content Studio without an assigned task) are
+   hidden with .hidden; the mobile tile layout above must not show them again. */
+#headDashboardView .president-quick-actions .president-quick-card.hidden { display: none !important; }
