@@ -10621,6 +10621,43 @@ dialog#clubQrDialog .club-qr-actions {
   height: 14px !important;
   display: block;
 }
+#memberManagerDialog .member-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 20px 10px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+/* The dialog is a flex column: the search, sort and committee chips keep their height instead of being
+   squeezed to a few pixels (unreadable, untappable chips) when the roster is long. */
+#memberManagerDialog #memberSearch,
+#memberManagerDialog .member-sort,
+#memberManagerDialog .member-committee-filter,
+#memberManagerDialog .member-search-status {
+  flex-shrink: 0;
+}
+#memberManagerDialog .member-sort[hidden] {
+  display: none !important;
+}
+#memberManagerDialog #memberSortSelect {
+  min-height: 36px;
+  width: auto !important;
+  padding: 6px 30px 6px 12px !important;
+  border: 1px solid var(--border-color);
+  border-radius: 999px !important;
+  background-color: var(--bg-soft);
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#memberManagerDialog #memberSortSelect:focus-visible {
+  border-color: var(--primary-700);
+  outline: 2px solid var(--primary-700);
+  outline-offset: 2px;
+}
 #memberManagerDialog .member-search-status {
   margin: 0 22px 10px;
   font-size: 0.82rem;

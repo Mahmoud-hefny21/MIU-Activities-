@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { mountInHost } from '../mount.jsx';
-import { DirectMemberQuestions, MemberRoster, normalizeMemberSearch } from './member-roster.jsx';
+import { DirectMemberQuestions, MemberRoster, normalizeMemberSearch, sortMembers } from './member-roster.jsx';
 
 let clubMembersLoadedAt = 0;
 let clubMembersRequestPending = false;
@@ -37,6 +37,8 @@ async function loadDirectMemberInterviewQuestions() {
 }
 
 let activeMemberCommitteeFilter = '';
+let memberSortMode = 'role';
+let drawRoster = null;
 
 // Every typed word must appear somewhere in the member's name, email, ID, committee, position, major or phone.
 function applyMemberSearch() {
@@ -181,10 +183,14 @@ export async function loadClubMembers(force = false) {
       : `The club profile tracks ${Number(data.totalCount) || 0} members, but does not have individual names yet. Add a member to start the named roster.`;
     const memberSearch = document.getElementById('memberSearch');
     if (memberSearch) memberSearch.hidden = members.length === 0;
+    const sortControl = document.getElementById('memberSort');
+    if (sortControl) sortControl.hidden = members.length < 2;
     const reload = () => loadClubMembers(true);
-    renderRoster(list, <MemberRoster members={members} options={clubMemberOptions}
-      president={['president', 'vice_president'].includes(state.clubAccount?.role)} notice={notice} reload={reload}
+    const president = ['president', 'vice_president'].includes(state.clubAccount?.role);
+    drawRoster = () => renderRoster(list, <MemberRoster members={sortMembers(members, memberSortMode)} options={clubMemberOptions}
+      president={president} notice={notice} reload={reload}
       reloadAfterRemoval={() => { clubMembersLoadedAt = 0; return reload(); }} />);
+    drawRoster();
     renderMemberCommitteeFilter(members, committees);
     applyMemberSearch();
     clubMembersLoadedAt = Date.now();
@@ -223,6 +229,14 @@ export function initializeMemberRoster() {
     fitHint();
   }
   memberSearchInput?.addEventListener('input', applyMemberSearch);
+  // Sorting reorders the cards; the search and committee filter stay as they were.
+  const memberSortSelect = document.getElementById('memberSortSelect');
+  if (memberSortSelect) memberSortSelect.value = memberSortMode;
+  memberSortSelect?.addEventListener('change', () => {
+    memberSortMode = memberSortSelect.value;
+    drawRoster?.();
+    applyMemberSearch();
+  });
   memberSearchInput?.addEventListener('keydown', (event) => {
     // Esc clears the search first; a second Esc closes the window as usual.
     if (event.key !== 'Escape' || !memberSearchInput.value) return;

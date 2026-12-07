@@ -1883,6 +1883,17 @@ export function Body() {
               </button>
             </div>
             {' '}
+            <label id="memberSort" className="member-sort" hidden>
+              <span>Sort</span>
+              {' '}
+              <select id="memberSortSelect" aria-label="Sort club members" aria-controls="clubMemberList" defaultValue="role">
+                <option value="role">Role (leaders first)</option>
+                <option value="name">Name A–Z</option>
+                <option value="name-desc">Name Z–A</option>
+                <option value="committee">Committee</option>
+              </select>
+            </label>
+            {' '}
             <div id="memberCommitteeFilter" className="member-committee-filter" role="tablist" aria-label="Filter members by committee" hidden></div>
             {' '}
             <p id="memberSearchStatus" className="member-search-status" role="status" aria-live="polite" hidden></p>

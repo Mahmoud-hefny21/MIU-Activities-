@@ -15,6 +15,25 @@ const badgeRank = name => {
 };
 export const sortBadges = names => [...names].sort((a, b) => badgeRank(a) - badgeRank(b) || a.localeCompare(b));
 
+// A member's place in the club, from the position stored in the database: President, Vice President,
+// Secretary/Director General, Directors, Board and Secretariat, Heads (Co-Heads right after), others, Members last.
+export const memberRank = position => {
+  const name = String(position || 'Member').trim() || 'Member';
+  if (/^member$/i.test(name)) return 99;
+  if (!BADGE_RANKS.some(pattern => pattern.test(name)) && /\b(board|secretariat)\b/i.test(name)) return 3.5;
+  return badgeRank(name) + (/\bco[\s-]*head\b/i.test(name) ? 0.25 : 0);
+};
+const byName = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+export const MEMBER_SORTS = { role: 'Role (leaders first)', name: 'Name A\u2013Z', 'name-desc': 'Name Z\u2013A', committee: 'Committee' };
+export function sortMembers(members, mode = 'role') {
+  const name = (a, b) => byName.compare(String(a.name || ''), String(b.name || ''));
+  const committee = (a, b) => byName.compare(String(a.committee || '\uffff'), String(b.committee || '\uffff'));
+  const rank = (a, b) => memberRank(a.position) - memberRank(b.position);
+  const order = mode === 'name' ? [name] : mode === 'name-desc' ? [(a, b) => name(b, a)]
+    : mode === 'committee' ? [committee, rank, name] : [rank, committee, name];
+  return [...members].sort((a, b) => { for (const compare of order) { const result = compare(a, b); if (result) return result; } return 0; });
+}
+
 function MemberDetails({ member }) {
   const answers = Array.isArray(member.interviewAnswers) ? member.interviewAnswers : [];
   const profile = [
@@ -217,7 +236,7 @@ function MemberCard({ member, options, president, reload, reloadAfterRemoval }) 
 export function MemberRoster({ members, options, president, notice, reload, reloadAfterRemoval }) {
   return <>
     {notice ? <p className="member-roster-empty">{notice}</p> : null}
-    {members.map((member, index) => <MemberCard key={index} member={member} options={options} president={president} reload={reload} reloadAfterRemoval={reloadAfterRemoval} />)}
+    {members.map((member, index) => <MemberCard key={member.id || member.email || index} member={member} options={options} president={president} reload={reload} reloadAfterRemoval={reloadAfterRemoval} />)}
   </>;
 }
 
