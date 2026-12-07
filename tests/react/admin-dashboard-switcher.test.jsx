@@ -26,9 +26,9 @@ test('the account menu lists every dashboard the administrator can open, with th
   await flush();
   const buttons = [...document.querySelectorAll('#headerDashboardChoiceList button.nav-profile-item.nav-profile-dashboard-option')];
   expect(buttons.map(button => button.textContent)).toEqual([
-    'Admin Dashboard', 'President · Alpha', 'Committee Head · Alpha · IT', 'President · Beta',
+    'Admin Dashboard', 'President · Alpha', 'Vice President · Alpha', 'Committee Head · Alpha · IT', 'President · Beta', 'Vice President · Beta',
     'Advisor', 'Dean', 'PR', 'SSO', 'Security', 'English', 'MIU Events', 'Activities team']);
-  expect(buttons[3].getAttribute('aria-current')).toBe('page');
+  expect(buttons.find(button => button.textContent === 'President · Beta').getAttribute('aria-current')).toBe('page');
 });
 
 test('the club dashboard opens for the administrator acting as a president instead of redirecting', async () => {

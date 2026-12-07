@@ -2741,6 +2741,7 @@ app.get('/api/site/account-session', async (req, res) => {
         : null;
       return res.json({ authenticated: true, type: staff?.role === 'software_development' ? 'club' : 'admin', role: staff?.role === 'software_development' ? staff.role : 'admin',
         name: staff?.role === 'software_development' ? 'Software Development team' : 'Administrator', email: staff?.role === 'software_development' ? staff.email : getConfiguredAdminEmail() || '',
+        hasStudentDashboard: true,
         dashboards: typeof adminDashboardChoices === 'function'
           ? await adminDashboardChoices({ kind: staff?.role === 'software_development' ? 'staff' : 'admin' })
           : staff ? getStaffDashboardOptions(staff) : [] });
@@ -2748,6 +2749,7 @@ app.get('/api/site/account-session', async (req, res) => {
     const clubAccount = signedStaff;
     if (clubAccount) {
       const club = clubs.find((item) => Number(item.id) === Number(clubAccount.clubId));
+      const admin = typeof adminIdentityFromRequest === 'function' ? await adminIdentityFromRequest(req, res) : null;
       return res.json({
         authenticated: true,
         type: 'club',
@@ -2755,14 +2757,11 @@ app.get('/api/site/account-session', async (req, res) => {
         clubId: clubAccount.clubId,
         committee: clubAccount.committee || '',
         email: clubAccount.email || '',
-        hasStudentDashboard: Boolean(await StudentAccount.exists({ email: clubAccount.email }).catch(() => null)),
+        hasStudentDashboard: Boolean(admin || await StudentAccount.exists({ email: clubAccount.email }).catch(() => null)),
         name: clubAccount.customRoles?.find(role => role.key === clubAccount.role)?.name || (['pr', 'english', 'security', 'sso', 'dean'].includes(clubAccount.role)
           ? `${committeeRoleLabels[clubAccount.role] || clubAccount.role} Dashboard`
           : club?.name || ''),
-        dashboards: await (async () => {
-          const admin = typeof adminIdentityFromRequest === 'function' ? await adminIdentityFromRequest(req, res) : null;
-          return admin ? adminDashboardChoices(admin) : staffDashboardOptionsWithNames(clubAccount);
-        })()
+        dashboards: admin ? await adminDashboardChoices(admin) : await staffDashboardOptionsWithNames(clubAccount)
       });
     }
     return res.json({ authenticated: false });
@@ -3150,6 +3149,7 @@ async function switchAdminDashboard(req, res, identity) {
       if (own) setClubSessionCookie(req, res, identity.base, own);
     }
     setAdminActingCookie(req, res, null, identity);
+    res.append('Set-Cookie', `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
     return res.json({ redirect: '/admin', role });
   }
   if (role === 'student') {

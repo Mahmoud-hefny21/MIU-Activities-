@@ -110,6 +110,7 @@ function adminDashboardOptions({ clubs = [], committeesByClub = new Map(), custo
   for (const club of ordered) {
     const clubId = Number(club.id);
     options.push({ role: 'president', clubId, committee: '', label: STAFF_ROLE_LABELS.president, href: staffRoute('president'), clubName: club.name || '' });
+    options.push({ role: 'vice_president', clubId, committee: '', label: STAFF_ROLE_LABELS.vice_president, href: staffRoute('vice_president'), clubName: club.name || '' });
     for (const committee of committeesByClub.get(clubId) || []) {
       options.push({ role: 'head', clubId, committee, label: STAFF_ROLE_LABELS.head, href: staffRoute('head'), clubName: club.name || '' });
     }
@@ -135,7 +136,8 @@ function pageRoleFamily(path, query = {}) {
   }
   if (path === '/club-dashboard' || path === '/speaker-request.html') {
     const wanted = Number(query.club);
-    return { accepts: account => CLUB_ROLES.includes(account?.role) && Number(account?.clubId) > 0,
+    return { accepts: account => CLUB_ROLES.includes(account?.role) && Number(account?.clubId) > 0
+        && (!(Number.isSafeInteger(wanted) && wanted > 0) || Number(account.clubId) === wanted),
       selection: async ({ firstClubId, clubExists }) => {
         const clubId = Number.isSafeInteger(wanted) && wanted > 0 && await clubExists(wanted) ? wanted : await firstClubId();
         return clubId ? { role: 'president', clubId, committee: '' } : null;

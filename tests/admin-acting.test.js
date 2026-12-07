@@ -48,7 +48,7 @@ function harness() {
     crypto, Buffer, Date, console, sessionSecret: SECRET, dbReady: true, clubAccounts: [],
     clubs: [{ id: 1, name: 'Alpha' }, { id: 2, name: 'Beta' }, { id: 3, name: 'Gone', archivedAt: new Date() }],
     adminAuthState: { sessionVersion: 0 }, getConfiguredAdminEmail: () => ADMIN,
-    ensureReady: async () => {}, secureCookieSuffix: () => '', persistence: {},
+    ensureReady: async () => {}, secureCookieSuffix: () => '', persistence: { connection: { readyState: 1 } },
     readAdminSessionData: require('../services/admin-session-read').readAdminSessionData,
     ClubAccount: model(staff), Club: model([{ id: 1, name: 'Alpha', archivedAt: null }, { id: 2, name: 'Beta', archivedAt: null }]),
     StudentAccount: model([]), reverseAttendanceService: { bindDevice: async () => {} },
@@ -69,6 +69,9 @@ function harness() {
   let switchHandler;
   context.app = { post: (_path, handler) => { switchHandler = handler; } };
   vm.runInContext(slice("app.post('/api/club-auth/switch-dashboard',", '// Logout ends the session'), context);
+  let accountSessionHandler;
+  context.app.get = (_path, handler) => { accountSessionHandler = handler; };
+  vm.runInContext(slice("app.get('/api/site/account-session',", "app.get('/api/notifications/config',"), context);
   const cookie = (...values) => ({ headers: { cookie: values.filter(Boolean).join('; ') } });
   const adminCookie = () => 'miu_admin=' + context.createAdminSession();
   const clubCookie = (email, assignment) => 'miu_club=' + context.createClubSession(staff.find(item => item.email === email), assignment);
@@ -77,7 +80,8 @@ function harness() {
     append(_name, value) { this.cookies.push(value); }, setHeader(_name, value) { this.cookies.push(...[].concat(value)); },
     status(code) { this.code = code; return this; }, json(value) { this.body = value; return this; } });
   const switchTo = async (req, body) => { const res = response(); await switchHandler({ ...req, body }, res); return res; };
-  return { context, staff, cookie, adminCookie, clubCookie, act, response, switchTo };
+  const accountSession = async req => { const res = response(); await accountSessionHandler(req, res); return res.body; };
+  return { context, staff, cookie, adminCookie, clubCookie, act, response, switchTo, accountSession };
 }
 
 test('acting cookies round-trip only for the same administrator and version, and reject tampering, expiry and bad roles', () => {
@@ -100,7 +104,7 @@ test('the administrator dashboard list holds every club, committee, staff and cu
   const list = acting.adminDashboardOptions({ clubs: [{ id: 2, name: 'Beta' }, { id: 1, name: 'Alpha' }], committeesByClub: new Map([[1, ['IT', 'PR']]]),
     customRoles: [{ key: 'custom_activities', name: 'Activities team' }] });
   assert.deepEqual(list.map(item => [item.role, item.clubId, item.committee]), [
-    ['admin', 0, ''], ['president', 1, ''], ['head', 1, 'IT'], ['head', 1, 'PR'], ['president', 2, ''],
+    ['admin', 0, ''], ['president', 1, ''], ['vice_president', 1, ''], ['head', 1, 'IT'], ['head', 1, 'PR'], ['president', 2, ''], ['vice_president', 2, ''],
     ['supervisor', 0, ''], ['dean', 0, ''], ['pr', 0, ''], ['sso', 0, ''], ['security', 0, ''], ['english', 0, ''], ['miu_events', 0, ''],
     ['custom_activities', 0, '']]);
   assert.equal(list.at(-1).href, '/dashboards/custom-role.html?role=custom_activities');
@@ -164,8 +168,26 @@ test('the administrator switches to any existing dashboard; unknown clubs and co
   assert.equal((await h.switchTo(h.cookie(h.adminCookie()), { role: 'president', clubId: 99 })).code, 403);
   const back = await h.switchTo(h.cookie(h.adminCookie(), value), { role: 'admin' });
   assert.equal(back.body.redirect, '/admin'); assert.match(back.cookies.join('\n'), /miu_act=; Max-Age=0/);
+  assert.match(back.cookies.join('\n'), /miu_student=; Max-Age=0/);
   const student = await h.switchTo(h.cookie(h.adminCookie()), { role: 'student' });
   assert.equal(student.body.redirect, '/?myForms=1');
+  const vice = await h.switchTo(h.cookie(h.clubCookie('dev@example.test')), { role: 'vice_president', clubId: 2 });
+  assert.equal(vice.body.role, 'vice_president');
+});
+
+test('opening a club dashboard for a different club selects the requested club', async () => {
+  const family = acting.pageRoleFamily('/club-dashboard', { club: '2' });
+  assert.equal(family.accepts({ role: 'president', clubId: 1 }), false);
+  assert.equal(family.accepts({ role: 'vice_president', clubId: 2 }), true);
+  assert.deepEqual(await family.selection({ clubExists: async id => id === 2 }), { role: 'president', clubId: 2, committee: '' });
+});
+
+test('both administrator sign-ins advertise student access before a student record exists', async () => {
+  const h = harness();
+  assert.equal((await h.accountSession(h.cookie(h.adminCookie()))).hasStudentDashboard, true);
+  assert.equal((await h.accountSession(h.cookie(h.clubCookie('dev@example.test')))).hasStudentDashboard, true);
+  assert.equal((await h.accountSession(h.cookie(h.clubCookie('president@example.test')))).hasStudentDashboard, false);
+  assert.equal(h.context.StudentAccount.rows.length, 0);
 });
 
 test('presidents, heads, advisors and students gain nothing from acting choices or the switcher', async () => {
