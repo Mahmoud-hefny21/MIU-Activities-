@@ -20,6 +20,7 @@ const newRole = () => ({
   members: [newMember()]
 });
 const savedMessage = 'Saved. The assigned staff will see this dashboard in My dashboards. Add the role to approval stages to begin reviewing.';
+const deletedMessage = 'Role deleted. Its dashboard no longer exists.';
 
 function RoleChecks({ items, selected, name }) {
   return <div className="workflow-checks">
@@ -69,6 +70,7 @@ function RoleForm({ role, data, onSaved, feedback: initialFeedback }) {
     event.preventDefault();
     if (saving) return;
     setSaving(true);
+    setError(false);
     setFeedback('Saving role and staff assignments\u2026');
     const form = event.currentTarget;
     const fields = new FormData(form);
@@ -91,6 +93,23 @@ function RoleForm({ role, data, onSaved, feedback: initialFeedback }) {
     try {
       const saved = await requestCustomRoles(role.key ? '/' + role.key : '', { method: role.key ? 'PUT' : 'POST', body: JSON.stringify(payload) });
       onSaved(await requestCustomRoles(), saved.key);
+    } catch (error) {
+      setFeedback(error.message);
+      setError(true);
+      setSaving(false);
+    }
+  }
+
+  // Only a role with no staff and no approval stage can go; the server refuses any other with the reason.
+  async function remove() {
+    if (saving) return;
+    if (!await (window.miuConfirmAction || window.confirm)(`Delete the role "${role.name}" and its dashboard? This cannot be undone.`)) return;
+    setSaving(true);
+    setError(false);
+    setFeedback('Deleting role…');
+    try {
+      await requestCustomRoles('/' + role.key, { method: 'DELETE', body: JSON.stringify({ version: role.version }) });
+      onSaved(await requestCustomRoles(), null, deletedMessage);
     } catch (error) {
       setFeedback(error.message);
       setError(true);
@@ -128,6 +147,7 @@ function RoleForm({ role, data, onSaved, feedback: initialFeedback }) {
       </div>
       <div className="workflow-save-row">
         <a className="secondary-btn" href="/admin/workflows">Configure approval stages</a>
+        {role.key && <button className="delete-btn" type="button" data-delete-role="" disabled={saving} onClick={remove}>Delete role</button>}
         <button className="primary-btn" type="submit" disabled={saving}>{role.key ? 'Save role' : 'Create role & dashboard'}</button>
       </div>
       <p data-role-feedback="" role="status" className={error ? 'workflow-error' : undefined}>{feedback}</p>
@@ -139,8 +159,8 @@ export function CustomRoleAdmin({ initialData }) {
   const [view, setView] = useState(() => ({ data: initialData, role: newRole(), revision: 0, feedback: '' }));
   const { data, role, revision, feedback } = view;
   const show = role => setView(current => ({ ...current, role, revision: current.revision + 1, feedback: '' }));
-  const saved = (data, key) => setView(current => ({
-    data, role: data.roles.find(item => item.key === key) || newRole(), revision: current.revision + 1, feedback: savedMessage
+  const saved = (data, key, message = savedMessage) => setView(current => ({
+    data, role: data.roles.find(item => item.key === key) || newRole(), revision: current.revision + 1, feedback: message
   }));
 
   return <>

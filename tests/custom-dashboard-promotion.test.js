@@ -46,7 +46,7 @@ test('opening an assigned custom dashboard establishes staff access for the alre
 test('an admin session does not block a custom dashboard the same person selected', async () => {
   const { registerCustomStaffRoleRoutes } = require('../services/custom-staff-role-routes');
   const routes = {};
-  const app = { get: (path, ...handlers) => { routes[path] = handlers.at(-1); }, post() {}, put() {} };
+  const app = { get: (path, ...handlers) => { routes[path] = handlers.at(-1); }, post() {}, put() {}, delete() {} };
   const custom = { email: 'student@miuegypt.edu.eg', role, assignments: [assignment], customRoles: [{ key: role, enabled: true, name: 'Team', modules: [] }], admin: false };
   registerCustomStaffRoleRoutes(app, {
     sendHttpErrorPage: (res, status) => { res.statusCode = status; },

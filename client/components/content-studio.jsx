@@ -111,7 +111,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
             : <>
               {editable && <><button className="mini-btn" data-edit={item.id} onClick={() => actions.edit(item.id)}>Edit</button><button className="mini-btn" data-submit={item.id} onClick={() => actions.submit(item.id)}>Submit</button></>}
               {item.status !== 'deleted' && <button className="mini-btn" data-delete={item.id} onClick={() => actions.remove(item.id)}>Delete</button>}
-              {item.type !== 'entry_permit' && (
+              {item.type !== 'entry_permit' && role === 'president' && (
                 <label className="content-task-assignment">Assigned head <select key={item.assignedHeadEmail || ''} data-assign-content={Number(item.id)} data-saved-value={item.assignedHeadEmail || ''} defaultValue={item.assignedHeadEmail || ''} disabled={!editable} onChange={event => actions.assign(Number(item.id), event.currentTarget)}>
                   <option value="">Not assigned</option>
                   {heads.map(head => <option key={head.email} value={head.email}>{`${head.committee} · ${head.email}`}</option>)}
@@ -289,11 +289,14 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
         const data = await (await fetch('/api/club-auth/session')).json();
         club = data.club;
         const refusal = !data.authenticated || !club ? 'Please log in as a club president or head to manage content.'
-          : !['president', 'head'].includes(club.role) ? 'This account is for a committee dashboard. Open the right dashboard instead.'
+          : !['president', 'head'].includes(club.role) && !club.canManageContent ? 'This account is for a committee dashboard. Open the right dashboard instead.'
             : type === 'entry_permit' && club.role !== 'president' ? 'Only the club president can create or manage Entry Permits.'
-              : club.role === 'head' && club.hasAssignedContent !== true ? 'There are no content tasks assigned to you.' : '';
+              : club.role === 'head' && !club.canManageContent && club.hasAssignedContent !== true ? 'There are no content tasks assigned to you.' : '';
+        // The vice president and Head of Media work in the studio like the president ("manager"); other heads
+        // see only the tasks assigned to them. Assigning heads, the year plan and entry permits stay the president's.
+        if (club?.canManageContent && club.role !== 'president') club = { ...club, role: 'manager' };
         if (refusal) { if (live) setSession(current => ({ ...current, message: refusal })); return; }
-        if (club.role !== 'head') {
+        if (club.role === 'president') {
           const response = await fetch('/api/club/heads');
           if (response.ok) { const list = await response.json(); if (live) setHeads(list); }
         }

@@ -123,6 +123,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
   const context = {
     validateFeedMedia: require('../services/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/attachment-validation').validSponsorAttachment,
     console, dbReady: true, clubs: [{ id: 1, name: 'Test club' }],
+    canManageClubContent: account => ['president', 'vice_president'].includes(account?.role) || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || '')),
     cleanText: value => String(value || '').trim(), contentTitle: (type, body) => body.title || '',
     contentSingularLabel: type => type, contentRequiresTitle: () => true,
     validEntryPermitItems: () => true, extractContentFields: () => ({}), extractSponsorFields: () => ({}),

@@ -91,3 +91,24 @@ test('a role used by approval stages says where, and a refused change keeps the 
   expect(get('[data-role-feedback]').className).toBe('workflow-error');
   expect(get('[data-role-feedback]').textContent).toBe(message);
 });
+
+test('a saved role has a Delete role button: it asks first, sends the version, and shows why the server refuses', async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(response({ ...base, roles: [role] }))
+    .mockResolvedValueOnce(response({ message: 'Review team cannot be deleted yet: 1 staff member is still assigned. Remove the staff first.' }, false))
+    .mockResolvedValueOnce(response({ key: role.key, deleted: true })).mockResolvedValueOnce(response(base));
+  const get = await mount(fetch);
+  expect(get('[data-delete-role]')).toBeNull(); // a new role has nothing to delete
+  fireEvent.click(get('[data-edit-role="custom_review"]'));
+  vi.stubGlobal('confirm', vi.fn(() => false));
+  await act(async () => { fireEvent.click(get('[data-delete-role]')); });
+  expect(fetch).toHaveBeenCalledTimes(1);
+  vi.stubGlobal('confirm', vi.fn(() => true));
+  await act(async () => { fireEvent.click(get('[data-delete-role]')); });
+  expect(get('[data-role-feedback]').textContent).toContain('still assigned');
+  await act(async () => { fireEvent.click(get('[data-delete-role]')); });
+  expect(fetch.mock.calls[2][0]).toBe('/api/admin/custom-roles/custom_review');
+  expect(fetch.mock.calls[2][1].method).toBe('DELETE');
+  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ version: 3 });
+  expect(get('[data-role-feedback]').textContent).toBe('Role deleted. Its dashboard no longer exists.');
+  expect(get('.custom-role-list').textContent).toBe('No custom roles yet. Create the first one below.');
+});

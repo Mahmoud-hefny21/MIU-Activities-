@@ -91,12 +91,12 @@ export async function openClubPortal(initialSession = null) {
     if (presidentStatusFeedback) presidentStatusFeedback.textContent = '';
     const contentStudioButton = document.getElementById('openContentStudioBtn');
     if (contentStudioButton) {
-      const hasAssignedContent = isPresident || club.hasAssignedContent === true;
+      const hasAssignedContent = isPresident || club.canManageContent === true || club.hasAssignedContent === true;
       contentStudioButton.classList.toggle('hidden', !hasAssignedContent);
-      contentStudioButton.textContent = isPresident ? 'Open Content Studio' : 'Assigned content task';
+      contentStudioButton.textContent = isPresident || club.canManageContent ? 'Open Content Studio' : 'Assigned content task';
     }
     // Content Studio is the president's; a committee head only gets it when the president assigns them a task.
-    document.querySelectorAll('[data-assigned-content-only]').forEach(item => item.classList.toggle('hidden', !(isPresident || club.hasAssignedContent === true)));
+    document.querySelectorAll('[data-assigned-content-only]').forEach(item => item.classList.toggle('hidden', !(isPresident || club.canManageContent === true || club.hasAssignedContent === true)));
     const attendanceCommittee = String(club.committee || '').trim().toLowerCase();
     const isItCommitteeHead = club.role === 'head'
       && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || attendanceCommittee.includes('information technology'));
@@ -110,6 +110,8 @@ export async function openClubPortal(initialSession = null) {
     (document.getElementById('presidentDashboardLayout') || presidentSidebar).querySelectorAll('[data-president-only]').forEach((item) => item.classList.toggle('hidden', !isPresident));
     // Club-wide views for the president and vice president only (event registrations), not committee heads.
     document.querySelectorAll('[data-club-owner-only]').forEach((item) => item.classList.toggle('hidden', !['president', 'vice_president'].includes(club.role)));
+    // The vice president and Head of Media create events and posts and follow their reports like the president.
+    if (club.canManageContent) document.querySelectorAll('[data-content-manager]').forEach(item => item.classList.remove('hidden'));
     document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', club.role !== 'president');
     document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
     const attendanceButton = document.getElementById('openAttendanceManagerBtn');

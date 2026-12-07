@@ -25,6 +25,7 @@ function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine
   app.get('/api/admin/custom-roles', requireAdmin, admin(async (req, res) => res.json(await service.list())));
   app.post('/api/admin/custom-roles', requireAdmin, admin(async (req, res, actor) => res.status(201).json(await service.save(null, req.body, actor))));
   app.put('/api/admin/custom-roles/:key', requireAdmin, admin(async (req, res, actor) => res.json(await service.save(req.params.key, req.body, actor))));
+  app.delete('/api/admin/custom-roles/:key', requireAdmin, admin(async (req, res, actor) => res.json(await service.remove(req.params.key, req.body, actor))));
   function assigned(actor, key) {
     if (!isCustomRole(key)) P.fail(404, 'Dashboard not found.');
     const role = actor.customRoles?.find(role => role.key === key && role.enabled);

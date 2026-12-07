@@ -48,8 +48,10 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
     mediaCount: [story.image, ...(story.images || [])].filter(Boolean).length, removable: Boolean(story.share) });
 
   // ---- Clubs: share already-published content (no approval), list and remove shared stories.
-  // Sharing the club's published content as a story is the president's job, not a committee head's.
-  const clubOfficer = req => req.clubAccount?.role === 'president' && Number(req.clubAccount?.clubId) > 0;
+  // Stories share the club's published content: the president, vice president and Head of Media do it.
+  const contentManager = account => ['president', 'vice_president'].includes(account?.role)
+    || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''));
+  const clubOfficer = req => contentManager(req.clubAccount) && Number(req.clubAccount?.clubId) > 0;
   const miuWriter = req => req.clubAccount?.role === 'miu_events';
   app.get('/api/story-share-target', async (req, res) => {
     if (!guard(req, res)) return;

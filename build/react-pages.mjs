@@ -24290,6 +24290,7 @@ function Body$33() {
 																				className: "president-quick-card",
 																				href: "/pages/event-form.html",
 																				"data-president-only": "",
+																				"data-content-manager": "",
 																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 																					className: "president-quick-icon",
 																					viewBox: "0 0 24 24",
@@ -29440,7 +29441,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
 							onClick: () => actions.remove(item.id),
 							children: "Delete"
 						}),
-						item.type !== "entry_permit" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						item.type !== "entry_permit" && role === "president" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 							className: "content-task-assignment",
 							children: ["Assigned head ", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 								"data-assign-content": Number(item.id),
@@ -29718,7 +29719,11 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			try {
 				const data = await (await fetch("/api/club-auth/session")).json();
 				club = data.club;
-				const refusal = !data.authenticated || !club ? "Please log in as a club president or head to manage content." : !["president", "head"].includes(club.role) ? "This account is for a committee dashboard. Open the right dashboard instead." : type === "entry_permit" && club.role !== "president" ? "Only the club president can create or manage Entry Permits." : club.role === "head" && club.hasAssignedContent !== true ? "There are no content tasks assigned to you." : "";
+				const refusal = !data.authenticated || !club ? "Please log in as a club president or head to manage content." : !["president", "head"].includes(club.role) && !club.canManageContent ? "This account is for a committee dashboard. Open the right dashboard instead." : type === "entry_permit" && club.role !== "president" ? "Only the club president can create or manage Entry Permits." : club.role === "head" && !club.canManageContent && club.hasAssignedContent !== true ? "There are no content tasks assigned to you." : "";
+				if (club?.canManageContent && club.role !== "president") club = {
+					...club,
+					role: "manager"
+				};
 				if (refusal) {
 					if (live) setSession((current) => ({
 						...current,
@@ -29726,7 +29731,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 					}));
 					return;
 				}
-				if (club.role !== "head") {
+				if (club.role === "president") {
 					const response = await fetch("/api/club/heads");
 					if (response.ok) {
 						const list = await response.json();
@@ -41390,7 +41395,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/custom-role-JzTUeBWb.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -41437,7 +41442,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [],
 		"spa": true
 	},
@@ -41449,7 +41454,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [],
 		"spa": true
 	},
@@ -41497,10 +41502,10 @@ var info = [
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
-			"/assets/react/chunks/booth-form-BS3Up__t.js",
-			"/assets/react/chunks/content-studio-DcUkaF4J.js",
+			"/assets/react/chunks/booth-form-DzfdSbSY.js",
+			"/assets/react/chunks/content-studio-N_DquVya.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
@@ -41510,7 +41515,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/booths-B_UHKOrc.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -41522,10 +41527,10 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
-			"/assets/react/chunks/club-content-BQg8WT3K.js",
-			"/assets/react/chunks/content-studio-DcUkaF4J.js",
+			"/assets/react/chunks/club-content-BXifWh82.js",
+			"/assets/react/chunks/content-studio-N_DquVya.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
@@ -41535,10 +41540,10 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/entry-permit-form-DOPXQedP.js",
+			"/assets/react/chunks/content-studio-N_DquVya.js",
+			"/assets/react/chunks/entry-permit-form-DN0CY4gY.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
@@ -41548,10 +41553,10 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/event-form-BYX_Og7A.js",
+			"/assets/react/chunks/content-studio-N_DquVya.js",
+			"/assets/react/chunks/event-form-DYgVtNuC.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
@@ -41561,13 +41566,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/event-DHmAmiPd.js",
 			"/assets/react/chunks/event-registration-Bvf-HbEw.js",
@@ -41581,7 +41586,7 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/events-C_isXq1X.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -41593,10 +41598,10 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DcUkaF4J.js",
-			"/assets/react/chunks/feed-form-HqAV00cD.js",
+			"/assets/react/chunks/content-studio-N_DquVya.js",
+			"/assets/react/chunks/feed-form-Doh105L2.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
@@ -41607,7 +41612,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/feed-DxaOeGif.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -41631,13 +41636,13 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/miu-hub-CXJroxk9.js",
@@ -41649,7 +41654,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/my-attendance-task-8pulFZo_.js",
@@ -41683,7 +41688,7 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
@@ -41693,20 +41698,20 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DcUkaF4J.js",
+			"/assets/react/chunks/content-studio-N_DquVya.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
 			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/sponsor-form-DPT5jjOG.js",
+			"/assets/react/chunks/sponsor-form-CH4IflNx.js",
 			"/assets/react/chunks/student-feedback-1moYny0N.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=bd8ba4a6d1",
+		"script": "/assets/react/app.js?v=7a19ed800f",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head-B04wqCB7.js",
@@ -41782,10 +41787,10 @@ var bundles = {
 	"admin-head-editor": "/assets/react/admin-head-editor.js?v=852a358586",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=b8e780246d",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=24c840771b",
-	"custom-role-admin": "/assets/react/custom-role-admin.js?v=32696c7f89",
+	"custom-role-admin": "/assets/react/custom-role-admin.js?v=dcbaf58c01",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=31f644d201",
 	"event-modal": "/assets/react/event-modal.js?v=eea6e1e9c1",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=937c8d461b",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=f3bd8b16a4",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",

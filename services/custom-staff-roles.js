@@ -118,6 +118,31 @@ function createCustomRoleService({ database, ClubAccount, Club, AuditLog, roles 
     });
     changed.forEach(refreshAccount); removed.forEach(removeAccount); return result;
   }
-  return { list, save, roles };
+  // Deletes one role's configuration row, only when nobody holds it and no approval stage names it.
+  async function remove(key, body, actor) {
+    if (!actor?.admin) P.fail(403, 'Only an administrator can manage roles.');
+    if (!isCustomRole(key)) P.fail(404, 'Role not found.');
+    return transaction(async session => {
+      const previous = await roles.findOne({ key }).session(session).lean();
+      if (!previous) P.fail(404, 'Role not found.');
+      if (body?.version !== undefined && body.version !== previous.version) P.fail(409, 'This role changed. Reload before deleting.');
+      const accounts = await ClubAccount.find().session(session).lean();
+      const members = accounts.filter(account => staffRoleAssignments(account).some(item => item.role === key));
+      const uses = (await stageUses(session)).filter(use => use.roleKey === key);
+      if (members.length || uses.length) {
+        const reasons = [];
+        if (members.length) reasons.push(`${members.length} staff member${members.length === 1 ? ' is' : 's are'} still assigned`);
+        if (uses.length) reasons.push(`it is still used in approval stages (${uses.map(whereText).join(', ')})`);
+        failWith(409, `${previous.name} cannot be deleted yet: ${reasons.join(' and ')}. Remove ${members.length && uses.length ? 'the staff and the stage uses' : members.length ? 'the staff' : 'the stage uses'} first.`,
+          { members: members.map(account => account.email), usedBy: uses.map(({ roleKey, ...use }) => use) });
+      }
+      const deleted = await roles.deleteOne({ key, version: previous.version }, { session });
+      if (deleted.deletedCount !== 1) P.fail(409, 'This role changed. Reload before deleting.');
+      await AuditLog.create([{ id: Date.now() * 1000 + crypto.randomInt(1000), actorEmail: actor.email, actorRole: 'admin', action: 'custom_staff_role_deleted', targetType: 'CustomStaffRole', targetId: key, targetName: previous.name,
+        details: JSON.stringify({ before: previous }) }], { session });
+      return { key, deleted: true };
+    });
+  }
+  return { list, save, remove, roles };
 }
 module.exports = { validateRole, createCustomRoleService, modules };

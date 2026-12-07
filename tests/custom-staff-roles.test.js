@@ -19,6 +19,7 @@ function fixture() {
       static countDocuments(filter) { return query(() => store.rows.filter(row => V.matches(row, filter)).length); }
       static findOneAndUpdate(filter, patch) { return query(() => { const row = store.rows.find(row => V.matches(row, filter)); if (!row) return null; Object.assign(row, V.update(row, patch)); return row; }); }
       static updateOne(filter, patch) { return this.findOneAndUpdate(filter, patch); }
+      static deleteOne(filter) { return query(() => { const before = store.rows.length; const index = store.rows.findIndex(row => V.matches(row, filter)); if (index >= 0) store.rows.splice(index, 1); return { deletedCount: before - store.rows.length }; }); }
       static get rows() { return store.rows; }
     };
   }
@@ -157,4 +158,16 @@ test('workflow validation says why a custom role cannot be used in a stage', () 
   assert.throws(use({ ...base, permissions: ['history'] }), /Activities team cannot receive approve in "Faculty Advisor" because the role does not allow it/);
   assert.throws(() => P.validateDefinition(config, 'event', []), /eligible roles for supervisor\. A custom role used in this stage no longer exists/);
   assert.doesNotThrow(use(base));
+});
+
+test('a role can be deleted only by an administrator, once no staff hold it, and the deletion is audited', async () => {
+  const f = fixture(), created = await f.service.save(null, body(), admin);
+  await assert.rejects(f.service.remove(created.key, { version: 1 }, { email: 'staff@miuegypt.edu.eg' }), /administrator/);
+  await assert.rejects(f.service.remove(created.key, { version: 1 }, admin), /still assigned/);
+  await f.service.save(created.key, { ...body(), version: 1, members: [] }, admin);
+  await assert.rejects(f.service.remove(created.key, { version: 1 }, admin), /changed/);
+  assert.deepEqual(await f.service.remove(created.key, { version: 2 }, admin), { key: created.key, deleted: true });
+  assert.equal(f.roles.rows.length, 0);
+  assert.equal(f.AuditLog.rows.at(-1).action, 'custom_staff_role_deleted');
+  await assert.rejects(f.service.remove(created.key, {}, admin), /not found/);
 });

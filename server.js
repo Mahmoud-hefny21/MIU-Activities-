@@ -284,7 +284,7 @@ app.post('/api/uploads/cloudinary-signature', async (req, res) => {
     }
     if (purpose === 'feed') {
       const account = await getClubAccountFromRequest(req, res);
-      if (!account || !(account.role === 'president' || await headHasAssignedContent(account))) return res.status(403).json({ message: 'Club president or assigned committee head access is required to upload feed media.' });
+      if (!account || !(canManageClubContent(account) || await headHasAssignedContent(account))) return res.status(403).json({ message: 'Club president or assigned committee head access is required to upload feed media.' });
     } else if (purpose === 'university') {
       const account = await getClubAccountFromRequest(req, res);
       if (account?.role !== 'miu_events' && !await isAdminSessionValid(req, res)) return res.status(401).json({ message: 'MIU Events dashboard access is required.' });
@@ -2482,6 +2482,11 @@ function requireClubPresident(req, res, next) {
 // The club's owners: the president and the vice presidents (including a second vice president).
 // They add members and give them their committee and badge.
 const isClubOwner = account => ['president', 'vice_president'].includes(account?.role);
+// A club's Head of Media (a committee named with "Media": "Media", "Media & Press", "Marketing & Media"…) works on
+// everything the club publishes, like the president and vice president: posts, events, booths, sponsors, stories.
+// Entry permits and assigning tasks to heads stay the president's.
+const isMediaHead = account => account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''));
+const canManageClubContent = account => isClubOwner(account) || isMediaHead(account);
 function requireClubOwner(req, res, next) {
   if (!isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can manage members.' });
   next();
@@ -3158,7 +3163,8 @@ app.get('/api/club-auth/session', async (req, res) => {
       status: club.status,
       role: account.role,
       committee: account.committee || '',
-      hasAssignedContent
+      hasAssignedContent,
+      canManageContent: canManageClubContent(account)
     } : null
   });
 });
@@ -5777,16 +5783,18 @@ function nextCommitteeStageForRequest(role, action, record) {
 }
 
 app.get('/api/club/content', requireClubAuth, async (req, res) => {
-  if (!['president', 'head'].includes(req.clubAccount.role)) {
+  if (!canManageClubContent(req.clubAccount) && req.clubAccount.role !== 'head') {
     return res.status(403).json({ message: 'Only club presidents and heads can manage content.' });
   }
   try {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const filter = { clubId: req.clubAccount.clubId };
-    if (req.clubAccount.role === 'head') {
+    if (!canManageClubContent(req.clubAccount)) {
       filter.assignedHeadEmail = req.clubAccount.email;
       filter.type = { $ne: 'entry_permit' };
       filter.status = { $in: ['draft', 'changes_requested', 'rejected'] };
+    } else if (req.clubAccount.role !== 'president') {
+      filter.type = { $ne: 'entry_permit' };
     }
     const records = await ContentRequest.find(filter).sort({ id: -1 }).lean();
     res.json(records.map(shapeClubContentRecord));
@@ -5826,13 +5834,13 @@ app.patch('/api/club/content/:id/assignment', requireClubAuth, async (req, res) 
 });
 
 app.post('/api/club/content', requireClubAuth, async (req, res) => {
-  if (req.clubAccount.role !== 'president') {
-    return res.status(403).json({ message: 'Only the club president can create content. Heads can edit only items assigned to them.' });
+  if (!canManageClubContent(req.clubAccount)) {
+    return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can create content. Other heads can edit only items assigned to them.' });
   }
   if (!isContentType(req.body.type)) {
     return res.status(400).json({ message: `Choose a valid content type: ${CONTENT_TYPES.join(', ')}.` });
   }
-  if (req.clubAccount.role === 'head' && req.body.type === 'entry_permit') {
+  if (req.clubAccount.role !== 'president' && req.body.type === 'entry_permit') {
     return res.status(403).json({ message: 'Only the club president can create Entry Permits.' });
   }
   return createContentRequest(req, res, req.body.type);
@@ -5841,10 +5849,10 @@ app.post('/api/club/content', requireClubAuth, async (req, res) => {
 // Each module assigns its own content type automatically.
 for (const moduleType of CONTENT_TYPES) {
   app.post(`/api/club/content/${moduleType}`, requireClubAuth, async (req, res) => {
-    if (req.clubAccount.role !== 'president') {
-      return res.status(403).json({ message: 'Only the club president can create content. Heads can edit only items assigned to them.' });
+    if (!canManageClubContent(req.clubAccount)) {
+      return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can create content. Other heads can edit only items assigned to them.' });
     }
-    if (req.clubAccount.role === 'head' && moduleType === 'entry_permit') {
+    if (req.clubAccount.role !== 'president' && moduleType === 'entry_permit') {
       return res.status(403).json({ message: 'Only the club president can create Entry Permits.' });
     }
     return createContentRequest(req, res, moduleType);
@@ -5955,14 +5963,15 @@ async function createContentRequest(req, res, type) {
 }
 
 app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
-  if (!['president', 'head'].includes(req.clubAccount.role)) {
+  if (!canManageClubContent(req.clubAccount) && req.clubAccount.role !== 'head') {
     return res.status(403).json({ message: 'Only club presidents and assigned committee heads can manage this content.' });
   }
   try {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId });
     if (!record) return res.status(404).json({ message: 'Content not found.' });
-    if (req.clubAccount.role === 'head' && (record.type === 'entry_permit' || record.assignedHeadEmail !== req.clubAccount.email)) {
+    if (req.clubAccount.role !== 'president' && record.type === 'entry_permit'
+      || !canManageClubContent(req.clubAccount) && record.assignedHeadEmail !== req.clubAccount.email) {
       return res.status(403).json({ message: 'This content item has not been assigned to your account.' });
     }
     if (!['draft', 'changes_requested', 'rejected'].includes(record.status)) {
@@ -6083,13 +6092,14 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
 });
 
 app.delete('/api/club/content/:id', requireClubAuth, async (req, res) => {
-  if (req.clubAccount.role !== 'president') {
-    return res.status(403).json({ message: 'Only the club president can delete content.' });
+  if (!canManageClubContent(req.clubAccount)) {
+    return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can delete content.' });
   }
   try {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId });
     if (!record) return res.status(404).json({ message: 'Content not found.' });
+    if (record.type === 'entry_permit' && req.clubAccount.role !== 'president') return res.status(403).json({ message: 'Only the club president can manage Entry Permits.' });
     if (record.status === 'deleted') return res.status(409).json({ message: `This ${contentSingularLabel(record.type)} was deleted by the Dean and is retained in the review history.` });
     await ContentRequest.deleteOne({ _id: record._id });
     if (record.status === 'published') {

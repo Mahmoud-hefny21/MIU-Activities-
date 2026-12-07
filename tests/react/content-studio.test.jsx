@@ -137,3 +137,24 @@ test('the content hub filters by status and committee heads only see their assig
   expect($('.content-card a.mini-btn').getAttribute('href')).toBe('/pages/event-form.html?edit=1');
   expect(reads).not.toContain('/api/club/year-plan');
 });
+
+test('the Head of Media works in the studio like the president, without assigning heads', async () => {
+  session = { authenticated: true, club: { name: 'Robotics', role: 'head', committee: 'Media & Press', canManageContent: true } };
+  render(<ClubContent />);
+  await settle();
+  expect($('#studioTitle').textContent).not.toContain('Assigned content');
+  expect(document.querySelectorAll('.content-card').length).toBe(3);
+  expect(document.querySelector('[data-assign-content]')).toBeNull(); // assigning tasks to heads stays the president's
+  expect(reads).not.toContain('/api/club/heads');
+  cleanup();
+  render(<EventForm />);
+  await settle();
+  expect($('#assignedHeadInput')).toBeNull();
+  await act(async () => { fireEvent.click($('[data-edit="1"]')); });
+  await settle();
+  expect($('#titleInput').value).toBe('Expo');
+  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await settle();
+  expect(sent[0]).toMatchObject({ method: 'PUT', path: '/api/club/content/1' });
+  expect(sent[0].body.assignedHeadEmail).toBeUndefined();
+});
