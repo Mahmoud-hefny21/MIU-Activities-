@@ -8,11 +8,12 @@ const schema = new documents.Schema({
 const QuizSubmission = require('../database').bindModel(documents.models.QuizSubmission || documents.model('QuizSubmission', schema));
 
 // Use the same scoring as the browser and recompute points on the server.
-const engine = require('../client/lib/quiz-engine.mjs');
+const esm = require('./esm-modules');
 
 // Top 3 clubs for these answers get 3, 2 and 1 points.
 function scoreSubmission(body, clubs = []) {
   const answers = body?.answers;
+  const engine = esm.get('quizEngine');
   if (!answers || typeof answers !== 'object' || Array.isArray(answers) || !engine.validAnswers(answers)) return null;
   const top = engine.recommend(clubs, answers);
   return { scores: top.map((row, index) => ({ clubId: Number(row.club.id), points: 3 - index })) };

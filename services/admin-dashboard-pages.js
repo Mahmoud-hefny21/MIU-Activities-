@@ -1,5 +1,5 @@
 const { bundleUrl, privatePage, sendPage } = require('./react-pages');
-const toolIds = require('../client/lib/admin-dashboard-tools.mjs').default.map(tool => tool.id);
+const toolIds = require('./esm-modules').get('adminTools').default.map(tool => tool.id);
 function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');
   const assets = [], scripts = [], modules = [];
