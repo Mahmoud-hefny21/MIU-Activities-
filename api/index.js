@@ -1,7 +1,9 @@
 const app = require('../server');
 const ensureReady = app.ensureReady;
+const { ready: pagesReady } = require('../services/react-pages');
 
 module.exports = async (req, res) => {
+  await pagesReady;
   const pathname = new URL(req.url, 'http://localhost').pathname;
   if (['/api/site/public-data-stream', '/api/admin/dashboard-stream'].includes(pathname)) req.publicStreamDeadline = Date.now() + 30000;
   // Public shells/assets can render before SQL connects. Their API requests still wait for

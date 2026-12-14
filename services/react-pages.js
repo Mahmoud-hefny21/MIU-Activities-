@@ -33,7 +33,18 @@ function applyModule(mod, mtimeMs) {
   loadedMtimeMs = mtimeMs;
 }
 
-applyModule(require(bundlePath), (() => { try { return fs.statSync(bundlePath).mtimeMs; } catch { return 0; } })());
+const bundleMtimeMs = () => { try { return fs.statSync(bundlePath).mtimeMs; } catch { return 0; } };
+
+// Resolves once the pages are loaded. Vercel's Node loader refuses require() of an ES module
+// (ERR_REQUIRE_ESM, every page answered 500), so there the bundle is loaded with import() and
+// api/index.js waits for this promise. Everywhere else it is loaded synchronously, as before.
+let ready = Promise.resolve();
+if (process.env.VERCEL) {
+  ready = import(pathToFileURL(bundlePath).href).then((mod) => applyModule(mod, bundleMtimeMs()));
+  ready.catch(() => {}); // the failure is reported to each request that awaits `ready`
+} else {
+  applyModule(require(bundlePath), bundleMtimeMs());
+}
 
 const isLocalRuntime = !process.env.VERCEL && !process.env.NODE_TEST_CONTEXT;
 const isLocalRequest = (req) => ['localhost', '127.0.0.1', '::1'].includes(String(req?.hostname || '').toLowerCase());
@@ -104,4 +115,4 @@ function bundleUrl(name) {
   return bundles[name];
 }
 
-module.exports = { publicPage, privatePage, sendPage, servePages, bundleUrl, pagePaths: () => [...routes.keys()] };
+module.exports = { ready, publicPage, privatePage, sendPage, servePages, bundleUrl, pagePaths: () => [...routes.keys()] };
